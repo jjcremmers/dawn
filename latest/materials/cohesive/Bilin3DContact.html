@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilin3DContact &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Bilin3DContact</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/Bilin3DContact.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bilin3dcontact">
+<h1>Bilin3DContact<a class="headerlink" href="#bilin3dcontact" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">Bilin3DContact</span></code> is a cohesive law with three components for 3D interfaces.
+The normal component follows the bilinear mode I law of
+<a class="reference internal" href="BilinMode1.html"><span class="std std-doc">BilinMode1</span></a>: linear up to the tensile strength, linear
+softening to zero, secant unloading. In addition, a closing normal jump is
+resisted by a contact stiffness of 1000 times the normal penalty stiffness,
+and the two sliding components are linear elastic, without damage. The
+material has one history variable, for the normal component.</p>
+<p>The law is intended for the interface elements of
+<a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> and the cohesive-zone models
+<a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>. This page
+describes how it differs from <a class="reference internal" href="BilinMode1.html"><span class="std std-doc">BilinMode1</span></a>; the normal law
+is explained there.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (<code class="docutils literal notranslate"><span class="pre">MATMODELTYPE</span></code>), and the
+interface and cohesive-zone elements, which request a cohesive material,
+stop at the start with the message <code class="docutils literal notranslate"><span class="pre">Your</span> <span class="pre">element</span> <span class="pre">is</span> <span class="pre">expecting</span> <span class="pre">a</span> <span class="pre">constitutive</span> <span class="pre">relation</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">type</span> <span class="pre">.:</span> <span class="pre">Cohesive</span> <span class="pre">while</span> <span class="pre">your</span> <span class="pre">constitutive</span> <span class="pre">relation</span> <span class="pre">is</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">type</span> <span class="pre">........:</span> <span class="pre">Not</span> <span class="pre">specified.</span></code> <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> rejects the material for the
+same reason.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The material receives the local jump
+<span class="math notranslate nohighlight">\(\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_{s1} \;\; \Delta_{s2}\,]^{\mathrm{T}}\)</span>
+(normal opening and two sliding components, see
+<a class="reference internal" href="../../models/Interface.html#kinematics"><span class="std std-ref">Interface</span></a>) and returns the traction
+<span class="math notranslate nohighlight">\(\mathbf{t} = [\,t_n \;\; t_{s1} \;\; t_{s2}\,]^{\mathrm{T}}\)</span>.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>With the normal penalty stiffness <span class="math notranslate nohighlight">\(K_N\)</span>, the normal strength
+<span class="math notranslate nohighlight">\(T_N\)</span> and the normal toughness <span class="math notranslate nohighlight">\(G_N\)</span>, the normal traction for
+<span class="math notranslate nohighlight">\(\Delta_n \ge 0\)</span> is that of <a class="reference internal" href="BilinMode1.html#traction-separation-law"><span class="std std-ref">BilinMode1</span></a>
+with <span class="math notranslate nohighlight">\(K = K_N\)</span>, <span class="math notranslate nohighlight">\(T_u = T_N\)</span>, <span class="math notranslate nohighlight">\(G_c = G_N\)</span>, so
+<span class="math notranslate nohighlight">\(\delta_0 = T_N / K_N\)</span> and <span class="math notranslate nohighlight">\(\delta_f = 2 G_N / T_N\)</span>. For a
+closing jump the contact stiffness replaces it, at any damage:</p>
+<div class="math notranslate nohighlight">
+\[t_n = 1000\, K_N\, \Delta_n , \qquad D_{nn} = 1000\, K_N
+\qquad \text{for } \Delta_n &lt; 0 .\]</div>
+<p>The sliding components are linear elastic with the shear stiffness
+<span class="math notranslate nohighlight">\(K_S\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[t_{si} = K_S\, \Delta_{si}, \qquad D_{si\,si} = K_S \qquad (i = 1, 2).\]</div>
+<p>The tangent is diagonal. The shear response does not soften: the shear
+toughness and strength are read but not used (the code for a bilinear shear
+law is commented out).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="differences-from-bilinmode1">
+<h3>Differences from BilinMode1<a class="headerlink" href="#differences-from-bilinmode1" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">BilinMode1</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">Bilin3DContact</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Components</p></td>
+<td><p>2: <code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code></p></td>
+<td><p>3: <code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts2</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Normal parameters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code>, <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code>, <code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GNc</span></code>, <code class="docutils literal notranslate"><span class="pre">TultN</span></code>, <code class="docutils literal notranslate"><span class="pre">KN</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Closing jump (<span class="math notranslate nohighlight">\(\Delta_n &lt; 0\)</span>)</p></td>
+<td><p>Same law as in tension: <span class="math notranslate nohighlight">\(K\)</span>, then the secant stiffness, zero after complete separation</p></td>
+<td><p>Contact: <span class="math notranslate nohighlight">\(1000\, K_N \Delta_n\)</span>, also after complete separation</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sliding</p></td>
+<td><p>No traction, no stiffness</p></td>
+<td><p>Linear elastic, <span class="math notranslate nohighlight">\(K_S\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Additional parameters</p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KS</span></code> (used), <code class="docutils literal notranslate"><span class="pre">GSc</span></code> and <code class="docutils literal notranslate"><span class="pre">TultS</span></code> (required, not used)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The normal law in tension, the history variable <span class="math notranslate nohighlight">\(\kappa_{\max}\)</span>
+(largest value of <span class="math notranslate nohighlight">\(\Delta_n - \delta_0\)</span>) and the secant unloading
+are the same as in <a class="reference internal" href="BilinMode1.html#stress-update-and-tangent"><span class="std std-ref">BilinMode1</span></a>.</p>
+</section>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The traction is computed from the total jump; the increment is not used.
+The material has one history variable and does not compute an energy
+dissipation rate.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts2</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>There is no additional output. The log reports the number of history
+variables (1); the material prints no parameters.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">KN</span></code>, <code class="docutils literal notranslate"><span class="pre">TultN</span></code> and <code class="docutils literal notranslate"><span class="pre">GNc</span></code> must satisfy
+<span class="math notranslate nohighlight">\(K_N &gt; T_N^2 / (2 G_N)\)</span> (see
+<a class="reference internal" href="BilinMode1.html#restrictions"><span class="std std-ref">BilinMode1</span></a>); <code class="docutils literal notranslate"><span class="pre">KN</span></code> and <code class="docutils literal notranslate"><span class="pre">TultN</span></code> must be
+positive, although the code accepts zero.</p></li>
+<li><p>The contact factor 1000 is fixed in the code; it makes the tangent jump
+from <span class="math notranslate nohighlight">\(K_N\)</span> to <span class="math notranslate nohighlight">\(1000\, K_N\)</span> at <span class="math notranslate nohighlight">\(\Delta_n = 0\)</span>, which can
+slow down the convergence of Newton iterations near closure.</p></li>
+<li><p>The shear response remains elastic after the normal component has failed,
+so a fully separated interface still transfers shear traction.</p></li>
+<li><p>With three components, the material is meant for 3D interfaces; in a 2D
+interface the base class would run it in plane interface mode.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;Bilin3DContact&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GNc</span></code></p></td>
+<td><p>Normal (mode I) toughness <span class="math notranslate nohighlight">\(G_N\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">GNc</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TultN</span></code></p></td>
+<td><p>Normal strength <span class="math notranslate nohighlight">\(T_N\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">TultN</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KN</span></code></p></td>
+<td><p>Normal penalty stiffness <span class="math notranslate nohighlight">\(K_N\)</span>; the contact stiffness is <code class="docutils literal notranslate"><span class="pre">1000*KN</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <span class="math notranslate nohighlight">\(T_N^2/(2G_N)\)</span> &lt; <code class="docutils literal notranslate"><span class="pre">KN</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KS</span></code></p></td>
+<td><p>Shear stiffness <span class="math notranslate nohighlight">\(K_S\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">KS</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GSc</span></code></p></td>
+<td><p>Shear toughness; not used.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">GSc</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TultS</span></code></p></td>
+<td><p>Shear strength; not used.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">TultS</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">Bilin3DContact</span></code>. The following block is
+an illustration, written in the syntax of the interface model of
+<a class="reference internal" href="#../../../../examples/model/interface/PeelTest60.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></span></a>
+for a 3D interface; because of the warning at the top of this page, an
+analysis with it stops at the start in the current code:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type     = &quot;Interface&quot;;
+  elements = &quot;InterfaceElem&quot;;
+
+  Material = &quot;Adhesive&quot;;
+
+  Adhesive =
+  {
+    type  = &quot;Bilin3DContact&quot;;
+    GNc   = 0.1;
+    TultN = 1.0;
+    KN    = 1.0e3;
+    KS    = 1.0e3;
+    GSc   = 0.3;
+    TultS = 1.5;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="BilinMode1.html"><span class="std std-doc">BilinMode1</span></a>: the bilinear mode I law</p></li>
+<li><p><a class="reference internal" href="TuronMixedMode.html"><span class="std std-doc">TuronMixedMode</span></a>: bilinear mixed-mode law with damage
+in all components</p></li>
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: interface elements with a cohesive
+material</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

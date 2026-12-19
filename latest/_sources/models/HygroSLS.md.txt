@@ -1,0 +1,103 @@
+# HygroSLS
+
+The `HygroSLS` model is a shell-like hygro-mechanical element based on
+the existing `SLS` formulation. It combines the shell kinematics and
+internal SLS enhancement with a nodal humidity field and hygroscopic
+material coupling.
+
+## Overview
+
+**Model type:** `HygroSLS`
+
+The model provides:
+
+- shell-like `SLS` mechanics
+- coupled moisture transport on the shell midsurface
+- hygroscopic stress coupling
+- external displacement DOFs `dx`, `dy`, `dz`
+- nodal `humidity` DOFs on the midsurface nodes
+- internal SLS element DOFs `wa`, `wb`, `wc`, `wd`
+
+It assembles:
+
+- the shell mechanical stiffness matrix
+- the humidity conductivity and capacity matrices
+- the mechanical-humidity coupling block
+- the shell mass matrix for the mechanical part
+
+## Supported Elements
+
+The current implementation supports:
+
+- 8-node `SLS` elements
+- 16-node `SLS` elements
+
+## Current Restrictions
+
+- `condensation = true` is not supported
+- only the uncondensed formulation is available
+- humidity is attached to the shell midsurface nodes
+- use the element in transient analyses
+
+## Required Input
+
+- `type = "HygroSLS"`
+- `elements = "<group>"`
+- `transient = true`
+- `Material = "<materialName>"`
+
+The material must provide elastic and hygro properties, typically:
+
+- `Emod`
+- `Pois`
+- `hygroExpansion`
+- `hygroCapacity`
+- `hygroConductivity`
+
+## Boundary Conditions
+
+`HygroSLS` can be combined with:
+
+- prescribed shell displacements `dx`, `dy`, `dz`
+- prescribed nodal `humidity`
+- mechanical surface loads such as `DistributedLoad`
+
+The current repository example drives moisture transport with prescribed
+humidity on opposite shell edges.
+
+## Example
+
+Example case:
+
+- `examples/model/sls/hygro/thin_plate_hygro.pro`
+
+Core model setup:
+
+```none
+plate =
+{
+  type      = "HygroSLS";
+  elements  = "Plate";
+  transient = true;
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "IsoFull";
+    Emod = 2.0e4;
+    Pois = 0.30;
+
+    hygroExpansion    = 1.0e-3;
+    hygroCapacity     = 0.5;
+    hygroConductivity = 0.02;
+  };
+};
+```
+
+## See Also
+
+- `SLS`
+- `GradSLS`
+- `HygroSmallStrainCont`
+- `HygroNeumann`

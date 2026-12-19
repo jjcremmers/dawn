@@ -1,0 +1,153 @@
+# AMThermoCont
+
+`AMThermoCont` is the temperature-only continuum element for
+additive-manufacturing process simulation. It is the thermal counterpart of the
+coupled [`AMThermoSmallStrainCont`](AMThermoSmallStrainCont.md): it solves the
+transient heat equation on a part that grows during the analysis — building its
+own mesh from the process description, activating elements as layers are added
+and as a moving heat source passes, and applying the convection, radiation,
+evaporation and base-plate conditions of a metal AM process — but it has no
+displacement degrees of freedom and computes no stress.
+
+Use it to obtain the temperature field of an AM process on its own, which is
+much cheaper than the coupled analysis and is the natural first step when
+calibrating the thermal model of a new case. It is the thermal element of the
+[laser powder bed fusion tutorial](../tutorial/laser-powder-bed-fusion.md),
+where it is used with the three-phase thermal material
+[`ThermoStandard3PhasesConsistent`](../materials/phase/ThermoStandard3PhasesConsistent.md).
+For the residual stresses and deformations use
+[`AMThermoSmallStrainCont`](AMThermoSmallStrainCont.md); for the non-AM thermal
+continuum see [`ThermoCont`](ThermoCont.md).
+
+```{admonition} Additive-manufacturing element
+:class: note
+This element is part of Dawn's additive-manufacturing capability. See the
+[additive-manufacturing models](additive-manufacturing.md) overview for the
+family and the shared process, source and activation machinery.
+```
+
+## Theory
+
+The element discretises the transient heat equation
+
+```{math}
+C\,\dot{T} = \nabla \cdot ( k\,\nabla T ) + r,
+```
+
+with the volumetric heat capacity {math}`C`, conductivity {math}`k` and a
+volumetric heat supply {math}`r` that collects the moving laser source and the
+latent heat of melting. The material
+([`ThermoStandard3PhasesConsistent`](../materials/phase/ThermoStandard3PhasesConsistent.md))
+supplies {math}`C`, {math}`k` and {math}`r` with their temperature tangents.
+The time derivative uses a one-step {math}`\theta`-scheme (default
+{math}`\theta = 1`, backward Euler) and the capacity matrix may be consistent or
+lumped. This is the heat equation of the coupled model without its mechanical
+dissipation, so the two models share the same source, phase model, latent heat
+and surface conditions.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Temperature DOF | DOFs per node |
+| --- | --- | --- |
+| 2D | `temp` | 1 |
+| 3D | `temp` | 1 |
+
+There are no displacement unknowns. The nodal temperature field is available as
+output (label `temperature`), and the material adds the phase fractions. The
+mesh must be 2D or 3D.
+
+### Element shapes and integration
+
+As for the coupled element, the bed-based strategy generates the mesh, so the
+shapes are a bilinear quadrilateral in 2D (4 nodes) and a trilinear hexahedron
+in 3D (8 nodes), with 2-node line / 4-node quadrilateral surface facets carrying
+the boundary conditions.
+
+### Element computations
+
+- The homogenised conductivity, heat capacity and heat source come from the
+  material at each integration point.
+- The conductivity and (consistent or lumped) capacity matrices, the
+  moving-source and latent-heat supply and their temperature tangents are
+  assembled with the {math}`\theta`-scheme.
+- The current top surface carries convection, radiation (with the mm-unit
+  Stefan–Boltzmann constant for `AMType = "BedBased"`) and evaporation; the
+  bottom surface carries a base-plate Robin condition. With
+  `phaseDependentSurfaceThermal = true` the surface heat-transfer coefficient,
+  emissivity and melt fraction come from the material.
+
+## Parameters
+
+The model block selects the element with `type = "AMThermoCont"`. It reads the
+same keys as the coupled element except for `volumetricIntegration` (there is no
+mechanical strain):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `AMType` | AM strategy | string | Required; `"BedBased"`, `"FFF"` or `"General"` |
+| `heatCapacityMatrix` | capacity matrix form | string | Optional; `"lumped"` selects lumped, otherwise consistent (default) |
+| `elements` | element group | string | Optional; default `"all"` |
+| `Material` | material block name(s) | string list | Required; the three-phase thermal material |
+| `processStrategy` | bed, mesh, path and heat source | block | Required |
+| `thermalBoundaryConditions` | surface and base conditions | block | Required |
+
+The `processStrategy` block (bed, mesh, `source` heat source) and the
+`thermalBoundaryConditions` block (convection, radiation, `evaporation`,
+base plate, `phaseDependentSurfaceThermal`) are identical to those of the
+coupled element and are documented in full on the
+[`AMThermoSmallStrainCont`](AMThermoSmallStrainCont.md#parameters) page.
+
+## Examples
+
+### Example 1: single melt line (Ti6Al4V, thermal)
+
+The thermal model of the single-line tutorial case differs from the coupled
+model only in the element and the material:
+
+```text
+model =
+{
+  type = "AMThermoCont";
+  elements = "all";
+  AMType             = "BedBased";
+  heatCapacityMatrix = "lumped";
+
+  processStrategy           = { include "additional/printStrategy_thin_small.pro"; };
+  thermalBoundaryConditions =
+  {
+    include "material/thermalBC_radiation_convection_evaporation.pro";
+    phaseDependentSurfaceThermal = true;
+  };
+
+  Material = ["Ti6Al4V"];
+  Ti6Al4V =
+  {
+    type = "ThermoStandard3PhasesConsistent";
+    include "material/10_baseline_all_active_tempdep_surface_phase_dependent.pro";
+    etaZeta = 20.0; latentHeat = 2.9e11; latentMode = "apparentCp";
+  };
+};
+```
+
+The complete input is
+[`examples/tutorials/lpbf/single-line/A00_thermal.pro`](../../../examples/tutorials/lpbf/single-line/A00_thermal.pro);
+the [laser powder bed fusion tutorial](../tutorial/laser-powder-bed-fusion.md)
+walks through the model.
+
+### Additional examples
+
+- [`examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal.pro`](../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal.pro)
+  — three layers from a G-code path.
+
+## See also
+
+- [`AMThermoSmallStrainCont`](AMThermoSmallStrainCont.md) — the coupled
+  thermo-mechanical element (and the full `processStrategy` /
+  `thermalBoundaryConditions` reference).
+- [`ThermoStandard3PhasesConsistent`](../materials/phase/ThermoStandard3PhasesConsistent.md)
+  — the three-phase thermal material.
+- [Additive-manufacturing models](additive-manufacturing.md) and the
+  [Models and Elements overview](overview.md).
+- The [laser powder bed fusion tutorial](../tutorial/laser-powder-bed-fusion.md).

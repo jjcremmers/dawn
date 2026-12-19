@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLS (Solid-Like Shell) &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">SLS (Solid-Like Shell)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/md/elements/SLS.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="sls-solid-like-shell">
+<h1>SLS (Solid-Like Shell)<a class="headerlink" href="#sls-solid-like-shell" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">SLS</span></code> model is an advanced shell finite element formulation for geometrically nonlinear analysis of thin and moderately thick shell structures. The Solid-Like Shell (SLS) approach uses a 3D continuum formulation with special kinematic assumptions that eliminate typical shell element problems such as transverse shear locking, membrane locking, and thickness locking.</p>
+<p>The model supports large displacements, large rotations, layered composite materials, and material nonlinearity, making it suitable for advanced structural analysis including buckling, post-buckling, and collapse simulations.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p><strong>Model type:</strong> <code class="docutils literal notranslate"><span class="pre">SLS</span></code></p>
+<p>The model implements:</p>
+<ul class="simple">
+<li><p><strong>Solid-Like Shell formulation</strong>: 3D continuum-based approach with enhanced kinematic description</p></li>
+<li><p><strong>Geometric nonlinearity</strong>: Full consideration of large displacements and rotations</p></li>
+<li><p><strong>Material nonlinearity</strong>: Compatible with elastic, plastic, and damage constitutive models</p></li>
+<li><p><strong>Layered composites</strong>: Multi-layer capability for laminated composite structures</p></li>
+<li><p><strong>Static condensation</strong>: Optional condensation of internal degrees of freedom for efficiency</p></li>
+<li><p><strong>Locking-free behavior</strong>: Eliminates transverse shear, membrane, and thickness locking</p></li>
+<li><p><strong>3D stress states</strong>: Full through-thickness stress computation including transverse shear and normal stresses</p></li>
+</ul>
+<p>The model uses:</p>
+<ul class="simple">
+<li><p>8-node hexahedral shell elements (solid-like topology)</p></li>
+<li><p>3 displacement DOFs per node (<code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code>)</p></li>
+<li><p>4 internal (element-level) DOFs for enhanced kinematics (optionally condensed)</p></li>
+<li><p>Multiple integration points through the thickness for layered materials</p></li>
+<li><p>Total Lagrangian formulation with Green-Lagrange strains</p></li>
+</ul>
+<p>The formulation computes:</p>
+<ul class="simple">
+<li><p>Tangent stiffness matrix with material and geometric contributions</p></li>
+<li><p>Internal force vector</p></li>
+<li><p>External force vector (including body forces)</p></li>
+<li><p>Consistent mass matrix for dynamic analysis</p></li>
+<li><p>Full 3D stress tensor at integration points</p></li>
+</ul>
+</section>
+<section id="supported-elements">
+<h2>Supported Elements<a class="headerlink" href="#supported-elements" title="Link to this heading"></a></h2>
+<section id="shell-elements">
+<h3>Shell Elements<a class="headerlink" href="#shell-elements" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>8-node hexahedral shell elements (bilinear interpolation in-plane, through-thickness kinematics)</p></li>
+<li><p>Elements must have 8 nodes arranged in two layers (4 bottom + 4 top nodes)</p></li>
+</ul>
+<p>The element topology follows the standard hexahedral numbering with:</p>
+<ul class="simple">
+<li><p>Nodes 1-4: Bottom surface</p></li>
+<li><p>Nodes 5-8: Top surface</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<section id="mandatory-parameters">
+<h3>Mandatory Parameters<a class="headerlink" href="#mandatory-parameters" title="Link to this heading"></a></h3>
+<p><strong><code class="docutils literal notranslate"><span class="pre">type</span></code></strong><br />
+Must be set to <code class="docutils literal notranslate"><span class="pre">&quot;SLS&quot;</span></code></p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">elements</span></code></strong><br />
+Element group to which this model applies (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;shell1&quot;</span></code>)</p>
+<p><strong>Material Definition</strong><br />
+A material block defining the constitutive behavior. The material must be specified with a name and include a <code class="docutils literal notranslate"><span class="pre">type</span></code> parameter.</p>
+<p>Common material types include:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;IsoFull&quot;</span></code>: Full 3D isotropic material</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;Orthotropic&quot;</span></code>: Orthotropic material for composites</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;PlasticMaterial&quot;</span></code>: Elastoplastic behavior</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;DamageMaterial&quot;</span></code>: Damage mechanics models</p></li>
+<li><p>Other 3D material models</p></li>
+</ul>
+<p>Material parameters typically include:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code>: Young’s modulus (or E11, E22, E33 for orthotropic)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code>: Poisson’s ratio (or nu12, nu23, nu13 for orthotropic)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rho</span></code>: Density (for dynamic analysis and body forces)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">G12</span></code>, <code class="docutils literal notranslate"><span class="pre">G23</span></code>, <code class="docutils literal notranslate"><span class="pre">G13</span></code>: Shear moduli (for orthotropic materials)</p></li>
+<li><p>Additional parameters depending on the material type</p></li>
+</ul>
+</section>
+<section id="optional-parameters">
+<h3>Optional Parameters<a class="headerlink" href="#optional-parameters" title="Link to this heading"></a></h3>
+<p><strong><code class="docutils literal notranslate"><span class="pre">condensation</span></code></strong><br />
+Boolean flag to enable static condensation of internal degrees of freedom.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">true</span></code>: Internal DOFs are condensed out at the element level (more efficient, reduced system size)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (default): Internal DOFs are retained in the global system</p></li>
+</ul>
+<p>When <code class="docutils literal notranslate"><span class="pre">condensation</span> <span class="pre">=</span> <span class="pre">true</span></code>, the 4 internal DOFs are eliminated at the element level, resulting in a system with only the nodal displacement DOFs. This is more efficient for large models but may require additional iterations in some nonlinear problems.</p>
+<p><strong>Layered Material Definition</strong><br />
+For multi-layer composite shells, define layers in the geometry data. Each layer can have different materials and thicknesses.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-single-layer-isotropic-shell">
+<h3>Example 1: Single Layer Isotropic Shell<a class="headerlink" href="#example-1-single-layer-isotropic-shell" title="Link to this heading"></a></h3>
+<p>A simple shell structure with isotropic material:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Multi&quot;</span><span class="p">;</span>
+  <span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;shell&quot;</span><span class="p">];</span>
+  
+  <span class="n">shell</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;SLS&quot;</span><span class="p">;</span>
+    <span class="n">elements</span> <span class="o">=</span> <span class="s2">&quot;all&quot;</span><span class="p">;</span>
+    
+    <span class="n">Material</span> <span class="o">=</span> <span class="s2">&quot;Aluminum&quot;</span><span class="p">;</span>
+    
+    <span class="n">Aluminum</span> <span class="o">=</span>
+    <span class="p">{</span>
+      <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;IsoFull&quot;</span><span class="p">;</span>
+      <span class="n">Emod</span> <span class="o">=</span> <span class="mf">7.0e4</span><span class="p">;</span>
+      <span class="n">Pois</span> <span class="o">=</span> <span class="mf">0.33</span><span class="p">;</span>
+      <span class="n">rho</span> <span class="o">=</span> <span class="mf">2700.0</span><span class="p">;</span>
+    <span class="p">};</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="example-2-shell-with-static-condensation">
+<h3>Example 2: Shell with Static Condensation<a class="headerlink" href="#example-2-shell-with-static-condensation" title="Link to this heading"></a></h3>
+<p>Using static condensation for computational efficiency:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Multi&quot;</span><span class="p">;</span>
+  <span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;shell&quot;</span><span class="p">];</span>
+  
+  <span class="n">shell</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;SLS&quot;</span><span class="p">;</span>
+    <span class="n">elements</span> <span class="o">=</span> <span class="s2">&quot;all&quot;</span><span class="p">;</span>
+    <span class="n">condensation</span> <span class="o">=</span> <span class="n">true</span><span class="p">;</span>
+    
+    <span class="n">Material</span> <span class="o">=</span> <span class="s2">&quot;Steel&quot;</span><span class="p">;</span>
+    
+    <span class="n">Steel</span> <span class="o">=</span>
+    <span class="p">{</span>
+      <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;IsoFull&quot;</span><span class="p">;</span>
+      <span class="n">Emod</span> <span class="o">=</span> <span class="mf">2.1e5</span><span class="p">;</span>
+      <span class="n">Pois</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>
+      <span class="n">rho</span> <span class="o">=</span> <span class="mf">7850.0</span><span class="p">;</span>
+    <span class="p">};</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="example-3-composite-laminate-shell">
+<h3>Example 3: Composite Laminate Shell<a class="headerlink" href="#example-3-composite-laminate-shell" title="Link to this heading"></a></h3>
+<p>A multi-layer composite shell structure:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Multi&quot;</span><span class="p">;</span>
+  <span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;shell&quot;</span><span class="p">];</span>
+  
+  <span class="n">shell</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;SLS&quot;</span><span class="p">;</span>
+    <span class="n">elements</span> <span class="o">=</span> <span class="s2">&quot;all&quot;</span><span class="p">;</span>
+    <span class="n">condensation</span> <span class="o">=</span> <span class="n">true</span><span class="p">;</span>
+    
+    <span class="n">Material</span> <span class="o">=</span> <span class="s2">&quot;Composite&quot;</span><span class="p">;</span>
+    
+    <span class="n">Composite</span> <span class="o">=</span>
+    <span class="p">{</span>
+      <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Orthotropic&quot;</span><span class="p">;</span>
+      <span class="n">E1</span> <span class="o">=</span> <span class="mf">1.5e5</span><span class="p">;</span>
+      <span class="n">E2</span> <span class="o">=</span> <span class="mf">1.0e4</span><span class="p">;</span>
+      <span class="n">E3</span> <span class="o">=</span> <span class="mf">1.0e4</span><span class="p">;</span>
+      <span class="n">nu12</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>
+      <span class="n">nu23</span> <span class="o">=</span> <span class="mf">0.4</span><span class="p">;</span>
+      <span class="n">nu13</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>
+      <span class="n">G12</span> <span class="o">=</span> <span class="mf">5.0e3</span><span class="p">;</span>
+      <span class="n">G23</span> <span class="o">=</span> <span class="mf">3.5e3</span><span class="p">;</span>
+      <span class="n">G13</span> <span class="o">=</span> <span class="mf">5.0e3</span><span class="p">;</span>
+      <span class="n">rho</span> <span class="o">=</span> <span class="mf">1600.0</span><span class="p">;</span>
+    <span class="p">};</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="example-4-nonlinear-buckling-analysis">
+<h3>Example 4: Nonlinear Buckling Analysis<a class="headerlink" href="#example-4-nonlinear-buckling-analysis" title="Link to this heading"></a></h3>
+<p>Shell buckling analysis with geometric nonlinearity using arc-length method:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Multi&quot;</span><span class="p">;</span>
+  <span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;shell&quot;</span><span class="p">];</span>
+  
+  <span class="n">shell</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;SLS&quot;</span><span class="p">;</span>
+    <span class="n">elements</span> <span class="o">=</span> <span class="s2">&quot;all&quot;</span><span class="p">;</span>
+    <span class="n">condensation</span> <span class="o">=</span> <span class="n">true</span><span class="p">;</span>
+    
+    <span class="n">Material</span> <span class="o">=</span> <span class="s2">&quot;Steel&quot;</span><span class="p">;</span>
+    
+    <span class="n">Steel</span> <span class="o">=</span>
+    <span class="p">{</span>
+      <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;IsoFull&quot;</span><span class="p">;</span>
+      <span class="n">Emod</span> <span class="o">=</span> <span class="mf">2.1e5</span><span class="p">;</span>
+      <span class="n">Pois</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>
+      <span class="n">rho</span> <span class="o">=</span> <span class="mf">7850.0</span><span class="p">;</span>
+    <span class="p">};</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+
+<span class="n">modules</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;riks&quot;</span><span class="p">];</span>
+
+<span class="n">riks</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;RiksModule&quot;</span><span class="p">;</span>
+  
+  <span class="n">constrainer</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Point&quot;</span><span class="p">;</span>
+    <span class="n">mode</span> <span class="o">=</span> <span class="s2">&quot;Filter&quot;</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">solver</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Skyline&quot;</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">mainLoad</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="k">lambda</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">;</span>
+    <span class="n">maxLambda</span> <span class="o">=</span> <span class="mf">50.0</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">convergence</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;residue&quot;</span><span class="p">;</span>
+    <span class="n">precision</span> <span class="o">=</span> <span class="mf">1.0e-4</span><span class="p">;</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="example-5-shell-with-material-failure">
+<h3>Example 5: Shell with Material Failure<a class="headerlink" href="#example-5-shell-with-material-failure" title="Link to this heading"></a></h3>
+<p>Shell analysis with failure criterion:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Multi&quot;</span><span class="p">;</span>
+  <span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;shell&quot;</span><span class="p">];</span>
+  
+  <span class="n">shell</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;SLS&quot;</span><span class="p">;</span>
+    <span class="n">elements</span> <span class="o">=</span> <span class="s2">&quot;all&quot;</span><span class="p">;</span>
+    <span class="n">condensation</span> <span class="o">=</span> <span class="n">false</span><span class="p">;</span>
+    
+    <span class="n">Material</span> <span class="o">=</span> <span class="s2">&quot;Composite&quot;</span><span class="p">;</span>
+    
+    <span class="n">Composite</span> <span class="o">=</span>
+    <span class="p">{</span>
+      <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Orthotropic&quot;</span><span class="p">;</span>
+      <span class="n">E1</span> <span class="o">=</span> <span class="mf">1.5e5</span><span class="p">;</span>
+      <span class="n">E2</span> <span class="o">=</span> <span class="mf">1.0e4</span><span class="p">;</span>
+      <span class="n">E3</span> <span class="o">=</span> <span class="mf">1.0e4</span><span class="p">;</span>
+      <span class="n">nu12</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>
+      <span class="n">nu23</span> <span class="o">=</span> <span class="mf">0.4</span><span class="p">;</span>
+      <span class="n">nu13</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>
+      <span class="n">G12</span> <span class="o">=</span> <span class="mf">5.0e3</span><span class="p">;</span>
+      <span class="n">G23</span> <span class="o">=</span> <span class="mf">3.5e3</span><span class="p">;</span>
+      <span class="n">G13</span> <span class="o">=</span> <span class="mf">5.0e3</span><span class="p">;</span>
+      <span class="n">rho</span> <span class="o">=</span> <span class="mf">1600.0</span><span class="p">;</span>
+      
+      <span class="n">failure</span> <span class="o">=</span> <span class="s2">&quot;TsaiWu&quot;</span><span class="p">;</span>
+      <span class="n">F1t</span> <span class="o">=</span> <span class="mf">1.0e5</span><span class="p">;</span>
+      <span class="n">F1c</span> <span class="o">=</span> <span class="mf">2.0e5</span><span class="p">;</span>
+      <span class="n">F2t</span> <span class="o">=</span> <span class="mf">1.0e5</span><span class="p">;</span>
+      <span class="n">F2c</span> <span class="o">=</span> <span class="mf">2.0e5</span><span class="p">;</span>
+      <span class="n">Fs</span> <span class="o">=</span> <span class="mf">2.0e5</span><span class="p">;</span>
+    <span class="p">};</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="example-6-dynamic-shell-analysis">
+<h3>Example 6: Dynamic Shell Analysis<a class="headerlink" href="#example-6-dynamic-shell-analysis" title="Link to this heading"></a></h3>
+<p>Explicit dynamic analysis of shell structures:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Multi&quot;</span><span class="p">;</span>
+  <span class="n">models</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;shell&quot;</span><span class="p">];</span>
+  
+  <span class="n">shell</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;SLS&quot;</span><span class="p">;</span>
+    <span class="n">elements</span> <span class="o">=</span> <span class="s2">&quot;all&quot;</span><span class="p">;</span>
+    <span class="n">condensation</span> <span class="o">=</span> <span class="n">true</span><span class="p">;</span>
+    
+    <span class="n">Material</span> <span class="o">=</span> <span class="s2">&quot;Steel&quot;</span><span class="p">;</span>
+    
+    <span class="n">Steel</span> <span class="o">=</span>
+    <span class="p">{</span>
+      <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;IsoFull&quot;</span><span class="p">;</span>
+      <span class="n">Emod</span> <span class="o">=</span> <span class="mf">2.1e5</span><span class="p">;</span>
+      <span class="n">Pois</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>
+      <span class="n">rho</span> <span class="o">=</span> <span class="mf">7850.0</span><span class="p">;</span>
+    <span class="p">};</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+
+<span class="n">modules</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;expl&quot;</span><span class="p">];</span>
+
+<span class="n">expl</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;ExplicitModule&quot;</span><span class="p">;</span>
+  
+  <span class="n">constrainer</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Point&quot;</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">maxSteps</span> <span class="o">=</span> <span class="mi">100000</span><span class="p">;</span>
+  <span class="n">maxTime</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="solver-requirements">
+<h2>Solver Requirements<a class="headerlink" href="#solver-requirements" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">SLS</span></code> model requires a nonlinear solver due to the geometric nonlinearity:</p>
+<section id="nonlinear-solver-newton-raphson">
+<h3>Nonlinear Solver (Newton-Raphson)<a class="headerlink" href="#nonlinear-solver-newton-raphson" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">modules</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;solv&quot;</span><span class="p">];</span>
+
+<span class="n">solv</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;NonlinearModule&quot;</span><span class="p">;</span>
+  
+  <span class="n">constrainer</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Point&quot;</span><span class="p">;</span>
+    <span class="n">mode</span> <span class="o">=</span> <span class="s2">&quot;Filter&quot;</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">solver</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Skyline&quot;</span><span class="p">;</span>
+    <span class="n">lenient</span> <span class="o">=</span> <span class="n">true</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">maxIter</span> <span class="o">=</span> <span class="mi">20</span><span class="p">;</span>
+  <span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1.0e-4</span><span class="p">;</span>
+  
+  <span class="n">loadCases</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;loading&quot;</span><span class="p">];</span>
+  
+  <span class="n">loading</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="n">prescribedState</span> <span class="o">=</span> <span class="s2">&quot;load1&quot;</span><span class="p">;</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="arc-length-solver-for-buckling-and-snap-through">
+<h3>Arc-Length Solver (for buckling and snap-through)<a class="headerlink" href="#arc-length-solver-for-buckling-and-snap-through" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">modules</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;riks&quot;</span><span class="p">];</span>
+
+<span class="n">riks</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;RiksModule&quot;</span><span class="p">;</span>
+  
+  <span class="n">constrainer</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Point&quot;</span><span class="p">;</span>
+    <span class="n">mode</span> <span class="o">=</span> <span class="s2">&quot;Filter&quot;</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">matrix</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="s2">&quot;Sparse&quot;</span><span class="p">;</span>
+  
+  <span class="n">solver</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Skyline&quot;</span><span class="p">;</span>
+    <span class="n">useThreads</span> <span class="o">=</span> <span class="n">true</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">mainLoad</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="k">lambda</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">;</span>
+    <span class="n">maxLambda</span> <span class="o">=</span> <span class="mf">100.0</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">convergence</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;residue&quot;</span><span class="p">;</span>
+    <span class="n">precision</span> <span class="o">=</span> <span class="mf">1.0e-4</span><span class="p">;</span>
+  <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="explicit-dynamic-solver">
+<h3>Explicit Dynamic Solver<a class="headerlink" href="#explicit-dynamic-solver" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">modules</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;expl&quot;</span><span class="p">];</span>
+
+<span class="n">expl</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;ExplicitModule&quot;</span><span class="p">;</span>
+  
+  <span class="n">constrainer</span> <span class="o">=</span>
+  <span class="p">{</span>
+    <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;Point&quot;</span><span class="p">;</span>
+  <span class="p">};</span>
+  
+  <span class="n">maxSteps</span> <span class="o">=</span> <span class="mi">50000</span><span class="p">;</span>
+  <span class="n">maxTime</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="theory-background">
+<h2>Theory Background<a class="headerlink" href="#theory-background" title="Link to this heading"></a></h2>
+<section id="solid-like-shell-formulation">
+<h3>Solid-Like Shell Formulation<a class="headerlink" href="#solid-like-shell-formulation" title="Link to this heading"></a></h3>
+<p>The SLS formulation is based on a 3D continuum approach with special kinematic enhancements. Unlike classical shell theories (Kirchhoff-Love or Reissner-Mindlin), the SLS approach:</p>
+<ul class="simple">
+<li><p>Uses a full 3D strain tensor (6 components)</p></li>
+<li><p>Maintains director vectors without constraining their length</p></li>
+<li><p>Eliminates locking through enhanced assumed strain (EAS) interpolations</p></li>
+<li><p>Preserves the thickness dimension explicitly</p></li>
+</ul>
+</section>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The deformation is described using:</p>
+<ul class="simple">
+<li><p>Mid-surface position vector</p></li>
+<li><p>Two director vectors defining the deformed configuration</p></li>
+<li><p>Enhanced internal degrees of freedom for improved bending behavior</p></li>
+</ul>
+<p>The displacement field is interpolated using:
+$$
+\mathbf{u}(\xi, \eta, \zeta) = \sum_{i=1}^{8} N_i(\xi, \eta) \mathbf{u}<em>i + \sum</em>{j=1}^{4} M_j(\xi, \eta, \zeta) \mathbf{w}_j
+$$</p>
+<p>where $N_i$ are the standard 8-node shape functions and $M_j$ are the enhanced interpolation functions.</p>
+</section>
+<section id="strain-measures">
+<h3>Strain Measures<a class="headerlink" href="#strain-measures" title="Link to this heading"></a></h3>
+<p>The SLS model uses Green-Lagrange strains:
+$$
+\mathbf{E} = \frac{1}{2}(\mathbf{F}^T\mathbf{F} - \mathbf{I})
+$$</p>
+<p>with full 3D strain components:
+$$
+\mathbf{E} = \begin{bmatrix} E_{11} \ E_{22} \ E_{33} \ 2E_{12} \ 2E_{23} \ 2E_{13} \end{bmatrix}
+$$</p>
+</section>
+<section id="stress-measures">
+<h3>Stress Measures<a class="headerlink" href="#stress-measures" title="Link to this heading"></a></h3>
+<p>The model works with Second Piola-Kirchhoff stresses, which are energy conjugate to the Green-Lagrange strains. These are transformed to the local shell coordinate system for material evaluation.</p>
+</section>
+<section id="static-condensation">
+<h3>Static Condensation<a class="headerlink" href="#static-condensation" title="Link to this heading"></a></h3>
+<p>When <code class="docutils literal notranslate"><span class="pre">condensation</span> <span class="pre">=</span> <span class="pre">true</span></code>, the internal DOFs $\mathbf{w}$ are eliminated at the element level:</p>
+</section>
+</section>
+</section>
+<section id="begin-bmatrix-mathbf-k-uu-mathbf-k-uw-mathbf-k-wu-mathbf-k-ww-end-bmatrix-begin-bmatrix-mathbf-u-mathbf-w-end-bmatrix">
+<h1>$$
+\begin{bmatrix}
+\mathbf{K}<em>{uu} &amp; \mathbf{K}</em>{uw} \
+\mathbf{K}<em>{wu} &amp; \mathbf{K}</em>{ww}
+\end{bmatrix}
+\begin{bmatrix}
+\mathbf{u} \
+\mathbf{w}
+\end{bmatrix}<a class="headerlink" href="#begin-bmatrix-mathbf-k-uu-mathbf-k-uw-mathbf-k-wu-mathbf-k-ww-end-bmatrix-begin-bmatrix-mathbf-u-mathbf-w-end-bmatrix" title="Link to this heading"></a></h1>
+<p>\begin{bmatrix}
+\mathbf{f}_u \
+\mathbf{f}_w
+\end{bmatrix}
+$$</p>
+<p>The condensed system becomes:
+$$
+\hat{\mathbf{K}}_{uu} \mathbf{u} = \hat{\mathbf{f}}_u
+$$</p>
+<p>where:
+$$
+\hat{\mathbf{K}}<em>{uu} = \mathbf{K}</em>{uu} - \mathbf{K}<em>{uw}\mathbf{K}</em>{ww}^{-1}\mathbf{K}_{wu}
+$$</p>
+<section id="coordinate-systems">
+<h2>Coordinate Systems<a class="headerlink" href="#coordinate-systems" title="Link to this heading"></a></h2>
+<p>The model uses three coordinate systems:</p>
+<ol class="arabic simple">
+<li><p><strong>Global</strong>: Fixed Cartesian system for the structure</p></li>
+<li><p><strong>Convected</strong>: Local shell coordinate system that deforms with the element</p></li>
+<li><p><strong>Material</strong>: Aligned with material principal directions (for orthotropic materials)</p></li>
+</ol>
+<p>Transformations between these systems are handled automatically through the covariant base vectors and lambda matrix.</p>
+</section>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Geometrically nonlinear analysis with large displacements and rotations</p></li>
+<li><p>Locking-free behavior for thin and thick shells</p></li>
+<li><p>Layered composite capability</p></li>
+<li><p>Full 3D stress states including transverse effects</p></li>
+<li><p>Static condensation for computational efficiency</p></li>
+<li><p>Consistent mass matrix for dynamics</p></li>
+<li><p>Body force integration</p></li>
+<li><p>Thermal expansion effects (optional)</p></li>
+<li><p>Material nonlinearity support</p></li>
+<li><p>Integration with Dawn’s material model framework</p></li>
+</ul>
+</section>
+<section id="advantages-over-classical-shell-elements">
+<h2>Advantages Over Classical Shell Elements<a class="headerlink" href="#advantages-over-classical-shell-elements" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>No rotational DOFs</strong>: Uses only displacement DOFs, simplifying boundary conditions</p></li>
+<li><p><strong>Locking-free</strong>: Eliminates transverse shear, membrane, and thickness locking</p></li>
+<li><p><strong>3D stress states</strong>: Computes all stress components including $\sigma_{zz}$, $\tau_{xz}$, $\tau_{yz}$</p></li>
+<li><p><strong>Layered composites</strong>: Natural handling of through-thickness material variation</p></li>
+<li><p><strong>Thick shells</strong>: Valid for thick and thin shells without adjustment</p></li>
+<li><p><strong>No drilling DOF problems</strong>: Avoids spurious energy modes common in standard shells</p></li>
+</ol>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Requires 8-node hexahedral shell mesh topology</p></li>
+<li><p>More computationally expensive than 4-node shell elements (but more accurate)</p></li>
+<li><p>Static condensation recommended for large models</p></li>
+<li><p>Internal DOFs may slow convergence in some highly nonlinear problems</p></li>
+</ul>
+</section>
+<section id="typical-applications">
+<h2>Typical Applications<a class="headerlink" href="#typical-applications" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">SLS</span></code> model is particularly well-suited for:</p>
+<ul class="simple">
+<li><p><strong>Buckling and post-buckling analysis</strong>: Cylindrical shells, plates, stiffened panels</p></li>
+<li><p><strong>Composite structures</strong>: Laminated shells with multiple layers and orientations</p></li>
+<li><p><strong>Large deformation problems</strong>: Deep forming, inflation, snap-through</p></li>
+<li><p><strong>Impact and dynamics</strong>: Explicit dynamic analysis of thin structures</p></li>
+<li><p><strong>Failure analysis</strong>: Progressive failure in composites with failure criteria</p></li>
+<li><p><strong>Complex loading</strong>: Combined in-plane and out-of-plane loads</p></li>
+<li><p><strong>Thick shells</strong>: Where transverse shear deformation is significant</p></li>
+</ul>
+</section>
+<section id="benchmark-problems">
+<h2>Benchmark Problems<a class="headerlink" href="#benchmark-problems" title="Link to this heading"></a></h2>
+<p>Standard shell benchmark problems validated with the SLS element include:</p>
+<ul class="simple">
+<li><p><strong>Pinched cylinder</strong>: Classic nonlinear shell problem</p></li>
+<li><p><strong>Scordelis-Lo roof</strong>: Membrane-bending coupling</p></li>
+<li><p><strong>Hemispherical shell</strong>: Large rotation effects</p></li>
+<li><p><strong>Channel section</strong>: Buckling under compression</p></li>
+<li><p><strong>Sansour’s problem</strong>: Large deformation benchmark</p></li>
+<li><p><strong>Raasch’s challenge</strong>: Extreme geometric nonlinearity</p></li>
+</ul>
+<p>Example input files for these benchmarks can be found in: <code class="docutils literal notranslate"><span class="pre">examples/model/sls/</span></code></p>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>SmallStrainCont - Small strain continuum model</p></li>
+<li><p>FiniteStrainCont - Finite strain continuum model</p></li>
+<li><p>Material Models Documentation</p></li>
+<li><p>Nonlinear Solver Documentation</p></li>
+<li><p>Arc-Length Method (RiksModule)</p></li>
+<li><p>Shell Benchmark Problems</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

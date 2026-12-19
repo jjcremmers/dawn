@@ -1,0 +1,28 @@
+---
+title: ParticlePovrayWriter Module
+---
+
+# ParticlePovrayWriter Module
+
+`ParticlePovrayWriter` writes a Povray-style particle scene snapshot.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "ParticlePovrayWriter";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the scene output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+
+## Notes
+
+- This writer uses the shared output scheduling interface only.
+- The emitted text is intended for scene-style post-processing workflows.

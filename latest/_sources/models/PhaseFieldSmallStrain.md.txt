@@ -1,0 +1,77 @@
+# PhaseFieldSmallStrain
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `PhaseFieldSmallStrain` model implements a phase-field approach to
+fracture for small strain problems. This formulation provides a
+regularized representation of cracks using a continuous damage field.
+
+## Overview
+
+**Model type:** `PhaseFieldSmallStrain`
+
+The model implements:
+
+- Phase-field fracture mechanics
+- Small strain kinematics
+- Continuous damage representation
+- 2D/3D formulations
+- Displacement DOFs: `dx`, `dy` (and `dz` for 3D)
+- Phase-field DOF: `phi`
+
+The model computes:
+
+- Mechanical stiffness matrix
+- Phase-field stiffness matrix
+- Crack driving force
+- Internal and external force vectors
+
+## Supported Elements
+
+(To be documented)
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"PhaseFieldSmallStrain"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block with phase-field fracture properties
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Phase-Field Fracture Analysis
+
+``` none
+model =
+{
+  type = "PhaseFieldSmallStrain";
+  elements = "all";
+
+  material =
+  {
+    type = "PhaseFieldMaterial";
+    Emod = 210e9;
+    Pois = 0.3;
+    GIc = 2700.0;     // Critical energy release rate
+    length = 0.001;    // Length scale parameter
+  };
+};
+```
+
+## See Also
+
+- `SmallStrainCont`
+- `SLS`

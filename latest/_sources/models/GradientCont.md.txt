@@ -1,0 +1,79 @@
+# GradientCont
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `GradientCont` model implements a gradient-enhanced continuum
+formulation for small strain analysis. This model introduces nonlocal
+effects through gradient terms to regularize strain localization and
+mesh dependency issues.
+
+## Overview
+
+**Model type:** `GradientCont`
+
+The model implements:
+
+- Gradient-enhanced plasticity/damage
+- Nonlocal regularization
+- Small strain kinematics
+- 2D/3D formulations
+- Displacement DOFs: `dx`, `dy` (and `dz` for 3D)
+- Nonlocal field DOF (material dependent)
+
+The model computes:
+
+- Enhanced stiffness matrix with gradient terms
+- Internal force vector
+- Nonlocal field distribution
+- Regularized softening behavior
+
+## Supported Elements
+
+(To be documented)
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"GradientCont"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block with gradient-enhanced properties
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Gradient-Enhanced Analysis
+
+``` none
+model =
+{
+  type = "GradientCont";
+  elements = "all";
+
+  material =
+  {
+    type = "GradientDamage";
+    Emod = 30e9;
+    Pois = 0.2;
+    ftens = 3e6;
+    length = 0.01;   // Characteristic length
+    kappa = 100.0;   // Gradient parameter
+  };
+};
+```
+
+## See Also
+
+- `SmallStrainCont`
+- `GradSLS`

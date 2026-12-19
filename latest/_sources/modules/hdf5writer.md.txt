@@ -1,0 +1,192 @@
+---
+title: HDF5Writer Module
+---
+
+# HDF5Writer Module
+
+The `HDF5Writer` module writes simulation results to HDF5 files with the
+extension `.h5`. It is intended for post-processing, data exchange, and
+workflows where a compact binary result file is preferred over text-based
+output.
+
+The module writes:
+
+- node coordinates and node IDs;
+- element connectivity, offsets, and element IDs;
+- node and element group membership;
+- displacement results;
+- additional nodal fields when available, such as temperature, pressure,
+  rotations, phase field, voltage, and humidity;
+- macroscopic field data provided by the simulation.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "HDF5Writer";
+```
+
+## Typical Usage
+
+Add the writer to the module chain and define it like any other output module:
+
+```text
+modules = [ "solver" , "h5" ];
+
+h5 =
+{
+  type = "HDF5Writer";
+  prefix = "results/run";
+  interval = 10;
+  singleFile = true;
+  constantMesh = true;
+  store = "all";
+};
+```
+
+In this example, the module writes output every 10 solver steps. Because
+`singleFile = true`, all output cycles are stored in one HDF5 file.
+
+## Parameters
+
+The table below lists all user-facing parameters relevant for this module,
+including the standard output-writer settings inherited from the base class.
+No additional user-configurable parameters are read by the current
+implementation.
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `type` | Yes | string | none | `"HDF5Writer"` | Selects this module implementation. |
+| `prefix` | No | string | `"None"` | any valid file prefix | Base name of the output file or file series. |
+| `interval` | No | integer | `1` | positive integer | Writes output every `interval` solver steps. |
+| `deltat` | No | real | not set | positive real | Writes output on a time interval instead of using `interval`. |
+| `singleFile` | No | boolean | `true` | `true`, `false` | Writes all cycles to one `.h5` file when enabled; otherwise writes one file per cycle. |
+| `constantMesh` | No | boolean | `true` | `true`, `false` | Writes mesh data only once when the mesh does not change during the run. |
+| `store` | No | string | `"all"` | `"all"`, `"stateOnly"` | Controls whether all available nodal fields are written or only the state-based output. |
+
+## Parameter Notes
+
+### `prefix`
+
+Example:
+
+```text
+prefix = "output/job1";
+```
+
+With `singleFile = true`, this produces a file such as `output/job1.h5`.
+
+With `singleFile = false`, it produces files such as `output/job1_0.h5`,
+`output/job1_1.h5`, and so on.
+
+### `deltat` and `interval`
+
+If `deltat` is provided, the standard output-writer base class switches to
+time-based output scheduling. Otherwise, output is controlled by `interval`.
+
+Example:
+
+```text
+deltat = 0.1;
+```
+
+### `singleFile`
+
+If `singleFile = true`, the module creates one file and stores each output step
+in a separate group such as `cycle1`, `cycle2`, and so on.
+
+If `singleFile = false`, the module writes one HDF5 file per output cycle.
+
+### `constantMesh`
+
+Use `constantMesh = true` when the mesh topology and coordinates do not change
+during the analysis. This reduces file size.
+
+Set `constantMesh = false` when the mesh changes during the simulation and each
+cycle must contain its own mesh description.
+
+### `store`
+
+Use `store = "all"` to write the displacement field together with additional
+nodal fields available through the global field database.
+
+Use `store = "stateOnly"` to write only the state-based nodal output handled
+by the writer itself.
+
+## Output Structure
+
+The generated HDF5 file stores data in groups. The exact structure depends on
+whether `singleFile` and `constantMesh` are enabled, but a typical file looks
+like this:
+
+```text
+root
+|- version
+|- cycleCount
+|- elements
+|  |- offsets
+|  |- connectivity
+|  |- elementIDs
+|  |- familyIDs
+|  `- elementGroups
+|- nodes
+|  |- coordinates
+|  |- nodeIDs
+|  `- nodeGroups
+`- cycle1
+   |- cycle
+   |- nodeData
+   |  |- displacements
+   |  |- temperature
+   |  `- ...
+   `- ...
+```
+
+When `constantMesh = true`, the `nodes` and `elements` groups are written once
+at the root level. When `constantMesh = false`, they are written inside each
+cycle group.
+
+## Parallel Runs
+
+For parallel calculations with `singleFile = true` (`dawn -np 4`, or with
+`mpirun`), the writer appends the rank of the process to the file name. This
+avoids multiple processes writing to the same file; together the files hold
+the whole mesh. See [Parallel runs](../user-manual/analysis.md#parallel-runs).
+
+Typical file names look like:
+
+```text
+results_p0.h5
+results_p1.h5
+results_p2.h5
+```
+
+## Notes and Limitations
+
+- The writer exports nodal state and nodal field data; element field export is
+  currently not enabled in this module.
+- Group names `all` and `none` are not written as explicit node or element
+  groups.
+- If `store` is set to any value other than `"all"` or `"stateOnly"`, the
+  module raises an input error.
+
+## Recommended Settings
+
+For most standard analyses, the following setup is a reasonable default:
+
+```text
+h5 =
+{
+  type = "HDF5Writer";
+  prefix = "results";
+  interval = 1;
+  singleFile = true;
+  constantMesh = true;
+  store = "all";
+};
+```
+
+Use `constantMesh = false` only when the mesh changes during the run, and use
+`singleFile = false` when a separate file per output step fits your
+post-processing workflow better.

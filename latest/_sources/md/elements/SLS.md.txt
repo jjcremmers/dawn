@@ -1,0 +1,559 @@
+# SLS (Solid-Like Shell)
+
+The `SLS` model is an advanced shell finite element formulation for geometrically nonlinear analysis of thin and moderately thick shell structures. The Solid-Like Shell (SLS) approach uses a 3D continuum formulation with special kinematic assumptions that eliminate typical shell element problems such as transverse shear locking, membrane locking, and thickness locking.
+
+The model supports large displacements, large rotations, layered composite materials, and material nonlinearity, making it suitable for advanced structural analysis including buckling, post-buckling, and collapse simulations.
+
+## Overview
+
+**Model type:** `SLS`
+
+The model implements:
+
+- **Solid-Like Shell formulation**: 3D continuum-based approach with enhanced kinematic description
+- **Geometric nonlinearity**: Full consideration of large displacements and rotations
+- **Material nonlinearity**: Compatible with elastic, plastic, and damage constitutive models
+- **Layered composites**: Multi-layer capability for laminated composite structures
+- **Static condensation**: Optional condensation of internal degrees of freedom for efficiency
+- **Locking-free behavior**: Eliminates transverse shear, membrane, and thickness locking
+- **3D stress states**: Full through-thickness stress computation including transverse shear and normal stresses
+
+The model uses:
+- 8-node hexahedral shell elements (solid-like topology)
+- 3 displacement DOFs per node (`dx`, `dy`, `dz`)
+- 4 internal (element-level) DOFs for enhanced kinematics (optionally condensed)
+- Multiple integration points through the thickness for layered materials
+- Total Lagrangian formulation with Green-Lagrange strains
+
+The formulation computes:
+- Tangent stiffness matrix with material and geometric contributions
+- Internal force vector
+- External force vector (including body forces)
+- Consistent mass matrix for dynamic analysis
+- Full 3D stress tensor at integration points
+
+## Supported Elements
+
+### Shell Elements
+- 8-node hexahedral shell elements (bilinear interpolation in-plane, through-thickness kinematics)
+- Elements must have 8 nodes arranged in two layers (4 bottom + 4 top nodes)
+
+The element topology follows the standard hexahedral numbering with:
+- Nodes 1-4: Bottom surface
+- Nodes 5-8: Top surface
+
+## Parameters
+
+### Mandatory Parameters
+
+**`type`**  
+Must be set to `"SLS"`
+
+**`elements`**  
+Element group to which this model applies (e.g., `"all"`, `"shell1"`)
+
+**Material Definition**  
+A material block defining the constitutive behavior. The material must be specified with a name and include a `type` parameter.
+
+Common material types include:
+- `"IsoFull"`: Full 3D isotropic material
+- `"Orthotropic"`: Orthotropic material for composites
+- `"PlasticMaterial"`: Elastoplastic behavior
+- `"DamageMaterial"`: Damage mechanics models
+- Other 3D material models
+
+Material parameters typically include:
+- `Emod`: Young's modulus (or E11, E22, E33 for orthotropic)
+- `Pois`: Poisson's ratio (or nu12, nu23, nu13 for orthotropic)
+- `rho`: Density (for dynamic analysis and body forces)
+- `G12`, `G23`, `G13`: Shear moduli (for orthotropic materials)
+- Additional parameters depending on the material type
+
+### Optional Parameters
+
+**`condensation`**  
+Boolean flag to enable static condensation of internal degrees of freedom.
+- `true`: Internal DOFs are condensed out at the element level (more efficient, reduced system size)
+- `false` (default): Internal DOFs are retained in the global system
+
+When `condensation = true`, the 4 internal DOFs are eliminated at the element level, resulting in a system with only the nodal displacement DOFs. This is more efficient for large models but may require additional iterations in some nonlinear problems.
+
+**Layered Material Definition**  
+For multi-layer composite shells, define layers in the geometry data. Each layer can have different materials and thicknesses.
+
+## Examples
+
+### Example 1: Single Layer Isotropic Shell
+
+A simple shell structure with isotropic material:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["shell"];
+  
+  shell =
+  {
+    type = "SLS";
+    elements = "all";
+    
+    Material = "Aluminum";
+    
+    Aluminum =
+    {
+      type = "IsoFull";
+      Emod = 7.0e4;
+      Pois = 0.33;
+      rho = 2700.0;
+    };
+  };
+};
+```
+
+### Example 2: Shell with Static Condensation
+
+Using static condensation for computational efficiency:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["shell"];
+  
+  shell =
+  {
+    type = "SLS";
+    elements = "all";
+    condensation = true;
+    
+    Material = "Steel";
+    
+    Steel =
+    {
+      type = "IsoFull";
+      Emod = 2.1e5;
+      Pois = 0.3;
+      rho = 7850.0;
+    };
+  };
+};
+```
+
+### Example 3: Composite Laminate Shell
+
+A multi-layer composite shell structure:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["shell"];
+  
+  shell =
+  {
+    type = "SLS";
+    elements = "all";
+    condensation = true;
+    
+    Material = "Composite";
+    
+    Composite =
+    {
+      type = "Orthotropic";
+      E1 = 1.5e5;
+      E2 = 1.0e4;
+      E3 = 1.0e4;
+      nu12 = 0.3;
+      nu23 = 0.4;
+      nu13 = 0.3;
+      G12 = 5.0e3;
+      G23 = 3.5e3;
+      G13 = 5.0e3;
+      rho = 1600.0;
+    };
+  };
+};
+```
+
+### Example 4: Nonlinear Buckling Analysis
+
+Shell buckling analysis with geometric nonlinearity using arc-length method:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["shell"];
+  
+  shell =
+  {
+    type = "SLS";
+    elements = "all";
+    condensation = true;
+    
+    Material = "Steel";
+    
+    Steel =
+    {
+      type = "IsoFull";
+      Emod = 2.1e5;
+      Pois = 0.3;
+      rho = 7850.0;
+    };
+  };
+};
+
+modules = ["riks"];
+
+riks =
+{
+  type = "RiksModule";
+  
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+  
+  solver =
+  {
+    type = "Skyline";
+  };
+  
+  mainLoad =
+  {
+    lambda = 1.0;
+    maxLambda = 50.0;
+  };
+  
+  convergence =
+  {
+    type = "residue";
+    precision = 1.0e-4;
+  };
+};
+```
+
+### Example 5: Shell with Material Failure
+
+Shell analysis with failure criterion:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["shell"];
+  
+  shell =
+  {
+    type = "SLS";
+    elements = "all";
+    condensation = false;
+    
+    Material = "Composite";
+    
+    Composite =
+    {
+      type = "Orthotropic";
+      E1 = 1.5e5;
+      E2 = 1.0e4;
+      E3 = 1.0e4;
+      nu12 = 0.3;
+      nu23 = 0.4;
+      nu13 = 0.3;
+      G12 = 5.0e3;
+      G23 = 3.5e3;
+      G13 = 5.0e3;
+      rho = 1600.0;
+      
+      failure = "TsaiWu";
+      F1t = 1.0e5;
+      F1c = 2.0e5;
+      F2t = 1.0e5;
+      F2c = 2.0e5;
+      Fs = 2.0e5;
+    };
+  };
+};
+```
+
+### Example 6: Dynamic Shell Analysis
+
+Explicit dynamic analysis of shell structures:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["shell"];
+  
+  shell =
+  {
+    type = "SLS";
+    elements = "all";
+    condensation = true;
+    
+    Material = "Steel";
+    
+    Steel =
+    {
+      type = "IsoFull";
+      Emod = 2.1e5;
+      Pois = 0.3;
+      rho = 7850.0;
+    };
+  };
+};
+
+modules = ["expl"];
+
+expl =
+{
+  type = "ExplicitModule";
+  
+  constrainer =
+  {
+    type = "Point";
+  };
+  
+  maxSteps = 100000;
+  maxTime = 1.0;
+};
+```
+
+## Solver Requirements
+
+The `SLS` model requires a nonlinear solver due to the geometric nonlinearity:
+
+### Nonlinear Solver (Newton-Raphson)
+
+```
+modules = ["solv"];
+
+solv =
+{
+  type = "NonlinearModule";
+  
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+  
+  solver =
+  {
+    type = "Skyline";
+    lenient = true;
+  };
+  
+  maxIter = 20;
+  tolerance = 1.0e-4;
+  
+  loadCases = ["loading"];
+  
+  loading =
+  {
+    prescribedState = "load1";
+  };
+};
+```
+
+### Arc-Length Solver (for buckling and snap-through)
+
+```
+modules = ["riks"];
+
+riks =
+{
+  type = "RiksModule";
+  
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+  
+  matrix.type = "Sparse";
+  
+  solver =
+  {
+    type = "Skyline";
+    useThreads = true;
+  };
+  
+  mainLoad =
+  {
+    lambda = 1.0;
+    maxLambda = 100.0;
+  };
+  
+  convergence =
+  {
+    type = "residue";
+    precision = 1.0e-4;
+  };
+};
+```
+
+### Explicit Dynamic Solver
+
+```
+modules = ["expl"];
+
+expl =
+{
+  type = "ExplicitModule";
+  
+  constrainer =
+  {
+    type = "Point";
+  };
+  
+  maxSteps = 50000;
+  maxTime = 1.0;
+};
+```
+
+## Theory Background
+
+### Solid-Like Shell Formulation
+
+The SLS formulation is based on a 3D continuum approach with special kinematic enhancements. Unlike classical shell theories (Kirchhoff-Love or Reissner-Mindlin), the SLS approach:
+
+- Uses a full 3D strain tensor (6 components)
+- Maintains director vectors without constraining their length
+- Eliminates locking through enhanced assumed strain (EAS) interpolations
+- Preserves the thickness dimension explicitly
+
+### Kinematics
+
+The deformation is described using:
+- Mid-surface position vector
+- Two director vectors defining the deformed configuration
+- Enhanced internal degrees of freedom for improved bending behavior
+
+The displacement field is interpolated using:
+$$
+\mathbf{u}(\xi, \eta, \zeta) = \sum_{i=1}^{8} N_i(\xi, \eta) \mathbf{u}_i + \sum_{j=1}^{4} M_j(\xi, \eta, \zeta) \mathbf{w}_j
+$$
+
+where $N_i$ are the standard 8-node shape functions and $M_j$ are the enhanced interpolation functions.
+
+### Strain Measures
+
+The SLS model uses Green-Lagrange strains:
+$$
+\mathbf{E} = \frac{1}{2}(\mathbf{F}^T\mathbf{F} - \mathbf{I})
+$$
+
+with full 3D strain components:
+$$
+\mathbf{E} = \begin{bmatrix} E_{11} \\ E_{22} \\ E_{33} \\ 2E_{12} \\ 2E_{23} \\ 2E_{13} \end{bmatrix}
+$$
+
+### Stress Measures
+
+The model works with Second Piola-Kirchhoff stresses, which are energy conjugate to the Green-Lagrange strains. These are transformed to the local shell coordinate system for material evaluation.
+
+### Static Condensation
+
+When `condensation = true`, the internal DOFs $\mathbf{w}$ are eliminated at the element level:
+
+$$
+\begin{bmatrix}
+\mathbf{K}_{uu} & \mathbf{K}_{uw} \\
+\mathbf{K}_{wu} & \mathbf{K}_{ww}
+\end{bmatrix}
+\begin{bmatrix}
+\mathbf{u} \\
+\mathbf{w}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mathbf{f}_u \\
+\mathbf{f}_w
+\end{bmatrix}
+$$
+
+The condensed system becomes:
+$$
+\hat{\mathbf{K}}_{uu} \mathbf{u} = \hat{\mathbf{f}}_u
+$$
+
+where:
+$$
+\hat{\mathbf{K}}_{uu} = \mathbf{K}_{uu} - \mathbf{K}_{uw}\mathbf{K}_{ww}^{-1}\mathbf{K}_{wu}
+$$
+
+### Coordinate Systems
+
+The model uses three coordinate systems:
+1. **Global**: Fixed Cartesian system for the structure
+2. **Convected**: Local shell coordinate system that deforms with the element
+3. **Material**: Aligned with material principal directions (for orthotropic materials)
+
+Transformations between these systems are handled automatically through the covariant base vectors and lambda matrix.
+
+## Features
+
+- Geometrically nonlinear analysis with large displacements and rotations
+- Locking-free behavior for thin and thick shells
+- Layered composite capability
+- Full 3D stress states including transverse effects
+- Static condensation for computational efficiency
+- Consistent mass matrix for dynamics
+- Body force integration
+- Thermal expansion effects (optional)
+- Material nonlinearity support
+- Integration with Dawn's material model framework
+
+## Advantages Over Classical Shell Elements
+
+1. **No rotational DOFs**: Uses only displacement DOFs, simplifying boundary conditions
+2. **Locking-free**: Eliminates transverse shear, membrane, and thickness locking
+3. **3D stress states**: Computes all stress components including $\sigma_{zz}$, $\tau_{xz}$, $\tau_{yz}$
+4. **Layered composites**: Natural handling of through-thickness material variation
+5. **Thick shells**: Valid for thick and thin shells without adjustment
+6. **No drilling DOF problems**: Avoids spurious energy modes common in standard shells
+
+## Limitations
+
+- Requires 8-node hexahedral shell mesh topology
+- More computationally expensive than 4-node shell elements (but more accurate)
+- Static condensation recommended for large models
+- Internal DOFs may slow convergence in some highly nonlinear problems
+
+## Typical Applications
+
+The `SLS` model is particularly well-suited for:
+
+- **Buckling and post-buckling analysis**: Cylindrical shells, plates, stiffened panels
+- **Composite structures**: Laminated shells with multiple layers and orientations
+- **Large deformation problems**: Deep forming, inflation, snap-through
+- **Impact and dynamics**: Explicit dynamic analysis of thin structures
+- **Failure analysis**: Progressive failure in composites with failure criteria
+- **Complex loading**: Combined in-plane and out-of-plane loads
+- **Thick shells**: Where transverse shear deformation is significant
+
+## Benchmark Problems
+
+Standard shell benchmark problems validated with the SLS element include:
+
+- **Pinched cylinder**: Classic nonlinear shell problem
+- **Scordelis-Lo roof**: Membrane-bending coupling
+- **Hemispherical shell**: Large rotation effects
+- **Channel section**: Buckling under compression
+- **Sansour's problem**: Large deformation benchmark
+- **Raasch's challenge**: Extreme geometric nonlinearity
+
+Example input files for these benchmarks can be found in: `examples/model/sls/`
+
+## See Also
+
+- SmallStrainCont - Small strain continuum model
+- FiniteStrainCont - Finite strain continuum model
+- Material Models Documentation
+- Nonlinear Solver Documentation
+- Arc-Length Method (RiksModule)
+- Shell Benchmark Problems

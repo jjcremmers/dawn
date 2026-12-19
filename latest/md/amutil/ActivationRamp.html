@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smooth Element Activation &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Smooth Element Activation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/md/amutil/ActivationRamp.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="smooth-element-activation">
+<h1>Smooth Element Activation<a class="headerlink" href="#smooth-element-activation" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>Dawn-am provides two mechanisms to eliminate displacement and stress ripple artifacts caused by element activation (“element birth”) in additive manufacturing simulations:</p>
+<ol class="arabic simple">
+<li><p><strong>Stress-free activation</strong> - enabled by <code class="docutils literal notranslate"><span class="pre">birthModel.stressFreeReference</span></code>, stores an explicit AM birth state for thermo-mechanical materials</p></li>
+<li><p><strong>Stiffness ramp</strong> ($\rho$ scaling) - optional, provides additional smoothing for the stiffness and thermal property transition</p></li>
+</ol>
+</section>
+<hr class="docutils" />
+<section id="motivation">
+<h2>Motivation<a class="headerlink" href="#motivation" title="Link to this heading"></a></h2>
+<p>In AM simulations, newly activated elements can introduce sudden jumps in stress and stiffness. There are two distinct sources of artifacts:</p>
+<ol class="arabic simple">
+<li><p><strong>Thermal stress at birth</strong> (primary cause of ripples) — Without stress-free activation, a newly born element computes thermal strain using the global material reference temperature ($T_g$). If $T_\text{birth} \neq T_g$, a nonzero thermal strain $\alpha (T_\text{birth} - T_g)$ appears instantly, causing displacement and stress ripples throughout the mesh.</p></li>
+<li><p><strong>Stiffness discontinuity</strong> (secondary cause) — An element appears with full stiffness $\mathbf{C}$ in a single timestep, creating a jump in the tangent stiffness matrix. This can cause mild oscillatory artifacts and Newton convergence issues.</p></li>
+</ol>
+</section>
+<hr class="docutils" />
+<section id="feature-1-stress-free-activation">
+<h2>Feature 1: Stress-Free Activation<a class="headerlink" href="#feature-1-stress-free-activation" title="Link to this heading"></a></h2>
+<p>This is the <strong>primary ripple fix</strong>. At element birth, the per-element reference temperature is set to the element’s birth temperature:</p>
+<p>$$T_\text{ref} = T_\text{birth}$$</p>
+<p>This means that at the moment of activation:</p>
+<p>$$\varepsilon_\text{thermal} = \alpha (T - T_\text{ref}) = \alpha (T_\text{birth} - T_\text{birth}) = 0$$</p>
+<p>No initial thermal stress is generated, <strong>eliminating the dominant source of activation artifacts</strong>.</p>
+<p>As the element cools or heats after birth, thermal strain develops naturally relative to $T_\text{birth}$, which is physically correct — the element is “stress-free” at its deposition temperature.</p>
+<p>The AM framework now stores this as explicit material init data: <code class="docutils literal notranslate"><span class="pre">stressFreeBirth</span></code>, <code class="docutils literal notranslate"><span class="pre">initStrain</span></code>, <code class="docutils literal notranslate"><span class="pre">initTemp</span></code>, <code class="docutils literal notranslate"><span class="pre">initTime</span></code>, and <code class="docutils literal notranslate"><span class="pre">Tref</span></code>. Material models only apply AM birth rebasing when <code class="docutils literal notranslate"><span class="pre">stressFreeBirth</span></code> is true, so ordinary non-AM simulations with init values do not silently trigger element-birth mechanics.</p>
+<p>Incremental material models subtract the stored birth strain once on the first material update after activation. Total material models subtract the stored birth strain every stress evaluation. This distinction is intentional and must be preserved when adding support to additional thermo-mechanical materials.</p>
+</section>
+<hr class="docutils" />
+<section id="feature-2-stiffness-ramp-optional">
+<h2>Feature 2: Stiffness Ramp (Optional)<a class="headerlink" href="#feature-2-stiffness-ramp-optional" title="Link to this heading"></a></h2>
+<p>The stiffness ramp provides <strong>additional smoothing</strong> by gradually transitioning material properties from a near-zero state to full values over a configurable duration. This addresses the secondary stiffness discontinuity artifact and is controlled by the <code class="docutils literal notranslate"><span class="pre">activation</span></code> block in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file.</p>
+</section>
+<hr class="docutils" />
+<section id="mathematical-formulation">
+<h2>Mathematical Formulation<a class="headerlink" href="#mathematical-formulation" title="Link to this heading"></a></h2>
+<section id="ramp-factor-rho">
+<h3>Ramp Factor $\rho$<a class="headerlink" href="#ramp-factor-rho" title="Link to this heading"></a></h3>
+<p>The ramp factor $\rho$ transitions from $\rho_\text{min}$ to 1.0 using a <strong>cubic Hermite interpolation</strong> (smoothstep), which is $C^1$ continuous with zero derivatives at both endpoints:</p>
+<p>$$\rho(\xi) = \rho_\text{min} + (1 - \rho_\text{min}) \cdot \xi^2(3 - 2\xi)$$</p>
+<p>where $\xi = \text{age} / t_\text{ramp}$ is the normalized element age, clamped to $[0, 1]$.</p>
+<p><strong>Properties</strong>:</p>
+<ul class="simple">
+<li><p>$\rho(0) = \rho_\text{min}$ (at birth)</p></li>
+<li><p>$\rho(t_\text{ramp}) = 1.0$ (fully activated)</p></li>
+<li><p>$\rho’(0) = 0$, $\rho’(t_\text{ramp}) = 0$ (smooth transitions, no velocity jumps)</p></li>
+</ul>
+</section>
+<section id="ramp-duration-t-text-ramp">
+<h3>Ramp Duration $t_\text{ramp}$<a class="headerlink" href="#ramp-duration-t-text-ramp" title="Link to this heading"></a></h3>
+<p>The ramp duration is a <strong>hybrid</strong> of distance-based and time-based criteria:</p>
+<p>$$t_\text{ramp} = \max\left(\frac{\alpha_\text{ramp} \cdot w}{v}, ; t_\text{fallback}\right)$$</p>
+<p>where:</p>
+<ul class="simple">
+<li><p>$\alpha_\text{ramp}$ = ramp length factor (fraction of bead width)</p></li>
+<li><p>$w$ = bead width [m]</p></li>
+<li><p>$v$ = nozzle velocity [m/s]</p></li>
+<li><p>$t_\text{fallback}$ = minimum time-based floor [s]</p></li>
+</ul>
+<p>The <code class="docutils literal notranslate"><span class="pre">fallbackTime</span></code> acts as a <strong>minimum floor</strong> to ensure the ramp always spans multiple timesteps, even when the process-derived duration would be shorter than $\Delta t$.</p>
+<p><strong>Special case</strong>: When $v &lt; 10^{-8}$ m/s (e.g., dwelling), the duration falls back to $t_\text{fallback}$.</p>
+</section>
+<section id="scaled-material-properties">
+<h3>Scaled Material Properties<a class="headerlink" href="#scaled-material-properties" title="Link to this heading"></a></h3>
+<p>During the ramp, all material properties are scaled by $\rho$:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Scaling</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Constitutive tensor $\mathbf{C}$</p></td>
+<td><p>$\rho \cdot \mathbf{C}$</p></td>
+<td><p>Gradual stiffness increase</p></td>
+</tr>
+<tr class="row-odd"><td><p>Thermal expansion $\alpha$</p></td>
+<td><p>$\rho \cdot \alpha$</p></td>
+<td><p>Gradual thermal coupling</p></td>
+</tr>
+<tr class="row-even"><td><p>Heat conductivity $k$</p></td>
+<td><p>$\rho \cdot k$</p></td>
+<td><p>Air/void to solid transition</p></td>
+</tr>
+<tr class="row-odd"><td><p>Heat capacity $\rho c_p$</p></td>
+<td><p>$\rho \cdot \rho c_p$</p></td>
+<td><p>Air/void to solid transition</p></td>
+</tr>
+</tbody>
+</table>
+<p>The scaling happens <strong>inside</strong> the <code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code> material model (before stress computation), ensuring that both the tangent stiffness matrix $\mathbf{K}$ and the internal force vector $\mathbf{f}_\text{int}$ use the same scaled constitutive tensor — this is essential for Newton-Raphson convergence.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<p>Both features are configured in the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> input file within the model’s <code class="docutils literal notranslate"><span class="pre">birthModel</span></code> block:</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;AMThermoSmallStrainCont&quot;;
+  // ... other settings ...
+
+  birthModel =
+  {
+    stressFreeReference = true;    // default: true
+    stiffnessRamp =
+    {
+      minScale       = 1e-3;
+      durationFactor = 0.3;
+      minDuration    = 0.1;
+    };
+  };
+};
+</pre></div>
+</div>
+<section id="parameters">
+<h3>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stressFreeReference</span></code></p></td>
+<td><p>bool</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p>—</p></td>
+<td><p>Store explicit stress-free AM birth state</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stiffnessRamp.minScale</span></code></p></td>
+<td><p>double</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1e-3</span></code></p></td>
+<td><p>$(10^{-6}, 1)$</p></td>
+<td><p>Minimum property scaling factor at birth</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stiffnessRamp.durationFactor</span></code></p></td>
+<td><p>double</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.3</span></code></p></td>
+<td><p>$[0.2, 0.5]$</p></td>
+<td><p>Ramp length as fraction of bead width</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stiffnessRamp.minDuration</span></code></p></td>
+<td><p>double</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code></p></td>
+<td><p>$&gt; 0$</p></td>
+<td><p>Minimum ramp duration [s] (time-based floor)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The bead width used for computing the ramp duration is obtained automatically from the <code class="docutils literal notranslate"><span class="pre">printStrategy</span></code> (spot size / bead width from G-code). No manual <code class="docutils literal notranslate"><span class="pre">beadWidth</span></code> parameter is needed.</p>
+</section>
+<section id="parameter-guidelines">
+<h3>Parameter Guidelines<a class="headerlink" href="#parameter-guidelines" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">minScale</span></code></strong>: Values around $10^{-3}$ work well for most cases. Too small ($&lt; 10^{-6}$) may cause ill-conditioning; too large ($&gt; 0.1$) reduces the smoothing effect.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">durationFactor</span></code></strong>: Controls the spatial extent of the ramp. A value of 0.3 means the ramp covers 30% of one bead width. Larger values give smoother transitions but may affect the thermal field.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">minDuration</span></code></strong>: Should be set to span at least 3-5 timesteps ($\Delta t$) for visible smoothing. For example, with $\Delta t = 0.02$ s, a <code class="docutils literal notranslate"><span class="pre">minDuration</span></code> of 0.1 s spans 5 timesteps.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="unit-conventions">
+<h2>Unit Conventions<a class="headerlink" href="#unit-conventions" title="Link to this heading"></a></h2>
+<p>All ramp parameters use SI units (meters, seconds) consistent with the DAWN model unit system:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">stiffnessRamp.minDuration</span></code>: seconds</p></li>
+<li><p>Nozzle velocity: m/s (converted internally from G-code mm/s)</p></li>
+<li><p>Bead width / spot size: meters (from <code class="docutils literal notranslate"><span class="pre">printStrategy</span></code>)</p></li>
+</ul>
+<p>Note that G-code files use millimeters, but the <code class="docutils literal notranslate"><span class="pre">GCodeManager</span></code> and <code class="docutils literal notranslate"><span class="pre">GCodeFFF</span></code> classes handle the unit conversion internally. See <code class="docutils literal notranslate"><span class="pre">doc/user/md/amutil/UnitConversion.md</span></code> for details on unit systems.</p>
+</section>
+<hr class="docutils" />
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<section id="fff-demo-with-activation-ramp">
+<h3>FFF Demo with Activation Ramp<a class="headerlink" href="#fff-demo-with-activation-ramp" title="Link to this heading"></a></h3>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;AMThermoSmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+  AMType   = &quot;FFF&quot;;
+  Material = &quot;Mat2&quot;;
+
+  birthModel =
+  {
+    stressFreeReference = true;
+    stiffnessRamp =
+    {
+      minScale       = 1e-3;
+      durationFactor = 0.3;
+      minDuration    = 0.1;
+    };
+  };
+
+  printStrategy =
+  {
+    type = &quot;gcode&quot;;
+    GCodeFileName      = &quot;print_path.gcode&quot;;
+    elementSize        = 0.0001;
+    spotSize           = 0.0002;      // bead width [m], used for ramp duration
+    elementsPerTimestep = 4;
+    // ... other FFF settings ...
+  };
+
+  Mat2 =
+  {
+    type    = &quot;ThermoElastic&quot;;
+    Emod    = 13000.0;
+    Pois    = 0.3;
+    thermalExpansion = 66.1e-6;
+    Tg      = 556.0;
+    // ... thermal properties ...
+  };
+};
+</pre></div>
+</div>
+<p>With $\Delta t = 0.02$ s and <code class="docutils literal notranslate"><span class="pre">minDuration</span> <span class="pre">=</span> <span class="pre">0.1</span></code> s, a newly activated element ramps over 5 timesteps:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Timestep</p></th>
+<th class="head"><p>Age [s]</p></th>
+<th class="head"><p>$\rho$</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>0.00</p></td>
+<td><p>0.001</p></td>
+<td><p>Near-zero stiffness (void)</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>0.02</p></td>
+<td><p>0.105</p></td>
+<td><p>~10% stiffness</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>0.04</p></td>
+<td><p>0.353</p></td>
+<td><p>~35% stiffness</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>0.06</p></td>
+<td><p>0.648</p></td>
+<td><p>~65% stiffness</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>0.08</p></td>
+<td><p>0.896</p></td>
+<td><p>~90% stiffness</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>0.10</p></td>
+<td><p>1.000</p></td>
+<td><p>Fully activated</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<hr class="docutils" />
+<section id="edge-cases">
+<h2>Edge Cases<a class="headerlink" href="#edge-cases" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Scenario</p></th>
+<th class="head"><p>Behavior</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Nozzle velocity $\approx 0$ (dwelling)</p></td>
+<td><p>Falls back to <code class="docutils literal notranslate"><span class="pre">minDuration</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>First layer on bed</p></td>
+<td><p>$T_\text{ref} = T_\text{bed}$ from nodal interpolation</p></td>
+</tr>
+<tr class="row-even"><td><p>Non-AM elements</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stressFreeBirth</span> <span class="pre">=</span> <span class="pre">false</span></code>; no AM birth-strain rebase</p></td>
+</tr>
+<tr class="row-odd"><td><p>No <code class="docutils literal notranslate"><span class="pre">stiffnessRamp</span></code> block</p></td>
+<td><p>No stiffness ramp ($\rho = 1.0$), but stress-free birth data is still stored unless explicitly disabled</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stressFreeReference</span> <span class="pre">=</span> <span class="pre">false</span></code></p></td>
+<td><p>Stores <code class="docutils literal notranslate"><span class="pre">stressFreeBirth</span> <span class="pre">=</span> <span class="pre">false</span></code> and reverts to material reference behavior</p></td>
+</tr>
+<tr class="row-odd"><td><p>AM surface phase projection</p></td>
+<td><p>Uses a temporary material probe with <code class="docutils literal notranslate"><span class="pre">stressFreeBirth</span> <span class="pre">=</span> <span class="pre">false</span></code>; restores the pre-probe current material history afterward</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<hr class="docutils" />
+<section id="supported-am-types">
+<h2>Supported AM Types<a class="headerlink" href="#supported-am-types" title="Link to this heading"></a></h2>
+<p>Both stress-free activation and stiffness ramp are supported in all AM process types:</p>
+<ul class="simple">
+<li><p><strong>FFF</strong> (Fused Filament Fabrication): Velocity and bead width from <code class="docutils literal notranslate"><span class="pre">GCodeFFF</span></code> / globdat</p></li>
+<li><p><strong>BedBased</strong> (Powder Bed Fusion): Velocity and spot size from <code class="docutils literal notranslate"><span class="pre">GCodeSourceManager</span></code></p></li>
+</ul>
+<p>The AM birth state is stored by the thermo-mechanical AM element types and consumed by compatible material models:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AMThermoFiniteStrainCont</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AMAxiSymThermoSmallStrainCont</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AMHygroSmallStrainCont</span></code></p></li>
+</ul>
+<p>Thermal-only models store temperature and time but do not set <code class="docutils literal notranslate"><span class="pre">stressFreeBirth</span></code>, because no mechanical birth strain is available there.</p>
+</section>
+<hr class="docutils" />
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/elements/AMThermoSmallStrainCont.md</span></code> — Element model that uses the activation ramp</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/amutil/UnitConversion.md</span></code> — Unit system conventions</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

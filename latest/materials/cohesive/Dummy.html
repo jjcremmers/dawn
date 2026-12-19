@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dummy &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Dummy</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/Dummy.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dummy">
+<h1>Dummy<a class="headerlink" href="#dummy" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code> is a linear elastic interface law for 2D interfaces: the traction is
+the displacement jump multiplied by a single stiffness, in the normal and
+the sliding direction, in tension and in compression alike. The interface
+never softens or fails and has no history.</p>
+<p>The law is used with the 2D interface elements of
+<a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> and the cohesive-zone models
+<a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>. It is useful</p>
+<ul class="simple">
+<li><p>to set up and check a model with interface elements (mesh, node numbering,
+orientation of the local frame, loads) before a softening law is
+introduced; with a linear law the analysis converges in one iteration;</p></li>
+<li><p>as a penalty tie between two parts of a mesh: a large stiffness makes the
+jump small, so the interface approximates a perfect bond;</p></li>
+<li><p>as a compliant interface layer, for example an adhesive whose thickness is
+not modelled, with a stiffness that may vary in space (see
+<a class="reference internal" href="#spatially-varying-stiffness"><span class="xref myst">Spatially varying stiffness</span></a>).</p></li>
+</ul>
+<p>For 3D interfaces, use <a class="reference internal" href="Dummy3D.html"><span class="std std-doc">Dummy3D</span></a>. For a law that softens and
+fails, see <a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>; for a contact-only response, see
+<a class="reference internal" href="../contact/CoulombFriction.html"><span class="std std-doc">CoulombFriction</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The material receives the displacement jump in the local frame of the
+interface element (see <a class="reference internal" href="../../models/Interface.html#kinematics"><span class="std std-ref">Interface</span></a>),
+<span class="math notranslate nohighlight">\(\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}\)</span>, with
+the normal opening <span class="math notranslate nohighlight">\(\Delta_n\)</span> (positive when the faces move apart) and
+the sliding <span class="math notranslate nohighlight">\(\Delta_s\)</span>. It returns the traction
+<span class="math notranslate nohighlight">\(\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}\)</span>, a force per unit area.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>With the stiffness <span class="math notranslate nohighlight">\(K\)</span> (parameter <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>, traction per unit jump):</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{t} = K\, \boldsymbol{\Delta},
+\qquad
+\mathbf{D} = \frac{\partial \mathbf{t}}{\partial \boldsymbol{\Delta}}
+ = K\, \mathbf{I} .\]</div>
+<p>The same stiffness applies to opening, closing and sliding, so the two
+faces can penetrate each other under compression by
+<span class="math notranslate nohighlight">\(|t_n| / K\)</span>. A perfectly bonded interface is recovered in the limit
+<span class="math notranslate nohighlight">\(K \to \infty\)</span>. A large <span class="math notranslate nohighlight">\(K\)</span> keeps the jumps small, but a
+value that is many orders of magnitude larger than the stiffness of the
+adjacent elements degrades the conditioning of the stiffness matrix.</p>
+</section>
+<section id="spatially-varying-stiffness">
+<h3>Spatially varying stiffness<a class="headerlink" href="#spatially-varying-stiffness" title="Link to this heading"></a></h3>
+<p>Instead of a number, the stiffness can be given as an expression of the
+coordinates of the integration point with the key <code class="docutils literal notranslate"><span class="pre">DummyField</span></code>, for example
+<code class="docutils literal notranslate"><span class="pre">DummyField</span> <span class="pre">=</span> <span class="pre">&quot;1.0e3*(1.0+x)&quot;;</span></code>. The expression is evaluated with the
+variables <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">z</span></code> at every evaluation of the traction.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The traction is computed from the total jump; the increment is not used.
+The tangent <span class="math notranslate nohighlight">\(K \mathbf{I}\)</span> is returned whenever the element requests
+it. The material has no history variables and dissipates no energy (its
+dissipation rate is zero), so it does not drive a dissipation-based
+path-following analysis.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>There is no additional output. At the start of the analysis the log shows
+the number of sample points, the traction labels and the value of <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>
+(or the expression of <code class="docutils literal notranslate"><span class="pre">DummyField</span></code>).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code> is optional in the code: when it is missing, the stiffness is zero
+and the interface transfers no traction. An interface with zero stiffness
+that is the only connection between two parts makes the stiffness matrix
+singular.</p></li>
+<li><p>The range <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code> is checked for the number, not for the
+value of <code class="docutils literal notranslate"><span class="pre">DummyField</span></code>.</p></li>
+<li><p>The key <code class="docutils literal notranslate"><span class="pre">DummyTimeField</span></code> (an expression of <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">t</span></code>) is accepted
+as well, but the time of the material is never set, so it is always
+evaluated at <span class="math notranslate nohighlight">\(t = 0\)</span>.</p></li>
+<li><p>The law has two components and is meant for 2D interfaces; use
+<a class="reference internal" href="Dummy3D.html"><span class="std std-doc">Dummy3D</span></a> in 3D.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="Dummy3D.html"><span class="std std-doc">Dummy3D</span></a>: the same law with three components.</p></li>
+<li><p><a class="reference internal" href="../contact/CoulombFriction.html"><span class="std std-doc">CoulombFriction</span></a>: penalty stiffness in
+compression only, no traction in tension.</p></li>
+<li><p><a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a> and <a class="reference internal" href="CamachoOrtiz.html"><span class="std std-doc">CamachoOrtiz</span></a>:
+cohesive laws with softening.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name
+given by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;Dummy&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p>Stiffness <span class="math notranslate nohighlight">\(K\)</span> (traction per unit jump), normal and tangential.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DummyField</span></code></p></td>
+<td><p>Stiffness as an expression of <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; replaces <code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>. The following model block is an
+illustration: it is the interface model of the peel test
+<a class="reference internal" href="#../../../../examples/model/interface/PeelTest60.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></span></a>
+with the <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> material replaced by <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>. An analysis with it
+runs (the adhesive layer then stays elastic):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type = &quot;Interface&quot;;
+
+  elements = &quot;InterfaceElem&quot;;
+
+  Material = &quot;Adhesive&quot;;
+
+  Adhesive =
+  {
+    type  = &quot;Dummy&quot;;
+    Dummy = 1.0e3;
+  };
+};
+</pre></div>
+</div>
+<p>The law can also be tested at a single material point with <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code>,
+in the syntax of
+<a class="reference internal" href="#../../../../examples/material/materialfiles/cohesive.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/materialfiles/cohesive.pro</span></code></span></a>;
+it is an illustration as well:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material = &quot;Glue&quot;;
+
+Glue =
+{
+  type  = &quot;Dummy&quot;;
+  Dummy = 100.0;
+};
+
+load =
+{
+  jump1 = [ 0.1 , -0.2 ];   // open and slide
+  jump2 = [ -0.1 , 0.05 ];  // close
+  steps = 2;
+};
+
+output = { fileName = &quot;mattest_dummy.out&quot;; };
+</pre></div>
+</div>
+<p>At the end of the first segment <span class="math notranslate nohighlight">\(t_n = 10\)</span> and <span class="math notranslate nohighlight">\(t_s = -20\)</span>; at
+the end of the second <span class="math notranslate nohighlight">\(t_n = -10\)</span> and <span class="math notranslate nohighlight">\(t_s = 5\)</span>.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: interface elements with a cohesive
+material</p></li>
+<li><p><a class="reference internal" href="Dummy3D.html"><span class="std std-doc">Dummy3D</span></a>: the same law for 3D interfaces</p></li>
+<li><p><a class="reference internal" href="../contact/CoulombFriction.html"><span class="std std-doc">CoulombFriction</span></a>: contact in compression</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

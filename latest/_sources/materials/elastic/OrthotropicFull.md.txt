@@ -1,0 +1,184 @@
+# OrthotropicFull
+
+`OrthotropicFull` is a linear elastic, orthotropic material model for
+three-dimensional stress states. It is a variant of
+[Orthotropic](Orthotropic.md): it reads the same keys, with two additional
+optional keys in the short form of the input, and it computes the same
+stiffness matrix. It differs in the stress update (always from the total
+strain) and in the log, which reports the nine elastic constants.
+
+```{warning}
+In the current code the material stops every analysis at the start. The
+constructor copies the elastic constants into member arrays that have no
+size: in the debug build (`dawn-dbg`) this stops the run with the assertion
+`Array size mismatch`, and in the optimised `dawn` the run
+crashes with an invalid memory reference when the constants are printed in
+the log. Use [Orthotropic](Orthotropic.md) instead; the description below
+documents the code as it is written.
+```
+
+The material has no history: the stress depends only on the strain. It works
+with six strain and stress components and is meant for the 3D continuum
+elements, in particular [SmallStrainCont](../../models/SmallStrainCont.md).
+
+## Theory
+
+The theory is that of [Orthotropic](Orthotropic.md#theory). In the material
+axes 1, 2 and 3, the compliance is
+
+```{math}
+\mathbf{S} =
+\begin{bmatrix}
+\dfrac{1}{E_1} & -\dfrac{\nu_{12}}{E_1} & -\dfrac{\nu_{13}}{E_1} & 0 & 0 & 0 \\[1ex]
+-\dfrac{\nu_{12}}{E_1} & \dfrac{1}{E_2} & -\dfrac{\nu_{23}}{E_2} & 0 & 0 & 0 \\[1ex]
+-\dfrac{\nu_{13}}{E_1} & -\dfrac{\nu_{23}}{E_2} & \dfrac{1}{E_3} & 0 & 0 & 0 \\[1ex]
+0 & 0 & 0 & \dfrac{1}{G_{23}} & 0 & 0 \\[1ex]
+0 & 0 & 0 & 0 & \dfrac{1}{G_{13}} & 0 \\[1ex]
+0 & 0 & 0 & 0 & 0 & \dfrac{1}{G_{12}}
+\end{bmatrix},
+```
+
+for the Voigt order {math}`[\,11, 22, 33, 23, 13, 12\,]` with engineering
+shear strains, and the material uses
+{math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}` with
+{math}`\mathbf{D} = \mathbf{S}^{-1}`. The closed-form entries of
+{math}`\mathbf{D}` and the conditions for a positive definite matrix are
+given in [Orthotropic](Orthotropic.md#constitutive-relation); the code of the
+two materials is the same.
+
+The difference is in the second (short) form of the input. `Orthotropic`
+always uses {math}`E_3 = E_2`, {math}`\nu_{13} = \nu_{12}` and
+{math}`G_{13} = G_{12}`. `OrthotropicFull` uses these values as defaults:
+
+- {math}`E_3` is read from `E33` when it is given;
+- {math}`\nu_{13}` is read from `Pois13` when it is given;
+- {math}`G_{13}` is looked up under the name `" G13"`, with a leading space.
+  A key with this name cannot be written in an input file, so
+  {math}`G_{13} = G_{12}` always holds in the short form. A key `G13` in the
+  material block is ignored.
+
+Thermal and hygroscopic expansion are subtracted by the base class, as for
+[Orthotropic](Orthotropic.md#thermal-and-hygroscopic-expansion). Because
+`OrthotropicFull` uses the total strain, it is stress-free at a temperature
+and humidity of zero, not at the initial values of the analysis.
+
+## Implementation
+
+### Stress update and tangent
+
+The matrix {math}`\mathbf{D}` is computed once, when the material is created.
+At every integration point the material returns
+
+- the stress {math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}`,
+  always from the total strain (`Orthotropic` updates incrementally by
+  default);
+- the tangent {math}`\mathbf{D}`, when it is requested. The initial and
+  unloading tangents are not set.
+
+The material reserves six history variables, but does not use them. It
+dissipates no energy.
+
+### Stress components and output
+
+| Mesh | Strain and stress components | Stress output labels |
+| --- | --- | --- |
+| 3D | 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+| 2D | 3 (plane strain mode) | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+At the start of the analysis the material is meant to print
+`Full orthotropic elastic material`, followed by the three Young's moduli,
+the Poisson's ratios 12, 23 and 13 and the shear moduli 12, 23 and 13. In the
+current code the run stops at this point (see the warning above).
+
+### Restrictions
+
+- The material cannot be used in the current code (see the warning above).
+- The restrictions of [Orthotropic](Orthotropic.md#restrictions) apply to the
+  keys they share: `Emod`, `Pois` and `Gmod` need three values each, and
+  `Pois` and `Gmod` are required with `Emod`; the moduli must be positive;
+  the Poisson's ratios are accepted from `0` to `0.5`.
+- `E33` and `Pois13` are read without a range check.
+- `G13` cannot be set (see [Theory](#theory)).
+- In a 2D mesh the material runs in plane strain mode (see
+  [Orthotropic](Orthotropic.md#two-dimensional-meshes)), in which the thermal
+  and hygroscopic parameters are not used.
+- The orientation keys of the base class do not give correct results; see
+  [Orthotropic](Orthotropic.md#restrictions).
+
+### Alternatives
+
+- [Orthotropic](Orthotropic.md): the same stiffness, without the keys `E33`
+  and `Pois13`; it works in the current code.
+- [Anisotropic](Anisotropic.md): the stiffness matrix given directly; nine
+  values describe an orthotropic material with all nine constants.
+- [TransverseIsotropic](TransverseIsotropic.md): transversely isotropic
+  stiffness from four or five constants.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model. The first form gives all nine
+constants:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"OrthotropicFull"` |
+| `Emod` | Young's moduli {math}`[\,E_1, E_2, E_3\,]`. | Array | Required for this form; three values, each > `0` and ≤ `1.0e20` |
+| `Pois` | Poisson's ratios {math}`[\,\nu_{12}, \nu_{23}, \nu_{13}\,]`. | Array | Required with `Emod`; three values, each `0` ≤ {math}`\nu` ≤ `0.5` |
+| `Gmod` | Shear moduli {math}`[\,G_{12}, G_{23}, G_{13}\,]`. | Array | Required with `Emod`; three values, each > `0` and ≤ `1.0e20` |
+
+The second form is used when `Emod` is not present:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"OrthotropicFull"` |
+| `E11` | Young's modulus {math}`E_1`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `E22` | Young's modulus {math}`E_2`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `E33` | Young's modulus {math}`E_3`. | Float | Optional; default `E22`; no range check |
+| `Pois12` | Poisson's ratio {math}`\nu_{12}`. | Float | Required; `0` ≤ `Pois12` ≤ `0.5` |
+| `Pois23` | Poisson's ratio {math}`\nu_{23}`. | Float | Required; `0` ≤ `Pois23` ≤ `0.5` |
+| `Pois13` | Poisson's ratio {math}`\nu_{13}`. | Float | Optional; default `Pois12`; no range check |
+| `G12` | Shear modulus {math}`G_{12}`, also used for {math}`G_{13}`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `G23` | Shear modulus {math}`G_{23}`. | Float | Required; > `0` and ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+element parameters (`rho`, `density`), the orientation keys and the thermal
+and hygroscopic keys are those of [Orthotropic](Orthotropic.md#parameters).
+
+## Examples
+
+No input file in `examples/` uses `OrthotropicFull`, and in the current code
+the material stops every analysis. The block below is an illustration of the
+short form; it is based on the 3D model block of
+[`examples/module/repartition/repartition_cube3d_10_b8.pro`](../../../../examples/module/repartition/repartition_cube3d_10_b8.pro):
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Ply";
+
+  Ply =
+  {
+    type   = "OrthotropicFull";
+
+    E11    = 140.0e9;
+    E22    = 10.0e9;
+    E33    = 9.0e9;
+    Pois12 = 0.3;
+    Pois23 = 0.4;
+    Pois13 = 0.28;
+    G12    = 5.0e9;
+    G23    = 3.6e9;
+  };
+};
+```
+
+## See also
+
+- [Orthotropic](Orthotropic.md): orthotropic linear elasticity
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [Materials overview](../overview.md): available material models

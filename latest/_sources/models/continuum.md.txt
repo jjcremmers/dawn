@@ -1,0 +1,10 @@
+# Continuum models
+
+Continuum models describe bulk response using small-strain, finite-strain,
+thermal, hygroscopic, porous, gradient, and coupled-field formulations. The
+user-facing entries are collected in the [models and elements overview](overview.md).
+
+Typical choices include `SmallStrainCont`, `FiniteStrainCont`,
+`AxiSymmetricFiniteStrain`, `ThermoSmallStrainCont`, `HygroCont`, and
+`FiniteStrainPorous`. Select a formulation that matches the kinematics and
+physics of the analysis, then assign a compatible material model.

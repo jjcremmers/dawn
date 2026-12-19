@@ -1,0 +1,100 @@
+---
+title: Modules
+---
+
+# Modules
+
+Dawn modules assemble an analysis, advance its solution, and exchange model
+data with files or external tools. A module is selected through the input file
+and usually participates in a sequence of actions such as initialization,
+solving, reporting, and output. The pages in this chapter describe the
+available solver drivers, output writers, input and mesh utilities, and
+supporting control modules. Choose modules according to the analysis type and
+the fields that must be written, and check their ordering and required names in
+the input-file documentation.
+
+## Solvers
+
+Solver modules control how the discrete equations are advanced. Linear and
+nonlinear solvers handle different residual and tangent requirements, while
+explicit, Riks, Ramm, staggered, and dissipation-path solvers provide
+specialized solution strategies. Some solvers are drivers that coordinate
+other modules, and some require solver-specific convergence, load-control, or
+time-stepping data. Select one primary strategy for an analysis and configure
+its associated modules consistently. The individual pages explain the
+available controls, expected model setup, convergence behavior, and useful
+combinations with restart, reporting, or material-test functionality.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+linearsolver
+nonlinearsolver
+simplenonlinearsolver
+explicitsolver
+rikssolver
+rammsolver
+dissipationpathfollowsolver
+staggeredsolver
+staggereddissipationsolver
+```
+
+## Output writers
+
+Output writers transfer fields, geometry, histories, and diagnostics from a
+running analysis to files or visualization tools. Dawn supports standard text
+and data output, VTK and HDF5 formats, contour and particle output, Nutils
+files, Gnuplot data, and specialized finite-cell, IGA, and additive-
+manufacturing writers. Choose a writer based on the post-processing workflow
+and the fields required by the visualization or analysis tool. Output
+frequency, file naming, and selected variables should be configured together
+with the solver time or load increments. The writer pages document formats,
+configuration keys, and limitations of each output path.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+stdoutputwriter
+vtkwriter
+amvtkwriter
+hdf5writer
+finitecellvtkwriter
+igavtkwriter
+contourwriter
+gnuplot
+datawriter
+nutilswriter
+discreteelementhdf5writer
+discreteelementsvgwriter
+particlewritervtk
+particlewriterdat
+particlepovraywriter
+```
+
+## Input, control, and utility modules
+
+The remaining modules prepare the analysis, read meshes and input data,
+control actions, report progress, and support testing or restarting. They are
+not solution strategies or output formats, but they often connect the solver
+and writers into a complete workflow. Initialization and input modules should
+run before the solver, while restart and reporting modules must be configured
+to match the desired state-management and diagnostic behavior. Use the pages
+below to identify module names, action hooks, and ordering requirements before
+combining them in a production input file.
+
+```{toctree}
+:maxdepth: 1
+
+init
+input
+meshreadmodule
+meshprintmodule
+emptymodule
+restart
+reportmodule
+control
+materialtest
+testmodule
+```

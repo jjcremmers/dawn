@@ -1,0 +1,27 @@
+---
+title: Init Module
+---
+
+# Init Module
+
+`InitModule` replaces the standard initialization stage and wraps the created
+model in Dawn's `SuperModel` layer.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "Init";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| none | No | - | - | - | This module does not read any Dawn-specific user parameters. |
+
+## Notes
+
+- This module mainly changes initialization behavior.
+- Model-specific parameters are still configured in the nested model blocks.

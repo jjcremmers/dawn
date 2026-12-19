@@ -1,0 +1,31 @@
+---
+title: ContourWriter Module
+---
+
+# ContourWriter Module
+
+`ContourWriteModule` samples data along a node group or along a line segment and
+stores the result in `.gnu` format.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "ContourWriter";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `prefix` | Yes | string | none | valid file prefix | Base name of the contour output file. |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `nodeGroup` | Conditionally | string | not set | valid node-group name | Existing node group to sample. |
+| `centre` | Conditionally | vector | not set | valid coordinate vector | Start point for line-based contour extraction. |
+| `point2` | Conditionally | vector | not set | valid coordinate vector | End point for line-based contour extraction. |
+
+## Notes
+
+- Provide either `nodeGroup` or the pair `centre` and `point2`.
+- If neither sampling definition is supplied, the module throws an input error.

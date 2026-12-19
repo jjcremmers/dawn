@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.1.4. Orthotropic &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="5.1.5. NeoHookean" href="NeoHookean.html" />
+    <link rel="prev" title="5.1.3. PlaneStress" href="PlaneStress.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">5. Materials</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#constitutive-relations-for-continua">5.1. Constitutive Relations for Continua</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="Isotropic.html">5.1.1. Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrain.html">5.1.2. PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStress.html">5.1.3. PlaneStress</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5.1.4. Orthotropic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="NeoHookean.html">5.1.5. NeoHookean</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoElastic.html">5.1.6. ThermoElastic</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#plasticity-models">5.2. Plasticity Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#damage-models">5.3. Damage Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cohesive-constitutive-relations">5.4. Cohesive Constitutive Relations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#failure-criteria">5.5. Failure Criteria</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#contact-and-friction">5.6. Contact and Friction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#viscoelastic-models">5.7. Viscoelastic Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#phase-models">5.8. Phase Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../overview.html"><span class="section-number">5. </span>Materials</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.1.4. </span>Orthotropic</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/Orthotropic.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="orthotropic">
+<h1><span class="section-number">5.1.4. </span>Orthotropic<a class="headerlink" href="#orthotropic" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">Orthotropic</span></code> is the linear elastic material model for materials with three
+mutually perpendicular planes of symmetry, such as a unidirectional
+fibre-reinforced ply, wood or a rolled sheet. The stiffness is defined by
+three Young’s moduli, three Poisson’s ratios and three shear moduli, given
+along the material axes 1, 2 and 3. A transversely isotropic material, with
+the same properties in all directions perpendicular to a fibre, is a special
+case with its own, shorter input.</p>
+<p>The material is three-dimensional, with six stress components. It is used with
+the small-strain continuum elements, in particular
+<a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>, and supplies the stress and
+the material tangent at every integration point. In a 2D mesh it runs in plane
+strain mode (see <a class="reference internal" href="#two-dimensional-meshes"><span class="xref myst">Two-dimensional meshes</span></a>). The
+material has no history: the stress depends only on the strain, and loading
+and unloading follow the same path.</p>
+<p>For a material with the same properties in all directions, use
+<a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>. For damage in an orthotropic material in 2D, see
+<a class="reference internal" href="../damage/DamageOrtho2D.html"><span class="std std-doc">DamageOrtho2D</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="material-axes-and-voigt-notation">
+<h3>Material axes and Voigt notation<a class="headerlink" href="#material-axes-and-voigt-notation" title="Link to this heading"></a></h3>
+<p>The material axes 1, 2 and 3 are the axes of orthotropy. Without a material
+orientation (see <a class="reference internal" href="#material-orientation"><span class="xref myst">Material orientation</span></a>) they coincide
+with the global axes <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">z</span></code>. Strains and stresses are stored as
+vectors (Voigt notation), with the engineering shear strains
+<span class="math notranslate nohighlight">\(\gamma_{ij} = 2\varepsilon_{ij}\)</span>, in the order</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{11} &amp; \varepsilon_{22} &amp; \varepsilon_{33} &amp;
+\gamma_{23} &amp; \gamma_{13} &amp; \gamma_{12} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{11} &amp; \sigma_{22} &amp; \sigma_{33} &amp;
+\sigma_{23} &amp; \sigma_{13} &amp; \sigma_{12} \end{bmatrix}^{\mathrm{T}}.\]</div>
+<p>The strains are small; the material is used with a linear strain measure.</p>
+</section>
+<section id="constitutive-relation">
+<h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>Hooke’s law for an orthotropic material is most easily written in compliance
+form, <span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \mathbf{S}\,\boldsymbol{\sigma}\)</span>, with</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{S} =
+\begin{bmatrix}
+\dfrac{1}{E_1} &amp; -\dfrac{\nu_{12}}{E_1} &amp; -\dfrac{\nu_{13}}{E_1} &amp; 0 &amp; 0 &amp; 0 \\[1ex]
+-\dfrac{\nu_{12}}{E_1} &amp; \dfrac{1}{E_2} &amp; -\dfrac{\nu_{23}}{E_2} &amp; 0 &amp; 0 &amp; 0 \\[1ex]
+-\dfrac{\nu_{13}}{E_1} &amp; -\dfrac{\nu_{23}}{E_2} &amp; \dfrac{1}{E_3} &amp; 0 &amp; 0 &amp; 0 \\[1ex]
+0 &amp; 0 &amp; 0 &amp; \dfrac{1}{G_{23}} &amp; 0 &amp; 0 \\[1ex]
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \dfrac{1}{G_{13}} &amp; 0 \\[1ex]
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; \dfrac{1}{G_{12}}
+\end{bmatrix}.\end{split}\]</div>
+<p><span class="math notranslate nohighlight">\(E_i\)</span> is Young’s modulus in direction <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(G_{ij}\)</span> the
+shear modulus in the <span class="math notranslate nohighlight">\(i\)</span>-<span class="math notranslate nohighlight">\(j\)</span> plane. The Poisson’s ratio
+<span class="math notranslate nohighlight">\(\nu_{ij}\)</span> is the contraction in direction <span class="math notranslate nohighlight">\(j\)</span> under a uniaxial
+stress in direction <span class="math notranslate nohighlight">\(i\)</span>:
+<span class="math notranslate nohighlight">\(\nu_{ij} = -\varepsilon_{jj}/\varepsilon_{ii}\)</span>. The input gives the
+three ratios <span class="math notranslate nohighlight">\(\nu_{12}\)</span>, <span class="math notranslate nohighlight">\(\nu_{23}\)</span> and <span class="math notranslate nohighlight">\(\nu_{13}\)</span>, with the
+first index the direction of loading. The other three follow from the
+symmetry of <span class="math notranslate nohighlight">\(\mathbf{S}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\nu_{21} = \nu_{12}\,\frac{E_2}{E_1}, \qquad
+\nu_{32} = \nu_{23}\,\frac{E_3}{E_2}, \qquad
+\nu_{31} = \nu_{13}\,\frac{E_3}{E_1}.\]</div>
+<p>The material computes the stiffness matrix
+<span class="math notranslate nohighlight">\(\mathbf{D} = \mathbf{S}^{-1}\)</span> in closed form, so that
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon}\)</span>. With</p>
+<div class="math notranslate nohighlight">
+\[\Delta = 1 - \nu_{12}^2\,\frac{E_2}{E_1} - \nu_{23}^2\,\frac{E_3}{E_2}
+- \nu_{13}^2\,\frac{E_3}{E_1} - 2\,\nu_{12}\,\nu_{23}\,\nu_{13}\,\frac{E_3}{E_1}\]</div>
+<p>the non-zero entries are</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+D_{11} &amp;= \frac{E_1}{\Delta}\left(1 - \nu_{23}^2\,\frac{E_3}{E_2}\right), &amp;
+D_{12} &amp;= \frac{E_2}{\Delta}\left(\nu_{12} + \nu_{13}\,\nu_{23}\,\frac{E_3}{E_2}\right), &amp;
+D_{13} &amp;= \frac{E_3}{\Delta}\left(\nu_{13} + \nu_{12}\,\nu_{23}\right), \\
+D_{22} &amp;= \frac{E_2}{\Delta}\left(1 - \nu_{13}^2\,\frac{E_3}{E_1}\right), &amp;
+D_{23} &amp;= \frac{E_3}{\Delta}\left(\nu_{23} + \nu_{12}\,\nu_{13}\,\frac{E_2}{E_1}\right), &amp;
+D_{33} &amp;= \frac{E_3}{\Delta}\left(1 - \nu_{12}^2\,\frac{E_2}{E_1}\right), \\
+D_{44} &amp;= G_{23}, &amp; D_{55} &amp;= G_{13}, &amp; D_{66} &amp;= G_{12},
+\end{aligned}\end{split}\]</div>
+<p>and <span class="math notranslate nohighlight">\(D_{21} = D_{12}\)</span>, <span class="math notranslate nohighlight">\(D_{31} = D_{13}\)</span>,
+<span class="math notranslate nohighlight">\(D_{32} = D_{23}\)</span>. The normal stresses do not depend on the shear
+strains, and each shear stress depends only on its own shear strain.</p>
+<p><span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is positive definite, and the material is stable, when
+all <span class="math notranslate nohighlight">\(E_i\)</span> and <span class="math notranslate nohighlight">\(G_{ij}\)</span> are positive,
+<span class="math notranslate nohighlight">\(\nu_{ij}^2 &lt; E_i / E_j\)</span> (that is, <span class="math notranslate nohighlight">\(\nu_{ij}\,\nu_{ji} &lt; 1\)</span>) for
+each pair, and <span class="math notranslate nohighlight">\(\Delta &gt; 0\)</span>.</p>
+<p>With <span class="math notranslate nohighlight">\(E_1 = E_2 = E_3 = E\)</span>, all Poisson’s ratios equal to <span class="math notranslate nohighlight">\(\nu\)</span>
+and all shear moduli equal to <span class="math notranslate nohighlight">\(E / (2(1+\nu))\)</span>, the relation reduces
+to that of <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>.</p>
+</section>
+<section id="transversely-isotropic-material">
+<h3>Transversely isotropic material<a class="headerlink" href="#transversely-isotropic-material" title="Link to this heading"></a></h3>
+<p>In the second form of the input (<code class="docutils literal notranslate"><span class="pre">E11</span></code>, <code class="docutils literal notranslate"><span class="pre">E22</span></code>, …; see
+<a class="reference internal" href="#parameters"><span class="xref myst">Parameters</span></a>), direction 1 is the fibre direction, and the
+material constants are completed with</p>
+<div class="math notranslate nohighlight">
+\[E_3 = E_2, \qquad \nu_{13} = \nu_{12}, \qquad G_{13} = G_{12}.\]</div>
+<p>Directions 2 and 3 are then equivalent. The 2-3 plane is fully isotropic
+only when the shear modulus in that plane is the one of an isotropic
+material,</p>
+<div class="math notranslate nohighlight">
+\[G_{23} = \frac{E_2}{2\,(1+\nu_{23})} ;\]</div>
+<p>the material does not enforce this: <code class="docutils literal notranslate"><span class="pre">G23</span></code> is used as given.</p>
+</section>
+<section id="material-orientation">
+<h3>Material orientation<a class="headerlink" href="#material-orientation" title="Link to this heading"></a></h3>
+<p>When the material axes are rotated with respect to the global axes, the base
+class of all material models describes their directions with the unit vectors
+<span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf{e}_2\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{e}_3 = \mathbf{e}_1 \times \mathbf{e}_2\)</span> (in global
+components), collected in the rotation matrix
+<span class="math notranslate nohighlight">\(\mathbf{R} = [\,\mathbf{e}_1 \;\; \mathbf{e}_2 \;\; \mathbf{e}_3\,]\)</span>.
+The strain is transformed to the material axes, the stress is computed there,
+and the stress and the tangent are transformed back:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon}' = \mathbf{R}^{\mathrm{T}}\boldsymbol{\varepsilon}\,\mathbf{R},
+\qquad
+\boldsymbol{\sigma}' = \mathbf{D} : \boldsymbol{\varepsilon}',
+\qquad
+\boldsymbol{\sigma} = \mathbf{R}\,\boldsymbol{\sigma}'\,\mathbf{R}^{\mathrm{T}},\]</div>
+<p>where the primes denote components in the material axes. The vectors are set
+in the material block (see
+<a class="reference internal" href="#material-orientation-keys"><span class="xref myst">Material orientation keys</span></a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">fibreDirection</span></code> gives <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>. It is normalised, and
+<span class="math notranslate nohighlight">\(\mathbf{e}_2\)</span> is the component of the global <code class="docutils literal notranslate"><span class="pre">y</span></code> axis perpendicular
+to it; when <span class="math notranslate nohighlight">\(|\mathbf{e}_1 \cdot \mathbf{e}_y| &gt; 0.9\)</span>, the global <code class="docutils literal notranslate"><span class="pre">z</span></code>
+axis is used instead of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fibreAxis</span></code> puts direction 1 along a global axis: <code class="docutils literal notranslate"><span class="pre">&quot;X&quot;</span></code> (no rotation),
+<code class="docutils literal notranslate"><span class="pre">&quot;Y&quot;</span></code> (<span class="math notranslate nohighlight">\(\mathbf{e}_1 = \mathbf{e}_y\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf{e}_2 = \mathbf{e}_z\)</span>) or <code class="docutils literal notranslate"><span class="pre">&quot;Z&quot;</span></code>
+(<span class="math notranslate nohighlight">\(\mathbf{e}_1 = \mathbf{e}_z\)</span>, <span class="math notranslate nohighlight">\(\mathbf{e}_2 = \mathbf{e}_y\)</span>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">O1</span></code> and <code class="docutils literal notranslate"><span class="pre">O2</span></code> give <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span> and a second vector in the 1-2
+plane. Both are normalised, and <span class="math notranslate nohighlight">\(\mathbf{e}_2\)</span> is the component of
+<code class="docutils literal notranslate"><span class="pre">O2</span></code> perpendicular to <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span>.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the transformation is not carried out as written above
+for this material; see <a class="reference internal" href="#restrictions"><span class="xref myst">Restrictions</span></a>. Results are correct
+only when the material axes coincide with the global axes.</p>
+</div>
+</section>
+<section id="two-dimensional-meshes">
+<h3>Two-dimensional meshes<a class="headerlink" href="#two-dimensional-meshes" title="Link to this heading"></a></h3>
+<p>In a 2D mesh, the material runs in plane strain mode. The in-plane strains
+<span class="math notranslate nohighlight">\(\varepsilon_{11}\)</span>, <span class="math notranslate nohighlight">\(\varepsilon_{22}\)</span> and <span class="math notranslate nohighlight">\(\gamma_{12}\)</span>
+are extended with
+<span class="math notranslate nohighlight">\(\varepsilon_{33} = \gamma_{23} = \gamma_{13} = 0\)</span>, the 3D relation is
+evaluated, and the in-plane part is returned to the element:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{bmatrix} \sigma_{11} \\ \sigma_{22} \\ \sigma_{12} \end{bmatrix} =
+\begin{bmatrix}
+D_{11} &amp; D_{12} &amp; 0 \\
+D_{12} &amp; D_{22} &amp; 0 \\
+0 &amp; 0 &amp; G_{12}
+\end{bmatrix}
+\begin{bmatrix} \varepsilon_{11} \\ \varepsilon_{22} \\ \gamma_{12} \end{bmatrix},
+\qquad
+\sigma_{33} = D_{13}\,\varepsilon_{11} + D_{23}\,\varepsilon_{22} .\end{split}\]</div>
+<p>Direction 3 is the out-of-plane direction. The out-of-plane stress
+<span class="math notranslate nohighlight">\(\sigma_{33}\)</span> is computed and written to the output; it is not used by
+the element. There is no plane stress version of this material.</p>
+</section>
+<section id="thermal-and-hygroscopic-expansion">
+<h3>Thermal and hygroscopic expansion<a class="headerlink" href="#thermal-and-hygroscopic-expansion" title="Link to this heading"></a></h3>
+<p>In the coupled elements
+<a class="reference internal" href="../../models/ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a> and
+<a class="reference internal" href="../../models/HygroSmallStrainCont.html"><span class="std std-doc">HygroSmallStrainCont</span></a> on a 3D mesh,
+the strain is reduced by an expansion strain before the stress is computed:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\alpha}\, T - \boldsymbol{\beta}\, h \right),
+\qquad
+\frac{\partial \boldsymbol{\sigma}}{\partial T} = -\mathbf{D}\,\boldsymbol{\alpha},\]</div>
+<p>where <span class="math notranslate nohighlight">\(T\)</span> and <span class="math notranslate nohighlight">\(h\)</span> are the temperature and humidity fields of the
+element; the material is stress-free at <span class="math notranslate nohighlight">\(T = h = 0\)</span>. A single
+coefficient <span class="math notranslate nohighlight">\(\alpha\)</span> gives the same expansion in all directions,
+<span class="math notranslate nohighlight">\(\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; \alpha \;\; 0 \;\; 0 \;\; 0\,]^{\mathrm{T}}\)</span>; three values
+<span class="math notranslate nohighlight">\([\,\alpha_1 \;\; \alpha_2 \;\; \alpha_3\,]\)</span> give an orthotropic
+expansion along the material axes. The expansion is subtracted from the
+strain in the material axes.</p>
+<p>In a 2D mesh (plane strain mode), the base class calls the stress update
+without the expansion strains, so the thermal and hygroscopic parameters have
+no effect on the stress.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The matrix <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is computed once, when the material is created.
+At every integration point the material returns</p>
+<ul class="simple">
+<li><p>the stress, updated from the stress at the end of the previous step and the
+strain increment,
+{math}`\boldsymbol{\sigma} = \boldsymbol{\sigma}_{\mathrm{prev}}</p>
+<ul>
+<li><p>\mathbf{D},\Delta\boldsymbol{\varepsilon}<code class="docutils literal notranslate"><span class="pre">.</span> <span class="pre">A</span> <span class="pre">caller</span> <span class="pre">that</span> <span class="pre">asks</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">total</span> <span class="pre">strain</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">used</span> <span class="pre">gets</span> <span class="pre">{math}</span></code>\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}<code class="docutils literal notranslate"><span class="pre">;</span> <span class="pre">the</span> <span class="pre">continuum</span> <span class="pre">elements</span> <span class="pre">use</span> <span class="pre">the</span> <span class="pre">incremental</span> <span class="pre">form.</span> <span class="pre">Because</span> <span class="pre">{math}</span></code>\mathbf{D}` is
+constant, both give the same stress;</p></li>
+</ul>
+</li>
+<li><p>the tangent
+<span class="math notranslate nohighlight">\(\partial\boldsymbol{\sigma}/\partial\boldsymbol{\varepsilon} = \mathbf{D}\)</span>, when it is requested. The initial and unloading tangents are
+not set.</p></li>
+</ul>
+<p>Because the tangent is constant, a linear analysis with this material
+converges in one iteration, and a <code class="docutils literal notranslate"><span class="pre">LinearModule</span></code> can be used. The material
+dissipates no energy. It reserves six history variables, but does not use
+them: they remain zero.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>3 (plane strain mode)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>In both cases the material writes all six stress components; in 2D,
+<code class="docutils literal notranslate"><span class="pre">S23</span> <span class="pre">=</span> <span class="pre">S13</span> <span class="pre">=</span> <span class="pre">0</span></code>. The stress output labels can be used in output modules, for
+example as the <code class="docutils literal notranslate"><span class="pre">type</span></code> of a <code class="docutils literal notranslate"><span class="pre">GnuplotModule</span></code> entry.</p>
+<p>At the start of the analysis the log shows the name and type of the material,
+the number of integration points, the stress components and the number of
+history parameters (6). The elastic constants are not reported. In a 2D mesh
+the log also reports <code class="docutils literal notranslate"><span class="pre">PlaneStrainMode</span> <span class="pre">activated</span></code>.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code>, <code class="docutils literal notranslate"><span class="pre">Pois</span></code> and <code class="docutils literal notranslate"><span class="pre">Gmod</span></code> must have exactly three values each; the length
+is not checked. When <code class="docutils literal notranslate"><span class="pre">Emod</span></code> is given, <code class="docutils literal notranslate"><span class="pre">Pois</span></code> and <code class="docutils literal notranslate"><span class="pre">Gmod</span></code> are read without a
+default value, so they must be given as well. When both <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">E11</span></code> are
+present, the <code class="docutils literal notranslate"><span class="pre">Emod</span></code> form is used and the <code class="docutils literal notranslate"><span class="pre">E11</span></code> form is ignored.</p></li>
+<li><p>The Young’s moduli and shear moduli are accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>, but
+must be positive: a zero Young’s modulus leads to a division by zero, and a
+zero shear modulus gives no shear stiffness.</p></li>
+<li><p>The Poisson’s ratios are accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, including both bounds.
+This range excludes negative values and values above <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, which are
+admissible for some strongly anisotropic materials. It also admits
+combinations that are not: for example <code class="docutils literal notranslate"><span class="pre">Emod</span> <span class="pre">=</span> <span class="pre">[10.0,</span> <span class="pre">100.0,</span> <span class="pre">100.0]</span></code> with
+<span class="math notranslate nohighlight">\(\nu_{12} = 0.5\)</span> violates <span class="math notranslate nohighlight">\(\nu_{12}^2 &lt; E_1/E_2\)</span>, and
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is not positive definite. Check the conditions in
+<a class="reference internal" href="#constitutive-relation"><span class="xref myst">Constitutive relation</span></a>.</p></li>
+<li><p><strong>Material orientation.</strong> The rotation of the material axes does not give
+correct results with this material:</p>
+<ul class="simple">
+<li><p>In a 3D mesh, the 6 × 6 transformation matrix that the base class builds
+from <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> uses the order <span class="math notranslate nohighlight">\([\,13, 23\,]\)</span> for the
+fourth and fifth shear components, while the strain and stress vectors
+use <span class="math notranslate nohighlight">\([\,23, 13\,]\)</span>. In addition, the stress is transformed back
+with the transpose of the strain transformation matrix, which is its
+inverse only when the material axes are a permutation of the global axes.
+As a result, with <code class="docutils literal notranslate"><span class="pre">fibreAxis</span> <span class="pre">=</span> <span class="pre">&quot;Y&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Z&quot;</span></code> the normal stresses are
+correct but the shear moduli act in the wrong planes (with
+<code class="docutils literal notranslate"><span class="pre">fibreAxis</span> <span class="pre">=</span> <span class="pre">&quot;Z&quot;</span></code>, the stresses <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code> are
+<span class="math notranslate nohighlight">\(G_{23}\gamma_{yz}\)</span>, <span class="math notranslate nohighlight">\(G_{12}\gamma_{xz}\)</span>,
+<span class="math notranslate nohighlight">\(G_{13}\gamma_{xy}\)</span> instead of <span class="math notranslate nohighlight">\(G_{12}\gamma_{yz}\)</span>,
+<span class="math notranslate nohighlight">\(G_{13}\gamma_{xz}\)</span>, <span class="math notranslate nohighlight">\(G_{23}\gamma_{xy}\)</span>), and for other
+orientations the shear stresses are also wrong and the tangent is not
+symmetric.</p></li>
+<li><p>In a 2D mesh, only <code class="docutils literal notranslate"><span class="pre">angle</span></code> is read, but this material has six components:
+the base class builds the 6 × 6 transformation from the 3D orientation
+vectors, which are not set from <code class="docutils literal notranslate"><span class="pre">angle</span></code>, and applies it to the three
+in-plane strain components. <code class="docutils literal notranslate"><span class="pre">angle</span></code> cannot be used with this material.</p></li>
+</ul>
+<p>Until this is corrected, align the mesh with the material axes and leave
+out the orientation keys (or use <code class="docutils literal notranslate"><span class="pre">fibreAxis</span> <span class="pre">=</span> <span class="pre">&quot;X&quot;</span></code>, which sets no
+rotation).</p>
+</li>
+<li><p>In a 2D mesh, thermal and hygroscopic expansion are not applied (see
+<a class="reference internal" href="#thermal-and-hygroscopic-expansion"><span class="xref myst">Thermal and hygroscopic expansion</span></a>).</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: linear elasticity in 3D with one Young’s
+modulus and one Poisson’s ratio.</p></li>
+<li><p><a class="reference internal" href="OrthotropicFull.html"><span class="std std-doc">OrthotropicFull</span></a>: intended as the same stiffness
+with the optional keys <code class="docutils literal notranslate"><span class="pre">E33</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois13</span></code>, but it cannot be used in the
+current version of Dawn (see its page).</p></li>
+<li><p><a class="reference internal" href="../damage/DamageOrtho2D.html"><span class="std std-doc">DamageOrtho2D</span></a>: orthotropic damage in 2D.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model. The elastic constants are given in
+one of two forms. The first form gives all nine constants:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;Orthotropic&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s moduli <span class="math notranslate nohighlight">\([\,E_1, E_2, E_3\,]\)</span>.</p></td>
+<td><p>Array</p></td>
+<td><p>Required for this form; three values, each &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratios <span class="math notranslate nohighlight">\([\,\nu_{12}, \nu_{23}, \nu_{13}\,]\)</span>.</p></td>
+<td><p>Array</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">Emod</span></code>; three values, each <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <span class="math notranslate nohighlight">\(\nu\)</span> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code> (see <a class="reference internal" href="#restrictions"><span class="xref myst">Restrictions</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Gmod</span></code></p></td>
+<td><p>Shear moduli <span class="math notranslate nohighlight">\([\,G_{12}, G_{23}, G_{13}\,]\)</span>.</p></td>
+<td><p>Array</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">Emod</span></code>; three values, each &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Note that <code class="docutils literal notranslate"><span class="pre">Pois</span></code> and <code class="docutils literal notranslate"><span class="pre">Gmod</span></code> are both in the order 12, 23, 13, which differs
+from the order 23, 13, 12 of the shear stress components.</p>
+<p>The second form, used when <code class="docutils literal notranslate"><span class="pre">Emod</span></code> is not present, describes a transversely
+isotropic material with fibre direction 1
+(see <a class="reference internal" href="#transversely-isotropic-material"><span class="xref myst">Transversely isotropic material</span></a>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;Orthotropic&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E11</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E_1\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">E22</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E_2 = E_3\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Pois12</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu_{12} = \nu_{13}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois12</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois23</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu_{23}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois23</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G12</span></code></p></td>
+<td><p>Shear modulus <span class="math notranslate nohighlight">\(G_{12} = G_{13}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G23</span></code></p></td>
+<td><p>Shear modulus <span class="math notranslate nohighlight">\(G_{23}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units.</p>
+<section id="material-orientation-keys">
+<h3>Material orientation keys<a class="headerlink" href="#material-orientation-keys" title="Link to this heading"></a></h3>
+<p>These keys are read by the base class of all material models. They describe
+the material axes (see <a class="reference internal" href="#material-orientation"><span class="xref myst">Material orientation</span></a>), but do
+not give correct results with this material (see
+<a class="reference internal" href="#restrictions"><span class="xref myst">Restrictions</span></a>).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fibreDirection</span></code></p></td>
+<td><p>Direction <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span> in global components.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; 3D only; three values</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fibreAxis</span></code></p></td>
+<td><p>Global axis of direction 1: <code class="docutils literal notranslate"><span class="pre">&quot;X&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Y&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Z&quot;</span></code> (or lower case).</p></td>
+<td><p>String</p></td>
+<td><p>Optional; 3D only; used when <code class="docutils literal notranslate"><span class="pre">fibreDirection</span></code> is absent; another value stops the run</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">O1</span></code></p></td>
+<td><p>Direction <span class="math notranslate nohighlight">\(\mathbf{e}_1\)</span> in global components.</p></td>
+<td><p>Array</p></td>
+<td><p>Optional; 3D only; used when <code class="docutils literal notranslate"><span class="pre">fibreDirection</span></code> and <code class="docutils literal notranslate"><span class="pre">fibreAxis</span></code> are absent; three values</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">O2</span></code></p></td>
+<td><p>Second vector in the 1-2 plane.</p></td>
+<td><p>Array</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">O1</span></code>; three values</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">angle</span></code></p></td>
+<td><p>Angle of direction 1 with the <code class="docutils literal notranslate"><span class="pre">x</span></code> axis, in degrees.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; 2D only; does not work with this material</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p>The following parameters are placed in the material block but are read by the
+element (see <a class="reference internal" href="../../models/SmallStrainCont.html#material"><span class="std std-ref">SmallStrainCont</span></a>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required for dynamic analyses and whenever the model has <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
+<td><p>Mass density used for the total mass of the model.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="coupled-analyses">
+<h3>Coupled analyses<a class="headerlink" href="#coupled-analyses" title="Link to this heading"></a></h3>
+<p>For thermo-mechanical and hygro-mechanical analyses on a 3D mesh, the
+material block also contains the parameters of the coupled field. They are
+read by the material model and used by the coupled elements:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code></p></td>
+<td><p>Thermal expansion coefficient <span class="math notranslate nohighlight">\(\alpha\)</span>.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; one value, or up to six values copied to the first stress components, e.g. <span class="math notranslate nohighlight">\([\,\alpha_1, \alpha_2, \alpha_3\,]\)</span> (see <a class="reference internal" href="#thermal-and-hygroscopic-expansion"><span class="xref myst">Thermal and hygroscopic expansion</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code></p></td>
+<td><p>Thermal conductivity.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; one value, or one value per direction</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code></p></td>
+<td><p>Heat capacity per unit volume.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; takes precedence over <code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code></p></td>
+<td><p>Heat capacity per unit mass; multiplied by <code class="docutils literal notranslate"><span class="pre">density</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; requires <code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hygroExpansion</span></code></p></td>
+<td><p>Hygroscopic expansion coefficient <span class="math notranslate nohighlight">\(\beta\)</span>.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; one value, or six values</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hygroConductivity</span></code></p></td>
+<td><p>Moisture conductivity.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; one value, or one value per direction</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hygroCapacity</span></code></p></td>
+<td><p>Moisture capacity.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional</p></td>
+</tr>
+</tbody>
+</table>
+<p>In a purely mechanical analysis with <code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code>, and in a 2D mesh,
+these parameters have no effect on the stress.</p>
+</section>
+<section id="failure-criterion">
+<h3>Failure criterion<a class="headerlink" href="#failure-criterion" title="Link to this heading"></a></h3>
+<p>The key <code class="docutils literal notranslate"><span class="pre">failure</span></code>, read by the base class, adds a failure criterion to the
+material, for example <a class="reference internal" href="../failure/TsaiWu.html"><span class="std std-doc">TsaiWu</span></a>; see the failure
+criteria in the <a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>. The criterion is
+evaluated after the stress update.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">Orthotropic</span></code>. The examples below are
+illustrations, written with the input syntax of the example files named in
+each of them; they are not part of the repository. All three describe the same
+carbon/epoxy ply in SI units, with the fibres along the <code class="docutils literal notranslate"><span class="pre">x</span></code> axis.</p>
+<section id="example-1-3d-continuum-with-all-nine-constants">
+<h3>Example 1: 3D continuum with all nine constants<a class="headerlink" href="#example-1-3d-continuum-with-all-nine-constants" title="Link to this heading"></a></h3>
+<p>It is an illustration, based on the 3D model block of
+<a class="reference internal" href="#../../../../examples/module/repartition/repartition_cube3d_10_b8.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/module/repartition/repartition_cube3d_10_b8.pro</span></code></span></a>,
+with the <code class="docutils literal notranslate"><span class="pre">Isotropic</span></code> material replaced by <code class="docutils literal notranslate"><span class="pre">Orthotropic</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Ply&quot;;
+
+  Ply =
+  {
+    type = &quot;Orthotropic&quot;;
+
+    Emod = [ 140.0e9 , 10.0e9 , 10.0e9 ];
+    Pois = [ 0.3 , 0.4 , 0.3 ];
+    Gmod = [ 5.0e9 , 3.6e9 , 5.0e9 ];
+  };
+};
+</pre></div>
+</div>
+<p>The material is transversely isotropic: <span class="math notranslate nohighlight">\(E_2 = E_3\)</span>,
+<span class="math notranslate nohighlight">\(\nu_{13} = \nu_{12}\)</span> and <span class="math notranslate nohighlight">\(G_{13} = G_{12}\)</span>, and
+<span class="math notranslate nohighlight">\(G_{23} = 3.6\cdot 10^9\)</span> is close to
+<span class="math notranslate nohighlight">\(E_2 / (2(1+\nu_{23})) = 3.57\cdot 10^9\)</span>.</p>
+</section>
+<section id="example-2-transversely-isotropic-input-with-density">
+<h3>Example 2: Transversely isotropic input with density<a class="headerlink" href="#example-2-transversely-isotropic-input-with-density" title="Link to this heading"></a></h3>
+<p>It is an illustration, based on the same model block. The second form of the
+input gives the same stiffness as Example 1. The density <code class="docutils literal notranslate"><span class="pre">rho</span></code> is added for
+a dynamic analysis:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Ply&quot;;
+
+  Ply =
+  {
+    type   = &quot;Orthotropic&quot;;
+
+    E11    = 140.0e9;
+    E22    = 10.0e9;
+    Pois12 = 0.3;
+    Pois23 = 0.4;
+    G12    = 5.0e9;
+    G23    = 3.6e9;
+
+    rho    = 1600.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-3-material-point-test">
+<h3>Example 3: Material point test<a class="headerlink" href="#example-3-material-point-test" title="Link to this heading"></a></h3>
+<p>It is an illustration, based on
+<a class="reference internal" href="#../../../../examples/material/mattest/isotropic.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/mattest/isotropic.pro</span></code></span></a>,
+for <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> (in <code class="docutils literal notranslate"><span class="pre">bin/</span></code>), which loads a single material point. The ply
+of Example 1 is loaded in uniaxial strain along the fibres:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material = &quot;Ply&quot;;
+
+Ply =
+{
+  type = &quot;Orthotropic&quot;;
+
+  Emod = [ 140.0e9 , 10.0e9 , 10.0e9 ];
+  Pois = [ 0.3 , 0.4 , 0.3 ];
+  Gmod = [ 5.0e9 , 3.6e9 , 5.0e9 ];
+};
+
+load =
+{
+  strain0 = [ 0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+  strain1 = [ 0.001 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+
+  endtime = 10.0;
+  dtime   = 1.0;
+};
+
+output =
+{
+  fileName = &quot;mattest_orthotropic.out&quot;;
+  prefix   = &quot;Ply&quot;;
+  interval = 1;
+};
+</pre></div>
+</div>
+<p>At the end of the load, the output file gives
+<code class="docutils literal notranslate"><span class="pre">S11</span></code> = <span class="math notranslate nohighlight">\(1.4307\cdot 10^8\)</span> (<span class="math notranslate nohighlight">\(= D_{11} \cdot 0.001\)</span>) and
+<code class="docutils literal notranslate"><span class="pre">S22</span></code> = <code class="docutils literal notranslate"><span class="pre">S33</span></code> = <span class="math notranslate nohighlight">\(5.109\cdot 10^6\)</span>
+(<span class="math notranslate nohighlight">\(= D_{12} \cdot 0.001 = D_{13} \cdot 0.001\)</span>), and
+zero shear stresses. The same values are obtained with the block of
+Example 2.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: small-strain continuum
+element</p></li>
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: isotropic linear elasticity in 3D</p></li>
+<li><p><a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>: isotropic linear elasticity in plane strain</p></li>
+<li><p><a class="reference internal" href="../damage/DamageOrtho2D.html"><span class="std std-doc">DamageOrtho2D</span></a>: orthotropic damage in 2D</p></li>
+<li><p><a class="reference internal" href="../failure/TsaiWu.html"><span class="std std-doc">TsaiWu</span></a>: failure criterion for orthotropic materials</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="PlaneStress.html" class="btn btn-neutral float-left" title="5.1.3. PlaneStress" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="NeoHookean.html" class="btn btn-neutral float-right" title="5.1.5. NeoHookean" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

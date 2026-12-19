@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThermoSmallStrainCont &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">ThermoSmallStrainCont</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/thermosmallstraincont.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="thermosmallstraincont">
+<h1>ThermoSmallStrainCont<a class="headerlink" href="#thermosmallstraincont" title="Link to this heading"></a></h1>
+<div class="under-construction admonition">
+<p class="admonition-title">Under Construction</p>
+<p>This section is under construction and may be incomplete.</p>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainCont</span></code> model is a coupled thermo-mechanical finite
+element model for 2D and 3D small strain analysis with thermal effects.
+This element formulation combines mechanical displacement behavior with
+heat conduction, accounting for thermal expansion/contraction and
+temperature-dependent material properties.</p>
+<p>The model solves the coupled system of mechanical equilibrium and heat
+conduction equations simultaneously, making it suitable for problems
+involving thermal loading, thermal stresses, and thermo-mechanical
+coupling effects.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p><strong>Model type:</strong> <code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainCont</span></code></p>
+<p>The model implements:</p>
+<ul class="simple">
+<li><p><strong>Coupled thermo-mechanical formulation</strong>: Simultaneous solution of
+mechanical and thermal fields</p></li>
+<li><p><strong>Small strain formulation</strong>: Infinitesimal strain theory with linear
+strain-displacement relations for mechanics</p></li>
+<li><p><strong>Heat conduction</strong>: Transient or steady-state heat transfer with
+temperature-dependent properties</p></li>
+<li><p><strong>2D formulation</strong>: Plane stress or plane strain analysis
+(displacement DOFs: <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>; thermal DOF: <code class="docutils literal notranslate"><span class="pre">temp</span></code>)</p></li>
+<li><p><strong>3D formulation</strong>: Full 3D analysis (displacement DOFs: <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dz</span></code>; thermal DOF: <code class="docutils literal notranslate"><span class="pre">temp</span></code>)</p></li>
+<li><p><strong>Thermal expansion</strong>: Coupling from temperature changes to mechanical
+strains</p></li>
+<li><p><strong>Thermo-mechanical coupling</strong>: Material stress influences energy
+dissipation in the thermal field</p></li>
+</ul>
+<p>The model computes:</p>
+<ul class="simple">
+<li><p>Coupled tangent stiffness matrix (mechanical, thermal, and coupling
+terms)</p></li>
+<li><p>Mechanical internal force vector</p></li>
+<li><p>Thermal flux vector</p></li>
+<li><p>Heat capacity matrix for transient analysis</p></li>
+<li><p>Temperature-dependent material properties</p></li>
+</ul>
+<p>The formulation uses a staggered or monolithic approach with
+theta-method time integration for the thermal field.</p>
+</section>
+<section id="supported-elements">
+<h2>Supported Elements<a class="headerlink" href="#supported-elements" title="Link to this heading"></a></h2>
+<section id="d-elements">
+<h3>2D Elements<a class="headerlink" href="#d-elements" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>3-node triangular elements</p></li>
+<li><p>4-node quadrilateral elements</p></li>
+<li><p>6-node triangular elements</p></li>
+<li><p>8-node quadrilateral elements</p></li>
+<li><p>9-node quadrilateral elements</p></li>
+</ul>
+</section>
+<section id="id1">
+<h3>3D Elements<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>4-node tetrahedral elements</p></li>
+<li><p>6-node wedge elements</p></li>
+<li><p>8-node hexahedral elements</p></li>
+<li><p>10-node tetrahedral elements</p></li>
+<li><p>18-node wedge elements</p></li>
+<li><p>20-node hexahedral elements</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<section id="mandatory-parameters">
+<h3>Mandatory Parameters<a class="headerlink" href="#mandatory-parameters" title="Link to this heading"></a></h3>
+<p><strong>type</strong><br />
+Must be set to <code class="docutils literal notranslate"><span class="pre">&quot;ThermoSmallStrainCont&quot;</span></code></p>
+<p><strong>elements</strong><br />
+Element group to which this model applies (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;domain1&quot;</span></code>)</p>
+<p><strong>Material Definition</strong><br />
+A material block defining both mechanical and thermal constitutive
+behavior. The material must be specified with a name and include a
+<code class="docutils literal notranslate"><span class="pre">type</span></code> parameter supporting thermo-mechanical coupling.</p>
+<p>Material parameters typically include:</p>
+<p><strong>Mechanical properties:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code>: Young’s modulus</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code>: Poisson’s ratio</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: Coefficient of thermal expansion</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rho</span></code> or <code class="docutils literal notranslate"><span class="pre">density</span></code>: Material density</p></li>
+</ul>
+<p><strong>Thermal properties:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">conductivity</span></code> or <code class="docutils literal notranslate"><span class="pre">k</span></code>: Thermal conductivity (can be a scalar or
+tensor)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code> or <code class="docutils literal notranslate"><span class="pre">cp</span></code>: Specific heat capacity</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">density</span></code>: Required for transient heat transfer</p></li>
+</ul>
+</section>
+<section id="optional-parameters">
+<h3>Optional Parameters<a class="headerlink" href="#optional-parameters" title="Link to this heading"></a></h3>
+<p>No additional optional parameters are typically required beyond the
+material definition, though material models may support
+temperature-dependent properties.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-thermal-stress-analysis">
+<h3>Example 1: Thermal Stress Analysis<a class="headerlink" href="#example-1-thermal-stress-analysis" title="Link to this heading"></a></h3>
+<p>A structure subjected to thermal loading:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Multi&quot;;
+  models = [&quot;thermomech&quot;];
+
+  thermomech =
+  {
+    type = &quot;ThermoSmallStrainCont&quot;;
+    elements = &quot;all&quot;;
+
+    Material = &quot;Steel&quot;;
+
+    Steel =
+    {
+      type = &quot;ThermoElastic&quot;;
+      Emod = 2.1e5;
+      Pois = 0.3;
+      alpha = 1.2e-5;
+      rho = 7850.0;
+      conductivity = 50.0;
+      heatCapacity = 460.0;
+      density = 7850.0;
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-2-transient-heat-transfer-with-thermal-expansion">
+<h3>Example 2: Transient Heat Transfer with Thermal Expansion<a class="headerlink" href="#example-2-transient-heat-transfer-with-thermal-expansion" title="Link to this heading"></a></h3>
+<p>Transient coupled thermo-mechanical analysis:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Multi&quot;;
+  models = [&quot;thermomech&quot;];
+
+  thermomech =
+  {
+    type = &quot;ThermoSmallStrainCont&quot;;
+    elements = &quot;all&quot;;
+
+    Material = &quot;Aluminum&quot;;
+
+    Aluminum =
+    {
+      type = &quot;ThermoElastic&quot;;
+      Emod = 7.0e4;
+      Pois = 0.33;
+      alpha = 2.3e-5;
+      rho = 2700.0;
+      conductivity = 237.0;
+      heatCapacity = 900.0;
+      density = 2700.0;
+    };
+  };
+};
+
+modules = [&quot;trans&quot;];
+
+trans =
+{
+  type = &quot;TransientModule&quot;;
+
+  deltaTime = 0.01;
+  maxTime = 10.0;
+  theta = 0.5;  // Crank-Nicolson
+
+  constrainer =
+  {
+    type = &quot;Point&quot;;
+  };
+
+  solver =
+  {
+    type = &quot;Skyline&quot;;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-3-3d-thermal-stress-analysis">
+<h3>Example 3: 3D Thermal Stress Analysis<a class="headerlink" href="#example-3-3d-thermal-stress-analysis" title="Link to this heading"></a></h3>
+<p>A 3D component with thermal gradients:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Multi&quot;;
+  models = [&quot;thermomech&quot;];
+
+  thermomech =
+  {
+    type = &quot;ThermoSmallStrainCont&quot;;
+    elements = &quot;all&quot;;
+
+    Material = &quot;Concrete&quot;;
+
+    Concrete =
+    {
+      type = &quot;ThermoElastic&quot;;
+      Emod = 3.0e4;
+      Pois = 0.2;
+      alpha = 1.0e-5;
+      rho = 2400.0;
+      conductivity = 1.5;
+      heatCapacity = 880.0;
+      density = 2400.0;
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-4-steady-state-thermal-analysis">
+<h3>Example 4: Steady-State Thermal Analysis<a class="headerlink" href="#example-4-steady-state-thermal-analysis" title="Link to this heading"></a></h3>
+<p>For steady-state problems (no heat capacity term):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Multi&quot;;
+  models = [&quot;thermomech&quot;];
+
+  thermomech =
+  {
+    type = &quot;ThermoSmallStrainCont&quot;;
+    elements = &quot;all&quot;;
+
+    Material = &quot;Titanium&quot;;
+
+    Titanium =
+    {
+      type = &quot;ThermoElastic&quot;;
+      Emod = 1.1e5;
+      Pois = 0.34;
+      alpha = 8.6e-6;
+      rho = 4500.0;
+      conductivity = 7.0;
+      heatCapacity = 520.0;
+      density = 4500.0;
+    };
+  };
+};
+
+modules = [&quot;solv&quot;];
+
+solv =
+{
+  type = &quot;NonlinearModule&quot;;
+
+  constrainer =
+  {
+    type = &quot;Point&quot;;
+  };
+
+  solver =
+  {
+    type = &quot;Skyline&quot;;
+  };
+
+  maxIter = 20;
+  tolerance = 1.0e-5;
+};
+</pre></div>
+</div>
+</section>
+<section id="example-5-multiple-thermal-zones">
+<h3>Example 5: Multiple Thermal Zones<a class="headerlink" href="#example-5-multiple-thermal-zones" title="Link to this heading"></a></h3>
+<p>Different materials in different zones:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Multi&quot;;
+  models = [&quot;zone1&quot;, &quot;zone2&quot;];
+
+  zone1 =
+  {
+    type = &quot;ThermoSmallStrainCont&quot;;
+    elements = &quot;material1&quot;;
+
+    Material = &quot;Steel&quot;;
+
+    Steel =
+    {
+      type = &quot;ThermoElastic&quot;;
+      Emod = 2.1e5;
+      Pois = 0.3;
+      alpha = 1.2e-5;
+      rho = 7850.0;
+      conductivity = 50.0;
+      heatCapacity = 460.0;
+      density = 7850.0;
+    };
+  };
+
+  zone2 =
+  {
+    type = &quot;ThermoSmallStrainCont&quot;;
+    elements = &quot;material2&quot;;
+
+    Material = &quot;Insulation&quot;;
+
+    Insulation =
+    {
+      type = &quot;ThermoElastic&quot;;
+      Emod = 1.0e2;
+      Pois = 0.4;
+      alpha = 5.0e-5;
+      rho = 200.0;
+      conductivity = 0.05;
+      heatCapacity = 1000.0;
+      density = 200.0;
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="solver-requirements">
+<h2>Solver Requirements<a class="headerlink" href="#solver-requirements" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainCont</span></code> model requires a transient or nonlinear
+solver to handle the coupled thermo-mechanical system:</p>
+<section id="transient-solver-for-time-dependent-thermal-problems">
+<h3>Transient Solver (for time-dependent thermal problems)<a class="headerlink" href="#transient-solver-for-time-dependent-thermal-problems" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>modules = [&quot;trans&quot;];
+
+trans =
+{
+  type = &quot;TransientModule&quot;;
+
+  constrainer =
+  {
+    type = &quot;Point&quot;;
+    mode = &quot;Filter&quot;;
+  };
+
+  solver =
+  {
+    type = &quot;Skyline&quot;;
+  };
+
+  deltaTime = 0.1;
+  maxTime = 100.0;
+  theta = 0.5;  // 0.5 for Crank-Nicolson, 1.0 for backward Euler
+
+  loadCases = [&quot;thermal&quot;];
+
+  thermal =
+  {
+    prescribedState = &quot;temp1&quot;;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="nonlinear-solver-for-steady-state-or-coupled-problems">
+<h3>Nonlinear Solver (for steady-state or coupled problems)<a class="headerlink" href="#nonlinear-solver-for-steady-state-or-coupled-problems" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>modules = [&quot;solv&quot;];
+
+solv =
+{
+  type = &quot;NonlinearModule&quot;;
+
+  constrainer =
+  {
+    type = &quot;Point&quot;;
+    mode = &quot;Filter&quot;;
+  };
+
+  solver =
+  {
+    type = &quot;Skyline&quot;;
+    lenient = true;
+  };
+
+  maxIter = 20;
+  tolerance = 1.0e-4;
+
+  loadCases = [&quot;loading&quot;];
+
+  loading =
+  {
+    prescribedState = &quot;combined&quot;;
+  };
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="theory-background">
+<h2>Theory Background<a class="headerlink" href="#theory-background" title="Link to this heading"></a></h2>
+<section id="governing-equations">
+<h3>Governing Equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainCont</span></code> model solves two coupled equations:</p>
+<p><strong>Mechanical equilibrium:</strong></p>
+<p>$$\nabla \cdot \boldsymbol{\sigma} + \mathbf{b} = 0$$</p>
+<p>where the stress includes thermal effects:</p>
+<p>$$\boldsymbol{\sigma} = \mathbf{C} : (\boldsymbol{\varepsilon} - \alpha \Delta T \mathbf{I})$$</p>
+<p><strong>Heat conduction equation:</strong></p>
+<p>$$\rho c_p \frac{\partial T}{\partial t} = \nabla \cdot (\mathbf{k} \nabla T) + Q$$</p>
+</section>
+<section id="thermal-strain">
+<h3>Thermal Strain<a class="headerlink" href="#thermal-strain" title="Link to this heading"></a></h3>
+<p>The total mechanical strain is decomposed as:</p>
+<p>$$\boldsymbol{\varepsilon}<em>\text{total} = \boldsymbol{\varepsilon}</em>\text{mechanical} + \boldsymbol{\varepsilon}_\text{thermal}$$</p>
+<p>where the thermal strain is:</p>
+<p>$$\boldsymbol{\varepsilon}_\text{thermal} = \alpha \Delta T \mathbf{I}$$</p>
+</section>
+<section id="time-integration">
+<h3>Time Integration<a class="headerlink" href="#time-integration" title="Link to this heading"></a></h3>
+<p>The thermal field uses the theta-method for time integration:</p>
+<ul class="simple">
+<li><p>$\theta = 0.5$: Crank-Nicolson (second-order accurate, unconditionally
+stable)</p></li>
+<li><p>$\theta = 1.0$: Backward Euler (first-order accurate, unconditionally
+stable)</p></li>
+<li><p>$\theta &lt; 0.5$: Forward biased (conditionally stable)</p></li>
+</ul>
+</section>
+<section id="coupling-matrix">
+<h3>Coupling Matrix<a class="headerlink" href="#coupling-matrix" title="Link to this heading"></a></h3>
+<p>The coupled system matrix has the structure:</p>
+</section>
+</section>
+</section>
+<section id="begin-aligned-begin-bmatrix-mathbf-k-uu-mathbf-k-ut-mathbf-0-mathbf-k-tt-end-bmatrix-begin-bmatrix-mathbf-u-mathbf-t-end-bmatrix">
+<h1>$$\begin{aligned}
+\begin{bmatrix}
+\mathbf{K}<em>{uu} &amp; \mathbf{K}</em>{uT} \
+\mathbf{0} &amp; \mathbf{K}_{TT}
+\end{bmatrix}
+\begin{bmatrix}
+\mathbf{u} \
+\mathbf{T}
+\end{bmatrix}<a class="headerlink" href="#begin-aligned-begin-bmatrix-mathbf-k-uu-mathbf-k-ut-mathbf-0-mathbf-k-tt-end-bmatrix-begin-bmatrix-mathbf-u-mathbf-t-end-bmatrix" title="Link to this heading"></a></h1>
+<p>\begin{bmatrix}
+\mathbf{f}_u \
+\mathbf{f}_T
+\end{bmatrix}
+\end{aligned}$$</p>
+<p>where $\mathbf{K}_{uT}$ represents the thermo-mechanical coupling
+(temperature affects stress).</p>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fully coupled thermo-mechanical formulation</p></li>
+<li><p>Automatic detection of 2D or 3D analysis</p></li>
+<li><p>Transient and steady-state heat transfer</p></li>
+<li><p>Thermal expansion/contraction effects</p></li>
+<li><p>Temperature-dependent material properties (if supported by material
+model)</p></li>
+<li><p>Theta-method time integration for stability control</p></li>
+<li><p>Energy dissipation tracking</p></li>
+<li><p>Integration with Dawn’s material model framework</p></li>
+<li><p>Efficient sparse matrix assembly</p></li>
+</ul>
+</section>
+<section id="applicability">
+<h2>Applicability<a class="headerlink" href="#applicability" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainCont</span></code> model is appropriate for:</p>
+<ul class="simple">
+<li><p>Thermal stress analysis in structures</p></li>
+<li><p>Heat transfer problems with structural deformation</p></li>
+<li><p>Manufacturing processes with thermal effects</p></li>
+<li><p>Electronic packaging thermal management</p></li>
+<li><p>Aerospace thermal-structural analysis</p></li>
+<li><p>Any problem where temperature changes cause significant mechanical
+effects</p></li>
+</ul>
+<p>The model assumes small strains. For large deformation thermo-mechanical
+problems, a finite strain formulation would be required (currently not
+implemented).</p>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>SmallStrainCont - Small strain continuum model (mechanical only)</p></li>
+<li><p>FiniteStrainCont - Finite strain continuum model (mechanical only)</p></li>
+<li><p>Material Models Documentation</p></li>
+<li><p>Transient and Nonlinear Solver Documentation</p></li>
+<li><p>Thermal Boundary Conditions</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

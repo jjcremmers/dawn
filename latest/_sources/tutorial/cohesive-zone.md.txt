@@ -1,0 +1,22 @@
+# Cohesive zone simulation
+
+```{admonition} Under Construction
+:class: under-construction
+This tutorial is under construction.
+```
+
+This tutorial will show how to simulate crack growth and delamination with
+cohesive zone (interface) elements: the mesh with interface elements, the
+choice of a cohesive law, and the solution of the softening response with a
+path-following solver.
+
+Until the tutorial is available, see:
+
+- [Cohesive-zone models](../models/cohesive-zone.md) and
+  [Interface](../models/Interface.md) in Models and Elements;
+- the cohesive law [XuNeedleman](../materials/cohesive/XuNeedleman.md) and
+  the other cohesive laws in the [materials overview](../materials/overview.md);
+- the [DissipationPathFollowSolver](../modules/dissipationpathfollowsolver.md)
+  and [RiksSolver](../modules/rikssolver.md) modules;
+- the peel test in `examples/model/interface` and the input files in
+  `examples/model/cohzone`.

@@ -1,0 +1,37 @@
+---
+title: StaggeredDissipationSolver Module
+---
+
+# StaggeredDissipationSolver Module
+
+`StaggeredDissipationModule` combines dissipation-based path-follow control in
+one staggered branch with a second staggered sub-solve.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "StaggeredDissipationSolver";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `method` | Yes | string array | none | predefined or custom two-item list | Defines the staggered split. |
+| `mainLoad` | Yes | object | none | valid load block | Main path-follow load definition. |
+| `switchEnergy` | Yes | real | none | positive real | Dissipation threshold for mode switching. |
+| `switchBackEnergy` | No | real | implementation-defined | positive real | Optional reverse switch threshold. |
+| `forceControl` | No | object | not set | valid block | Force-control path-follow settings. |
+| `dissipationControl` | No | object | not set | valid block | Dissipation-control path-follow settings. |
+| `restartControl` | No | object | not set | valid block | Restart policy settings. |
+| `nonLinear` | No | boolean | implementation-defined | `true`, `false` | Selects nonlinear staggered behavior. |
+| `linear` | No | boolean | implementation-defined | `true`, `false` | Selects linear staggered behavior. |
+| `printConstraints` | No | boolean | `false` | `true`, `false` | Prints the active dof partitioning. |
+
+## Notes
+
+- This module combines two advanced solution strategies and is intended for
+  strongly coupled fracture or dissipation-driven problems.
+- The custom staggered split rules are the same as for `StaggeredSolver`.

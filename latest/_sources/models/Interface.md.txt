@@ -1,0 +1,457 @@
+# Interface
+
+`Interface` is a zero-thickness interface element for two- and
+three-dimensional small-displacement analyses. It connects two faces of a
+mesh that lie on top of each other and transfers a traction between them
+that depends on the displacement jump across the interface. The relation
+between jump and traction is not part of the element: it is supplied by a
+cohesive material, for example
+[`XuNeedleman`](../materials/cohesive/XuNeedleman.md). Typical applications
+are delamination, debonding of adhesive joints and crack growth along a
+path that is known in advance.
+
+The interface elements are part of the mesh: every element has two faces
+with coinciding nodes, and the user places them between the continuum
+elements along the interface. The `Interface` model only handles these
+elements; the surrounding material is modelled by a separate continuum
+model, usually [SmallStrainCont](SmallStrainCont.md), combined with the
+interface in a `Multi` model. The dimension follows from the mesh: in 2D
+every node carries `dx` and `dy`, in 3D `dx`, `dy` and `dz`.
+
+The cohesive-zone models [SmallStrainCohZone](SmallStrainCohZone.md) and
+[FiniteStrainCohZone](FiniteStrainCohZone.md) work differently: they take a
+mesh without interface elements, insert the interface elements themselves
+and compute the bulk elements too. For contact with rigid objects, see
+[ContactPenalty](ContactPenalty.md).
+
+## Theory
+
+### Kinematics
+
+An interface element has two faces, denoted {math}`\Gamma^{-}` (the first
+face) and {math}`\Gamma^{+}` (the second face), which coincide in the
+undeformed configuration. The deformation of the interface is described by
+the displacement jump
+
+```{math}
+\boldsymbol{\Delta} = \mathbf{u}^{+} - \mathbf{u}^{-},
+```
+
+the displacement of the second face minus that of the first face. The jump
+is expressed in a local frame with a unit normal {math}`\mathbf{n}` and one
+(2D) or two (3D) tangential directions:
+
+```{math}
+\boldsymbol{\Delta}_{\text{loc}} = \mathbf{R}\,\boldsymbol{\Delta},
+\qquad
+\mathbf{R}^{\text{2D}} =
+\begin{bmatrix} \mathbf{n}^{\mathrm{T}} \\ \mathbf{t}^{\mathrm{T}}
+\end{bmatrix},
+\qquad
+\mathbf{R}^{\text{3D}} =
+\begin{bmatrix} \mathbf{n}^{\mathrm{T}} \\ \mathbf{t}^{\mathrm{T}} \\
+\mathbf{s}^{\mathrm{T}} \end{bmatrix}.
+```
+
+The first component of {math}`\boldsymbol{\Delta}_{\text{loc}}` is the
+normal opening, the other components are the sliding displacements. The
+frame is computed from the coordinates of the undeformed mesh and does not
+rotate with the deformation, which restricts the element to small
+displacements and rotations. How the frame follows from the node numbering
+is described under [Implementation](#implementation).
+
+### Traction-separation law
+
+The cohesive material relates the local jump to the local traction
+{math}`\mathbf{t}_{\text{loc}}`, the force per unit area of the interface:
+
+```{math}
+\mathbf{t}_{\text{loc}} = \mathbf{t}_{\text{loc}}\!\left(
+\boldsymbol{\Delta}_{\text{loc}}, \kappa \right),
+\qquad
+\mathbf{D} = \frac{\partial \mathbf{t}_{\text{loc}}}
+{\partial \boldsymbol{\Delta}_{\text{loc}}},
+```
+
+where {math}`\kappa` stands for the history variables of the material (for
+example the largest opening reached so far, or a damage variable) and
+{math}`\mathbf{D}` is the material tangent. The interface adds the virtual
+work of these tractions to the weak form of the surrounding continuum:
+
+```{math}
+\int_\Omega \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\boldsymbol{\sigma} \,\mathrm{d}\Omega
++ \int_{\Gamma_i} \delta\boldsymbol{\Delta}_{\text{loc}}^{\mathrm{T}}
+\mathbf{t}_{\text{loc}} \,\mathrm{d}\Gamma
+=
+\int_{\Gamma_t} \delta\mathbf{u}^{\mathrm{T}} \bar{\mathbf{t}}
+\,\mathrm{d}\Gamma ,
+```
+
+where {math}`\Gamma_i` is the interface. The first term is computed by the
+continuum model, the second by `Interface`.
+
+### Discretisation
+
+Each face has {math}`m` nodes, interpolated with the shape functions
+{math}`\phi_1, \ldots, \phi_m` of the face. With the nodal displacements
+{math}`\mathbf{a}` of all {math}`2m` nodes, ordered as in the element
+connectivity (first face, then second face), the local jump is
+
+```{math}
+\boldsymbol{\Delta}_{\text{loc}} = \mathbf{B}\,\mathbf{a},
+\qquad
+\mathbf{B} = \mathbf{R}
+\begin{bmatrix}
+-\phi_1\mathbf{I} & \cdots & -\phi_m\mathbf{I} &
+\phi_1\mathbf{I} & \cdots & \phi_m\mathbf{I}
+\end{bmatrix},
+```
+
+with {math}`\mathbf{I}` the identity matrix of the dimension of the mesh.
+The internal force vector and the tangent stiffness matrix of an element
+are
+
+```{math}
+\mathbf{f}_{\text{int}} = \int_{\Gamma_e} \mathbf{B}^{\mathrm{T}}
+\mathbf{t}_{\text{loc}} \,\mathrm{d}\Gamma,
+\qquad
+\mathbf{K} = \int_{\Gamma_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \,\mathrm{d}\Gamma .
+```
+
+The element has no mass and no external force. The assembled system,
+together with the continuum elements, is solved by the analysis module,
+normally with Newton–Raphson iterations using {math}`\mathbf{K}`. Because
+cohesive laws soften, the load is often controlled by a path-following
+method. For the dissipation-based path-following solver the element also
+integrates the energy dissipation rate {math}`g` of the material and its
+derivative:
+
+```{math}
+G = \int_{\Gamma_e} g \,\mathrm{d}\Gamma,
+\qquad
+\frac{\partial G}{\partial \mathbf{a}} = \int_{\Gamma_e}
+\mathbf{B}^{\mathrm{T}}
+\frac{\partial g}{\partial \boldsymbol{\Delta}_{\text{loc}}}
+\,\mathrm{d}\Gamma .
+```
+
+The integrals are evaluated with Newton–Cotes rules whose points lie at the
+nodes of the face (nodal or lumped integration), with one extra point at the
+centre for the 8-node quadrilateral face. In 2D the integrals
+are taken per unit thickness, unless a thickness is specified (see
+[Parameters](#parameters)).
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The dimension of the element is the dimension of the mesh; there is no input
+parameter for it.
+
+| Mesh | Degrees of freedom per node | Jump and traction components |
+| --- | --- | --- |
+| 2D | `dx`, `dy` | 2: normal, tangential |
+| 3D | `dx`, `dy`, `dz` | 3: normal, first tangential, second tangential |
+
+The model adds the displacement degrees of freedom to the nodes of its
+elements itself. Because the continuum model uses the same names, the
+interface and the continuum elements share the degrees of freedom of the
+nodes they have in common. The names of the traction components in the
+output of the material are defined by the material; `XuNeedleman` uses `Tn`
+and `Ts`.
+
+### Element shapes and integration
+
+An interface element with {math}`2m` nodes consists of a first face with
+nodes {math}`1, \ldots, m` and a second face with nodes
+{math}`m+1, \ldots, 2m`. Node {math}`m+i` must have the same coordinates as
+node {math}`i`; the model stops at the start of the analysis when the
+distance between the two is larger than about 3 % of the distance between
+nodes 1 and 2. The nodes of each face are numbered as in the corresponding
+Jive boundary shape: for quadratic faces the corner and mid-side nodes
+alternate.
+
+For a 2D 4-node element, for example, the first face runs from node 1 to
+node 2 and the second face from node 3 to node 4:
+
+```text
+  3 -------- 4      second face   (node 3 at node 1, node 4 at node 2)
+  1 -------- 2      first face
+```
+
+The element shape follows from the number of nodes per element:
+
+| Mesh | Nodes | Face shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 4 | 2-node line | 2 (Newton–Cotes, at the nodes) |
+| 2D | 6 | 3-node line | 3 (Newton–Cotes, at the nodes) |
+| 3D | 8 | 4-node quadrilateral | 4 (2 × 2 Newton–Cotes, at the nodes) |
+| 3D | 16 | 8-node quadrilateral | 9 (3 × 3 Newton–Cotes) |
+
+The Newton–Cotes weights are 1, 1 for two points and 1/3, 4/3, 1/3 for three
+points per direction, so the 3-node line and the 8-node quadrilateral give
+more weight to the mid-side points. In the 3 × 3 rule of the 8-node
+quadrilateral the ninth point lies at the centre of the face. The
+integration weights include the length or area of the first face.
+
+All elements of the model must have the same number of nodes. Elements with
+any other number of nodes are rejected when the model is created. This
+includes the triangular faces in 3D (6 and 12 nodes): the code contains a
+branch for them, but it requests a Newton–Cotes rule that the Jive triangle
+does not provide, and the 6-node element has no local frame, so the analysis
+stops.
+
+The local frame is computed per element from the undeformed coordinates of
+the first face:
+
+- **2D.** The tangent {math}`\mathbf{t}` is the unit vector from the first
+  to the last node of the first face (node 1 to node 2, or node 1 to node 3
+  for the 6-node element). The normal is the tangent rotated by 90 degrees
+  anticlockwise, {math}`\mathbf{n} = (-t_y, t_x)`. A positive normal jump
+  means that the second face moves away from the first face in the
+  direction of {math}`\mathbf{n}`.
+- **3D.** The first tangent {math}`\mathbf{t}` is the unit vector from the
+  first to the second corner node of the first face. The normal
+  {math}`\mathbf{n}` is the normalised cross product of {math}`\mathbf{t}`
+  and the unit vector from the first to the last corner node, and the second
+  tangent is {math}`\mathbf{s} = \mathbf{t} \times \mathbf{n}`. The normal
+  therefore points to the side from which the first face is numbered
+  anticlockwise. The frame is constant over the element.
+
+Number the nodes so that the normal points from the first face to the second
+face; then a positive normal jump is an opening and a negative one a
+penetration.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the cohesive material, which stores its history variables per
+  point.
+- **Stiffness and internal force.** At each integration point the local
+  jump {math}`\mathbf{B}\mathbf{a}` and its increment in the current step
+  are passed to the material, which returns the traction and the tangent
+  {math}`\mathbf{D}`. These are integrated into {math}`\mathbf{K}` and
+  {math}`\mathbf{f}_{\text{int}}`.
+- **External force and mass.** None. Loads are applied through other models
+  or the load definitions of the analysis, and the element has no mass.
+- **Dissipation.** For materials that provide an energy dissipation rate,
+  the element integrates it and its derivative with respect to the
+  displacements, for the dissipation-based path-following solver. For the
+  path-following solvers it also provides the vector
+  {math}`\int \mathbf{B}^{\mathrm{T}} \mathbf{D}^{\mathrm{T}}
+  \boldsymbol{\Delta}_{\text{loc}} \,\mathrm{d}\Gamma`.
+- **Output.** The element defines no output fields of its own; the
+  displacements are available through the continuum model and the state
+  vector.
+- **Thickness.** In 2D, the stiffness, the forces and the derivative of the
+  dissipation are multiplied by `Thickness` when it is given; the
+  dissipation itself is not.
+
+### Initially rigid interfaces
+
+With `initiallyRigid = true` the two nodes of every node pair (node
+{math}`i` and node {math}`m+i`) are tied by constraints when the solver
+first requests the constraints, so that the interface carries no jump at
+the start. At the end of every converged step, the model averages the nodal
+stresses of the two nodes, taken from the first three columns of the global
+nodal field database as {math}`\sigma_{xx}`, {math}`\sigma_{yy}` and
+{math}`\sigma_{xy}`, and computes the traction on the interface. When its
+magnitude exceeds the material parameter `Tultimate`, the traction is stored
+as the initial traction of the cohesive material at that point, and the
+constraint is removed once all elements that share the node pair have
+exceeded the criterion.
+
+This check is written for 2D elements with 4 nodes only: it uses the first
+two node pairs and three stress components, and it needs nodal stresses in
+the field database, which must be provided by another model (the materials
+of a continuum model store their stresses there). Use it with care.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"Interface"` |
+| `elements` | Element group with the interface elements. | String | Optional; default `"all"`, which is rarely correct because the continuum elements are in the same mesh |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing a cohesive material `type` and its parameters. | Block | Required |
+| `Thickness` | Out-of-plane thickness. | Float | Optional; 2D only; default `1.0` |
+| `initiallyRigid` | Tie the faces until the traction criterion is met (see [Initially rigid interfaces](#initially-rigid-interfaces)). | Boolean | Optional; default `false` |
+
+### Material
+
+The material block is placed inside the model block and must contain a
+cohesive material `type` that matches the dimension of the mesh, for example
+[`XuNeedleman`](../materials/cohesive/XuNeedleman.md) in 2D and
+[`XuNeedleman3D`](../materials/cohesive/XuNeedleman3D.md) in 3D. Other
+cohesive laws are listed in the
+[materials overview](../materials/overview.md).
+
+One material parameter is also read by the element itself:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `Tultimate` | Traction at which a tied node pair is released. | Float | Required when `initiallyRigid = true` |
+
+## Examples
+
+### Example 1: Peel test
+
+A double cantilever beam: two layers of 4-node continuum elements connected
+by a row of 4-node interface elements with a Xu–Needleman law, from
+[`examples/model/interface/PeelTest60.pro`](../../../examples/model/interface/PeelTest60.pro).
+The element groups `ContElem` and `InterfaceElem` are defined in the mesh
+file `PeelTest60.dat`, where an interface element is written as, for
+example, `121  123 124 184 185` (first face nodes 123 and 124, second face
+nodes 184 and 185):
+
+```text
+model =
+{
+  type  = "Matrix";
+  matrix.type = "Sparse";
+  matrix.findSuperNodes = true;
+  matrix.symmetric      = true;
+
+  model =
+  {
+    type  = "Multi";
+    models = [ "cont" , "interface"];
+
+    cont =
+    {
+      type     = "SmallStrainCont";
+      elements = "ContElem";
+
+      Material = "Mat1";
+
+      Mat1 =
+      {
+        type = "PlaneStrain";
+        Emod = 100.; //[MPa]
+        Pois = 0.3;
+      };
+    };
+
+    interface =
+    {
+      type = "Interface";
+
+      elements = "InterfaceElem";
+
+      Material = "Adhesive";
+
+      Adhesive =
+      {
+        type = "XuNeedleman";
+        Toughness = 0.1;
+        Tultimate = 1.0;
+      };
+    };
+  };
+};
+```
+
+The beams are opened by prescribed displacements of the two load points and
+solved with a `NonlinearSolver`.
+
+### Example 2: Dissipation-based path following
+
+A Lorentz–Badel test with interface elements, loaded by distributed loads
+and solved with the `DissipationPathFollowSolver`, which uses the
+dissipation computed by the interface elements. The model block is in
+[`examples/module/dissipation/defaults.pro`](../../../examples/module/dissipation/defaults.pro),
+which is included by
+[`examples/module/dissipation/lorentz_interface_general.pro`](../../../examples/module/dissipation/lorentz_interface_general.pro):
+
+```text
+   interface =
+   {
+     type = "Interface";
+     elements = "IntElem";
+
+     Material = "XuN";
+
+     XuN =
+     {
+       type = "XuNeedleman";
+       Toughness = 0.1;
+       Tultimate = 3.0;
+       //Dummy     = 1.0e4;
+       //History   = false;
+     };
+   };
+```
+
+### Example 3: 3D interface
+
+A 3D interface between two blocks of hexahedra, with 8-node interface
+elements in the element group `"interface"`. It is an illustration; the
+element groups `"blocks"` and `"interface"` must be defined in the mesh, and
+the nodes of every interface element must be numbered so that the normal
+points from the first to the second face.
+
+```text
+model =
+{
+  type   = "Multi";
+  models = [ "cont" , "interface" ];
+
+  cont =
+  {
+    type     = "SmallStrainCont";
+    elements = "blocks";
+
+    Material = "Bulk";
+
+    Bulk =
+    {
+      type = "Isotropic";
+      Emod = 1000.0;
+      Pois = 0.3;
+    };
+  };
+
+  interface =
+  {
+    type     = "Interface";
+    elements = "interface";
+
+    Material = "Glue";
+
+    Glue =
+    {
+      type      = "XuNeedleman3D";
+      Toughness = 0.1;
+      Tultimate = 1.0;
+    };
+  };
+};
+```
+
+### Additional examples
+
+`Interface` is also used in:
+
+- **Dissipation-based path following:**
+  `examples/module/dissipation/PeelTest60diss.pro`,
+  `examples/module/dissipation/lorentz_interface_classic.pro`,
+  `examples/module/dissipation/lorentz_interface_linearDamage.pro`,
+  `examples/module/dissipation/lorentz_interface_nonlinearDamage.pro`
+
+## See also
+
+- [SmallStrainCont](SmallStrainCont.md): continuum element used for the
+  bulk material around the interface
+- [SmallStrainCohZone](SmallStrainCohZone.md): cohesive-zone model that
+  inserts interface elements into a continuum mesh
+- [FiniteStrainCohZone](FiniteStrainCohZone.md): the same for finite
+  strains in the bulk
+- [XuNeedleman](../materials/cohesive/XuNeedleman.md): the standard cohesive
+  material
+- [Materials overview](../materials/overview.md): available material models

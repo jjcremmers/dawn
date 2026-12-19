@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmithFerrante &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">SmithFerrante</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/SmithFerrante.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="smithferrante">
+<h1>SmithFerrante<a class="headerlink" href="#smithferrante" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">SmithFerrante</span></code> is an exponential cohesive law for 2D interfaces with a
+mode-dependent fracture toughness. It relates the normal opening and the
+sliding displacement of an interface to the tractions through a damaged
+linear relation: the stiffness depends on the mode mixity, and the damage
+grows exponentially with the largest equivalent opening reached so far. In
+pure mode I the loading curve has the exponential form
+<span class="math notranslate nohighlight">\(T \propto \Delta\, e^{-\Delta/\lambda_c}\)</span>. The source code refers
+to the interface delamination model of Kolluri et al. (Advanced Engineering
+Materials, 2012).</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code this material cannot be used with any element. Its
+constructor does not declare the material as a cohesive model
+(<code class="docutils literal notranslate"><span class="pre">MATMODELTYPE</span></code> is not set), and the interface elements reject it when the
+analysis starts with the message <em>Your element is expecting a constitutive
+relation of the type .: Cohesive while your constitutive relation is of the
+type ……..: Not specified.</em> <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> rejects it as well. The page
+documents the law as it is implemented.</p>
+</div>
+<p>For a mixed-mode exponential law that can be used, see
+<a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a> or
+<a class="reference internal" href="VandenBoschXuNeedleman.html"><span class="std std-doc">VandenBoschXuNeedleman</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="equivalent-opening-and-mode-mixity">
+<h3>Equivalent opening and mode mixity<a class="headerlink" href="#equivalent-opening-and-mode-mixity" title="Link to this heading"></a></h3>
+<p>With the jump <span class="math notranslate nohighlight">\(\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}\)</span>,
+the equivalent opening and the mode angle are</p>
+<div class="math notranslate nohighlight">
+\[\lambda = \sqrt{ \langle \Delta_n \rangle^2 + \beta^2 \Delta_t^2 },
+\qquad
+\psi = \arctan \left| \frac{\Delta_t}{\Delta_n} \right| ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\psi = \pi/2\)</span> for <span class="math notranslate nohighlight">\(\Delta_n = 0\)</span>, so <span class="math notranslate nohighlight">\(\psi = 0\)</span> in
+pure mode I and <span class="math notranslate nohighlight">\(\psi = \pi/2\)</span> in pure mode II. <span class="math notranslate nohighlight">\(\beta\)</span> weights
+the sliding. The material keeps the largest value
+<span class="math notranslate nohighlight">\(\lambda_{\max}\)</span> of <span class="math notranslate nohighlight">\(\lambda\)</span>, including the current one.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>With the mode I and mode II toughness <span class="math notranslate nohighlight">\(G_n\)</span> and <span class="math notranslate nohighlight">\(G_t\)</span> and the
+characteristic opening <span class="math notranslate nohighlight">\(\lambda_c\)</span>, the code computes the stiffness
+and the damage</p>
+<div class="math notranslate nohighlight">
+\[K_0 = \frac{G_n}{\lambda_c^2}
+\left( \frac{G_t}{G_n} \right)^{2\psi/\pi},
+\qquad
+d = 1 - e^{-\lambda_{\max}/\lambda_c}
+\left( \frac{G_t}{G_n} \right)^{2\psi/\pi},\]</div>
+<p>and the tractions</p>
+<div class="math notranslate nohighlight">
+\[T_n = K_0 \left( 1 - d \right) \Delta_n,
+\qquad
+T_t = K_0 \left( 1 - d \right) \beta^2 \Delta_t .\]</div>
+<p>The product is
+<span class="math notranslate nohighlight">\(K_0(1-d) = (G_n/\lambda_c^2)\,(G_t/G_n)^{4\psi/\pi}\, e^{-\lambda_{\max}/\lambda_c}\)</span>. In pure mode I this gives</p>
+<div class="math notranslate nohighlight">
+\[T_n = \frac{G_n}{\lambda_c^2} \, \Delta_n \, e^{-\lambda_{\max}/\lambda_c},\]</div>
+<p>which on first loading has its peak <span class="math notranslate nohighlight">\(G_n/(e\,\lambda_c)\)</span> at
+<span class="math notranslate nohighlight">\(\Delta_n = \lambda_c\)</span> and dissipates <span class="math notranslate nohighlight">\(G_n\)</span> in a complete
+separation; on unloading the traction returns linearly to the origin. In
+pure mode II the work of a complete separation is
+<span class="math notranslate nohighlight">\(G_t^2/G_n\)</span> instead of <span class="math notranslate nohighlight">\(G_t\)</span>, because the mode factor
+<span class="math notranslate nohighlight">\((G_t/G_n)^{2\psi/\pi}\)</span> appears both in <span class="math notranslate nohighlight">\(K_0\)</span> and in
+<span class="math notranslate nohighlight">\(1 - d\)</span>. For the same reason <span class="math notranslate nohighlight">\(d\)</span> is not zero in an undamaged
+interface loaded in shear: at <span class="math notranslate nohighlight">\(\lambda_{\max} = 0\)</span> it is
+<span class="math notranslate nohighlight">\(1 - (G_t/G_n)^{2\psi/\pi}\)</span>, which is negative when
+<span class="math notranslate nohighlight">\(G_t &gt; G_n\)</span>.</p>
+<p>A negative normal opening does not count in <span class="math notranslate nohighlight">\(\lambda\)</span>, but the
+damaged stiffness <span class="math notranslate nohighlight">\(K_0(1-d)\)</span> also acts in compression.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="traction-update-and-tangent">
+<h3>Traction update and tangent<a class="headerlink" href="#traction-update-and-tangent" title="Link to this heading"></a></h3>
+<p>At every integration point the material updates <span class="math notranslate nohighlight">\(\lambda_{\max}\)</span>,
+computes <span class="math notranslate nohighlight">\(d\)</span> and the tractions, and assembles a tangent from the
+derivatives of the traction to <span class="math notranslate nohighlight">\(d\)</span>, of <span class="math notranslate nohighlight">\(d\)</span> to <span class="math notranslate nohighlight">\(\lambda\)</span>
+and <span class="math notranslate nohighlight">\(\psi\)</span>, and of <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(\psi\)</span> to the jump. This
+tangent is not the derivative of the traction:</p>
+<ul class="simple">
+<li><p>the dependence of <span class="math notranslate nohighlight">\(K_0\)</span> on <span class="math notranslate nohighlight">\(\psi\)</span> is left out;</p></li>
+<li><p>the sign function used in the derivative of <span class="math notranslate nohighlight">\(\psi\)</span> returns 0 for a
+positive argument, so the <span class="math notranslate nohighlight">\(\psi\)</span> terms vanish when
+<span class="math notranslate nohighlight">\(\Delta_t/\Delta_n &gt; 0\)</span>;</p></li>
+<li><p>for <span class="math notranslate nohighlight">\(\Delta_n \le 0\)</span> the normal stiffness term is the undamaged
+<span class="math notranslate nohighlight">\(K_0\)</span>, and the damage term uses <span class="math notranslate nohighlight">\(\langle\Delta_n\rangle\)</span>,
+while the traction is <span class="math notranslate nohighlight">\(K_0(1-d)\Delta_n\)</span>.</p></li>
+</ul>
+<p>The two history variables are <span class="math notranslate nohighlight">\(d\)</span> and <span class="math notranslate nohighlight">\(\lambda_{\max}\)</span>; the
+stored <span class="math notranslate nohighlight">\(d\)</span> is not used, because it is recomputed. The material
+computes no dissipation rate. The limits <span class="math notranslate nohighlight">\(0 \le d \le 1\)</span> in the code
+test another variable than <span class="math notranslate nohighlight">\(d\)</span> and have no effect.</p>
+</section>
+<section id="traction-components-and-output">
+<h3>Traction components and output<a class="headerlink" href="#traction-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+<th class="head"><p>Additional output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The <code class="docutils literal notranslate"><span class="pre">damage</span></code> output is not the computed <span class="math notranslate nohighlight">\(d\)</span>: the code writes a
+variable that the material does not set.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The material is not declared as a cohesive model and is rejected by every
+element (see the warning at the top of the page).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Toughness_n</span></code>, <code class="docutils literal notranslate"><span class="pre">Toughness_t</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda_c</span></code> are accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to
+<code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; all three must be positive, because the law divides by
+<span class="math notranslate nohighlight">\(G_n\)</span> and <span class="math notranslate nohighlight">\(\lambda_c\)</span> and takes the logarithm of
+<span class="math notranslate nohighlight">\(G_t/G_n\)</span>.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;SmithFerrante&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Toughness_n</span></code></p></td>
+<td><p>Mode I toughness <span class="math notranslate nohighlight">\(G_n\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Toughness_n</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Toughness_n</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Toughness_t</span></code></p></td>
+<td><p>Mode II toughness <span class="math notranslate nohighlight">\(G_t\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Toughness_t</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Toughness_t</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lambda_c</span></code></p></td>
+<td><p>Characteristic opening <span class="math notranslate nohighlight">\(\lambda_c\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">lambda_c</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">lambda_c</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">beta</span></code></p></td>
+<td><p>Weight <span class="math notranslate nohighlight">\(\beta\)</span> of the sliding.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">beta</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">SmithFerrante</span></code>. A material block in an
+interface model has the following form; it is an illustration, and the
+analysis stops at the start because of the missing model type:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type = &quot;Interface&quot;;
+
+  elements = &quot;InterfaceElem&quot;;
+
+  Material = &quot;Adhesive&quot;;
+
+  Adhesive =
+  {
+    type        = &quot;SmithFerrante&quot;;
+    Toughness_n = 0.1;
+    Toughness_t = 0.1;
+    lambda_c    = 0.03;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>: the exponential mixed-mode law of Xu and
+Needleman</p></li>
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: zero-thickness interface element</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

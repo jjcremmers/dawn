@@ -1,0 +1,5 @@
+# Representative volume elements
+
+RVE support applies periodic or paired boundary constraints to a representative
+microstructure. Use the constraint and RVE model entries together with the
+material and element definitions for the microstructure.

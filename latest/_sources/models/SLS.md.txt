@@ -1,0 +1,511 @@
+# SLS
+
+`SLS` is the solid-like shell element of Dawn. It models thin and moderately
+thick shells with a mesh of solid elements: every element has a bottom and a
+top face, and the shell thickness is the distance between them. There are no
+rotational degrees of freedom; every node carries the displacements `dx`,
+`dy` and `dz`. The element is geometrically nonlinear (total Lagrangian, with
+Green–Lagrange strains), so it can be used for large displacements and
+rotations, buckling and post-buckling, and the material model attached to it
+determines the constitutive behaviour. The shell can be built up from several
+layers with different materials and fibre orientations.
+
+The mesh must be three-dimensional. In addition to the nodal displacements,
+every element has four internal parameters for the thickness stretch,
+which are either part of the global system (element degrees of freedom `wa`,
+`wb`, `wc` and `wd`) or condensed at element level.
+
+For the gradient-enhanced damage version of this element, use
+[GradSLS](GradSLS.md). A coupled hygro-mechanical version is available as
+[HygroSLS](HygroSLS.md). For shells with rotational degrees of freedom, see
+[ReissnerMindlinShell](ReissnerMindlinShell.md).
+
+## Theory
+
+### Kinematics
+
+The element has {math}`n = 2m` nodes: {math}`m` nodes on the bottom face and
+{math}`m` nodes on the top face, with {math}`m = 4` or {math}`m = 8`. The
+faces are interpolated with the in-plane shape functions
+{math}`N_k(\xi,\eta)` of a bilinear ({math}`m = 4`) or serendipity
+({math}`m = 8`) quadrilateral, and linearly in the thickness coordinate
+{math}`\zeta \in [-1, 1]`. With the bottom and top node positions
+{math}`\mathbf{X}_k^{b}` and {math}`\mathbf{X}_k^{t}`, the reference
+geometry is
+
+```{math}
+\mathbf{X}(\xi,\eta,\zeta) = \bar{\mathbf{X}}(\xi,\eta) +
+\zeta\,\mathbf{D}(\xi,\eta),
+\qquad
+\bar{\mathbf{X}} = \tfrac{1}{2}\sum_{k=1}^{m} N_k
+\left(\mathbf{X}_k^{t} + \mathbf{X}_k^{b}\right),
+\qquad
+\mathbf{D} = \tfrac{1}{2}\sum_{k=1}^{m} N_k
+\left(\mathbf{X}_k^{t} - \mathbf{X}_k^{b}\right),
+```
+
+where {math}`\bar{\mathbf{X}}` is the mid-surface and {math}`\mathbf{D}` the
+thickness director (half the thickness vector). The current geometry
+{math}`\bar{\mathbf{x}} + \zeta\,\mathbf{d}` follows from the current node
+positions in the same way. In addition, the element has four internal
+parameters {math}`w_k`, interpolated with the bilinear functions
+{math}`\phi_k(\xi,\eta)` of the four corners of the mid-surface. They
+represent a displacement term {math}`(1-\zeta^2)\,w\,\mathbf{d}` with
+{math}`w = \sum_k \phi_k w_k`, which makes the thickness strain vary linearly
+through the thickness. This removes the thickness (Poisson) locking that a
+constant thickness strain would cause in bending.
+
+The deformation is measured by the Green–Lagrange strain. With the base
+vectors {math}`\mathbf{G}_i = \partial\mathbf{X}/\partial\theta^i` and
+{math}`\mathbf{g}_i = \partial\mathbf{x}/\partial\theta^i`, where
+{math}`\theta = (\xi,\eta,\zeta)`, its covariant components are
+
+```{math}
+E_{ij} = \tfrac{1}{2}\left( \mathbf{g}_i\cdot\mathbf{g}_j -
+\mathbf{G}_i\cdot\mathbf{G}_j \right)
+\approx \varepsilon_{ij} + \zeta\,\rho_{ij} .
+```
+
+The strain is evaluated to first order in {math}`\zeta`: a constant
+(membrane) part {math}`\varepsilon_{ij}` and a linear (bending) part
+{math}`\rho_{ij}`. The internal parameters enter only the linear part of the
+thickness strain, {math}`\rho_{33}`. For initially curved shells, the bending
+parts {math}`\rho_{\alpha\beta}` contain a correction for the variation of
+the reference metric {math}`G_{ij} = G^0_{ij} + \zeta\,G^1_{ij}` through the
+thickness.
+
+For the 8-node element, the transverse shear strains {math}`E_{13}` and
+{math}`E_{23}` are replaced by assumed natural strains (ANS) to avoid shear
+locking: {math}`E_{23}` is sampled at the midpoints of the edges
+{math}`\xi = \pm 1` and {math}`E_{13}` at the midpoints of the edges
+{math}`\eta = \pm 1`, and both are interpolated linearly between these
+points. The 16-node element uses the strains of the displacement field
+directly.
+
+The strains are stored as vectors with engineering shear strains,
+
+```{math}
+\mathbf{E} =
+\begin{bmatrix} E_{11} & E_{22} & E_{33} & 2E_{12} & 2E_{23} & 2E_{13}
+\end{bmatrix}^{\mathrm{T}},
+```
+
+and transformed from the convected coordinates to a local Cartesian
+material frame {math}`(\mathbf{a}_1, \mathbf{a}_2, \mathbf{a}_3)` before
+they are passed to the material:
+
+```{math}
+E^{\text{loc}}_{kl} = E_{ij}\,
+(\mathbf{G}^i\cdot\mathbf{a}_k)\,(\mathbf{G}^j\cdot\mathbf{a}_l),
+```
+
+with the contravariant base vectors {math}`\mathbf{G}^i` of the mid-surface.
+The axis {math}`\mathbf{a}_3` is the thickness direction
+{math}`\mathbf{D}/|\mathbf{D}|`. The reference in-plane axis is the
+projection of the global {math}`x`-axis on the plane normal to
+{math}`\mathbf{a}_3`, and {math}`\mathbf{a}_1` is this axis rotated about
+{math}`\mathbf{a}_3` by the orientation angle of the layer (see
+[Layers](#layers)); {math}`\mathbf{a}_2 = \mathbf{a}_3 \times
+\mathbf{a}_1`. The material returns the second Piola–Kirchhoff stress
+{math}`\mathbf{S}` and the tangent {math}`\mathbf{C} = \partial\mathbf{S} /
+\partial\mathbf{E}^{\text{loc}}` in the same frame and order.
+
+### Balance of momentum
+
+In the total Lagrangian form, the weak form of the balance of momentum
+states that, for all admissible variations {math}`\delta\mathbf{u}`,
+
+```{math}
+\int_{V_0} \delta\mathbf{E}^{\mathrm{T}} \mathbf{S} \,\mathrm{d}V
++ \int_{V_0} \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\,\mathrm{d}V
+=
+\int_{V_0} \delta\mathbf{u}^{\mathrm{T}} \mathbf{b} \,\mathrm{d}V
++ \int_{A_t} \delta\mathbf{u}^{\mathrm{T}} \bar{\mathbf{t}}
+\,\mathrm{d}A ,
+```
+
+where all integrals are taken over the reference configuration,
+{math}`\mathbf{b}` is the body force per unit volume and {math}`\rho` the
+mass density. For static and quasi-static analyses the inertia term
+vanishes.
+
+### Discretisation
+
+The element unknowns are the nodal displacements {math}`\mathbf{a}_u`
+({math}`3n` values) and the internal parameters {math}`\mathbf{a}_w`
+(4 values). The variation of the local strain is
+{math}`\delta\mathbf{E}^{\text{loc}} = \mathbf{B}\,\delta\mathbf{a}`, where
+{math}`\mathbf{B}` depends on the current deformation. The internal force
+vector and the tangent stiffness matrix are
+
+```{math}
+\mathbf{f}_{\text{int}} = \int_{V_e} \mathbf{B}^{\mathrm{T}} \mathbf{S}
+\,\mathrm{d}V,
+\qquad
+\mathbf{K} = \int_{V_e} \mathbf{B}^{\mathrm{T}} \mathbf{C}\,\mathbf{B}
+\,\mathrm{d}V + \mathbf{K}_{\sigma},
+```
+
+where the geometric stiffness {math}`\mathbf{K}_{\sigma}` follows from the
+second derivative of the strain with respect to the unknowns, multiplied by
+the stress. The volume element is
+{math}`\mathrm{d}V = \sqrt{\det G_{ij}}\;\mathrm{d}\xi\,\mathrm{d}\eta\,
+\mathrm{d}\zeta`, with the reference metric evaluated to first order in
+{math}`\zeta`. The external force due to body forces and the mass matrix use
+the displacement interpolation {math}`\mathbf{H}`, which is linear in
+{math}`\zeta`:
+
+```{math}
+\mathbf{f}_{\text{ext}} = \int_{V_e} \mathbf{H}^{\mathrm{T}} \mathbf{b}
+\,\mathrm{d}V,
+\qquad
+\mathbf{M} = \int_{V_e} \rho\, \mathbf{H}^{\mathrm{T}} \mathbf{H}
+\,\mathrm{d}V .
+```
+
+When the internal parameters are condensed, the element system is reduced
+to the nodal displacements:
+
+```{math}
+\hat{\mathbf{K}} = \mathbf{K}_{uu} - \mathbf{K}_{uw}\mathbf{K}_{ww}^{-1}
+\mathbf{K}_{wu},
+\qquad
+\hat{\mathbf{f}} = \mathbf{f}_u - \mathbf{K}_{uw}\mathbf{K}_{ww}^{-1}
+\mathbf{f}_w .
+```
+
+Because the strains are nonlinear in the displacements, the assembled system
+is normally solved with a nonlinear module (Newton–Raphson iterations or a
+path-following method such as `RiksSolver`). A linear module solves one
+system with the stiffness of the current configuration, without equilibrium
+iterations.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The mesh must be three-dimensional.
+
+| Degrees of freedom | Where | Remarks |
+| --- | --- | --- |
+| `dx`, `dy`, `dz` | Every node | Nodal displacements |
+| `wa`, `wb`, `wc`, `wd` | Every element | Internal thickness-stretch parameters; only when `condensation = false` |
+
+The element passes six strain and stress components to the material, in the
+local frame and in the order {math}`[11, 22, 33, 12, 23, 31]` (see
+[Material](#material)).
+
+### Element shapes and integration
+
+The number of nodes per element is the largest node count of the elements in
+the mesh, and must be 8 or 16; any other value stops the analysis. One model
+therefore uses either 8-node or 16-node elements, not both.
+
+| Nodes | Face shape | Node order | Integration points per layer |
+| --- | --- | --- | --- |
+| 8 | Bilinear quadrilateral | Nodes 1–4: bottom face; nodes 5–8: top face | 8 (2 × 2 in-plane, 2 through the thickness) |
+| 16 | Quadratic (serendipity) quadrilateral | Nodes 1–8: bottom face; nodes 9–16: top face | 8 (2 × 2 in-plane, 2 through the thickness) |
+
+On each face, the nodes are numbered counter-clockwise as in the Jive
+quadrilaterals: for 4 nodes the corners {math}`(\xi,\eta) = (-1,-1)`,
+{math}`(1,-1)`, {math}`(1,1)`, {math}`(-1,1)`; for 8 nodes, starting at
+{math}`(-1,-1)`, alternately a corner and a mid-side node. Top node
+{math}`k + m` has the same in-plane position {math}`(\xi,\eta)` as bottom
+node {math}`k`.
+
+The in-plane rule is the 2 × 2 Gauss rule for both element types; for the
+16-node element this is a reduced rule. Through the thickness, each layer has
+the 2-point Gauss rule. A layered element therefore has {math}`8 \times`
+(number of layers) integration points.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material of its layer, which stores its history variables per
+  point.
+- **Stiffness and internal force.** At each integration point, the total
+  Green–Lagrange strain and its increment in the current step are
+  transformed to the material frame and passed to the material, which
+  returns the stress and the tangent. These are integrated into
+  {math}`\mathbf{K}` (including the geometric stiffness) and
+  {math}`\mathbf{f}_{\text{int}}`. With `condensation = true`, the internal
+  parameters are condensed at element level; their values in a step are
+  recovered from the displacement increment with the condensed matrices
+  stored at the last converged step.
+- **External force.** The element contributes body forces only, when
+  `bodyforces` is specified. The body force is evaluated at the centroid of
+  the element nodes and is constant over the element. Nodal loads are
+  applied through the load definitions of the analysis.
+- **Thermal strain.** When `thermalLoad` is given, a thermal strain
+  {math}`\alpha T` is subtracted from the three normal strains, with
+  {math}`\alpha = 10^{-6}` fixed in the code (see
+  [Thermal load](#thermal-load)).
+- **Mass.** The consistent mass matrix of the nodal displacements is
+  computed with the density `rho` of the material of each layer; the four
+  internal parameters get a diagonal mass equal to the first diagonal
+  entry. This is written at fixed positions of the element matrix, which
+  match the internal parameters only for the 8-node element with
+  `condensation = false`; use only that combination for dynamic analyses.
+  Explicit time integration uses a lumped mass, obtained as the row sums of
+  this matrix.
+- **Output.** For every layer, the stresses at its lower integration points
+  are averaged at the nodes of the bottom face, and those at its upper
+  integration points at the nodes of the top face. They can be used in
+  output modules with the labels of the material (for example `S11`); with
+  layers, the labels are prefixed with the layer name, for example
+  `top_S11`. The element does not compute a dissipation rate.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"SLS"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required, also when `layers` is given |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+| `condensation` | Condense the internal parameters at element level instead of adding `wa`–`wd` to the global system. | Boolean | Optional; default `false` |
+| `orientation` | Angle of material axis 1, in degrees (see [Layers](#layers)). | Float | Optional; default `0.0`; between −90 and 90; only used without `layers` |
+| `layers` | Names of the layers, from the bottom face to the top face. | String array | Optional; default one layer with the material `Material` |
+| *layer blocks* | One block per name in `layers` (see [Layers](#layers)). | Block | Required for every layer |
+| `thickShape` | Through-thickness integration rule (see below). | Block | Optional |
+| `AspectRatioCutOff` | Read, but has no effect on the computation. | Float | Optional |
+| `bodyforces` | Body force definition (see [Body forces](#body-forces)). | Block | Optional; default no body forces |
+| `thermalLoad` | Thermal load (see [Thermal load](#thermal-load)). | Block | Optional; default no thermal load |
+| `loadCase` | Load case whose load factor scales `thermalLoad`. | String | Optional |
+
+The through-thickness rule is read from `thickShape.zetaShape.ischeme` and
+must have exactly two points; the default is `"Gauss2"`. Several example
+files contain `thickShape = { ipCount = 2; };`; the key `ipCount` is not
+read, so these files use the default rule.
+
+### Material
+
+The material block is placed inside the model block and must contain a
+material `type`. The material must be a three-dimensional material with six
+stress components, for example `IsoFull` or
+[`Isotropic`](../materials/elastic/Isotropic.md) for linear elasticity, or a
+nonlinear 3D material; see the [materials overview](../materials/overview.md).
+
+The material receives the Green–Lagrange strain in the local material frame
+in the order {math}`[E_{11}, E_{22}, E_{33}, 2E_{12}, 2E_{23}, 2E_{31}]`.
+The 3D materials of Dawn label their components as `S11`, `S22`, `S33`,
+`S23`, `S13`, `S12`. The first three are the normal stresses in the material
+frame (1: fibre direction, 2: in-plane transverse direction, 3: thickness
+direction). The output columns `S23`, `S13` and `S12` contain the stresses
+{math}`S_{12}`, {math}`S_{23}` and {math}`S_{31}`, respectively. For
+anisotropic materials, the shear stiffnesses of the material are applied to
+the components in this order.
+
+The element reads one parameter from the material block itself:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever `bodyforces` is given |
+
+Several example files contain `Rho`; this key is not read by the element.
+
+### Layers
+
+Without `layers`, the element has one layer with the material `Material` and
+the orientation `orientation`. With `layers`, each name in the list refers to
+a block inside the model block:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `material` | Name of the material block of this layer, inside the model block. | String | Required |
+| `thickness` | Thickness of the layer. | Float | Required; only the ratios between the layers matter |
+| `orientation` | Angle of material axis 1 with the reference in-plane axis, in degrees, measured about the thickness direction. | Float | Optional; default `0.0`; between −90 and 90 |
+
+The layers fill the element thickness from the bottom face to the top face,
+each with the fraction `thickness` / (sum of all `thickness` values). The
+reference in-plane axis is the projection of the global {math}`x`-axis on
+the shell; it is undefined where the thickness direction is parallel to the
+{math}`x`-axis. The block named by `Material` must still be present: it is
+read and then replaced by the layer materials. With only one name in
+`layers`, the layer's `orientation` is used, but the material is the one
+named by `Material`, not the layer's `material`.
+
+### Body forces
+
+The optional `bodyforces` block defines a body force in one of three forms:
+
+| Form | Parameters | Body force per unit volume |
+| --- | --- | --- |
+| Gravity | `type = "gravity";` and optionally `g` (default `9.81`) | {math}`-\rho g` in the global `z`-direction |
+| Centrifugal | `type = "centrifugal";` and `omega`, the angular velocity (required) | {math}`\rho\,\omega^2 r`, directed away from the `z`-axis through the origin, evaluated at the element centroid |
+| General | no `type`; `b`, a vector with three components (required) | `b`, independent of the density |
+
+The element reads `rho` from the material of every layer for all three
+forms.
+
+### Thermal load
+
+The optional `thermalLoad` block contains one parameter:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `temperature` | Temperature change at load factor 1. | Float | Required |
+
+The applied temperature change is `temperature` times the load factor of the
+load case named by `loadCase`; without `loadCase`, it is zero. The thermal
+strain is {math}`10^{-6}` times this temperature in the three normal
+directions of the material frame; the expansion coefficient cannot be
+changed in the input.
+
+## Examples
+
+All examples are in the directory `examples/model/sls`. In these files, the
+`SLS` model is one of the models of a `Multi` model, next to a point-load
+model.
+
+### Example 1: 8-node elements with condensation
+
+A linear-elastic shell of 8-node elements, with the internal parameters
+condensed at element level and solved with `RiksSolver`, from
+[`examples/model/sls/lindberg_SLS8_40.pro`](../../../examples/model/sls/lindberg_SLS8_40.pro):
+
+```text
+mech =
+{
+  type     = "SLS";
+  elements = "all";
+
+  condensation = true;
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type = "Isotropic";
+    Emod = 30000.00;
+    Pois = 0.3;
+    Rho  = 10.0;
+  };
+};
+```
+
+The key `Rho` is not used; this static analysis does not need a density.
+
+### Example 2: 16-node elements
+
+The same setup with 16-node elements, from
+[`examples/model/sls/sansour16.pro`](../../../examples/model/sls/sansour16.pro).
+The `thickShape` block has no effect (see [Parameters](#parameters)):
+
+```text
+mech =
+{
+  type     = "SLS";
+  elements = "all";
+
+  condensation = true;
+
+  thickShape =
+  {
+    ipCount = 2;
+  };
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type = "Isotropic";
+    Emod = 10500.0;
+    Pois = 0.3125;
+  };
+};
+```
+
+The 8-node version of this problem is
+[`examples/model/sls/sansour8.pro`](../../../examples/model/sls/sansour8.pro).
+
+### Example 3: Internal parameters in the global system
+
+Without `condensation`, the parameters `wa`–`wd` of every element are part of
+the global system. From the channel-section benchmark
+[`examples/model/sls/channel8.pro`](../../../examples/model/sls/channel8.pro),
+solved with `RiksSolver`:
+
+```text
+mech =
+{
+  type     = "SLS";
+  elements = "all";
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type = "IsoFull";
+    Emod = 1.0e7;
+    Pois = 0.333;
+    Rho  = 10.0;
+  };
+};
+```
+
+### Example 4: Sandwich shell with three layers
+
+A shell with two stiff faces and a soft core, each face taking 10% of the
+thickness. It is an illustration; no input file in `examples` uses `layers`.
+The output labels of the three layers are prefixed with `bottom_`, `core_`
+and `top_`.
+
+```text
+shell =
+{
+  type     = "SLS";
+  elements = "all";
+
+  condensation = true;
+
+  Material = "Face";
+
+  layers = [ "bottom" , "core" , "top" ];
+
+  bottom = { material = "Face"; thickness = 1.0; };
+  core   = { material = "Core"; thickness = 8.0; };
+  top    = { material = "Face"; thickness = 1.0; };
+
+  Face =
+  {
+    type = "IsoFull";
+    Emod = 7.0e4;
+    Pois = 0.3;
+  };
+
+  Core =
+  {
+    type = "IsoFull";
+    Emod = 1.0e2;
+    Pois = 0.3;
+  };
+};
+```
+
+### Additional examples
+
+Other input files in `examples/model/sls` that use `SLS`:
+
+- **Pinched hemisphere, 8-node elements:** `pinched8.pro` (`RiksModule`),
+  `pinched8nl.pro` (`NonlinearModule`), `pinched8energy.pro`,
+  `pinched8state.pro`, `pinched8Ramm.pro`, `pinched8test.pro`
+- **16-node elements:** `pinched16.pro`, `lindberg_SLS16_20.pro`,
+  `channel16.pro`
+- **Linear analysis with `AspectRatioCutOff`:** `raasch8_4x32.pro` and
+  `raasch8_16x128.pro`, which include `raasch_defaults.pro`
+
+## See also
+
+- [GradSLS](GradSLS.md): solid-like shell with gradient-enhanced damage
+- [HygroSLS](HygroSLS.md): coupled hygro-mechanical solid-like shell
+- [ReissnerMindlinShell](ReissnerMindlinShell.md): shell element with
+  rotational degrees of freedom
+- [FiniteStrainCont](FiniteStrainCont.md): continuum element for large
+  deformations
+- [Materials overview](../materials/overview.md): available material models

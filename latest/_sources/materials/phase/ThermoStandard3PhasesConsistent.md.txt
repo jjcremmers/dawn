@@ -1,0 +1,194 @@
+# ThermoStandard3PhasesConsistent
+
+`ThermoStandard3PhasesConsistent` is the **thermal-only** constitutive model for
+bed-based metal additive manufacturing. It uses the same three-phase
+(powder / melt / solid) description and the same homogenised thermal properties
+and latent heat as the coupled model
+[`ThermoMech3PhasesConsistent`](ThermoMech3PhasesConsistent.md), but it returns
+only the heat equation's quantities — conductivity, heat capacity, an optional
+latent-heat source and the phase fractions — and no stress. It is used with the
+thermal element [`AMThermoCont`](../../models/AMThermoCont.md) and is the
+material of the thermal case in the
+[laser powder bed fusion tutorial](../../tutorial/laser-powder-bed-fusion.md).
+
+Use it to compute the temperature field of an AM process on its own — it is
+much cheaper than the coupled model and is the right first step when calibrating
+the thermal part of a new case. For the residual stresses and deformations, use
+the coupled [`ThermoMech3PhasesConsistent`](ThermoMech3PhasesConsistent.md) with
+[`AMThermoSmallStrainCont`](../../models/AMThermoSmallStrainCont.md).
+
+```{admonition} Consistent units
+:class: tip
+Dawn does not convert units. All properties must be given in one consistent
+system; the additive-manufacturing examples use mm, s, tonne and N (temperature
+in K). A temperature-dependent property is an expression in the variable `temp`.
+```
+
+## Theory
+
+### The three phases and the melt fraction
+
+The melt fraction {math}`\zeta \in [0,1]` follows the temperature {math}`T`
+through a smooth transition centred on the melting point {math}`T_\mathrm{m}`
+(`meltingPoint`) with width {math}`\Delta T` (`deltaTemp`):
+
+```{math}
+\zeta_\mathrm{eq}(T) = \tfrac{1}{2}
+  \left[ 1 + \tanh\!\left( \frac{2\,(T - T_\mathrm{m})}{\Delta T} \right) \right].
+```
+
+With `etaZeta` {math}`= \eta_\zeta > 0` the melt fraction is relaxed towards this
+equilibrium over the temperature scale {math}`\eta_\zeta`, kept monotonic and
+clamped to {math}`[0,1]`; with {math}`\eta_\zeta \le 0` the equilibrium value is
+used directly. The mass fractions follow from {math}`\zeta` and an irreversible
+maximum melt fraction {math}`\zeta_\mathrm{max}`, so that powder which has melted
+returns as solid, not as powder:
+
+```{math}
+\zeta_\mathrm{max} = \max(\zeta_\mathrm{max}^{\,n}, \zeta), \qquad
+\zeta_\mathrm{pow} = 1 - \zeta_\mathrm{max}, \qquad
+\zeta_\mathrm{sol} = \zeta_\mathrm{max} - \zeta .
+```
+
+`initialPhase = "solid"` starts the point fully solid (a dense substrate); the
+default `"powder"` starts as powder. The mass fractions are exported as
+`MassFraction{Powder,Melt,Solid}` and the volume fractions as
+`VolumeFraction{Powder,Melt,Solid}`.
+
+### Homogenised thermal properties and latent heat
+
+With a reference density {math}`\rho_\mathrm{ref}` (`referenceDensity`) and the
+temperature-dependent phase densities {math}`\rho_p(T)`, the volume fractions are
+{math}`\xi_p = \rho_\mathrm{ref}\,\zeta_p / \rho_p(T)`. The effective
+conductivity {math}`k` is volume-weighted and the volumetric heat capacity
+{math}`C` is a mass-weighted specific heat scaled by the reference density:
+
+```{math}
+k = \sum_p \xi_p\,k_p(T), \qquad
+C = \rho_\mathrm{ref} \sum_p \zeta_p\,c_{p,p}(T).
+```
+
+The latent heat `latentHeat` is added either as an apparent heat capacity
+(`latentMode = "apparentCp"`, the default), where
+{math}`C \mathrel{+}= \rho_\mathrm{ref}\,L\,\max(0,\mathrm{d}\zeta/\mathrm{d}T)`,
+or as a volumetric heat source
+({math}`r = \rho_\mathrm{ref}\,T\,(L/T_\mathrm{m})\,\dot{\zeta}`) with
+`latentMode = "source"`. These are the same formulas as in the coupled model;
+only the mechanical response is absent here.
+
+### Surface properties
+
+When the element has `phaseDependentSurfaceThermal = true`, the surface
+heat-transfer coefficient and emissivity used for convection and radiation are
+mixed from the phase fractions at the surface, from the optional
+`<phase>_convCoefficient` and `<phase>_emissivity` keys. The surface melt volume
+fraction (which gates the evaporation sink) is passed to the element as well.
+
+## Implementation
+
+### What the material returns
+
+The material returns to the element the effective conductivity, the volumetric
+heat capacity (including the latent heat in `apparentCp` mode), the latent-heat
+source (in `source` mode), their temperature tangents, and the phase fractions.
+It has no stress components (`NSTR = 0`) and sets no stress labels. The stored
+history is four values: the maximum temperature, the melt fraction, the
+irreversible maximum melt fraction and the temperature.
+
+### Output
+
+The six output fields are fixed: `MassFractionPowder`, `MassFractionMelt`,
+`MassFractionSolid`, `VolumeFractionPowder`, `VolumeFractionMelt`,
+`VolumeFractionSolid`. There is no `outputLabelSet` for this material.
+
+### Restrictions
+
+- This material reads only the **thermal** per-phase keys (`<phase>_density`,
+  `<phase>_thermalConductivity`, `<phase>_specificHeatCapacity`) and the
+  optional surface keys. The mechanical per-phase keys (`<phase>_Emod`,
+  `<phase>_Pois`, `<phase>_thermalExpansion`, `<phase>_initTemp`,
+  `<phase>_viscosity`, `<phase>_hmod`, `<phase>_sigy`) are **ignored** — they
+  may be present (the LPBF example shares one material file between the thermal
+  and the coupled model), but they have no effect here. In particular
+  `<phase>_initTemp` is not read, so there is no per-phase reference temperature.
+- The powder and melt conductivities are floored at a tiny positive value, but
+  the solid conductivity is not; a non-positive `solid_thermalConductivity`
+  reaches the mixture and makes the analysis stop.
+- `referenceDensity` is read without a range; if omitted it defaults to the
+  initial phase's density at 293.15 K.
+- `latentMode` also accepts the shorthand `"apparent"` (equivalent to
+  `"apparentCp"`).
+
+## Parameters
+
+Selected with `type = "ThermoStandard3PhasesConsistent"`. The global keys:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `meltingPoint` | melting point {math}`T_\mathrm{m}` | double | Required; range `[0, 4000]` |
+| `deltaTemp` | width {math}`\Delta T` of the melt transition | double | Required; range `[1, 500]` |
+| `etaZeta` | melt-fraction relaxation {math}`\eta_\zeta` | double | Optional; default `0.0`; range `[0, 1e20]` |
+| `latentHeat` | latent heat of fusion {math}`L` | double | Optional; default `0.0`; range `[0, 1e20]` |
+| `latentMode` | latent-heat treatment | string | Optional; `"apparentCp"` (default, also `"apparent"`) or `"source"` |
+| `initialPhase` | initial phase | string | Optional; `"powder"` (default) or `"solid"` |
+| `referenceDensity` | reference density {math}`\rho_\mathrm{ref}` | double | Optional; default = initial phase density at 293.15 K |
+
+### Per-phase properties
+
+Each key exists for the prefixes `powder_`, `melt_` and `solid_`, as a constant
+or as a temperature expression (`<phase>_densityFunc = "..."`). Only the three
+thermal keys are read.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `<phase>_density` / `<phase>_densityFunc` | mass density {math}`\rho_p(T)` | double or expr | Required |
+| `<phase>_thermalConductivity` / `...Func` | conductivity {math}`k_p(T)` | double or expr | Required |
+| `<phase>_specificHeatCapacity` / `...Func` | specific heat {math}`c_{p,p}(T)` | double or expr | Required |
+
+### Surface properties
+
+Optional; used for the phase-mixed surface conditions when the element has
+`phaseDependentSurfaceThermal = true`.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `<phase>_convCoefficient` / `...Func` | surface heat-transfer coefficient | double or expr | Optional |
+| `<phase>_emissivity` / `...Func` | surface emissivity | double or expr | Optional |
+
+## Examples
+
+### Example 1: Ti6Al4V thermal model
+
+From the single-line case of the LPBF tutorial. The material block selects the
+thermal model and reuses the same property file as the coupled case:
+
+```text
+Ti6Al4V =
+{
+  type       = "ThermoStandard3PhasesConsistent";
+  include "material/10_baseline_all_active_tempdep_surface_phase_dependent.pro";
+  etaZeta    = 20.0;          // K
+  latentHeat = 2.9e11;        // mJ/t = 290 kJ/kg
+  latentMode = "apparentCp";
+};
+```
+
+The complete input is
+[`examples/tutorials/lpbf/single-line/A00_thermal.pro`](../../../../examples/tutorials/lpbf/single-line/A00_thermal.pro).
+It differs from the coupled input only in the element (`AMThermoCont`) and this
+material.
+
+### Additional examples
+
+- [`examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal.pro`](../../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal.pro)
+  — three layers driven by a G-code path.
+
+## See also
+
+- [`AMThermoCont`](../../models/AMThermoCont.md) — the thermal element that uses
+  this material.
+- [`ThermoMech3PhasesConsistent`](ThermoMech3PhasesConsistent.md) — the coupled
+  thermo-mechanical counterpart.
+- [Phase materials overview](overview.md) and the
+  [Materials overview](../overview.md).
+- The [laser powder bed fusion tutorial](../../tutorial/laser-powder-bed-fusion.md).

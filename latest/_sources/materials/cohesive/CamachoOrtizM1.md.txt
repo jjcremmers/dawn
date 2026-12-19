@@ -1,0 +1,148 @@
+# CamachoOrtizM1
+
+`CamachoOrtizM1` is the mode I (opening) version of the initially rigid,
+linear softening law of [CamachoOrtiz](CamachoOrtiz.md). The normal traction
+starts at the traction that acted on the interface when it was released,
+and decreases linearly to zero at the opening for which the area under the
+curve equals the fracture toughness. The sliding component carries no
+traction.
+
+The law has no history: the traction depends only on the current opening,
+so unloading follows the softening line back. It is meant for the 2D
+[Interface](../../models/Interface.md) element with `initiallyRigid = true`,
+which ties the faces until the traction reaches `Tultimate` and then passes
+the traction at that moment to the material as its initial traction (see
+[Initially rigid interfaces](../../models/Interface.md#initially-rigid-interfaces)).
+
+## Theory
+
+### Difference with CamachoOrtiz
+
+The jump and the traction are those of
+[CamachoOrtiz](CamachoOrtiz.md#kinematics). `CamachoOrtizM1` differs in the
+following points:
+
+- the initial normal traction {math}`t_{n0}` is the first component of the
+  initial stress that the interface element stores when it releases the
+  point (`CamachoOrtiz` reads an array that is never filled);
+- only the normal direction carries traction; {math}`t_s = 0` always;
+- there is no history, no secant unloading and no penalty stiffness in
+  compression;
+- the material outputs a damage variable and computes no dissipation rate.
+
+### Traction-separation law
+
+With the toughness {math}`G_c` (`Toughness`), the final opening is
+{math}`\delta_{nf} = 2\,G_c / t_{n0}`, and
+
+```{math}
+t_n =
+\begin{cases}
+t_{n0}\left( 1 - \dfrac{\Delta_n}{\delta_{nf}} \right),
+\quad D_{nn} = -\dfrac{t_{n0}}{\delta_{nf}}
+& 0 < \Delta_n \le \delta_{nf} \\[8pt]
+0, \quad D_{nn} = 0 & \text{otherwise}
+\end{cases}
+\qquad
+t_s = 0 .
+```
+
+A closing jump ({math}`\Delta_n \le 0`) gives no traction.
+
+### Damage
+
+The damage, output under the label `damage`, is the work of separation up
+to the current opening divided by the toughness:
+
+```{math}
+D = \frac{G_I}{G_c},
+\qquad
+G_I = \tfrac12\,t_{n0}\,\delta_{nf} - \tfrac12\,(\delta_{nf} - \Delta_n)\,t_n
+= t_{n0}\,\Delta_n - \frac{t_{n0}\,\Delta_n^2}{2\,\delta_{nf}}
+```
+
+for {math}`0 < \Delta_n \le \delta_{nf}`, {math}`G_I = G_c` beyond
+{math}`\delta_{nf}`, and {math}`G_I = 0` for {math}`\Delta_n \le 0`. As the
+law has no history, the damage decreases again when the interface closes.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total opening and the initial traction;
+the increment is not used. The material declares one history variable and
+two initial values, but uses neither: the initial traction comes from the
+initial stress that the base class takes from the stored initial values of
+the point. A point that has not been released is tied, so its opening and
+traction are zero. In a model that stores no initial values the initial
+traction is zero, {math}`\delta_{nf}` is infinite and the traction is zero. `Tultimate` is required but not used
+by the material.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` ({math}`G_I / G_c`) |
+
+`Ts` is always zero. At the start of the analysis the base class prints the
+number of sample points, the labels and the number of history variables
+(1); the material prints no parameters.
+
+### Restrictions
+
+- The initial traction is only set by the
+  [Interface](../../models/Interface.md) element with
+  `initiallyRigid = true`, which works for 2D 4-node elements. The
+  cohesive-zone models do not pass it in the current code.
+- A released point with {math}`t_{n0} \le 0` (released by shear or by a
+  compressive traction) has a negative or infinite {math}`\delta_{nf}` and
+  transfers no traction; for {math}`t_{n0} < 0` the damage is 1 as soon as
+  the interface opens.
+- The law is reversible and has no contact stiffness.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"CamachoOrtizM1"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Release traction of the interface element; not used by the material. | Float | Required; code range `0` to `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+### Example 1: Initially rigid interface
+
+There is no input file in `examples/` that uses `CamachoOrtizM1`. The block
+below is an illustration, based on the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro):
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  initiallyRigid = true;
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "CamachoOrtizM1";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+  };
+};
+```
+
+## See also
+
+- [CamachoOrtiz](CamachoOrtiz.md): mixed-mode version with secant unloading
+- [IREDynM1](IREDynM1.md): mode I initially rigid law with exponential
+  softening
+- [Interface](../../models/Interface.md): interface element, with the
+  initially rigid option
+- [Materials overview](../overview.md): available material models

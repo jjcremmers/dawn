@@ -1,0 +1,335 @@
+# PlaneStrain
+
+`PlaneStrain` is the linear elastic, isotropic material model for
+two-dimensional analyses under the assumption of plane strain. It describes a
+body that is long in the out-of-plane direction, with loads and supports that
+do not vary along that direction, such as a dam, a tunnel lining, a long pipe
+or a cross section through a thick component. The out-of-plane strains are
+zero; the out-of-plane stress is not zero, but it follows from the in-plane
+stresses.
+
+The material has no history variables: the stress depends only on the current
+strain, and loading and unloading follow the same path. It is used with the 2D
+small-strain continuum elements, in particular
+[SmallStrainCont](../../models/SmallStrainCont.md), and supplies the stress and
+the material tangent at every integration point.
+
+For thin plates loaded in their plane, use [PlaneStress](PlaneStress.md). For
+3D meshes, use [Isotropic](Isotropic.md). For inelastic behaviour in plane
+strain, see [Plane strain with other materials](#plane-strain-with-other-materials).
+
+## Theory
+
+### Plane strain assumption
+
+The `x`-`y` plane is the plane of analysis and `z` is the out-of-plane
+direction. Under plane strain, the displacement in the `z` direction is zero
+and the in-plane displacements do not depend on `z`. The out-of-plane strain
+components are therefore zero:
+
+```{math}
+\varepsilon_{zz} = \gamma_{xz} = \gamma_{yz} = 0 .
+```
+
+The remaining strains and stresses are stored as vectors (Voigt notation),
+with the engineering shear strain {math}`\gamma_{xy} = 2\varepsilon_{xy}`:
+
+```{math}
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} & \varepsilon_{yy} & \gamma_{xy}
+\end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} & \sigma_{yy} & \sigma_{xy}
+\end{bmatrix}^{\mathrm{T}}.
+```
+
+### Constitutive relation
+
+Hooke's law for an isotropic material with Young's modulus {math}`E` and
+Poisson's ratio {math}`\nu`, with {math}`\varepsilon_{zz} = 0`, gives the
+in-plane stresses
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} = \frac{E}{(1+\nu)(1-2\nu)}
+\begin{bmatrix}
+1-\nu & \nu & 0 \\
+\nu & 1-\nu & 0 \\
+0 & 0 & \tfrac{1}{2}(1-2\nu)
+\end{bmatrix}.
+```
+
+In terms of the Lamé constants
+{math}`\lambda = E\nu / ((1+\nu)(1-2\nu))` and the shear modulus
+{math}`\mu = E / (2(1+\nu))`, this reads
+
+```{math}
+\mathbf{D} =
+\begin{bmatrix}
+\lambda + 2\mu & \lambda & 0 \\
+\lambda & \lambda + 2\mu & 0 \\
+0 & 0 & \mu
+\end{bmatrix}.
+```
+
+The inverse relation is
+
+```{math}
+\boldsymbol{\varepsilon} = \frac{1+\nu}{E}
+\begin{bmatrix}
+1-\nu & -\nu & 0 \\
+-\nu & 1-\nu & 0 \\
+0 & 0 & 2
+\end{bmatrix}
+\boldsymbol{\sigma}.
+```
+
+The plane strain relation is the plane stress relation with the modified
+constants {math}`E^{*} = E/(1-\nu^2)` and {math}`\nu^{*} = \nu/(1-\nu)`.
+For the same {math}`E` and {math}`\nu`, a plane strain model is therefore
+stiffer than a plane stress model.
+
+### Out-of-plane stress
+
+The constraint {math}`\varepsilon_{zz} = 0` requires an out-of-plane stress
+
+```{math}
+\sigma_{zz} = \nu \left( \sigma_{xx} + \sigma_{yy} \right),
+```
+
+while {math}`\sigma_{xz} = \sigma_{yz} = 0`. The material does not compute or
+output {math}`\sigma_{zz}`. When it is needed, for example for a von Mises
+stress or a 3D failure criterion, compute it afterwards from `S11` and `S22`
+with the expression above.
+
+### Thermal and hygroscopic expansion
+
+In the coupled elements
+[ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md) and
+[HygroSmallStrainCont](../../models/HygroSmallStrainCont.md), the strain is
+reduced by an expansion strain before the stress is computed:
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\alpha}\, T - \boldsymbol{\beta}\, h \right),
+```
+
+where {math}`T` and {math}`h` are the temperature and humidity fields of the
+element; the material is stress-free at {math}`T = h = 0`. A single expansion
+coefficient {math}`\alpha` gives
+{math}`\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; 0\,]^{\mathrm{T}}`, and
+likewise for {math}`\beta`.
+
+This expansion acts on the in-plane strains only. The expansion in the
+constrained `z` direction, which adds to the in-plane stresses in a true
+plane strain state, is not included. For a body that is fully constrained in
+the `z` direction, enter {math}`(1+\nu)\,\alpha` instead of {math}`\alpha`
+(and {math}`(1+\nu)\,\beta` instead of {math}`\beta`): this gives the exact
+plane strain stresses
+{math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon} - 3K\alpha T\,
+[\,1 \;\; 1 \;\; 0\,]^{\mathrm{T}}`, with bulk modulus
+{math}`K = E / (3(1-2\nu))`.
+
+## Implementation
+
+### Stress update and tangent
+
+The matrix {math}`\mathbf{D}` is computed once, when the material is created.
+At every integration point the material returns
+
+- the stress {math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}`,
+  computed from the total strain (the strain increment is not used);
+- the tangent {math}`\partial\boldsymbol{\sigma} /
+  \partial\boldsymbol{\varepsilon} = \mathbf{D}`, which is also used as the
+  initial and the unloading tangent.
+
+Because the tangent is constant, a linear analysis with this material
+converges in one iteration, and a `LinearModule` can be used. The material
+stores no history variables and dissipates no energy.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 3 | `S11`, `S22`, `S12` |
+
+The stress output labels can be used in output modules, for example as the
+`type` of a `GnuplotModule` entry. `S12` is the shear stress
+{math}`\sigma_{xy}`; {math}`\sigma_{zz}` is not part of the output (see
+[Out-of-plane stress](#out-of-plane-stress)).
+
+At the start of the analysis the material reports Young's modulus and
+Poisson's ratio in the log.
+
+### Restrictions
+
+- The material is intended for 2D meshes only. In a 3D mesh, use
+  [Isotropic](Isotropic.md).
+- `Pois` must be at least `0` and smaller than `0.5`. Negative values are
+  rejected, although they are physically admissible. At `Pois = 0.5`
+  (incompressible material) the factor {math}`1-2\nu` in {math}`\mathbf{D}`
+  is zero and the stiffness becomes infinite.
+- For values of `Pois` close to `0.5`, {math}`\lambda` is large compared to
+  {math}`\mu`, and fully integrated linear elements lock (they are overly
+  stiff). Use quadratic elements in that case (see
+  [SmallStrainCont](../../models/SmallStrainCont.md#element-shapes-and-integration)).
+
+### Plane strain with other materials
+
+`PlaneStrain` is elastic. For plasticity or other inelastic behaviour in
+plane strain, use a 3D material (with six stress components) in a 2D mesh.
+The material model then runs in plane strain mode: the 2D strain is extended
+with {math}`\varepsilon_{zz} = \gamma_{xz} = \gamma_{yz} = 0`, the full 3D
+stress update is performed, and the in-plane stresses and tangent are
+returned to the element. The log reports `PlaneStrainMode activated` when
+this happens. In this mode the thermal and hygroscopic expansion and the
+coupled parameters of the material are not used, so a 3D material in a 2D
+mesh is suitable for purely mechanical analyses only.
+
+Some materials have a dedicated plane strain variant, for example
+[DamagePlaneStrain](../damage/DamagePlaneStrain.md) and
+[DamPlaneStrain](../damage/DamPlaneStrain.md).
+[PlaneStrainAbaqus](PlaneStrainAbaqus.md), despite its name, works in 3D
+only.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"PlaneStrain"` |
+| `Emod` | Young's modulus {math}`E`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20` |
+| `Pois` | Poisson's ratio {math}`\nu`. | Float | Required; `0` ≤ `Pois` < `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Parameters read by the element
+
+The following parameters are placed in the material block but are read by the
+element (see [SmallStrainCont](../../models/SmallStrainCont.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+| `density` | Mass density used for the total mass of the model. | Float | Optional; default `1.0` |
+
+### Coupled analyses
+
+For thermo-mechanical and hygro-mechanical analyses, the material block also
+contains the parameters of the coupled field. They are read by the material
+model and used by the coupled elements:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `thermalExpansion` | Thermal expansion coefficient {math}`\alpha`. | Float or array | Optional; one value, or one value per stress component (see [Thermal and hygroscopic expansion](#thermal-and-hygroscopic-expansion)) |
+| `thermalConductivity` | Thermal conductivity. | Float or array | Optional; one value, or one value per direction |
+| `heatCapacity` | Heat capacity per unit volume. | Float | Optional; takes precedence over `specificHeatCapacity` |
+| `specificHeatCapacity` | Heat capacity per unit mass; multiplied by `density`. | Float | Optional; requires `density` |
+| `hygroExpansion` | Hygroscopic expansion coefficient {math}`\beta`. | Float or array | Optional; as `thermalExpansion` |
+| `hygroConductivity` | Moisture conductivity. | Float or array | Optional; one value, or one value per direction |
+| `hygroCapacity` | Moisture capacity. | Float | Optional |
+
+In a purely mechanical analysis with `SmallStrainCont`, these parameters
+have no effect.
+
+## Examples
+
+### Example 1: Linear elasticity
+
+A plane strain bulk material, from the peel test
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro).
+In this example the bulk model is combined with an `Interface` model in a
+`Multi` model:
+
+```text
+cont =
+{
+  type     = "SmallStrainCont";
+  elements = "ContElem";
+
+  Material = "Mat1";
+
+  Mat1 =
+  {
+    type = "PlaneStrain";
+    Emod = 100.;  // [MPa]
+    Pois = 0.3;
+  };
+};
+```
+
+### Example 2: Explicit dynamics
+
+The density `rho` is required for the mass matrix in a dynamic analysis, as in
+[`examples/module/explicit/xuneedle.pro`](../../../../examples/module/explicit/xuneedle.pro):
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type = "PlaneStrain";
+    Emod = 3.24e9;
+    Pois = 0.35;
+    rho  = 1190.0;
+  };
+};
+```
+
+### Example 3: Hygro-mechanical analysis
+
+The coupled parameters are added to the same material block, from
+[`examples/model/continuum/hygrosmallstrain/hygrosmallstrain2D.pro`](../../../../examples/model/continuum/hygrosmallstrain/hygrosmallstrain2D.pro):
+
+```text
+bulk =
+{
+  type      = "HygroSmallStrainCont";
+  elements  = "BulkElems";
+  transient = true;
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "PlaneStrain";
+
+    Emod = 1000.0;
+    Pois = 0.3;
+
+    hygroExpansion    = 1.0e-3;
+    hygroCapacity     = 0.7;
+    hygroConductivity = 0.020;
+  };
+};
+```
+
+### Additional examples
+
+`PlaneStrain` is also used in the following input files:
+
+- **Dissipation-based path following:**
+  `examples/module/dissipation/PeelTest60diss.pro`
+- **Phase-field fracture:**
+  `examples/model/phasefield/smallstrain/dogbone2D.pro`
+- **Hygro-mechanical patch tests:**
+  `examples/model/continuum/hygrosmallstrain/hygrosmallstrain_patchtest01.pro`,
+  `examples/model/continuum/hygrosmallstrain/hygrosmallstrain_patchtest02.pro`
+
+## See also
+
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [PlaneStress](PlaneStress.md): linear elasticity in plane stress
+- [Isotropic](Isotropic.md): linear elasticity in 3D
+- [ThermoElastic](ThermoElastic.md): thermo-elastic material
+- [Materials overview](../overview.md): available material models

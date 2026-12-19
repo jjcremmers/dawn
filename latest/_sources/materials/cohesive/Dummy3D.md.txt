@@ -1,0 +1,96 @@
+# Dummy3D
+
+`Dummy3D` is the three-component version of [Dummy](Dummy.md): a linear
+elastic interface law in which the traction is the displacement jump
+multiplied by a single stiffness, in the normal and both sliding
+directions, in tension and in compression alike. The interface never
+softens or fails and has no history. It is used with the 3D interface
+elements of [Interface](../../models/Interface.md), for the same purposes as
+`Dummy`: checking a model with interface elements, tying two parts of a mesh
+with a penalty stiffness, or modelling a compliant interface layer.
+
+The code of the two materials is identical except for the number of
+components; see [Dummy](Dummy.md) for the details.
+
+## Theory
+
+The material receives the local jump
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_{s1} \;\; \Delta_{s2}\,]^{\mathrm{T}}`
+(normal opening and two sliding components, see
+[Interface](../../models/Interface.md#kinematics)) and returns
+
+```{math}
+\mathbf{t} = K\, \boldsymbol{\Delta},
+\qquad
+\mathbf{D} = K\, \mathbf{I},
+```
+
+with the stiffness {math}`K` given by `Dummy` or `DummyField` (see
+[Dummy](Dummy.md#spatially-varying-stiffness)).
+
+## Implementation
+
+### Differences from Dummy
+
+| | `Dummy` | `Dummy3D` |
+| --- | --- | --- |
+| Components | 2 | 3 |
+| Traction output labels | `Tn`, `Ts1` | `Tn`, `Ts1`, `Ts2` |
+
+Stress update, tangent, parameters, log output and restrictions are those of
+[Dummy](Dummy.md#implementation): total jump, no history, no dissipation,
+`Dummy` optional with default `0.0`.
+
+### Use in 2D
+
+In a 2D interface (two jump components) `Dummy3D` runs in plane interface
+mode: the base class extends the jump with {math}`\Delta_{s2} = 0`, computes
+the traction with three components and returns the first two to the element.
+The log then shows `PlaneInterfaceMode activated.`, and the output includes
+`Ts2` (zero). The result is the same as with [Dummy](Dummy.md).
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Dummy3D"` |
+| `Dummy` | Stiffness {math}`K`, normal and tangential. | Float | Optional; default `0.0`; `0` ≤ `Dummy` ≤ `1.0e20` |
+| `DummyField` | Stiffness as an expression of `x`, `y`, `z`. | String | Optional; replaces `Dummy` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `Dummy3D`. The following material point
+test for `dawn-mattest`, in the syntax of
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro),
+is an illustration:
+
+```text
+material = "Glue";
+
+Glue =
+{
+  type  = "Dummy3D";
+  Dummy = 100.0;
+};
+
+load =
+{
+  jump1 = [ 0.1 , -0.2 , 0.3 ];  // open and slide in both directions
+  steps = 2;
+};
+
+output = { fileName = "mattest_dummy3d.out"; };
+```
+
+The final traction is {math}`\mathbf{t} = [\,10 \;\; -20 \;\; 30\,]`. In a
+3D interface model, the material block is the same as in the
+[example of Dummy](Dummy.md#examples), with `type = "Dummy3D"`.
+
+## See also
+
+- [Dummy](Dummy.md): the same law for 2D interfaces
+- [Interface](../../models/Interface.md): interface elements with a cohesive
+  material
+- [Materials overview](../overview.md): available material models

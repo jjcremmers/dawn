@@ -1,0 +1,46 @@
+---
+title: MaterialTest Module
+---
+
+# MaterialTest Module
+
+`MaterialTestModule` runs an offline constitutive material test by applying a
+prescribed sequence of strain states and writing the resulting response to a
+`.gnu` file.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "MaterialTest";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `prefix` | Yes | string | none | valid file prefix | Base name of the generated material-test output file. |
+| `Material` | Yes | object | none | valid material block | Material model used in the constitutive test. |
+| `deformations` | Yes | string array | none | list of deformation labels | Ordered deformation points used in the test. |
+| `<deformation>.strain` | Yes | vector | none | valid strain vector | Strain state for a named deformation point. |
+| `nseg` | No | integer | implementation-defined | positive integer | Number of interpolation segments between deformation points. |
+
+## Example
+
+```text
+mattest =
+{
+  type = "MaterialTest";
+  prefix = "tests/uniaxial";
+  deformations = [ "p0" , "p1" ];
+
+  p0 = { strain = [ 0.0, 0.0, 0.0 ]; };
+  p1 = { strain = [ 0.01, 0.0, 0.0 ]; };
+};
+```
+
+## Notes
+
+- The module executes once and then exits.
+- This is intended for material characterization rather than full FE analysis.

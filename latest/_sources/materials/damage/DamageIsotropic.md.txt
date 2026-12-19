@@ -1,0 +1,39 @@
+# DamageIsotropic
+
+> Under construction — content may be incomplete.
+
+The `DamageIsotropic` material implements continuum damage mechanics for isotropic materials with progressive stiffness degradation.
+
+## Overview
+
+- Material type: `DamageIsotropic`
+- Supports: isotropic damage evolution, stiffness degradation, softening behavior
+- Compatible with small strain continuum elements
+
+## Parameters
+
+### Mandatory Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `type` | Must be set to `"DamageIsotropic"` |
+| `Emod` | Young's modulus (Pa) |
+| `Pois` | Poisson's ratio |
+
+### Optional Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `GIc` | Fracture energy (J/m²) |
+| `ftens` | Tensile strength (Pa) |
+| `rho` | Mass density (kg/m³) |
+
+## Examples
+
+To be documented.
+
+## See Also
+
+```{eval-rst}
+- :doc:`../../models/SmallStrainCont`
+```

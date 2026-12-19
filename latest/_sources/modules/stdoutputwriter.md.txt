@@ -1,0 +1,30 @@
+---
+title: StdOutputWriter Base Class
+---
+
+# StdOutputWriter
+
+`StdOutputWriter` is the common base class for step-based and time-based output
+modules in Dawn. Users normally configure one of its derived writer modules,
+but the parameters below are inherited by many output modules.
+
+## Purpose
+
+The class provides common output scheduling and file-prefix handling. It calls
+the derived writer only when the configured cycle or time condition is met.
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` solver steps. |
+| `prefix` | No | string | `"None"` | any valid path prefix | Base name used by the derived writer for its output files. |
+| `deltat` | No | real | not set | positive real | Switches output scheduling from step-based to time-based output. |
+
+## Notes
+
+- If `deltat` is set, output is written whenever the simulation time reaches
+  the next scheduled output time.
+- If `deltat` is not set, output is controlled by `interval`.
+- On solver stop, the writer base class also triggers a final output write for
+  step-based scheduling.

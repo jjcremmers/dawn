@@ -1,0 +1,276 @@
+# HygroAxiSym
+
+`HygroAxiSym` is the axisymmetric moisture transport element of Dawn. It
+solves for a scalar humidity field in a body of revolution, using a 2D mesh of
+the meridional cross-section, in steady-state or transient analyses. The
+formulation is that of [HygroCont](HygroCont.md), with every integral taken
+over the full body of revolution. The moisture conductivity and capacity are
+supplied by the material model attached to the element, normally
+`HygroStandard`.
+
+The mesh must be two-dimensional. The first coordinate is the radius
+{math}`r` and the second the axial coordinate {math}`z`; the axis of symmetry
+is the line {math}`r = 0`. Every node carries one degree of freedom, the
+humidity `humidity`, which is prescribed as node constraints on `humidity`.
+
+For plane and 3D problems, use [HygroCont](HygroCont.md). For coupled
+hygro-mechanical problems, use
+[HygroSmallStrainCont](HygroSmallStrainCont.md); the mechanical axisymmetric
+element is [SmallStrainAxiSym](SmallStrainAxiSym.md).
+
+## Theory
+
+### Humidity field and moisture flux
+
+The humidity {math}`h(r,z,t)` does not depend on the circumferential
+coordinate, and there is no circumferential moisture flux. The moisture flux
+in the meridional plane is
+
+```{math}
+\mathbf{j} = -\mathbf{D}\,\nabla h ,
+\qquad
+\nabla h = \begin{bmatrix} h_{,r} & h_{,z} \end{bmatrix}^{\mathrm{T}},
+```
+
+with the 2 × 2 moisture conductivity matrix {math}`\mathbf{D}`; for the
+`HygroStandard` material {math}`\mathbf{D} = D\,\mathbf{I}`.
+
+### Balance of moisture
+
+The balance of moisture, {math}`c_h\,\dot{h} + \nabla \cdot \mathbf{j} = 0`,
+with the moisture capacity {math}`c_h`, is the same as for
+[HygroCont](HygroCont.md). In the weak form, a volume element of the body of
+revolution is {math}`\mathrm{d}\Omega = 2\pi r\,\mathrm{d}A`, where
+{math}`\mathrm{d}A = \mathrm{d}r\,\mathrm{d}z` is an area element of the
+cross-section {math}`A`. For all admissible variations {math}`\delta h`,
+
+```{math}
+\int_A \delta h\, c_h\,\dot{h}\; 2\pi r \,\mathrm{d}A
++ \int_A (\nabla\delta h)^{\mathrm{T}}\, \mathbf{D}\, \nabla h
+\; 2\pi r \,\mathrm{d}A
+=
+\int_{\Gamma_j} \delta h\, \bar{\jmath}\; 2\pi r \,\mathrm{d}s ,
+```
+
+where {math}`\bar{\jmath}` is the inward moisture flux on the part
+{math}`\Gamma_j` of the boundary of the cross-section. The integrals are
+taken over the full circumference ({math}`2\pi` radians). In a steady-state
+analysis the capacity term vanishes.
+
+### Discretisation
+
+Within an element, the humidity is interpolated from the nodal humidities
+{math}`\mathbf{a}` with the shape functions {math}`\phi_i`:
+
+```{math}
+h = \mathbf{N}\mathbf{a},
+\qquad
+\nabla h = \mathbf{B}\mathbf{a},
+\qquad
+\mathbf{B} =
+\begin{bmatrix}
+\phi_{1,r} & \phi_{2,r} & \cdots \\
+\phi_{1,z} & \phi_{2,z} & \cdots
+\end{bmatrix},
+\qquad
+r = \sum_i \phi_i\, r_i .
+```
+
+The conductivity and capacity matrices of an element are
+
+```{math}
+\mathbf{K} = \int_{A_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \; 2\pi r \,\mathrm{d}A,
+\qquad
+\mathbf{C} = \int_{A_e} c_h\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\; 2\pi r \,\mathrm{d}A .
+```
+
+The time integration, the residual and the tangent matrix are those of
+[HygroCont](HygroCont.md#discretisation):
+
+```{math}
+\mathbf{r} =
+\Big( \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K} \Big)\mathbf{a}
+- \Big( \tfrac{1}{\Delta t}\mathbf{C} - (1-\theta)\,\mathbf{K} \Big)
+\mathbf{a}_n,
+\qquad
+\mathbf{S} = \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K},
+```
+
+with {math}`\theta = 1` (backward Euler) in a transient analysis and
+{math}`\mathbf{C} = \mathbf{0}` in a steady-state one. All integrals are
+evaluated with Gauss quadrature, with the radius {math}`r` evaluated at each
+integration point.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Degrees of freedom per node | Gradient components | Conductivity matrix |
+| --- | --- | --- | --- |
+| 2D | `humidity` | 2 ({math}`r`, {math}`z`) | 2 × 2 |
+
+The element check stops the analysis at the start when the mesh is not
+two-dimensional. Nodes must have {math}`r \geq 0`; a negative radius gives
+negative integration weights.
+
+### Element shapes and integration
+
+The element shape follows from the number of nodes per element. Each shape is
+integrated with the default Gauss rule of the Jive shape library:
+
+| Mesh | Nodes | Shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | 3 |
+| 2D | 4 | Bilinear quadrilateral | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 7 |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) |
+| 2D | 9 | Biquadratic (Lagrange) quadrilateral | 9 (3 × 3) |
+
+Elements with any other number of nodes stop the analysis at the start with a
+message. The node numbering of each element follows the conventions of the
+Jive shape library.
+
+The shape family (linear or quadratic) is selected from the first element of
+the element group. Linear shapes can be mixed within one model, and so can
+quadratic shapes, but linear and quadratic elements cannot be combined in a
+single `HygroAxiSym` model.
+
+For the linear elements (3 and 4 nodes) only, the integration rule can be
+changed with `IntegrationScheme` in the model block:
+
+| `IntegrationScheme` | Integration points (triangle and quadrilateral) |
+| --- | --- |
+| `"reducedGauss"` | 1 |
+| `"increasedGauss"` | 9 (3 × 3) |
+| `"superGauss"` | 16 (4 × 4) |
+
+The triangle rules are collapsed quadrilateral rules. Any other value stops
+the analysis with an error. The key has no effect on the quadratic shapes.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material, with its coordinates and the weight
+  {math}`2\pi r\,w`. At each point, the humidity and its increment in the
+  current step are passed to the material, which returns the conductivity
+  matrix and the capacity {math}`c_h`. Only the in-plane 2 × 2 part of the
+  conductivity matrix is used.
+- **Conductivity, capacity and residual.** These are integrated into
+  {math}`\mathbf{K}` and, in a transient analysis, the consistent capacity
+  matrix {math}`\mathbf{C}`, with the weight {math}`2\pi r\,w`, and combined
+  into the tangent matrix and the residual.
+- **External moisture input.** The element has no external vector and no
+  source term: body forces (`bodyforces`) are ignored. Note that
+  [HygroNeumann](HygroNeumann.md) integrates its flux along the boundary line
+  without the factor {math}`2\pi r`, so it does not apply the flux of the
+  weak form above to this element.
+- **Mass.** The element has no mass matrix.
+- **Output.** The element produces no element output. The nodal humidity is
+  written by the output modules as part of the state.
+- **Thickness.** The mesh is two-dimensional, so a `Thickness` given in the
+  model block multiplies the matrix and the residual, like for a plane
+  element. Do not specify it: the factor {math}`2\pi r` already accounts for
+  the circumference.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"HygroAxiSym"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+| `transient` | Include the capacity term (transient analysis). | Boolean | Optional; default `true` |
+| `theta` | Time integration parameter {math}`\theta`. | Float | Optional; default `1.0`; only read when `transient = false` |
+| `IntegrationScheme` | Integration rule for linear elements (see [Element shapes and integration](#element-shapes-and-integration)). | String | Optional; default: full integration |
+
+As for [HygroCont](HygroCont.md#parameters), `theta` is only read when
+`transient = false`, so transient analyses always use {math}`\theta = 1`;
+leave it at its default. A transient analysis needs a solution module that
+uses the residual and a time step, such as `NonlinearModule` with `deltat`
+and `endTime`; `LinearModule` is only suitable for steady-state analyses.
+
+### Material
+
+The material block is placed inside the model block. The material
+`HygroStandard` is intended for this element; its parameters are:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; `"HygroStandard"` |
+| `hygroConductivity` | Isotropic moisture conductivity {math}`D`. | Float | Required; between 0 and 1.0e20 |
+| `hygroCapacity` | Moisture capacity {math}`c_h`. | Float | Required; between 0 and 1.0e20 |
+
+See the [materials overview](../materials/overview.md) for the other
+material models.
+
+## Examples
+
+### Example 1: Transient diffusion in a cylinder
+
+There is no input file with `HygroAxiSym` in the `examples` directory. This
+example is an illustration; it is not taken from an input file. The model
+block is that of the 2D example of [HygroCont](HygroCont.md) with a
+different type. The mesh describes the cross-section {math}`r \geq 0` of the
+cylinder, and the humidity is prescribed as node constraints in the mesh
+file.
+
+```text
+model =
+{
+  type  = "Matrix";
+  matrix.type = "Sparse";
+  matrix.symmetric = true;
+
+  model =
+  {
+    type      = "HygroAxiSym";
+    elements  = "all";
+    transient = true;
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "HygroStandard";
+      hygroCapacity     = 0.7;
+      hygroConductivity = 0.02;
+    };
+  };
+};
+
+solv =
+{
+  type = "NonlinearModule";
+
+  solver =
+  {
+    type = "LU";
+  };
+
+  lambda    = "1.0";
+  fixedStep = true;
+  deltat    = 1.0;
+  endTime   = 25.0;
+};
+```
+
+The load factor `lambda` scales the prescribed humidities. Its default is
+`"t"`, which would multiply them by the time; `"1.0"` keeps them constant.
+
+## See also
+
+- [HygroCont](HygroCont.md): moisture transport element for plane and 3D
+  problems
+- [HygroNeumann](HygroNeumann.md): prescribed moisture flux on a boundary
+- [HygroSmallStrainCont](HygroSmallStrainCont.md): coupled
+  hygro-mechanical small-strain element
+- [SmallStrainAxiSym](SmallStrainAxiSym.md): axisymmetric small-strain
+  element
+- [Materials overview](../materials/overview.md): available material models

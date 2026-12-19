@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrthotropicFull &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">OrthotropicFull</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/OrthotropicFull.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="orthotropicfull">
+<h1>OrthotropicFull<a class="headerlink" href="#orthotropicfull" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">OrthotropicFull</span></code> is a linear elastic, orthotropic material model for
+three-dimensional stress states. It is a variant of
+<a class="reference internal" href="Orthotropic.html"><span class="std std-doc">Orthotropic</span></a>: it reads the same keys, with two additional
+optional keys in the short form of the input, and it computes the same
+stiffness matrix. It differs in the stress update (always from the total
+strain) and in the log, which reports the nine elastic constants.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the material stops every analysis at the start. The
+constructor copies the elastic constants into member arrays that have no
+size: in the debug build (<code class="docutils literal notranslate"><span class="pre">dawn-dbg</span></code>) this stops the run with the assertion
+<code class="docutils literal notranslate"><span class="pre">Array</span> <span class="pre">size</span> <span class="pre">mismatch</span></code>, and in the optimised <code class="docutils literal notranslate"><span class="pre">dawn</span></code> the run
+crashes with an invalid memory reference when the constants are printed in
+the log. Use <a class="reference internal" href="Orthotropic.html"><span class="std std-doc">Orthotropic</span></a> instead; the description below
+documents the code as it is written.</p>
+</div>
+<p>The material has no history: the stress depends only on the strain. It works
+with six strain and stress components and is meant for the 3D continuum
+elements, in particular <a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The theory is that of <a class="reference internal" href="Orthotropic.html#theory"><span class="std std-ref">Orthotropic</span></a>. In the material
+axes 1, 2 and 3, the compliance is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{S} =
+\begin{bmatrix}
+\dfrac{1}{E_1} &amp; -\dfrac{\nu_{12}}{E_1} &amp; -\dfrac{\nu_{13}}{E_1} &amp; 0 &amp; 0 &amp; 0 \\[1ex]
+-\dfrac{\nu_{12}}{E_1} &amp; \dfrac{1}{E_2} &amp; -\dfrac{\nu_{23}}{E_2} &amp; 0 &amp; 0 &amp; 0 \\[1ex]
+-\dfrac{\nu_{13}}{E_1} &amp; -\dfrac{\nu_{23}}{E_2} &amp; \dfrac{1}{E_3} &amp; 0 &amp; 0 &amp; 0 \\[1ex]
+0 &amp; 0 &amp; 0 &amp; \dfrac{1}{G_{23}} &amp; 0 &amp; 0 \\[1ex]
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \dfrac{1}{G_{13}} &amp; 0 \\[1ex]
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; \dfrac{1}{G_{12}}
+\end{bmatrix},\end{split}\]</div>
+<p>for the Voigt order <span class="math notranslate nohighlight">\([\,11, 22, 33, 23, 13, 12\,]\)</span> with engineering
+shear strains, and the material uses
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}\)</span> with
+<span class="math notranslate nohighlight">\(\mathbf{D} = \mathbf{S}^{-1}\)</span>. The closed-form entries of
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> and the conditions for a positive definite matrix are
+given in <a class="reference internal" href="Orthotropic.html#constitutive-relation"><span class="std std-ref">Orthotropic</span></a>; the code of the
+two materials is the same.</p>
+<p>The difference is in the second (short) form of the input. <code class="docutils literal notranslate"><span class="pre">Orthotropic</span></code>
+always uses <span class="math notranslate nohighlight">\(E_3 = E_2\)</span>, <span class="math notranslate nohighlight">\(\nu_{13} = \nu_{12}\)</span> and
+<span class="math notranslate nohighlight">\(G_{13} = G_{12}\)</span>. <code class="docutils literal notranslate"><span class="pre">OrthotropicFull</span></code> uses these values as defaults:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(E_3\)</span> is read from <code class="docutils literal notranslate"><span class="pre">E33</span></code> when it is given;</p></li>
+<li><p><span class="math notranslate nohighlight">\(\nu_{13}\)</span> is read from <code class="docutils literal notranslate"><span class="pre">Pois13</span></code> when it is given;</p></li>
+<li><p><span class="math notranslate nohighlight">\(G_{13}\)</span> is looked up under the name <code class="docutils literal notranslate"><span class="pre">&quot;</span> <span class="pre">G13&quot;</span></code>, with a leading space.
+A key with this name cannot be written in an input file, so
+<span class="math notranslate nohighlight">\(G_{13} = G_{12}\)</span> always holds in the short form. A key <code class="docutils literal notranslate"><span class="pre">G13</span></code> in the
+material block is ignored.</p></li>
+</ul>
+<p>Thermal and hygroscopic expansion are subtracted by the base class, as for
+<a class="reference internal" href="Orthotropic.html#thermal-and-hygroscopic-expansion"><span class="std std-ref">Orthotropic</span></a>. Because
+<code class="docutils literal notranslate"><span class="pre">OrthotropicFull</span></code> uses the total strain, it is stress-free at a temperature
+and humidity of zero, not at the initial values of the analysis.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The matrix <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is computed once, when the material is created.
+At every integration point the material returns</p>
+<ul class="simple">
+<li><p>the stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}\)</span>,
+always from the total strain (<code class="docutils literal notranslate"><span class="pre">Orthotropic</span></code> updates incrementally by
+default);</p></li>
+<li><p>the tangent <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>, when it is requested. The initial and
+unloading tangents are not set.</p></li>
+</ul>
+<p>The material reserves six history variables, but does not use them. It
+dissipates no energy.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>3 (plane strain mode)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>At the start of the analysis the material is meant to print
+<code class="docutils literal notranslate"><span class="pre">Full</span> <span class="pre">orthotropic</span> <span class="pre">elastic</span> <span class="pre">material</span></code>, followed by the three Young’s moduli,
+the Poisson’s ratios 12, 23 and 13 and the shear moduli 12, 23 and 13. In the
+current code the run stops at this point (see the warning above).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The material cannot be used in the current code (see the warning above).</p></li>
+<li><p>The restrictions of <a class="reference internal" href="Orthotropic.html#restrictions"><span class="std std-ref">Orthotropic</span></a> apply to the
+keys they share: <code class="docutils literal notranslate"><span class="pre">Emod</span></code>, <code class="docutils literal notranslate"><span class="pre">Pois</span></code> and <code class="docutils literal notranslate"><span class="pre">Gmod</span></code> need three values each, and
+<code class="docutils literal notranslate"><span class="pre">Pois</span></code> and <code class="docutils literal notranslate"><span class="pre">Gmod</span></code> are required with <code class="docutils literal notranslate"><span class="pre">Emod</span></code>; the moduli must be positive;
+the Poisson’s ratios are accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">E33</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois13</span></code> are read without a range check.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">G13</span></code> cannot be set (see <a class="reference internal" href="#theory"><span class="xref myst">Theory</span></a>).</p></li>
+<li><p>In a 2D mesh the material runs in plane strain mode (see
+<a class="reference internal" href="Orthotropic.html#two-dimensional-meshes"><span class="std std-ref">Orthotropic</span></a>), in which the thermal
+and hygroscopic parameters are not used.</p></li>
+<li><p>The orientation keys of the base class do not give correct results; see
+<a class="reference internal" href="Orthotropic.html#restrictions"><span class="std std-ref">Orthotropic</span></a>.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="Orthotropic.html"><span class="std std-doc">Orthotropic</span></a>: the same stiffness, without the keys <code class="docutils literal notranslate"><span class="pre">E33</span></code>
+and <code class="docutils literal notranslate"><span class="pre">Pois13</span></code>; it works in the current code.</p></li>
+<li><p><a class="reference internal" href="Anisotropic.html"><span class="std std-doc">Anisotropic</span></a>: the stiffness matrix given directly; nine
+values describe an orthotropic material with all nine constants.</p></li>
+<li><p><a class="reference internal" href="TransverseIsotropic.html"><span class="std std-doc">TransverseIsotropic</span></a>: transversely isotropic
+stiffness from four or five constants.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model. The first form gives all nine
+constants:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;OrthotropicFull&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s moduli <span class="math notranslate nohighlight">\([\,E_1, E_2, E_3\,]\)</span>.</p></td>
+<td><p>Array</p></td>
+<td><p>Required for this form; three values, each &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratios <span class="math notranslate nohighlight">\([\,\nu_{12}, \nu_{23}, \nu_{13}\,]\)</span>.</p></td>
+<td><p>Array</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">Emod</span></code>; three values, each <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <span class="math notranslate nohighlight">\(\nu\)</span> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Gmod</span></code></p></td>
+<td><p>Shear moduli <span class="math notranslate nohighlight">\([\,G_{12}, G_{23}, G_{13}\,]\)</span>.</p></td>
+<td><p>Array</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">Emod</span></code>; three values, each &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The second form is used when <code class="docutils literal notranslate"><span class="pre">Emod</span></code> is not present:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;OrthotropicFull&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E11</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E_1\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">E22</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E_2\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E33</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E_3\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">E22</span></code>; no range check</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois12</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu_{12}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois12</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Pois23</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu_{23}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois23</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois13</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu_{13}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">Pois12</span></code>; no range check</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G12</span></code></p></td>
+<td><p>Shear modulus <span class="math notranslate nohighlight">\(G_{12}\)</span>, also used for <span class="math notranslate nohighlight">\(G_{13}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G23</span></code></p></td>
+<td><p>Shear modulus <span class="math notranslate nohighlight">\(G_{23}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code> and ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units. The
+element parameters (<code class="docutils literal notranslate"><span class="pre">rho</span></code>, <code class="docutils literal notranslate"><span class="pre">density</span></code>), the orientation keys and the thermal
+and hygroscopic keys are those of <a class="reference internal" href="Orthotropic.html#parameters"><span class="std std-ref">Orthotropic</span></a>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">OrthotropicFull</span></code>, and in the current code
+the material stops every analysis. The block below is an illustration of the
+short form; it is based on the 3D model block of
+<a class="reference internal" href="#../../../../examples/module/repartition/repartition_cube3d_10_b8.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/module/repartition/repartition_cube3d_10_b8.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Ply&quot;;
+
+  Ply =
+  {
+    type   = &quot;OrthotropicFull&quot;;
+
+    E11    = 140.0e9;
+    E22    = 10.0e9;
+    E33    = 9.0e9;
+    Pois12 = 0.3;
+    Pois23 = 0.4;
+    Pois13 = 0.28;
+    G12    = 5.0e9;
+    G23    = 3.6e9;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="Orthotropic.html"><span class="std std-doc">Orthotropic</span></a>: orthotropic linear elasticity</p></li>
+<li><p><a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: small-strain continuum
+element</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

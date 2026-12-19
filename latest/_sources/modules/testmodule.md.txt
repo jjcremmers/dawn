@@ -1,0 +1,27 @@
+---
+title: TestModule
+---
+
+# TestModule
+
+`TestModule` is a development and verification module used for module-level
+testing.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "TestModule";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| none | No | - | - | - | No stable user-facing parameter set is documented for this test module. |
+
+## Notes
+
+- This module is primarily intended for internal testing.
+- Prefer production solver or writer modules for actual analyses.

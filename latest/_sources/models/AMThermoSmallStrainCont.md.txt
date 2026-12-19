@@ -1,0 +1,311 @@
+# AMThermoSmallStrainCont
+
+`AMThermoSmallStrainCont` is a coupled thermo-mechanical continuum element for
+additive-manufacturing process simulation. It solves for the displacement and
+the temperature together (monolithically) on a part that **grows during the
+analysis**: with the bed-based strategy the element builds its own mesh from a
+process description, activates elements as layers are added and as a moving heat
+source passes over them, and applies the thermal boundary conditions
+(convection, radiation, evaporation and a base plate) of a metal AM process.
+
+It is the coupled element of the
+[laser powder bed fusion tutorial](../tutorial/laser-powder-bed-fusion.md),
+where it is used with the three-phase material
+[`ThermoMech3PhasesConsistent`](../materials/phase/ThermoMech3PhasesConsistent.md).
+For a temperature-only analysis use [`AMThermoCont`](AMThermoCont.md); for the
+non-AM coupled continuum see
+[`ThermoSmallStrainCont`](ThermoSmallStrainCont.md).
+
+```{admonition} Additive-manufacturing element
+:class: note
+This element is part of Dawn's additive-manufacturing capability. See the
+[additive-manufacturing models](additive-manufacturing.md) overview for the
+family and the shared process, source and activation machinery.
+```
+
+## Theory
+
+### Kinematics
+
+The element uses small-strain (infinitesimal) kinematics. The strain is the
+symmetric gradient of the displacement, in the Voigt order
+{math}`[xx, yy, zz, yz, xz, xy]` in 3D (and {math}`[xx, yy, xy]` in 2D) with
+engineering shear strains. The material splits this total strain into elastic,
+thermal, phase-transformation and inelastic parts (see
+[`ThermoMech3PhasesConsistent`](../materials/phase/ThermoMech3PhasesConsistent.md)).
+
+### Governing equations
+
+The element discretises the coupled quasi-static mechanical equilibrium and the
+transient heat equation. Mechanical equilibrium, with the homogenised stress
+{math}`\boldsymbol{\sigma}`:
+
+```{math}
+\nabla \cdot \boldsymbol{\sigma} + \mathbf{b} = \mathbf{0},
+```
+
+and the energy balance, with volumetric heat capacity {math}`C`, conductivity
+{math}`k` and a volumetric heat supply {math}`r`:
+
+```{math}
+C\,\dot{T} = \nabla \cdot ( k\,\nabla T ) + r.
+```
+
+The heat supply {math}`r` collects the moving laser source, the latent heat of
+melting and the mechanical dissipation; the material and the surface conditions
+provide {math}`\boldsymbol{\sigma}`, {math}`C`, {math}`k` and {math}`r` together
+with their temperature tangents, so that the two fields are fully coupled.
+
+### Discretisation
+
+The displacement and the temperature are interpolated with the same shape
+functions. The element assembles, into one monolithic tangent, the mechanical
+stiffness {math}`\mathbf{K}_{uu}`, the thermo-mechanical coupling
+{math}`\mathbf{K}_{u\theta}`, the conductivity {math}`\mathbf{K}_{\theta\theta}`
+and the heat capacity {math}`\mathbf{C}`, with the internal mechanical force and
+the thermal residual. The time derivative uses a one-step
+{math}`\theta`-scheme; by default {math}`\theta = 1` (backward Euler). The
+capacity matrix may be consistent or lumped (`heatCapacityMatrix`), and the
+nearly incompressible melt and inelastic solid are handled with a B-bar
+formulation (`volumetricIntegration`). The system is solved with a Newton
+iteration; the LPBF examples use the `NonlinearSolver` with the iterative
+`AGMRES`/`ILUd` solver.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Displacement DOFs | Temperature DOF | DOFs per node |
+| --- | --- | --- | --- |
+| 2D | `dx`, `dy` | `temp` | 3 |
+| 3D | `dx`, `dy`, `dz` | `temp` | 4 |
+
+The displacement and temperature are a single, monolithically solved system.
+The mesh must be 2D or 3D (the element rejects a 1D mesh). The stress output
+labels are `S11`, `S22`, `S33`, `S23`, `S13`, `S12` (and the 2D subset);
+displacements and temperature are available as nodal fields, and the material
+adds the phase fractions and strain measures.
+
+### Element shapes and integration
+
+With the bed-based strategy the element generates the mesh itself, so in
+practice the shapes are fixed:
+
+| Mesh | Nodes | Shape | Surface |
+| --- | --- | --- | --- |
+| 2D | 4 | bilinear quadrilateral | 2-node line, 2-point |
+| 3D | 8 | trilinear hexahedron | 4-node quad, 2×2-point |
+
+The bed mesh is built from 8-node hexahedra, with 4-node quadrilateral surface
+facets carrying the thermal boundary conditions. (The element does not run the
+general element-shape check, so other linear node counts are not rejected a
+priori, but the bed-based mesh and the surface integration are set up for the
+linear quadrilateral and hexahedron.)
+
+### Element computations
+
+- **Material state.** The homogenised stress, mechanical tangent, temperature
+  tangent, conductivity, heat capacity and heat source come from the material at
+  each integration point.
+- **Stiffness and internal force.** The mechanical block gives
+  {math}`\mathbf{K}_{uu} = \mathbf{B}^\mathsf{T}\mathbf{D}\,\mathbf{B}` and the
+  internal force {math}`\mathbf{B}^\mathsf{T}\boldsymbol{\sigma}`; the coupling
+  block {math}`\mathbf{K}_{u\theta}` carries
+  {math}`\partial\boldsymbol{\sigma}/\partial T`.
+- **Heat equation.** The conductivity and (consistent or lumped) capacity
+  matrices, the moving-source supply, the latent-heat and mechanical-dissipation
+  source {math}`r`, and their temperature tangents, assembled with the
+  {math}`\theta`-scheme.
+- **Surface conditions.** On the current top surface: convection, radiation
+  (with a Stefan–Boltzmann constant chosen for the unit system — mm units for
+  `AMType = "BedBased"`) and evaporation; on the bottom surface a base-plate
+  Robin condition. With `phaseDependentSurfaceThermal = true` the surface
+  heat-transfer coefficient, emissivity and melt fraction come from the material.
+- **B-bar.** With `volumetricIntegration = "bbar"` the volumetric part of the
+  strain–displacement operator is replaced by its element average
+  (mean-dilatation), against volumetric locking.
+
+```{admonition} Body force / gravity is not applied
+:class: warning
+This element's body-force routine assembles a zero vector: a `bodyforces` or
+gravity block has no effect here, unlike the non-AM
+[`SmallStrainCont`](SmallStrainCont.md).
+```
+
+## Parameters
+
+The model block selects the element with `type = "AMThermoSmallStrainCont"`. The
+keys read directly by the element:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `AMType` | AM strategy | string | Required; `"BedBased"`, `"FFF"` or `"General"` |
+| `heatCapacityMatrix` | capacity matrix form | string | Optional; `"lumped"` selects lumped, otherwise consistent (default) |
+| `volumetricIntegration` | volumetric strain treatment | string | Optional; `"full"` (default) or `"bbar"` (**3D only**; the analysis stops if used in 2D) |
+| `elements` | element group | string | Optional; default `"all"` (the generated bed elements) |
+| `Material` | material block name(s) | string list | Required; the phase material (a second entry is used for substrate layers) |
+| `processStrategy` | bed, mesh, path and heat source | block | Required; see below |
+| `thermalBoundaryConditions` | surface and base conditions | block | Required; see below |
+
+The time integration uses the base-class `transient` (default `true`) and
+`theta` (default `1.0`, read only when `transient = false`). The material key
+`tempTangent` that selects the temperature tangent belongs to
+[`ThermoMech3PhasesConsistent`](../materials/phase/ThermoMech3PhasesConsistent.md),
+not to the element.
+
+### Process strategy (bed-based)
+
+The `processStrategy` block describes the bed, its mesh, the deposited layers
+and the moving heat source. The main keys for `AMType = "BedBased"`:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | path source | string | `"gcode"` (a tool path) or `"pixel"`; a `file` also selects the G-code path |
+| `file` | G-code file | string | Optional; omit when a ControlModule feeds NDJSON actions |
+| `elementSize` | in-plane element size | double | Required |
+| `elementHeight` | element height (through-thickness) | double | Optional; else from `elementSize` |
+| `nelementHeight` | elements through one layer | int | Optional; overrides `elementHeight` |
+| `length`, `width` | bed extent | double | Required for an empty strategy; optional for G-code (auto-sized from the path) |
+| `layerThickness` | deposited layer height | double | As `length`/`width` |
+| `power` | laser power (consistent units) | double | May also be given as `source.power`; a `M106 S...` command overrides it |
+| `initialLayers` | pre-built bed layers | int | Optional; default 1 |
+| `substrateLayers` | first layers as the second material | int | Optional; default 0; needs a second `Material` |
+| `energyAudit` | log the commanded energy per step | bool | Optional; default `false` |
+| `source` | heat-source model | block | See below |
+
+#### Heat source
+
+The `source` sub-block defines the moving heat source. The
+`NormalizedGaussianSource` used in the tutorial is a Gaussian in the plane with
+an exponential decay in depth, normalised so that its integral over the depth
+delivers `absorptivity` × `power`:
+
+```{math}
+q = \alpha\,P \,\frac{2\,d}{\pi R^2}\,
+    \exp\!\left( -\frac{2\,r^2}{R^2} \right)\,
+    \exp\!\left( -d\,\Delta z \right), \qquad
+d = \frac{1}{h_w} + a ,
+```
+
+with absorbed fraction {math}`\alpha` (`absorptivity`), power {math}`P`, in-plane
+1/e² radius {math}`R` (`radius`), in-plane distance {math}`r` and depth
+{math}`\Delta z` below the spot, and the depth rate {math}`d` from `halfWidth`
+{math}`h_w` and `attenuation` {math}`a`.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | source model | string | Required; e.g. `"NormalizedGaussianSource"` or `"GaussianSource"` |
+| `radius` | in-plane 1/e² radius {math}`R` | double | Required |
+| `halfWidth` | depth length {math}`h_w` | double | Required (`NormalizedGaussianSource`) |
+| `attenuation` | extra depth rate {math}`a` | double | Required (`NormalizedGaussianSource`) |
+| `absorptivity` | absorbed fraction {math}`\alpha` | double | Optional; default `1.0` |
+| `powerIntegration` | source sampling over a step | block | `type`: `"substep"`, `"gauss"`, `"endpoint"` or `"off"`; `points`: positions along the path per step |
+
+```{admonition} GaussianSource is not the same physics
+:class: note
+`GaussianSource` uses a fixed prefactor {math}`3/(\pi W_0^2)` and a bare depth
+decay {math}`\exp(-a\,\Delta z)`; it is not normalised to deliver
+{math}`\alpha P`. Use `NormalizedGaussianSource` for the power-conserving source
+of the tutorial.
+```
+
+### Thermal boundary conditions
+
+The `thermalBoundaryConditions` block sets the surface and base-plate
+conditions. A coefficient may be a constant or a temperature expression
+(`convCoefficientFunc`, `emissivityFunc`).
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `convCoefficient` | surface heat-transfer coefficient | double or expr | Used on the top/free surface |
+| `emissivity` | surface emissivity | double or expr | Used for radiation |
+| `chamberTemperature` | ambient temperature for convection and radiation | double or expr | May be a function of height and time |
+| `baseTemperature` | base-plate temperature (Robin sink) | double | With `baseConvCoefficient` |
+| `baseConvCoefficient` | base-plate heat-transfer coefficient | double | Enables the base-plate Robin condition (the plate is not meshed) |
+| `bedTemperature` | initial temperature of newly deposited material | double | Else taken from a `M140`/`M190` command |
+| `phaseDependentSurfaceThermal` | mix `h` and `ε` from the phase fractions | bool | Optional; default `false` (use the global values) |
+| `evaporation` | evaporative heat sink | block | Optional; see below |
+
+```{admonition} Three temperatures
+:class: tip
+`baseTemperature` (the base-plate Robin sink), `bedTemperature` (the initial
+temperature of freshly deposited material) and `chamberTemperature` (the ambient
+for convection and radiation) are three distinct settings that feed different
+mechanisms, even when they share a value.
+```
+
+#### Evaporation
+
+The optional `evaporation` sub-block adds an evaporative heat sink on the molten
+surface, driven by the saturation pressure of the evaporating species (for
+Ti6Al4V, titanium and aluminium). The saturation pressure follows an
+Antoine / Clausius–Clapeyron law and the mass flux a Hertz–Knudsen (Langmuir)
+expression; the heat loss is the flux times the per-species evaporation
+enthalpy, gated by the surface melt fraction. All per-species vectors have the
+length of `moleFractions`.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `moleFractions` | per-species mole fractions | vector | Required (sets the species count) |
+| `molarMasses` | per-species molar masses | vector | Required |
+| `latentHeats` | per-species evaporation enthalpies | vector | Required |
+| `A`, `B`, `C` | per-species saturation-pressure coefficients | vector | Required |
+| `gammas` | per-species activity coefficients | vector | Optional; default all `1.0` |
+| `gasConstant` | gas constant (consistent units) | double | Optional; default ≈ `8.314` |
+
+## Examples
+
+### Example 1: single melt line (Ti6Al4V, LPBF)
+
+The coupled model of the single-line tutorial case:
+
+```text
+model =
+{
+  type = "AMThermoSmallStrainCont";
+  elements = "all";
+  AMType                = "BedBased";
+  heatCapacityMatrix    = "lumped";
+  volumetricIntegration = "bbar";
+
+  processStrategy =
+  {
+    include "additional/printStrategy_thin_small.pro";   // bed, mesh, source, G-code
+  };
+
+  thermalBoundaryConditions =
+  {
+    include "material/thermalBC_radiation_convection_evaporation.pro";
+    phaseDependentSurfaceThermal = true;
+  };
+
+  Material = ["Ti6Al4V"];
+  Ti6Al4V =
+  {
+    type = "ThermoMech3PhasesConsistent";
+    include "material/10_baseline_all_active_tempdep_surface_phase_dependent.pro";
+    outputLabelSet = "smallOutput";
+    etaZeta = 20.0; latentHeat = 2.9e11; latentMode = "apparentCp";
+  };
+};
+```
+
+The complete input is
+[`examples/tutorials/lpbf/single-line/A00_thermomech.pro`](../../../examples/tutorials/lpbf/single-line/A00_thermomech.pro);
+the [laser powder bed fusion tutorial](../tutorial/laser-powder-bed-fusion.md)
+walks through every block.
+
+### Additional examples
+
+- [`examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermomech.pro`](../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermomech.pro)
+  — three layers from a G-code path.
+- The input files under `examples/model/amcontinuum` for further AM cases.
+
+## See also
+
+- [`AMThermoCont`](AMThermoCont.md) — the temperature-only element.
+- [`ThermoMech3PhasesConsistent`](../materials/phase/ThermoMech3PhasesConsistent.md)
+  — the three-phase material.
+- [Additive-manufacturing models](additive-manufacturing.md) and the
+  [Models and Elements overview](overview.md).
+- The [laser powder bed fusion tutorial](../tutorial/laser-powder-bed-fusion.md).

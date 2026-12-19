@@ -1,0 +1,7 @@
+/* Version of the manual below the sidebar logo (_templates/layout.html). */
+.wy-side-nav-search > div.dawn-version {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95em;
+    font-weight: 600;
+    margin: 0.4em 0 0.8em;
+}

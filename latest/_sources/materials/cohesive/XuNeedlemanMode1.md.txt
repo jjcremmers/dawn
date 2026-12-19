@@ -1,0 +1,150 @@
+# XuNeedlemanMode1
+
+`XuNeedlemanMode1` is a pure mode I (opening mode) version of the
+exponential cohesive law of Xu and Needleman for 2D interfaces, with a
+switch that makes the interface traction-free and a dissipation rate for
+path-following solvers. Only the normal opening carries a traction; the
+shear traction is zero.
+
+```{warning}
+In the current code this material cannot be used with any element. Its
+constructor does not declare the material as a cohesive model
+(`MATMODELTYPE` is not set), and the interface elements reject it when the
+analysis starts with the message *Your element is expecting a constitutive
+relation of the type .: Cohesive while your constitutive relation is of the
+type ........: Not specified.* `dawn-mattest` rejects it as well. The page
+documents the law as it is implemented.
+```
+
+For a mode I law that can be used, see
+[VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md) or
+[XuNeedlemanM1](XuNeedlemanM1.md); for the mixed-mode law, see
+[XuNeedleman](XuNeedleman.md).
+
+## Theory
+
+### Traction-separation law
+
+With the jump {math}`\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}`
+and the characteristic opening {math}`\delta_n = G_c/(e\,T_{\text{ult}})`,
+the tractions are
+
+```{math}
+T_n = \frac{G_c}{\delta_n^2} \, \Delta_n \, e^{-\Delta_n/\delta_n},
+\qquad
+T_t = 0,
+```
+
+for every value of {math}`\Delta_n`. This is the law of
+[XuNeedleman](XuNeedleman.md#traction-separation-law) in pure tension, with
+the peak {math}`T_{\text{ult}}` at {math}`\Delta_n = \delta_n`; for a
+negative {math}`\Delta_n` the exponential law gives a compressive traction
+that grows exponentially, and there is no penalty. The tangent is
+
+```{math}
+\mathbf{D} = \begin{bmatrix} D_{nn} & 0 \\ 0 & 0 \end{bmatrix},
+\qquad
+D_{nn} = \frac{G_c}{\delta_n^2}
+\left( 1 - \frac{\Delta_n}{\delta_n} \right) e^{-\Delta_n/\delta_n} .
+```
+
+### Unloading
+
+The material stores the largest normal opening {math}`\Delta_{\max}` and
+the traction {math}`T_{\max}` at that opening, with a lower limit of
+{math}`0.001\,T_{\text{ult}}`. Only when the element requests an unloading
+tangent does it return the secant
+
+```{math}
+T_n = \frac{T_{\max}}{\Delta_{\max}} \, \Delta_n,
+\qquad
+D_{nn} = \frac{T_{\max}}{\Delta_{\max}} .
+```
+
+No element in the current code requests an unloading tangent, so the law
+is nonlinear elastic: unloading follows the loading curve.
+
+### Dissipation rate
+
+With the traction {math}`T_{n,0}` and the opening {math}`\Delta_{n,0}` of
+the last converged step, the material computes the dissipation rate
+
+```{math}
+g = \tfrac{1}{2} \left[ T_{n,0} \left( \Delta_n - \Delta_{n,0} \right)
+- \Delta_{n,0} \left( T_n - T_{n,0} \right) \right]
+```
+
+and its derivative
+
+```{math}
+\frac{\partial g}{\partial \Delta_n} = \tfrac{1}{2} \left( T_{n,0}
+- \Delta_{n,0} \, D_{nn} \right),
+\qquad
+\frac{\partial g}{\partial \Delta_t} = 0,
+```
+
+with {math}`D_{nn}` the derivative of the exponential law.
+
+### Traction-free switch
+
+The parameter `TractionFree` is a material parameter that can vary in space:
+it is given as a number, as `TractionFreeField` (an expression in `x`, `y`
+and `z`) or as `TractionFreeTimeField` (an expression in `x`, `y` and `t`).
+Where its value is larger than 0.5, the traction and the tangent are zero.
+
+## Implementation
+
+### Traction update and tangent
+
+The traction and the tangent follow from the total jump. The four history
+variables are {math}`\Delta_{\max}`, {math}`T_{\max}` and the traction and
+opening of the last converged step. The damage output is always zero.
+
+### Traction components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts1` | `damage` |
+
+`Ts1` and `damage` are always zero.
+
+### Restrictions
+
+- The material is not declared as a cohesive model and is rejected by every
+  element (see the warning at the top of the page).
+- `Toughness` and `Tultimate` are accepted from `0` to `1.0e20`; both must
+  be positive.
+- The shear stiffness is zero, and there is no penalty for a penetration.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"XuNeedlemanMode1"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Strength {math}`T_{\text{ult}}`. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20`; use `Tultimate` > `0` |
+| `TractionFree` | Traction-free switch; the interface carries no traction where the value is larger than 0.5. | Float | Optional; default `0.0`; or `TractionFreeField`, `TractionFreeTimeField` |
+
+All parameters are in consistent units.
+
+## Examples
+
+No input file in `examples/` uses `XuNeedlemanMode1`. A material block has
+the following form; it is an illustration, and the analysis stops at the
+start because of the missing model type:
+
+```text
+Adhesive =
+{
+  type      = "XuNeedlemanMode1";
+  Toughness = 0.1;
+  Tultimate = 1.0;
+};
+```
+
+## See also
+
+- [XuNeedleman](XuNeedleman.md): the mixed-mode law
+- [VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md): a usable mode I
+  law with unloading and dissipation
+- [Materials overview](../overview.md): available material models

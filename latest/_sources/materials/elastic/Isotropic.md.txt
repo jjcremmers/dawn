@@ -1,0 +1,482 @@
+# Isotropic
+
+`Isotropic` is the linear elastic, isotropic material model for
+three-dimensional stress states. It describes a homogeneous solid whose
+stiffness is the same in every direction, such as a metal or a polymer at
+small strains, with Young's modulus and Poisson's ratio as the only
+mechanical parameters.
+
+The material has no history variables: loading and unloading follow the same
+path and no energy is dissipated. It works with six strain and stress
+components and is used with the 3D continuum elements, in particular
+[SmallStrainCont](../../models/SmallStrainCont.md), and with the other
+elements that pass a full 3D strain vector to the material: the
+axisymmetric elements
+[SmallStrainAxiSym](../../models/SmallStrainAxiSym.md) and
+[AxiSymmetricFiniteStrain](../../models/AxiSymmetricFiniteStrain.md), the
+solid-like shell [SLS](../../models/SLS.md), and the coupled
+thermo-mechanical and hygro-mechanical elements. With
+[FiniteStrainCont](../../models/FiniteStrainCont.md) it gives the
+Saint Venant–Kirchhoff model. In a 2D mesh with three stress components it
+runs in [plane strain mode](#plane-strain-mode).
+
+For 2D analyses, use [PlaneStrain](PlaneStrain.md) or
+[PlaneStress](PlaneStress.md). For direction-dependent stiffness, use
+[Orthotropic](Orthotropic.md); for inelastic behaviour, see
+[Alternatives](#alternatives).
+
+## Theory
+
+### Strain and stress components
+
+The strains and stresses are stored as vectors (Voigt notation), with the
+engineering shear strains {math}`\gamma_{ij} = 2\varepsilon_{ij}`:
+
+```{math}
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} & \varepsilon_{yy} & \varepsilon_{zz} &
+\gamma_{yz} & \gamma_{xz} & \gamma_{xy} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} & \sigma_{yy} & \sigma_{zz} &
+\sigma_{yz} & \sigma_{xz} & \sigma_{xy} \end{bmatrix}^{\mathrm{T}}.
+```
+
+The strain measure is the one supplied by the element: the small (linear)
+strain in the small-strain elements and the Green–Lagrange strain in the
+finite-strain elements.
+
+### Constitutive relation
+
+Hooke's law for an isotropic material with Young's modulus {math}`E` and
+Poisson's ratio {math}`\nu` reads
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} = \frac{E}{(1+\nu)(1-2\nu)}
+\begin{bmatrix}
+1-\nu & \nu & \nu & 0 & 0 & 0 \\
+\nu & 1-\nu & \nu & 0 & 0 & 0 \\
+\nu & \nu & 1-\nu & 0 & 0 & 0 \\
+0 & 0 & 0 & \tfrac{1}{2}(1-2\nu) & 0 & 0 \\
+0 & 0 & 0 & 0 & \tfrac{1}{2}(1-2\nu) & 0 \\
+0 & 0 & 0 & 0 & 0 & \tfrac{1}{2}(1-2\nu)
+\end{bmatrix}.
+```
+
+In terms of the Lamé constants
+{math}`\lambda = E\nu / ((1+\nu)(1-2\nu))` and the shear modulus
+{math}`\mu = E / (2(1+\nu))`, this is
+
+```{math}
+\mathbf{D} =
+\begin{bmatrix}
+\lambda + 2\mu & \lambda & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda + 2\mu & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda & \lambda + 2\mu & 0 & 0 & 0 \\
+0 & 0 & 0 & \mu & 0 & 0 \\
+0 & 0 & 0 & 0 & \mu & 0 \\
+0 & 0 & 0 & 0 & 0 & \mu
+\end{bmatrix}.
+```
+
+The inverse relation is
+
+```{math}
+\boldsymbol{\varepsilon} = \frac{1}{E}
+\begin{bmatrix}
+1 & -\nu & -\nu & 0 & 0 & 0 \\
+-\nu & 1 & -\nu & 0 & 0 & 0 \\
+-\nu & -\nu & 1 & 0 & 0 & 0 \\
+0 & 0 & 0 & 2(1+\nu) & 0 & 0 \\
+0 & 0 & 0 & 0 & 2(1+\nu) & 0 \\
+0 & 0 & 0 & 0 & 0 & 2(1+\nu)
+\end{bmatrix}
+\boldsymbol{\sigma}.
+```
+
+The bulk modulus is {math}`K = \lambda + \tfrac{2}{3}\mu = E / (3(1-2\nu))`.
+
+### Thermal and hygroscopic expansion
+
+In the coupled elements, for example
+[ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md) and
+[HygroSmallStrainCont](../../models/HygroSmallStrainCont.md), the strain is
+reduced by an expansion strain before the stress is computed:
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\alpha}\, T - \boldsymbol{\beta}\, h \right),
+```
+
+where {math}`T` and {math}`h` are the temperature and humidity fields of the
+element. A single expansion coefficient {math}`\alpha` gives the isotropic
+expansion
+{math}`\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; \alpha \;\; 0 \;\; 0
+\;\; 0\,]^{\mathrm{T}}`, and likewise for {math}`\beta`. A free expansion
+then gives no stress, and a fully constrained body ({math}`\boldsymbol{\varepsilon}
+= \mathbf{0}`) has the hydrostatic thermal stress
+{math}`\boldsymbol{\sigma} = -3K\alpha T\,
+[\,1 \;\; 1 \;\; 1 \;\; 0 \;\; 0 \;\; 0\,]^{\mathrm{T}}`.
+
+Because the material updates the stress incrementally (see
+[Stress update and tangent](#stress-update-and-tangent)), only the changes of
+{math}`T` and {math}`h` during the analysis cause stresses: the material is
+stress-free in the initial state, whatever the initial temperature and
+humidity are.
+
+## Implementation
+
+### Stress update and tangent
+
+The matrix {math}`\mathbf{D}` is computed once, when the material is created.
+At every integration point the material returns
+
+- the stress, updated from the stress at the end of the last converged step
+  {math}`\boldsymbol{\sigma}_n` with the strain increment of the current step:
+
+  ```{math}
+  \boldsymbol{\sigma} = \boldsymbol{\sigma}_n
+  + \mathbf{D}\,\Delta\boldsymbol{\varepsilon},
+  \qquad
+  \Delta\boldsymbol{\varepsilon} = \Delta\boldsymbol{\varepsilon}_{\mathrm{mech}}
+  - \boldsymbol{\alpha}\,\Delta T - \boldsymbol{\beta}\,\Delta h ;
+  ```
+
+  for a body that starts without stress, this equals
+  {math}`\mathbf{D}\boldsymbol{\varepsilon}` (the code also contains a
+  total-strain form, {math}`\boldsymbol{\sigma} =
+  \mathbf{D}\boldsymbol{\varepsilon}`, but the elements and `dawn-mattest`
+  do not select it);
+- the tangent {math}`\partial\boldsymbol{\sigma} /
+  \partial\boldsymbol{\varepsilon} = \mathbf{D}`, which is also used as the
+  initial and the unloading tangent.
+
+The material declares no history variables; the previous stress
+{math}`\boldsymbol{\sigma}_n` is stored for every integration point by the
+base class. Because the tangent is constant, a linear analysis converges in
+one iteration, and a `LinearModule` can be used. The material dissipates no
+energy.
+
+In the coupled elements the material also returns the derivative of the
+stress to the temperature, {math}`-\mathbf{D}\boldsymbol{\alpha}`, and to the
+humidity, which the base class returns as {math}`+\mathbf{D}\boldsymbol{\beta}`
+(with the opposite sign of the stress relation above). These derivatives
+only enter the coupling block of the tangent matrix, not the stress. The
+expansion is applied only when the model has a temperature (`temp`) or
+humidity (`humidity`) degree of freedom; otherwise the expansion parameters
+have no effect.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+The stress output labels can be used in output modules, for example as the
+`type` of a `GnuplotModule` entry. `S23`, `S13` and `S12` are the shear
+stresses {math}`\sigma_{yz}`, {math}`\sigma_{xz}` and {math}`\sigma_{xy}`.
+Some elements order the components differently (for example the axisymmetric
+elements and [SLS](../../models/SLS.md)); see the page of the element for the
+meaning of each label.
+
+At the start of the analysis the material reports the stress components,
+Young's modulus and Poisson's ratio in the log, followed by the thermal and
+hygroscopic parameters when they are given.
+
+### Restrictions
+
+- `Emod` is accepted between `0` and `1.0e20`. A value of `0` gives a zero
+  stiffness matrix.
+- `Pois` is accepted between `-1` and `0.5`, including both bounds. The
+  material works for {math}`-1 < \nu < 0.5`: at `Pois = 0.5`
+  (incompressible material) the factor {math}`1-2\nu` is zero, and at
+  `Pois = -1` the factor {math}`1+\nu` is zero; in both cases
+  {math}`\mathbf{D}` is infinite. Negative values (auxetic materials) are
+  allowed.
+- For values of `Pois` close to `0.5`, {math}`\lambda` is large compared to
+  {math}`\mu`, and fully integrated linear elements lock (they are overly
+  stiff). Use quadratic elements in that case (see
+  [SmallStrainCont](../../models/SmallStrainCont.md#element-shapes-and-integration)).
+
+### Plane strain mode
+
+When `Isotropic` is used in a 2D mesh by an element with three strain
+components, such as `SmallStrainCont`, the material runs in plane strain
+mode, and the log reports `PlaneStrainMode activated`. The 2D strain
+{math}`[\varepsilon_{xx}, \varepsilon_{yy}, \gamma_{xy}]` is extended with
+{math}`\varepsilon_{zz} = \gamma_{yz} = \gamma_{xz} = 0`, the 3D stress update
+is performed, and the components `S11`, `S22` and `S12` of the stress and the
+tangent are returned to the element. The 2D tangent is then the plane strain
+matrix of [PlaneStrain](PlaneStrain.md), so both materials give the same
+displacements and in-plane stresses.
+
+There are two differences with `PlaneStrain`:
+
+- The output contains all six components. `S33` is the out-of-plane stress
+  {math}`\sigma_{zz} = \nu(\sigma_{xx} + \sigma_{yy})`, and `S23` and `S13`
+  are zero.
+- The thermal and hygroscopic parameters are not used in plane strain mode:
+  the expansion is not applied, and the conductivity, capacity and coupling
+  terms are not passed to the element. For a 2D thermo-mechanical or
+  hygro-mechanical analysis, use [PlaneStrain](PlaneStrain.md) or
+  [PlaneStress](PlaneStress.md).
+
+The axisymmetric elements pass six components to the material, so they do
+not use plane strain mode.
+
+### Alternatives
+
+- [PlaneStrain](PlaneStrain.md) and [PlaneStress](PlaneStress.md): the same
+  elastic law reduced to 2D.
+- [Orthotropic](Orthotropic.md): linear elasticity with direction-dependent
+  stiffness.
+- [ThermoElastic](ThermoElastic.md): thermo-elastic material with its own
+  treatment of the thermal expansion and a reference temperature `Tg`.
+- [NeoHookean](NeoHookean.md): hyperelastic material for large strains.
+- [IsotropicHardeningPlasticity](../plastic/IsotropicHardeningPlasticity.md)
+  and [DamageIsotropic](../damage/DamageIsotropic.md): inelastic materials with the
+  same isotropic elastic law.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Isotropic"` |
+| `Emod` | Young's modulus {math}`E`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20`; use `Emod` > `0` |
+| `Pois` | Poisson's ratio {math}`\nu`. | Float | Required; `-1` ≤ `Pois` ≤ `0.5`; use `-1` < `Pois` < `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Parameters read by the element
+
+The following parameters are placed in the material block but are read by the
+element (see [SmallStrainCont](../../models/SmallStrainCont.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+| `density` | Mass density used for the total mass of the model. | Float | Optional; default `1.0` |
+
+Other elements read other parameters from the same block; see the page of the
+element.
+
+### Coupled analyses
+
+For thermo-mechanical and hygro-mechanical analyses, the material block also
+contains the parameters of the coupled field. They are read by the material
+model and used by the coupled elements:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `thermalExpansion` | Thermal expansion coefficient {math}`\alpha`. | Float or array | Optional; one value, or one value per stress component (see [Thermal and hygroscopic expansion](#thermal-and-hygroscopic-expansion)) |
+| `thermalConductivity` | Thermal conductivity. | Float or array | Optional; one value, or one value per direction |
+| `heatCapacity` | Heat capacity per unit volume. | Float | Optional; takes precedence over `specificHeatCapacity` |
+| `specificHeatCapacity` | Heat capacity per unit mass; multiplied by `density`. | Float | Optional; requires `density` |
+| `hygroExpansion` | Hygroscopic expansion coefficient {math}`\beta`. | Float or array | Optional; as `thermalExpansion` |
+| `hygroConductivity` | Moisture conductivity. | Float or array | Optional; one value, or one value per direction |
+| `hygroCapacity` | Moisture capacity. | Float | Optional |
+
+These parameters only have an effect in a model with a temperature or
+humidity degree of freedom, and not in
+[plane strain mode](#plane-strain-mode).
+
+### Failure criterion
+
+A failure criterion can be added with the `failure` key and the parameters of
+the criterion, for example `failure = "TsaiWu";` (see
+[TsaiWu](../failure/TsaiWu.md)). The criterion is evaluated after the stress
+update and does not change the stress or the tangent. The failure index is
+written to the element output (column `FI_` followed by the material name),
+and the analysis stops when the index exceeds 1 in a converged step.
+
+## Examples
+
+### Example 1: Linear elasticity in 3D
+
+A 3D solid with the small-strain continuum element, from
+[`examples/module/repartition/repartition_cube3d_10.pro`](../../../../examples/module/repartition/repartition_cube3d_10.pro):
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "Isotropic";
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+```
+
+### Example 2: Material point test
+
+The material can be tested at a single material point, without a mesh,
+with `dawn-mattest`. In
+[`examples/material/mattest/isotropic.pro`](../../../../examples/material/mattest/isotropic.pro)
+a uniaxial strain {math}`\varepsilon_{xx} = 0.001` is applied in ten
+increments:
+
+```text
+material = "Steel";
+
+Steel =
+{
+  type = "Isotropic";
+
+  Emod = 210000.0;
+  Pois = 0.30;
+};
+
+load =
+{
+  strain0 = [ 0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+  strain1 = [ 0.001 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+
+  temp0   = 293.15;
+  temp1   = 293.15;
+
+  endtime = 10.0;
+  dtime   = 1.0;
+};
+```
+
+The final state is {math}`\sigma_{xx} = (\lambda + 2\mu)\,\varepsilon_{xx}
+= 282.7` and {math}`\sigma_{yy} = \sigma_{zz} = \lambda\,\varepsilon_{xx}
+= 121.2`. A test does not have a temperature degree of freedom, so
+`thermalExpansion` has no effect in `dawn-mattest`.
+
+### Example 3: Hygro-mechanical analysis
+
+The coupled parameters are added to the same material block, from
+[`examples/model/continuum/hygrosmallstrain/hygrosmallstrain3D.pro`](../../../../examples/model/continuum/hygrosmallstrain/hygrosmallstrain3D.pro):
+
+```text
+bulk =
+{
+  type      = "HygroSmallStrainCont";
+  elements  = "BulkElems";
+  transient = true;
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "Isotropic";
+
+    Emod = 1000.0;
+    Pois = 0.3;
+
+    hygroExpansion    = 1.0e-3;
+    hygroCapacity     = 0.7;
+    hygroConductivity = 0.020;
+  };
+};
+```
+
+### Example 4: Thermo-mechanical additive manufacturing
+
+A thermo-elastic solid in a powder bed process, from
+[`examples/model/amcontinuum/bedbased/L-shape/02_layers_Isotropic.pro`](../../../../examples/model/amcontinuum/bedbased/L-shape/02_layers_Isotropic.pro)
+(the process and boundary condition blocks are left out). The heat capacity
+is given per unit mass and multiplied by `density`. `Tg` is not read by
+`Isotropic`; it is used by [ThermoElastic](ThermoElastic.md).
+
+```text
+model =
+{
+  type     = "AMThermoSmallStrainCont";
+  elements = "all";
+  AMType   = "BedBased";
+
+  Material = ["Ti6Al4V"];
+
+  Ti6Al4V =
+  {
+   type = "Isotropic";
+
+    // --- Mechanical Properties ---
+    Emod             = 114000.0;   // N/mm^2  (114 GPa)
+    Pois             = 0.33;       // -
+    thermalExpansion = 9.0e-6;     // 1/K
+    Tg               = 293.15;     // K (reference temperature)
+
+    // --- Thermal Properties ---
+    specificHeatCapacity = 565000.0;  // N*mm/(kg*K)  = 565 J/(kg*K) in mm,s,N system
+    thermalConductivity  = 0.0067;    // W/(mm*K)     = 6.7 W/(m*K)
+    density              = 4.43e-6;   // kg/mm^3       (4430 kg/m^3)
+  };
+};
+```
+
+### Example 5: 2D mesh in plane strain mode
+
+None of the example files uses `Isotropic` in a 2D mesh. The block below is
+an illustration; it is not taken from an input file. With a 2D mesh, the
+material runs in [plane strain mode](#plane-strain-mode) and the output
+contains `S33`:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "Isotropic";
+    Emod = 210000.0;
+    Pois = 0.3;
+  };
+};
+```
+
+### Additional examples
+
+`Isotropic` is also used in the following input files:
+
+- **Material point tests:**
+  `examples/material/materialfiles/steel.pro` (a material file, used as
+  `dawn-mattest steel.pro uniaxial.pro`),
+  `examples/material/mattest/test.pro` (heating at zero strain; the stress
+  stays zero, see Example 2)
+- **3D continuum:** `examples/model/rve/uniform/mech_uniform3D.pro` (with an
+  `RVE` model), `examples/module/repartition/repartition_cube3d_10_b8.pro`
+- **Hygro-mechanical patch tests:**
+  `examples/model/continuum/hygrosmallstrain/hygrosmallstrain_patchtest03.pro`,
+  `examples/model/continuum/hygrosmallstrain/hygrosmallstrain_patchtest04.pro`
+- **Additive manufacturing (FFF):**
+  `examples/model/amcontinuum/fff/hygrosmallstrain/hygrosmallstrain_wall.pro`,
+  `examples/model/amcontinuum/fff/shapes/wall_am_thermomech.pro`
+- **Solid-like shell:** `examples/model/sls/sansour8.pro`,
+  `examples/model/sls/sansour16.pro`, `examples/model/sls/lindberg_SLS8_40.pro`,
+  `examples/model/sls/lindberg_SLS16_20.pro`,
+  `examples/model/sls/pinched16.pro` (with the `TsaiWu` failure criterion)
+- **Phase-field fracture:** `examples/model/phasefield/smallstrain/dogbone3D.pro`;
+  here the stress is computed by the phase-field model itself, which reads
+  `Emod`, `Pois`, `l0` and `Toughness` from the material block (see
+  [PhaseFieldSmallStrain](../../models/PhaseFieldSmallStrain.md))
+
+## See also
+
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [FiniteStrainCont](../../models/FiniteStrainCont.md): finite-strain
+  continuum element
+- [SLS](../../models/SLS.md): solid-like shell element
+- [PlaneStrain](PlaneStrain.md): linear elasticity in plane strain
+- [PlaneStress](PlaneStress.md): linear elasticity in plane stress
+- [Orthotropic](Orthotropic.md): orthotropic linear elasticity
+- [ThermoElastic](ThermoElastic.md): thermo-elastic material
+- [Materials overview](../overview.md): available material models

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Contact</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/contact/Contact.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="contact">
+<h1>Contact<a class="headerlink" href="#contact" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">Contact</span></code> is a penalty contact law for interface elements: it transfers no
+traction while the faces of the interface are apart or slide, and resists a
+closing normal jump with a penalty stiffness once the penetration exceeds an
+optional tolerance. There is no friction and no history. The material is
+written for the interface elements of
+<a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> and the cohesive-zone models
+<a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>. Contact with
+rigid objects is handled differently, by
+<a class="reference internal" href="../../models/ContactPenalty.html"><span class="std std-doc">ContactPenalty</span></a>, which does not use a
+material.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the material cannot be used. Its constructor sets the
+number of traction components to <code class="docutils literal notranslate"><span class="pre">-1</span></code> instead of a valid number, so the
+analysis stops when the interface elements are initialised: the debug build
+<code class="docutils literal notranslate"><span class="pre">dawn-dbg</span></code> stops when the integration points are registered, with the message
+<code class="docutils literal notranslate"><span class="pre">invalid</span> <span class="pre">Array</span> <span class="pre">size</span></code>, and <code class="docutils literal notranslate"><span class="pre">dawn</span></code> when the material is checked, with <code class="docutils literal notranslate"><span class="pre">Please</span> <span class="pre">specify</span> <span class="pre">the</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">stress</span> <span class="pre">compenents</span> <span class="pre">in</span> <span class="pre">your</span> <span class="pre">Matrial</span> <span class="pre">Model.</span></code>
+<code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> rejects it as a cohesive model with <code class="docutils literal notranslate"><span class="pre">-1</span></code> components. The
+material also prints the jump and the traction to the log at every
+evaluation (lines starting with <code class="docutils literal notranslate"><span class="pre">sds</span></code>), which is debugging output. This page
+describes the law as it is implemented. For a working penalty contact
+between two faces, use <a class="reference internal" href="CoulombFriction.html"><span class="std std-doc">CoulombFriction</span></a>.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The material receives the displacement jump in the local frame of the
+interface element (see <a class="reference internal" href="../../models/Interface.html#kinematics"><span class="std std-ref">Interface</span></a>),
+<span class="math notranslate nohighlight">\(\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}\)</span>, with
+the normal opening <span class="math notranslate nohighlight">\(\Delta_n\)</span> (positive when the faces move apart,
+negative when they penetrate) and the sliding <span class="math notranslate nohighlight">\(\Delta_s\)</span>. It returns
+the traction <span class="math notranslate nohighlight">\(\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}\)</span>.</p>
+</section>
+<section id="contact-law">
+<h3>Contact law<a class="headerlink" href="#contact-law" title="Link to this heading"></a></h3>
+<p>With the penalty stiffness <span class="math notranslate nohighlight">\(K\)</span> (parameter <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>) and the
+penetration tolerance <span class="math notranslate nohighlight">\(p \ge 0\)</span> (parameter <code class="docutils literal notranslate"><span class="pre">Penetration</span></code>):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}t_n =
+\begin{cases}
+K\, \Delta_n &amp; \Delta_n &lt; -p \\
+0 &amp; \Delta_n \ge -p
+\end{cases},
+\qquad
+t_s = 0 ,\end{split}\]</div>
+<p>with the tangent <span class="math notranslate nohighlight">\(D_{nn} = K\)</span> in the first case and zero otherwise.
+The traction is proportional to the full jump, not to the part beyond the
+tolerance: for <span class="math notranslate nohighlight">\(p &gt; 0\)</span> it jumps from zero to <span class="math notranslate nohighlight">\(-K p\)</span> when the
+penetration reaches <span class="math notranslate nohighlight">\(p\)</span>. A penetration of <span class="math notranslate nohighlight">\(|t_n| / K\)</span> remains
+under a compressive traction; it decreases as <span class="math notranslate nohighlight">\(K\)</span> increases.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The traction is computed from the total jump; the increment is not used.
+The material has no history variables and dissipates no energy.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Traction output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The material defines two labels, but declares <code class="docutils literal notranslate"><span class="pre">-1</span></code> traction components (see
+the warning at the top of this page).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The material cannot be used in an analysis in the current code (see the
+warning at the top of this page).</p></li>
+<li><p>There is no friction: a closed interface slides freely, and an open
+interface has a zero tangent.</p></li>
+<li><p>For <span class="math notranslate nohighlight">\(p &gt; 0\)</span> the traction is discontinuous at
+<span class="math notranslate nohighlight">\(\Delta_n = -p\)</span>, which hampers the convergence of Newton
+iterations.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="CoulombFriction.html"><span class="std std-doc">CoulombFriction</span></a>: normal and shear penalty
+stiffness in compression, usable with the 2D interface elements.</p></li>
+<li><p><a class="reference internal" href="../cohesive/TuronMixedModeContact.html"><span class="std std-doc">TuronMixedModeContact</span></a>: normal
+penalty in compression with three components.</p></li>
+<li><p><a class="reference internal" href="../../models/ContactPenalty.html"><span class="std std-doc">ContactPenalty</span></a>: contact of a deformable
+body with rigid objects.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;Contact&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p>Penalty stiffness <span class="math notranslate nohighlight">\(K\)</span> (traction per unit penetration).</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Penetration</span></code></p></td>
+<td><p>Penetration tolerance <span class="math notranslate nohighlight">\(p\)</span> before contact is detected.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Penetration</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">Contact</span></code>. The following block is an
+illustration, written in the syntax of the interface model of
+<a class="reference internal" href="#../../../../examples/model/interface/PeelTest60.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></span></a>;
+because of the warning at the top of this page, an analysis with it stops at
+the start in the current code:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type     = &quot;Interface&quot;;
+  elements = &quot;InterfaceElem&quot;;
+
+  Material = &quot;Gap&quot;;
+
+  Gap =
+  {
+    type        = &quot;Contact&quot;;
+    Dummy       = 1.0e4;
+    Penetration = 0.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="CoulombFriction.html"><span class="std std-doc">CoulombFriction</span></a>: penalty contact for interfaces</p></li>
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: interface elements</p></li>
+<li><p><a class="reference internal" href="../../models/ContactPenalty.html"><span class="std std-doc">ContactPenalty</span></a> and
+<a class="reference internal" href="../../models/contact.html"><span class="std std-doc">contact models</span></a>: contact with rigid objects</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuronMixedMode &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">TuronMixedMode</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/TuronMixedMode.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="turonmixedmode">
+<h1>TuronMixedMode<a class="headerlink" href="#turonmixedmode" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">TuronMixedMode</span></code> is a mixed-mode cohesive law with bilinear softening after
+Turon et al. It relates the displacement jump across an interface (one
+normal and two sliding components) to the traction transferred between the
+two faces. The interface is linear elastic with a penalty stiffness until a
+damage onset criterion is met, then softens linearly until the fracture
+energy, which depends on the mode mixity through the Benzeggagh–Kenane (B-K)
+criterion, has been dissipated. A damaged interface unloads to the origin,
+and a compressive normal jump is resisted with the undamaged penalty
+stiffness, so that the faces do not penetrate each other.</p>
+<p>The law has history variables (the damage and the largest equivalent jump)
+and is intended for the zero-thickness interface elements of
+<a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> and the cohesive-zone models
+<a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>. The variants
+<a class="reference internal" href="TuronMixedMode2D.html"><span class="std std-doc">TuronMixedMode2D</span></a> (two components) and
+<a class="reference internal" href="TuronMixedModeContact.html"><span class="std std-doc">TuronMixedModeContact</span></a> (a fully cracked interface
+with contact only) use the same parameters.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (<code class="docutils literal notranslate"><span class="pre">MATMODELTYPE</span></code>), and the
+elements check it: the interface and cohesive-zone elements request a
+cohesive material, so the analysis stops at the start with the message
+<code class="docutils literal notranslate"><span class="pre">Your</span> <span class="pre">element</span> <span class="pre">is</span> <span class="pre">expecting</span> <span class="pre">a</span> <span class="pre">constitutive</span> <span class="pre">relation</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">type</span> <span class="pre">.:</span> <span class="pre">Cohesive</span> <span class="pre">while</span> <span class="pre">your</span> <span class="pre">constitutive</span> <span class="pre">relation</span> <span class="pre">is</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">type</span> <span class="pre">........:</span> <span class="pre">Not</span> <span class="pre">specified.</span></code>
+<code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> rejects the material for the same reason. This page
+describes the law as it is implemented.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The material receives the displacement jump in the local frame of the
+interface element (see <a class="reference internal" href="../../models/Interface.html#kinematics"><span class="std std-ref">Interface</span></a>),</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Delta} =
+\begin{bmatrix} \Delta_n &amp; \Delta_{s1} &amp; \Delta_{s2} \end{bmatrix}^{\mathrm{T}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Delta_n\)</span> is the normal opening (positive when the faces move
+apart) and <span class="math notranslate nohighlight">\(\Delta_{s1}\)</span>, <span class="math notranslate nohighlight">\(\Delta_{s2}\)</span> are the sliding
+displacements. It returns the traction
+<span class="math notranslate nohighlight">\(\mathbf{t} = [\,t_n \;\; t_{s1} \;\; t_{s2}\,]^{\mathrm{T}}\)</span>, a force
+per unit area, in the same frame. The resulting shear jump and the
+equivalent jump are</p>
+<div class="math notranslate nohighlight">
+\[\Delta_s = \sqrt{\Delta_{s1}^2 + \Delta_{s2}^2},
+\qquad
+\lambda = \sqrt{\langle \Delta_n \rangle^2 + \Delta_{s1}^2 + \Delta_{s2}^2},\]</div>
+<p>with the Macaulay bracket <span class="math notranslate nohighlight">\(\langle x \rangle = \max(x, 0)\)</span>: a
+compressive normal jump does not contribute to <span class="math notranslate nohighlight">\(\lambda\)</span>.</p>
+</section>
+<section id="mode-mixity-and-the-b-k-criterion">
+<h3>Mode mixity and the B-K criterion<a class="headerlink" href="#mode-mixity-and-the-b-k-criterion" title="Link to this heading"></a></h3>
+<p>The mode mixity is measured by</p>
+<div class="math notranslate nohighlight">
+\[\beta = \frac{\Delta_s}{\Delta_s + \langle \Delta_n \rangle},
+\qquad
+B = \frac{\beta^2}{1 + 2\beta^2 - 2\beta}
+  = \frac{\Delta_s^2}{\Delta_s^2 + \langle \Delta_n \rangle^2},\]</div>
+<p>so that <span class="math notranslate nohighlight">\(B = 0\)</span> in pure mode I and <span class="math notranslate nohighlight">\(B = 1\)</span> in pure shear; the
+code sets <span class="math notranslate nohighlight">\(\beta = 1\)</span> when <span class="math notranslate nohighlight">\(\Delta_n = 0\)</span>. <span class="math notranslate nohighlight">\(B\)</span> is the
+ratio of the shear energy to the total energy for equal penalty stiffness in
+all directions. With the penalty stiffness <span class="math notranslate nohighlight">\(K\)</span> (parameter <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>) and
+the strengths <span class="math notranslate nohighlight">\(T_n\)</span> and <span class="math notranslate nohighlight">\(T_s\)</span>, the onset jumps in pure mode are
+<span class="math notranslate nohighlight">\(\Delta_n^0 = T_n / K\)</span> and <span class="math notranslate nohighlight">\(\Delta_s^0 = T_s / K\)</span>. In mixed mode
+the onset jump is</p>
+<div class="math notranslate nohighlight">
+\[\Delta^0 = \sqrt{ (\Delta_n^0)^2
+  + \left[ (\Delta_s^0)^2 - (\Delta_n^0)^2 \right] B^{\eta} },\]</div>
+<p>and the fracture energy follows the Benzeggagh–Kenane criterion</p>
+<div class="math notranslate nohighlight">
+\[G_c = G_{Ic} + \left( G_{IIc} - G_{Ic} \right) B^{\eta},\]</div>
+<p>with the exponent <span class="math notranslate nohighlight">\(\eta\)</span> (parameter <code class="docutils literal notranslate"><span class="pre">Eta</span></code>). The jump at complete
+separation is the one for which the area under the bilinear curve equals
+<span class="math notranslate nohighlight">\(G_c\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\Delta^f = \frac{2\, G_c}{K\, \Delta^0}
+  = \frac{2 \left[ G_{Ic} + \left( G_{IIc} - G_{Ic} \right) B^{\eta}
+    \right]}{K\, \Delta^0}.\]</div>
+</section>
+<section id="damage-evolution">
+<h3>Damage evolution<a class="headerlink" href="#damage-evolution" title="Link to this heading"></a></h3>
+<p>The scalar damage variable <span class="math notranslate nohighlight">\(d\)</span> follows from the largest equivalent
+jump reached so far, <span class="math notranslate nohighlight">\(\lambda_{\max}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[d = \frac{\Delta^f \left( \lambda - \Delta^0 \right)}
+         {\lambda \left( \Delta^f - \Delta^0 \right)}
+\qquad \text{for } \Delta^0 \le \lambda &lt; \Delta^f ,\]</div>
+<p>evaluated when <span class="math notranslate nohighlight">\(\lambda \ge \lambda_{\max}\)</span> (loading). It is zero
+below the onset jump and one at <span class="math notranslate nohighlight">\(\lambda \ge \Delta^f\)</span>. During
+unloading (<span class="math notranslate nohighlight">\(\lambda &lt; \lambda_{\max}\)</span>) the stored damage is used.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>The traction is</p>
+<div class="math notranslate nohighlight">
+\[t_n = (1 - d)\, K\, \Delta_n - d\, K \langle -\Delta_n \rangle ,
+\qquad
+t_{si} = (1 - d)\, K\, \Delta_{si} \quad (i = 1, 2).\]</div>
+<p>For an opening jump <span class="math notranslate nohighlight">\(t_n = (1 - d) K \Delta_n\)</span>; for a closing jump the
+two terms add up to <span class="math notranslate nohighlight">\(t_n = K \Delta_n\)</span>, a penalty contact with the
+undamaged stiffness. Under a proportional mode-I or shear loading the
+traction rises linearly to the strength, <span class="math notranslate nohighlight">\(T_n\)</span> or <span class="math notranslate nohighlight">\(T_s\)</span>, at
+<span class="math notranslate nohighlight">\(\lambda = \Delta^0\)</span> and decreases linearly to zero at
+<span class="math notranslate nohighlight">\(\lambda = \Delta^f\)</span>.</p>
+</section>
+<section id="tangent">
+<h3>Tangent<a class="headerlink" href="#tangent" title="Link to this heading"></a></h3>
+<p>In the softening regime the tangent is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{D} = \frac{\partial \mathbf{t}}{\partial \boldsymbol{\Delta}}
+ = K (1 - d)\, \mathbf{I}
+ - K H\, \bar{\boldsymbol{\Delta}} \bar{\boldsymbol{\Delta}}^{\mathrm{T}},
+\qquad
+H = \frac{\Delta^f \Delta^0}{\left( \Delta^f - \Delta^0 \right) \lambda^3},
+\qquad
+\bar{\boldsymbol{\Delta}} =
+\begin{bmatrix} \langle \Delta_n \rangle &amp; \Delta_{s1} &amp; \Delta_{s2}
+\end{bmatrix}^{\mathrm{T}},\]</div>
+<p>except that <span class="math notranslate nohighlight">\(D_{nn} = K\)</span> when <span class="math notranslate nohighlight">\(\Delta_n \le 0\)</span>. The second term
+is the derivative of <span class="math notranslate nohighlight">\(d\)</span> with respect to <span class="math notranslate nohighlight">\(\lambda\)</span> at a fixed
+<span class="math notranslate nohighlight">\(\Delta^0\)</span> and <span class="math notranslate nohighlight">\(\Delta^f\)</span>; the dependence of these two on the
+mode mixity is not included. The tangent is therefore exact in pure mode I
+and in pure shear (where the derivative of <span class="math notranslate nohighlight">\(B\)</span> vanishes), and
+approximate in mixed mode. In the elastic regime <span class="math notranslate nohighlight">\(\mathbf{D} = K \mathbf{I}\)</span>; during unloading and after complete separation it is the
+secant <span class="math notranslate nohighlight">\(\mathbf{D} = K\,\mathrm{diag}(1 - d\,h, 1 - d, 1 - d)\)</span>, with
+<span class="math notranslate nohighlight">\(h = 1\)</span> for <span class="math notranslate nohighlight">\(\Delta_n &gt; 0\)</span> and <span class="math notranslate nohighlight">\(h = 0\)</span> otherwise.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The update uses the total jump; the increment is not used. At every
+integration point the material</p>
+<ol class="arabic simple">
+<li><p>computes <span class="math notranslate nohighlight">\(\lambda\)</span>, <span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(B\)</span>, <span class="math notranslate nohighlight">\(\Delta^0\)</span> and
+<span class="math notranslate nohighlight">\(\Delta^f\)</span> from the current jump; when <span class="math notranslate nohighlight">\(\lambda &gt; \Delta^f\)</span>,
+<span class="math notranslate nohighlight">\(\lambda\)</span> is set to <span class="math notranslate nohighlight">\(\Delta^f\)</span>;</p></li>
+<li><p>when <span class="math notranslate nohighlight">\(\lambda \ge \lambda_{\max}\)</span>, stores <span class="math notranslate nohighlight">\(\lambda\)</span> as the
+new <span class="math notranslate nohighlight">\(\lambda_{\max}\)</span> and</p>
+<ul class="simple">
+<li><p>for <span class="math notranslate nohighlight">\(\lambda &lt; \Delta^0\)</span> returns <span class="math notranslate nohighlight">\(\mathbf{t} = K \boldsymbol{\Delta}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{D} = K \mathbf{I}\)</span>;</p></li>
+<li><p>for <span class="math notranslate nohighlight">\(\Delta^0 \le \lambda &lt; \Delta^f\)</span> computes <span class="math notranslate nohighlight">\(d\)</span>, stores
+it, and returns the traction and the softening tangent;</p></li>
+</ul>
+</li>
+<li><p>when <span class="math notranslate nohighlight">\(\lambda &lt; \lambda_{\max}\)</span>, returns the traction and the
+secant tangent with the stored damage;</p></li>
+<li><p>when <span class="math notranslate nohighlight">\(\lambda = \Delta^f\)</span> (complete separation), returns the
+traction and the secant tangent with <span class="math notranslate nohighlight">\(d = 1\)</span>.</p></li>
+</ol>
+<p>The material has five history variables, of which two are used: the damage
+<span class="math notranslate nohighlight">\(d\)</span> and <span class="math notranslate nohighlight">\(\lambda_{\max}\)</span>. It does not compute an energy
+dissipation rate: the rate passed to the element is zero, also while the
+interface softens.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+<th class="head"><p>Additional output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">damage</span></code> is the damage <span class="math notranslate nohighlight">\(d\)</span> of the current evaluation. At the start of
+the analysis the base class prints the number of sample points, the traction
+labels, the additional output and the number of history variables (5); the
+material prints no parameters.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code>, <code class="docutils literal notranslate"><span class="pre">Tnorm</span></code> and <code class="docutils literal notranslate"><span class="pre">Tshear</span></code> must be positive, although the code accepts
+zero: <code class="docutils literal notranslate"><span class="pre">Dummy</span> <span class="pre">=</span> <span class="pre">0</span></code> divides by zero, and zero strengths give a zero onset
+jump. For a softening branch, <span class="math notranslate nohighlight">\(\Delta^f &gt; \Delta^0\)</span> is needed, which
+in pure mode means <span class="math notranslate nohighlight">\(T_n^2 / K &lt; 2 G_{Ic}\)</span> and
+<span class="math notranslate nohighlight">\(T_s^2 / K &lt; 2 G_{IIc}\)</span>.</p></li>
+<li><p>A purely compressive jump without sliding (<span class="math notranslate nohighlight">\(\Delta_n &lt; 0\)</span>,
+<span class="math notranslate nohighlight">\(\Delta_s = 0\)</span>) gives <span class="math notranslate nohighlight">\(\beta = 0/0\)</span>, so the onset and
+failure jumps are undefined. At a point that has never opened or slid
+(<span class="math notranslate nohighlight">\(\lambda_{\max} = 0\)</span>), none of the branches is then executed: the
+material returns the traction of the last converged state (zero for an
+interface loaded in compression from the start) and does not set the
+tangent, so penetration is not resisted. At a point with
+<span class="math notranslate nohighlight">\(\lambda_{\max} &gt; 0\)</span> the unloading branch applies and gives
+<span class="math notranslate nohighlight">\(t_n = K \Delta_n\)</span>.</p></li>
+<li><p>After complete separation (<span class="math notranslate nohighlight">\(\lambda \ge \Delta^f\)</span>) the traction is
+computed with <span class="math notranslate nohighlight">\(d = 1\)</span>, but the stored damage is not set to one. When
+the interface is unloaded afterwards, the last stored damage (smaller
+than one) is used, so the interface carries traction again.</p></li>
+<li><p>Irreversibility is enforced on <span class="math notranslate nohighlight">\(\lambda_{\max}\)</span>, not on <span class="math notranslate nohighlight">\(d\)</span>.
+When the mode mixity changes, <span class="math notranslate nohighlight">\(d\)</span> is evaluated with the current
+<span class="math notranslate nohighlight">\(\Delta^0\)</span> and <span class="math notranslate nohighlight">\(\Delta^f\)</span> and can decrease; when
+<span class="math notranslate nohighlight">\(\lambda \ge \lambda_{\max}\)</span> but <span class="math notranslate nohighlight">\(\lambda\)</span> is below the
+current onset jump, the undamaged traction <span class="math notranslate nohighlight">\(K \boldsymbol{\Delta}\)</span>
+is returned even if the interface was damaged before.</p></li>
+<li><p>With three components, the material is meant for 3D interfaces. In a 2D
+interface with two components, the base class would run it in plane
+interface mode (<span class="math notranslate nohighlight">\(\Delta_{s2} = 0\)</span>).</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="TuronMixedMode2D.html"><span class="std std-doc">TuronMixedMode2D</span></a>: the same law with two
+components, for 2D interfaces.</p></li>
+<li><p><a class="reference internal" href="TuronMixedModeContact.html"><span class="std std-doc">TuronMixedModeContact</span></a>: normal penalty contact
+only, with the same parameters.</p></li>
+<li><p><a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>: an exponential cohesive law that can be used
+with the interface elements.</p></li>
+<li><p><a class="reference internal" href="BilinMode1.html"><span class="std std-doc">BilinMode1</span></a> and <a class="reference internal" href="BilinearM1.html"><span class="std std-doc">BilinearM1</span></a>: bilinear laws
+for mode I only.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name
+given by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;TuronMixedMode&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GIc</span></code></p></td>
+<td><p>Mode I fracture energy <span class="math notranslate nohighlight">\(G_{Ic}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">GIc</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use &gt; 0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GIIc</span></code></p></td>
+<td><p>Mode II fracture energy <span class="math notranslate nohighlight">\(G_{IIc}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">GIIc</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use &gt; 0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Eta</span></code></p></td>
+<td><p>B-K exponent <span class="math notranslate nohighlight">\(\eta\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Eta</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tnorm</span></code></p></td>
+<td><p>Normal strength <span class="math notranslate nohighlight">\(T_n\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Tnorm</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Tshear</span></code></p></td>
+<td><p>Shear strength <span class="math notranslate nohighlight">\(T_s\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Tshear</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p>Penalty stiffness <span class="math notranslate nohighlight">\(K\)</span> (traction per unit jump), in all directions.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units. The
+key names are case sensitive (<code class="docutils literal notranslate"><span class="pre">Dummy</span></code>, <code class="docutils literal notranslate"><span class="pre">Eta</span></code>, <code class="docutils literal notranslate"><span class="pre">Tnorm</span></code>, <code class="docutils literal notranslate"><span class="pre">Tshear</span></code>).</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">TuronMixedMode</span></code>. The following block is
+an illustration, written in the syntax of the interface model of
+<a class="reference internal" href="#../../../../examples/model/interface/PeelTest60.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></span></a>;
+because of the warning at the top of this page, an analysis with it stops
+at the start in the current code:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type     = &quot;Interface&quot;;
+  elements = &quot;InterfaceElem&quot;;
+
+  Material = &quot;Adhesive&quot;;
+
+  Adhesive =
+  {
+    type   = &quot;TuronMixedMode&quot;;
+    GIc    = 0.1;
+    GIIc   = 0.3;
+    Eta    = 2.0;
+    Tnorm  = 1.0;
+    Tshear = 1.5;
+    Dummy  = 1.0e3;
+  };
+};
+</pre></div>
+</div>
+<p>With these values <span class="math notranslate nohighlight">\(\Delta_n^0 = 10^{-3}\)</span> and
+<span class="math notranslate nohighlight">\(\Delta_n^f = 0.2\)</span> in pure mode I.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: interface elements with a cohesive
+material</p></li>
+<li><p><a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>: cohesive-zone
+models</p></li>
+<li><p><a class="reference internal" href="TuronMixedMode2D.html"><span class="std std-doc">TuronMixedMode2D</span></a> and
+<a class="reference internal" href="TuronMixedModeContact.html"><span class="std std-doc">TuronMixedModeContact</span></a>: variants</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,463 @@
+# XuNeedleman
+
+`XuNeedleman` is the exponential cohesive law of Xu and Needleman for
+two-dimensional interfaces. It relates the displacement jump across an
+interface (a normal opening and a sliding displacement) to the traction
+transferred between its two sides. The tractions follow from a potential:
+they rise to a peak, the strength of the interface, and then decay
+exponentially, so that the interface fails gradually and dissipates its
+fracture toughness. The law couples the normal and the shear response and is
+used for delamination, debonding of adhesive joints and crack growth along a
+known path.
+
+The material has history variables: when the opening decreases, the
+traction returns along a secant to the origin, and the energy dissipated so
+far is kept. It is used with the 2D interface elements
+[Interface](../../models/Interface.md) and with the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md), which pass a
+local jump with two components to the material.
+
+For 3D interfaces, use [XuNeedleman3D](XuNeedleman3D.md). Pure mode I
+versions and the related law of Van den Bosch, Schreurs and Geers are listed
+under [Alternatives](#alternatives).
+
+## Theory
+
+### Displacement jump and traction
+
+The element computes the displacement jump in a local frame of the
+interface, with the normal opening {math}`\Delta_n` and the sliding
+displacement {math}`\Delta_t` (see
+[Interface](../../models/Interface.md#kinematics)). A positive
+{math}`\Delta_n` is an opening, a negative one a penetration. The material
+returns the traction in the same frame:
+
+```{math}
+\boldsymbol{\Delta} =
+\begin{bmatrix} \Delta_n & \Delta_t \end{bmatrix}^{\mathrm{T}},
+\qquad
+\mathbf{t} =
+\begin{bmatrix} T_n & T_t \end{bmatrix}^{\mathrm{T}},
+\qquad
+\mathbf{D} = \frac{\partial \mathbf{t}}{\partial \boldsymbol{\Delta}} .
+```
+
+The traction is a force per unit area of the interface, and the energies
+below are energies per unit area.
+
+### Potential
+
+The law is derived from the potential
+
+```{math}
+\phi(\Delta_n, \Delta_t) = G_c + G_c \, e^{-\Delta_n/\delta_n}
+\left\{ \left( 1 - r + \frac{\Delta_n}{\delta_n} \right)
+\frac{1-q}{r-1}
+- \left( q + \frac{r-q}{r-1} \frac{\Delta_n}{\delta_n} \right)
+e^{-\Delta_t^2/\delta_t^2} \right\},
+```
+
+where {math}`G_c` is the mode I fracture toughness (`Toughness`). The
+characteristic openings {math}`\delta_n` and {math}`\delta_t` follow from the
+strength {math}`T_{\text{ult}}` (`Tultimate`):
+
+```{math}
+\delta_n = \frac{G_c}{e\, T_{\text{ult}}},
+\qquad
+\delta_t = \frac{q\, G_c}{\sqrt{e/2}\; T_{\text{ult}}} .
+```
+
+The two dimensionless parameters are
+
+- {math}`q = G_{c,t} / G_c`, the ratio of the mode II and the mode I
+  toughness: a complete separation in pure shear dissipates
+  {math}`\phi(0, \infty) = q\, G_c`, a complete separation in pure tension
+  {math}`\phi(\infty, 0) = G_c`;
+- {math}`r`, the normal opening {math}`\Delta_n^{*}/\delta_n` after a
+  complete shear separation under zero normal traction, which controls the
+  coupling between the normal and the shear response.
+
+The defaults {math}`q = 1` and {math}`r = 0` give the potential
+
+```{math}
+\phi = G_c \left[ 1 - \left( 1 + \frac{\Delta_n}{\delta_n} \right)
+e^{-\Delta_n/\delta_n} \, e^{-\Delta_t^2/\delta_t^2} \right] .
+```
+
+### Traction-separation law
+
+The tractions are the derivatives of the potential,
+{math}`T_n = \partial\phi/\partial\Delta_n` and
+{math}`T_t = \partial\phi/\partial\Delta_t`. With
+{math}`x = \Delta_n/\delta_n` and {math}`y = \Delta_t/\delta_t`:
+
+```{math}
+T_n = \frac{G_c}{\delta_n} \, e^{-x}
+\left\{ x \, e^{-y^2} + \frac{1-q}{r-1}
+\left( 1 - e^{-y^2} \right) \left( r - x \right) \right\},
+```
+
+```{math}
+T_t = \frac{2 G_c \Delta_t}{\delta_t^2}
+\left( q + \frac{r-q}{r-1} \, x \right) e^{-x} \, e^{-y^2} .
+```
+
+In pure tension ({math}`\Delta_t = 0`) the normal traction
+{math}`T_n = (G_c/\delta_n)\, x\, e^{-x}` reaches its peak
+{math}`T_{\text{ult}}` at {math}`\Delta_n = \delta_n`. In pure shear
+({math}`\Delta_n = 0`) the shear traction reaches its peak
+{math}`T_{\text{ult}}` at {math}`\Delta_t = \delta_t/\sqrt{2}`. The initial
+stiffnesses are
+
+```{math}
+\left.\frac{\partial T_n}{\partial \Delta_n}\right|_{\boldsymbol{\Delta}=\mathbf{0}}
+= \frac{G_c}{\delta_n^2},
+\qquad
+\left.\frac{\partial T_t}{\partial \Delta_t}\right|_{\boldsymbol{\Delta}=\mathbf{0}}
+= \frac{2 q\, G_c}{\delta_t^2} .
+```
+
+Because the law is derived from a potential, the tangent {math}`\mathbf{D}`
+is symmetric. The interface is not rigid before it softens: the jump at the
+peak traction is {math}`\delta_n`, so choose {math}`\delta_n` small compared
+to the dimensions of the model when the interface should be stiff.
+
+### Loading and unloading
+
+The material keeps the largest value of the equivalent opening
+
+```{math}
+\lambda = \sqrt{ \langle \Delta_n \rangle^2 + q^2 \Delta_t^2 },
+\qquad
+\langle \Delta_n \rangle = \max(\Delta_n, 0),
+```
+
+reached in the converged steps, {math}`\lambda_{\max}`. When
+{math}`\lambda \geq \lambda_{\max}` (loading) the traction and the tangent
+follow the law above, and the secant stiffnesses
+
+```{math}
+K_n = \frac{T_n}{\Delta_n},
+\qquad
+K_t = \frac{T_t}{\Delta_t}
+```
+
+are stored; for a zero jump component the initial stiffness is stored
+instead. When {math}`\lambda < \lambda_{\max}` (unloading or reloading) the
+traction returns linearly to the origin with these stiffnesses,
+
+```{math}
+T_n = K_n \Delta_n, \qquad T_t = K_t \Delta_t, \qquad
+\mathbf{D} = \begin{bmatrix} K_n & 0 \\ 0 & K_t \end{bmatrix},
+```
+
+until {math}`\lambda` exceeds {math}`\lambda_{\max}` again. With
+`history = false` the material always uses the loading branch, which makes
+the law nonlinear elastic: unloading follows the loading curve back. The
+dissipated energy below is then still evaluated with the same formula,
+although the response is reversible.
+
+### Compression
+
+For a negative normal opening the law itself provides a compressive
+traction (in the loading branch, {math}`T_n` grows exponentially with
+{math}`-\Delta_n`; in the unloading branch, {math}`T_n = K_n\Delta_n`). An
+additional penalty stiffness {math}`k_p` (`Dummy`) can be added for
+{math}`\Delta_n < 0`:
+
+```{math}
+T_n \leftarrow T_n + k_p \Delta_n,
+\qquad
+D_{nn} \leftarrow D_{nn} + k_p .
+```
+
+The equivalent opening {math}`\lambda` ignores a negative
+{math}`\Delta_n`, so compression does not cause damage.
+
+### Dissipated energy
+
+When the interface is unloaded along the secant, the elastic energy
+{math}`\tfrac{1}{2}\boldsymbol{\Delta}^{\mathrm{T}}\mathbf{t}` is recovered
+and the rest of the work is dissipated. The material computes
+
+```{math}
+\mathcal{D} = \phi(\boldsymbol{\Delta})
+- \tfrac{1}{2}\, \boldsymbol{\Delta}^{\mathrm{T}} \mathbf{t},
+```
+
+with {math}`\phi = 0` for {math}`\Delta_n < 0`, and keeps its largest value
+{math}`\mathcal{D}_{\max}`. The dissipation rate of a step and its
+derivative are
+
+```{math}
+g = \max\left( \mathcal{D} - \mathcal{D}_{\max}, 0 \right),
+\qquad
+\frac{\partial g}{\partial \boldsymbol{\Delta}} =
+\tfrac{1}{2} \left( \mathbf{t} - \mathbf{D}^{\mathrm{T}}
+\boldsymbol{\Delta} \right)
+\quad \text{when } g > 0 ,
+```
+
+and zero otherwise. They are used by the dissipation-based path-following
+solver. After a complete separation in pure tension,
+{math}`\mathcal{D}_{\max} = G_c`.
+
+### Damage
+
+The material also reports a damage variable,
+
+```{math}
+d = 1 + e^{-x} \left\{ \left( 1 - r + x \right) \frac{1-q}{r-1}
+- \left( q + \frac{r-q}{(r-1)^2} \, x \right) e^{-y^2} \right\},
+```
+
+limited to the range {math}`0 \le d \le 1` and kept constant during
+unloading. It is evaluated as written in the code and differs from the
+normalised potential {math}`\phi/G_c` in the factor
+{math}`1/(r-1)^2` instead of {math}`1/(r-1)` in front of {math}`x`. With the
+defaults it is {math}`d = 1 - (1 - x)\, e^{-x} e^{-y^2}`, which reaches 1
+when {math}`\Delta_n = \delta_n`, at the peak of the normal traction, and not
+at complete separation. Use the dissipated energy `Dissip` for the state of
+the interface.
+
+## Implementation
+
+### Traction update and tangent
+
+At every integration point the material uses the total jump of the current
+iteration and the history of the last converged step. It returns
+
+- the traction and the tangent of the loading branch, with the secant
+  stiffnesses stored as history, when {math}`\lambda \geq \lambda_{\max}`
+  (or always, with `history = false`);
+- the secant traction and the diagonal secant tangent when
+  {math}`\lambda < \lambda_{\max}`;
+- in both cases the penalty `Dummy` for {math}`\Delta_n < 0`;
+- the dissipation rate {math}`g` and its derivative.
+
+The five history variables are {math}`\lambda_{\max}`, {math}`K_n`,
+{math}`K_t`, {math}`\mathcal{D}_{\max}` and the damage {math}`d`. The
+tangent of the loading branch is the exact derivative of the traction; in
+the softening part its diagonal terms are negative, so a load-controlled
+analysis cannot follow the response past the peak load. Use displacement
+control or a path-following solver.
+
+The code approximates {math}`e` by `2.71828183` and {math}`\sqrt{e/2}` by
+`1.16580058`; the peak shear traction is therefore
+{math}`T_{\text{ult}}` within a relative difference of about
+{math}`2\cdot10^{-5}`.
+
+### Traction components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage`, `Dissip` |
+
+`Tn` is the normal traction {math}`T_n` and `Ts` the shear traction
+{math}`T_t`. `damage` is the variable {math}`d` of
+[Damage](#damage) and `Dissip` the largest dissipated energy per unit area
+{math}`\mathcal{D}_{\max}`. The labels can be used in output modules; with
+`labelPrefix` in the material block they get a prefix.
+
+At the start of the analysis the material reports its name and type, the
+number of sample points, the traction components, the additional output
+and the number of history variables (5) in the log. The parameters are not
+printed.
+
+### Restrictions
+
+- The material has two components and is meant for 2D interfaces. In a 3D
+  interface, use [XuNeedleman3D](XuNeedleman3D.md).
+- `Toughness` and `Tultimate` are accepted from `0` to `1.0e20`; both must
+  be positive, because {math}`\delta_n` and {math}`\delta_t` divide by
+  `Tultimate` and the traction divides by {math}`\delta_n` and
+  {math}`\delta_t`.
+- `q` is accepted from `0` to `1.0e20`; use `q` > `0`, because
+  {math}`\delta_t` is proportional to {math}`q`.
+- `r` has no range; `r = 1` divides by zero.
+- The key of the history switch is `history`, in lower case. The key
+  `History` is not read: it appears in some input files, where it has no
+  effect.
+- The law softens. With load control the solver fails at the peak load; use
+  prescribed displacements, as in the peel test below, or a path-following
+  method.
+
+### Alternatives
+
+- [XuNeedleman3D](XuNeedleman3D.md): the same law for 3D interfaces, with
+  two sliding components.
+- [XuNeedlemanM1](XuNeedlemanM1.md), [XuNeedlemanMode1](XuNeedlemanMode1.md)
+  and [XuNeedleman1D](XuNeedleman1D.md): the pure mode I law.
+- [XuYuanM1](XuYuanM1.md): a shifted mode I law that starts at the
+  initial traction of an initially rigid interface.
+- [VandenBoschXuNeedleman](VandenBoschXuNeedleman.md): the modified law of
+  Van den Bosch, Schreurs and Geers, with a shear traction that vanishes at
+  large normal openings, and its variants
+  [VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md),
+  [VandenBoschXuNeedlemanM2](VandenBoschXuNeedlemanM2.md) and
+  [VandenBoschXuNeedlemanMixed](VandenBoschXuNeedlemanMixed.md).
+- [SmithFerrante](SmithFerrante.md): an exponential damage law with a
+  mode-dependent toughness.
+- [CamachoOrtiz](CamachoOrtiz.md): another mixed-mode cohesive law.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"XuNeedleman"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Strength {math}`T_{\text{ult}}`, the peak traction in pure tension and in pure shear. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20`; use `Tultimate` > `0` |
+| `q` | Ratio {math}`q` of the mode II and the mode I toughness. | Float | Optional; default `1.0`; `0` ≤ `q` ≤ `1.0e20`; use `q` > `0` |
+| `r` | Coupling parameter {math}`r`. | Float | Optional; default `0.0`; `r` ≠ `1` |
+| `Dummy` | Penalty stiffness {math}`k_p` added for a negative normal opening. | Float | Optional; default `0.0`; `0` ≤ `Dummy` ≤ `1.0e20` |
+| `history` | Unload along the secant (`true`) or along the loading curve (`false`). | Boolean | Optional; default `true` |
+
+All parameters are in consistent units: `Toughness` is an energy per unit
+area, `Tultimate` a traction and `Dummy` a traction per unit length. Dawn
+does not convert units.
+
+### Parameters read by the element
+
+[Interface](../../models/Interface.md#initially-rigid-interfaces) with
+`initiallyRigid = true` reads `Tultimate` from the material block as the
+traction at which a tied node pair is released. In the `Cohesive` block of
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md#material-models),
+the model also reads `Tultimate`, `lc` and `beta` for its opening
+criterion, which is not active in the current code.
+
+## Examples
+
+### Example 1: Peel test
+
+A double cantilever beam with interface elements between the two arms,
+opened by prescribed displacements, from
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro).
+The interface model is combined with a `SmallStrainCont` model in a `Multi`
+model; the defaults `q = 1`, `r = 0` and `Dummy = 0` are used:
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type = "XuNeedleman";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+  };
+};
+```
+
+With these values {math}`\delta_n = 0.1/(e \cdot 1.0) = 0.0368`.
+
+### Example 2: Material point test
+
+The response of the law can be checked at a single material point with
+`dawn-mattest`. In
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro)
+the interface is opened in pure tension past the peak, unloaded to zero
+opening and reopened:
+
+```text
+material = "Glue";
+
+Glue =
+{
+  type      = "XuNeedleman";
+  Toughness = 0.1;          // fracture toughness Gc
+  Tultimate = 1.0;          // tensile strength
+};
+
+load =
+{
+  jump1 = [ 0.05 , 0.0 ];   // open past the peak
+  jump2 = [ 0.0  , 0.0 ];   // unload along the secant to the origin
+  jump3 = [ 0.2  , 0.0 ];   // reopen until complete separation
+  steps = 20;               // increments per segment
+};
+```
+
+The traction reaches its peak `Tn` ≈ 1.0 near {math}`\Delta_n = 0.0375`. At
+{math}`\Delta_n = 0.05` it has dropped to `Tn` = 0.949 and `Dissip` =
+0.0157; the unloading then follows the secant with
+{math}`K_n = 0.949/0.05 = 18.98` and dissipates nothing. At
+{math}`\Delta_n = 0.2` the traction is 0.064 and `Dissip` = 0.0908, close to
+{math}`G_c = 0.1`. The output also shows that `damage` is 1 from the peak
+onwards (see [Damage](#damage)). The result file is
+[`examples/material/materialfiles/mattest_cohesive.out`](../../../../examples/material/materialfiles/mattest_cohesive.out).
+
+### Example 3: Cohesive-zone model
+
+In a cohesive-zone model the interface material is a block in
+`MaterialModels`, listed in `Interface`. In the patch test
+[`examples/model/cohzone/patchtest/cohsurftest.pro`](../../../../examples/model/cohzone/patchtest/cohsurftest.pro)
+the blocks are in the included file
+[`examples/model/cohzone/patchtest/materials.dat`](../../../../examples/model/cohzone/patchtest/materials.dat):
+
+```text
+Adhesive =
+{
+  type = "XuNeedleman";
+  //type = "Dummy";
+
+  History = true;
+
+  Toughness = 0.015;
+  Tultimate = 100.0;
+  Dummy     = 1e8;
+};
+```
+
+The penalty `Dummy` limits the overlap of the fibre and the matrix. The
+key `History` (upper case) is not read by the material; the default
+`history = true` applies.
+
+### Example 4: Dissipation-based path following
+
+The law also computes the dissipation needed by the
+`DissipationPathFollowSolver`. In the Lorentz–Badel tests in
+`examples/module/dissipation/`, the interface block is in
+[`examples/module/dissipation/defaults.pro`](../../../../examples/module/dissipation/defaults.pro):
+
+```text
+XuN =
+{
+  type = "XuNeedleman";
+  Toughness = 0.1;
+  Tultimate = 3.0;
+  //Dummy     = 1.0e4;
+  //History   = false;
+};
+```
+
+### Additional examples
+
+`XuNeedleman` is also used in the following input files:
+
+- **Dissipation-based path following:**
+  `examples/module/dissipation/PeelTest60diss.pro`,
+  `examples/module/dissipation/lorentz_interface_general.pro`,
+  `examples/module/dissipation/lorentz_interface_classic.pro`,
+  `examples/module/dissipation/lorentz_interface_linearDamage.pro`,
+  `examples/module/dissipation/lorentz_interface_nonlinearDamage.pro`
+  (the last four include `defaults.pro`)
+
+## See also
+
+- [Interface](../../models/Interface.md): zero-thickness interface element
+- [SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+  [FiniteStrainCohZone](../../models/FiniteStrainCohZone.md): cohesive-zone
+  models that insert interface elements in a continuum mesh
+- [XuNeedleman3D](XuNeedleman3D.md): the same law in 3D
+- [VandenBoschXuNeedleman](VandenBoschXuNeedleman.md): modified
+  mixed-mode law
+- [Materials overview](../overview.md): available material models

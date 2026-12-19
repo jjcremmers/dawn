@@ -1,0 +1,243 @@
+# CamachoOrtiz
+
+`CamachoOrtiz` is an initially rigid, linear softening traction-separation
+law after Camacho and Ortiz, for 2D interfaces. The interface has no elastic
+branch: when it opens, it carries an initial traction
+{math}`\mathbf{t}_0 = [\,t_{n0} \;\; t_{s0}\,]^{\mathrm{T}}`, which
+decreases linearly with the normal opening and vanishes at a critical
+opening determined by the fracture toughness. Unloading follows a secant to
+the origin, and a closing jump is resisted by a penalty stiffness. Laws of
+this kind are used with interfaces that are inserted, or released, at the
+moment the traction in the bulk reaches the strength, so that the interface
+does not add compliance before it fails.
+
+The material has one history variable, the largest normal opening, and
+computes an energy dissipation rate. It is meant for the 2D interface
+elements of [Interface](../../models/Interface.md) and for the cohesive-zone
+models [SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md). For the
+pure mode I version, see [CamachoOrtizM1](CamachoOrtizM1.md); for
+initially rigid laws with exponential softening, see
+[InitRigidExpDyn](InitRigidExpDyn.md).
+
+```{warning}
+In the current code the initial tractions {math}`\mathbf{t}_0` are never
+given to the material. The material reads them from its array of initial
+values, but the statement that filled this array is commented out, and no
+element writes to it (the [Interface](../../models/Interface.md) element
+with `initiallyRigid = true` stores the released traction as the initial
+*stress*, which `CamachoOrtiz` does not read). In a test run the initial
+tractions were zero, and the material transferred no traction. This page
+describes the law as it is implemented.
+```
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`, with
+the normal opening {math}`\Delta_n` (positive when the faces move apart) and
+the sliding {math}`\Delta_s`. It returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`, a force per unit area,
+and the tangent
+{math}`\mathbf{D} = \partial\mathbf{t} / \partial\boldsymbol{\Delta}`.
+
+### Critical openings
+
+The area under a linear softening curve that starts at {math}`t_{n0}` and
+ends at {math}`\delta_{nc}` is {math}`\tfrac12 t_{n0}\,\delta_{nc}`. Equating
+it to the toughness {math}`G_c` (`Toughness`) gives the critical openings
+
+```{math}
+\delta_{nc} = \left| \frac{2\,G_c}{t_{n0}} \right|,
+\qquad
+\delta_{sc} = \left| \frac{2\,G_c}{t_{s0}} \right| .
+```
+
+The same toughness is used for both directions.
+
+### Traction-separation law
+
+Let {math}`\kappa` be the largest normal opening reached so far (initially
+zero) and {math}`s = \operatorname{sign}(\Delta_s)`, with
+{math}`\operatorname{sign}(0) = 1`.
+
+**Separated.** When {math}`\Delta_n > \delta_{nc}` or
+{math}`|\kappa| > \delta_{nc}`, the traction and the tangent are zero.
+
+**Tensile initial traction** ({math}`t_{n0} \ge 0`). On loading,
+{math}`\Delta_n \ge \kappa`, the traction decreases linearly with the normal
+opening, and both components decrease together:
+
+```{math}
+t_n = t_{n0}\left( 1 - \frac{\Delta_n}{\delta_{nc}} \right),
+\qquad
+t_s = s\,t_{s0}\left( 1 - \frac{\Delta_n}{\delta_{nc}} \right),
+\qquad
+D_{nn} = -\frac{t_{n0}}{\delta_{nc}},
+\qquad
+D_{sn} = -\frac{s\,t_{s0}}{\delta_{nc}} ,
+```
+
+and {math}`\kappa` is set to {math}`\Delta_n`. The sliding jump only sets the
+sign of {math}`t_s`. At {math}`\Delta_n = \kappa = 0` the full initial
+traction acts: the interface is rigid until the traction exceeds
+{math}`\mathbf{t}_0`. On unloading, {math}`\Delta_n < \kappa`:
+
+- for {math}`\Delta_n < 0`, a penalty traction
+  {math}`t_n = K_p\,\Delta_n` with {math}`D_{nn} = K_p` (parameter `Dummy`)
+  acts, and {math}`t_s = 0`;
+- for {math}`0 \le \Delta_n < \kappa`, the traction follows the secant to
+  the origin,
+
+  ```{math}
+  t_n = t_{n0}\left( 1 - \frac{\kappa}{\delta_{nc}} \right)
+  \frac{\Delta_n}{\kappa},
+  \qquad
+  t_s = s\,t_{s0}\left( 1 - \frac{\kappa}{\delta_{nc}} \right)
+  \frac{\Delta_n}{\kappa},
+  ```
+
+  but the code sets the tangent to
+  {math}`D_{nn} = -t_{n0}(1 - \kappa/\delta_{nc})/\kappa` and
+  {math}`D_{sn} = -s\,t_{s0}(1 - \kappa/\delta_{nc})/\kappa`, the secant
+  slopes with a minus sign.
+
+**Compressive initial traction** ({math}`t_{n0} < 0`). Only the sliding
+direction is active:
+
+```{math}
+t_n = 0,
+\qquad
+t_s = s\,t_{s0}\left( 1 - \frac{|\Delta_s|}{\delta_{sc}} \right),
+\qquad
+D_{ss} = -\frac{s\,t_{s0}}{\delta_{sc}} .
+```
+
+This branch has no history and no separation check on {math}`\Delta_s`:
+beyond {math}`\delta_{sc}` the sliding traction changes sign and grows.
+
+### Damage and dissipation
+
+The damage {math}`\Delta_n / \delta_{nc}` (on loading),
+{math}`\kappa / \delta_{nc}` (on secant unloading),
+{math}`\Delta_s / \delta_{sc}` (compressive initial traction) or 1
+(separated) is assigned to the material state, but it is not part of the
+output.
+
+With secant unloading, the energy dissipated up to an opening
+{math}`\kappa` is {math}`\tfrac12 t_{n0}\,\kappa`. On loading the material
+therefore returns the dissipation rate and its derivative
+
+```{math}
+g = \tfrac12\, t_{n0}\, \Delta\Delta_n ,
+\qquad
+\frac{\partial g}{\partial \Delta_n} = \tfrac12\, t_{n0},
+```
+
+where {math}`\Delta\Delta_n` is the increment of the normal opening in the
+current step. In the other branches {math}`g = 0`.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total jump; the increment is used only for
+the dissipation. The history variable is the largest normal opening
+{math}`\kappa`, which is updated on loading. The initial tractions are read
+from the array of initial values of the material (two values), which is not
+filled in the current code (see the warning above). On loading the material
+writes the dissipation rate and its derivative to the output (` G ...`) at
+every call.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts1` | None |
+
+At the start of the analysis the base class prints the number of sample
+points, the labels and the number of history variables (1), and the material
+prints the fracture toughness and the penalty stiffness (`Dummy stiffness`).
+
+### Restrictions
+
+- The initial tractions are not available (see the warning above), so the
+  material cannot be used in its current form.
+- `Toughness` must be positive, although the code accepts zero.
+- The tangent on secant unloading has the wrong sign, which slows down or
+  prevents convergence of a Newton–Raphson solver.
+- The material has two jump components and is intended for 2D interface
+  elements.
+
+### Alternatives
+
+- [CamachoOrtizM1](CamachoOrtizM1.md): mode I linear softening law that
+  takes the initial traction from the interface element.
+- [InitRigidExpDyn](InitRigidExpDyn.md), [IREDynM1](IREDynM1.md) and
+  [IREDynM2](IREDynM2.md): initially rigid laws with exponential softening.
+- [ThoulessInitRigid](ThoulessInitRigid.md): initially rigid trapezoidal
+  law.
+- [XuNeedleman](XuNeedleman.md): exponential law with an elastic branch.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"CamachoOrtiz"` |
+| `Toughness` | Fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Dummy` | Penalty stiffness {math}`K_p` for a closing jump. | Float | Optional; default `100.0`; code range `0` to `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+critical openings and the strengths are not input parameters: the strengths
+are the initial tractions {math}`\mathbf{t}_0`.
+
+### Parameters read by the element
+
+With `initiallyRigid = true` the [Interface](../../models/Interface.md)
+element requires `Tultimate` in the material block, as the traction at which
+tied node pairs are released (see
+[Initially rigid interfaces](../../models/Interface.md#initially-rigid-interfaces)).
+`CamachoOrtiz` itself does not read it.
+
+## Examples
+
+### Example 1: Material block
+
+There is no input file in `examples/` that uses `CamachoOrtiz`. The block
+below is an illustration of the input syntax, based on the interface model
+of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro):
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  initiallyRigid = true;
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "CamachoOrtiz";
+    Toughness = 0.1;
+    Dummy     = 1.0e4;
+    Tultimate = 1.0;   // read by the interface element
+  };
+};
+```
+
+## See also
+
+- [CamachoOrtizM1](CamachoOrtizM1.md): mode I variant
+- [Interface](../../models/Interface.md): interface element, with the
+  initially rigid option
+- [SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+  [FiniteStrainCohZone](../../models/FiniteStrainCohZone.md): cohesive-zone
+  models
+- [Materials overview](../overview.md): available material models

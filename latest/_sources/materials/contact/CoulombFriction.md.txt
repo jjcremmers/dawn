@@ -1,0 +1,184 @@
+# CoulombFriction
+
+`CoulombFriction` is a penalty contact law for 2D interface elements. While
+the faces of the interface are apart, it transfers no traction; when they
+penetrate each other, it resists the normal penetration with a normal
+penalty stiffness and the sliding with a shear penalty stiffness. Despite
+its name, the material does not limit the shear traction by a friction
+coefficient: the Coulomb friction part of the code is commented out, and
+the friction coefficient is read but not used. The material has no history.
+
+The law is used with the 2D interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md), for example for
+an interface that can open freely but must not penetrate, such as a
+pre-existing crack or the contact between two parts of a mesh that are
+connected by interface elements. Contact with rigid objects is handled by
+[ContactPenalty](../../models/ContactPenalty.md), which does not use a
+material.
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`, with
+the normal opening {math}`\Delta_n` (positive when the faces move apart,
+negative when they penetrate) and the sliding {math}`\Delta_s`. It returns
+the traction {math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`, a force
+per unit area.
+
+### Contact law
+
+With the normal penalty stiffness {math}`K_n` (parameter `Dummy`) and the
+shear penalty stiffness {math}`K_s` (`DummyShear`):
+
+```{math}
+\mathbf{t} =
+\begin{cases}
+\begin{bmatrix} K_n\, \Delta_n \\ K_s\, \Delta_s \end{bmatrix}
+  & \Delta_n < 0 \\[10pt]
+\begin{bmatrix} 0 \\ 0 \end{bmatrix} & \Delta_n \ge 0
+\end{cases},
+\qquad
+\mathbf{D} =
+\begin{cases}
+\begin{bmatrix} K_n & 0 \\ 0 & K_s \end{bmatrix} & \Delta_n < 0 \\[10pt]
+\mathbf{0} & \Delta_n \ge 0
+\end{cases}.
+```
+
+In contact, the faces penetrate by {math}`|t_n| / K_n`. The shear traction
+is proportional to the total sliding {math}`\Delta_s` since the start of the
+analysis, not to the sliding since the faces came into contact, and it is
+not bounded by {math}`\mu |t_n|`: a closed interface behaves as a pair of
+linear springs, an open one transfers nothing.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total jump; the increment is not used.
+The material declares two history variables, but does not use them. It
+dissipates no energy.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts1` | `Vn`, `Tn`, `Pcrack_` |
+
+The additional output contains the normal jump {math}`\Delta_n` (`Vn`), the
+normal traction once more (with the same label `Tn` as the first traction
+component), and the value of `pcrack` passed by the element (`Pcrack_`),
+which none of the elements sets, so it is zero.
+
+When the material is created, it prints its name and the two stiffnesses
+(`Dummy Stiffness` and `Dummy Stiffness Shear`) to the log. At the start of
+the analysis the base class adds the number of sample points, the labels and
+the number of history variables (2).
+
+### Restrictions
+
+- There is no friction limit; `frictionCoefficient` is required but not
+  used.
+- An open interface has a zero tangent. When the interface elements are the
+  only connection between two parts of a mesh, the stiffness matrix is
+  singular until the faces are in contact.
+- The traction and the tangent change abruptly at {math}`\Delta_n = 0`,
+  which can make Newton iterations alternate between the open and the
+  closed state.
+- The law has two components and is meant for 2D interfaces; there is no 3D
+  version.
+
+### Alternatives
+
+- [Contact](Contact.md): normal penalty only, with a penetration tolerance
+  (not usable in the current code).
+- [TuronMixedModeContact](../cohesive/TuronMixedModeContact.md): normal
+  penalty in compression with three components.
+- [Dummy](../cohesive/Dummy.md): the same stiffness in tension and
+  compression.
+- [ContactPenalty](../../models/ContactPenalty.md): contact of a deformable
+  body with rigid objects.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name
+given by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"CoulombFriction"` |
+| `Dummy` | Normal penalty stiffness {math}`K_n` (traction per unit penetration). | Float | Required; `0` ≤ `Dummy` ≤ `1.0e20` |
+| `DummyShear` | Shear penalty stiffness {math}`K_s` in contact. | Float | Required; `0` ≤ `DummyShear` ≤ `1.0e20` |
+| `frictionCoefficient` | Friction coefficient {math}`\mu`; not used. | Float | Required; `0` ≤ `frictionCoefficient` ≤ `1` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `CoulombFriction`. The following model
+block is an illustration: it is the interface model of the peel test
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro)
+with the `XuNeedleman` material replaced by `CoulombFriction`. An analysis
+with it runs:
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  Material = "Gap";
+
+  Gap =
+  {
+    type                = "CoulombFriction";
+    Dummy               = 1.0e3;
+    DummyShear          = 1.0e2;
+    frictionCoefficient = 0.3;
+  };
+};
+```
+
+The law can also be tested at a single material point with `dawn-mattest`,
+in the syntax of
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro);
+it is an illustration as well:
+
+```text
+material = "Gap";
+
+Gap =
+{
+  type                = "CoulombFriction";
+  Dummy               = 1000.0;
+  DummyShear          = 10.0;
+  frictionCoefficient = 0.3;
+};
+
+load =
+{
+  jump1 = [ -0.1 , 0.2 ];   // penetrate and slide
+  jump2 = [  0.1 , 0.2 ];   // open
+  steps = 2;
+};
+
+output = { fileName = "mattest_coulomb.out"; };
+```
+
+At the end of the first segment {math}`t_n = -100` and {math}`t_s = 2`;
+when the interface is open, both tractions are zero.
+
+## See also
+
+- [Interface](../../models/Interface.md): interface elements
+- [Contact](Contact.md): normal penalty contact
+- [Dummy](../cohesive/Dummy.md): linear elastic interface
+- [ContactPenalty](../../models/ContactPenalty.md): contact with rigid
+  objects
+- [Materials overview](../overview.md): available material models

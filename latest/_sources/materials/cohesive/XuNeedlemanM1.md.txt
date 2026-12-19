@@ -1,0 +1,177 @@
+# XuNeedlemanM1
+
+`XuNeedlemanM1` is the pure mode I (opening mode) version of the exponential
+cohesive law of Xu and Needleman for 2D interfaces. Only the normal opening
+of the interface carries a traction: the normal traction rises to the
+strength of the interface and decays exponentially, while the shear traction
+is zero. A penetration of the two faces is resisted by a fixed penalty
+stiffness.
+
+The material has no history: the traction depends only on the current
+opening, so unloading follows the loading curve back and no energy is
+dissipated. It is used with the 2D interface elements
+[Interface](../../models/Interface.md),
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md).
+
+For the full mixed-mode law with unloading and dissipation, see
+[XuNeedleman](XuNeedleman.md); other mode I laws are listed under
+[Alternatives](#alternatives).
+
+## Theory
+
+### Traction-separation law
+
+The jump and the traction have a normal and a shear component,
+{math}`\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}` and
+{math}`\mathbf{t} = [T_n, T_t]^{\mathrm{T}}` (see
+[XuNeedleman](XuNeedleman.md#displacement-jump-and-traction)). With the
+characteristic opening
+
+```{math}
+\delta_n = \frac{G_c}{e\, T_{\text{ult}}},
+```
+
+the normal traction is
+
+```{math}
+T_n =
+\begin{cases}
+e\, T_{\text{ult}} \, \dfrac{\Delta_n}{\delta_n} \, e^{-\Delta_n/\delta_n}
+= \dfrac{G_c}{\delta_n^2}\, \Delta_n \, e^{-\Delta_n/\delta_n}
+& \Delta_n > 0, \\[2ex]
+k_c \, \Delta_n & \Delta_n < 0, \\[1ex]
+0 & \Delta_n = 0,
+\end{cases}
+```
+
+with the fixed penalty stiffness {math}`k_c = 10^8`, and the shear
+traction is {math}`T_t = 0`. For {math}`\Delta_n > 0` this is the law of
+[XuNeedleman](XuNeedleman.md#traction-separation-law) in pure tension: the
+peak {math}`T_{\text{ult}}` is reached at {math}`\Delta_n = \delta_n`, and
+the work of a complete separation is {math}`G_c`. The code uses `2.7183`
+for {math}`e`.
+
+### Damage
+
+The reported damage is the work done along the curve, divided by
+{math}`G_c`:
+
+```{math}
+d = 1 - \left( 1 + \frac{\Delta_n}{\delta_n} \right)
+e^{-\Delta_n/\delta_n}
+\quad (\Delta_n > 0),
+\qquad
+d = 0 \quad (\Delta_n \le 0).
+```
+
+Because the material has no history, {math}`d` decreases again when the
+opening decreases.
+
+## Implementation
+
+### Traction update and tangent
+
+At every integration point the material uses the total jump and returns
+the traction above and the tangent
+
+```{math}
+\mathbf{D} = \begin{bmatrix} D_{nn} & 0 \\ 0 & 0 \end{bmatrix},
+\qquad
+D_{nn} = \frac{e\, T_{\text{ult}}}{\delta_n} \, e^{-\Delta_n/\delta_n}
+\left( 1 - \Delta_n \, \delta_n \right)
+\quad (\Delta_n > 0),
+```
+
+{math}`D_{nn} = k_c` for {math}`\Delta_n < 0` and {math}`D_{nn} = 0` for
+{math}`\Delta_n = 0`. The code multiplies by {math}`\Delta_n\,\delta_n`
+where the derivative of {math}`T_n` has {math}`\Delta_n/\delta_n`, so the
+tangent is not the derivative of the traction: for a small
+{math}`\delta_n` it stays positive in the softening branch. Newton–Raphson
+iterations then converge slowly or not at all after the peak, and a
+`dawn-mattest` tangent check fails.
+
+The material declares one history variable but does not use it, and it
+computes no dissipation rate.
+
+### Traction components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` |
+
+`Ts` is always zero.
+
+### Restrictions
+
+- The shear traction and the shear stiffness are zero: the interface does
+  not resist sliding. Sliding must be restrained by the rest of the model.
+- At {math}`\Delta_n = 0` the tangent is zero, so an interface that starts
+  closed has no stiffness in the first iteration.
+- The penalty stiffness {math}`10^8` cannot be changed and is not scaled
+  with the other parameters.
+- `Toughness` and `Tultimate` are accepted from `0` to `1.0e20`; both must
+  be positive.
+- Unloading follows the loading curve: the law is nonlinear elastic and
+  does not model irreversible damage.
+
+### Alternatives
+
+- [XuNeedleman](XuNeedleman.md): the mixed-mode law, with secant unloading
+  and dissipation.
+- [VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md): the same mode I
+  curve with secant unloading, a dissipation rate and a correct tangent.
+- [XuYuanM1](XuYuanM1.md): a shifted mode I law for initially rigid
+  interfaces.
+- [XuNeedlemanMode1](XuNeedlemanMode1.md) and
+  [XuNeedleman1D](XuNeedleman1D.md): other mode I versions, which cannot be
+  used with the current elements.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"XuNeedlemanM1"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Strength {math}`T_{\text{ult}}`, the peak normal traction. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20`; use `Tultimate` > `0` |
+
+All parameters are in consistent units.
+
+## Examples
+
+No input file in `examples/` uses `XuNeedlemanM1`.
+
+### Example 1: Interface in a peel test
+
+It is an illustration, based on the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro)
+with the material type replaced:
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "XuNeedlemanM1";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+  };
+};
+```
+
+In a `dawn-mattest` run with the same parameters, the normal traction at
+{math}`\Delta_n = 0.03` is `Tn` = 0.981, equal to that of `XuNeedleman`,
+with `damage` = 0.197; when the opening is reduced to 0.02, the traction
+returns to 0.858 on the loading curve.
+
+## See also
+
+- [Interface](../../models/Interface.md): zero-thickness interface element
+- [XuNeedleman](XuNeedleman.md): the mixed-mode law
+- [Materials overview](../overview.md): available material models

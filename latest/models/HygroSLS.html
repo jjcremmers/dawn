@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HygroSLS &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">HygroSLS</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/HygroSLS.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="hygrosls">
+<h1>HygroSLS<a class="headerlink" href="#hygrosls" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">HygroSLS</span></code> model is a shell-like hygro-mechanical element based on
+the existing <code class="docutils literal notranslate"><span class="pre">SLS</span></code> formulation. It combines the shell kinematics and
+internal SLS enhancement with a nodal humidity field and hygroscopic
+material coupling.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p><strong>Model type:</strong> <code class="docutils literal notranslate"><span class="pre">HygroSLS</span></code></p>
+<p>The model provides:</p>
+<ul class="simple">
+<li><p>shell-like <code class="docutils literal notranslate"><span class="pre">SLS</span></code> mechanics</p></li>
+<li><p>coupled moisture transport on the shell midsurface</p></li>
+<li><p>hygroscopic stress coupling</p></li>
+<li><p>external displacement DOFs <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code></p></li>
+<li><p>nodal <code class="docutils literal notranslate"><span class="pre">humidity</span></code> DOFs on the midsurface nodes</p></li>
+<li><p>internal SLS element DOFs <code class="docutils literal notranslate"><span class="pre">wa</span></code>, <code class="docutils literal notranslate"><span class="pre">wb</span></code>, <code class="docutils literal notranslate"><span class="pre">wc</span></code>, <code class="docutils literal notranslate"><span class="pre">wd</span></code></p></li>
+</ul>
+<p>It assembles:</p>
+<ul class="simple">
+<li><p>the shell mechanical stiffness matrix</p></li>
+<li><p>the humidity conductivity and capacity matrices</p></li>
+<li><p>the mechanical-humidity coupling block</p></li>
+<li><p>the shell mass matrix for the mechanical part</p></li>
+</ul>
+</section>
+<section id="supported-elements">
+<h2>Supported Elements<a class="headerlink" href="#supported-elements" title="Link to this heading"></a></h2>
+<p>The current implementation supports:</p>
+<ul class="simple">
+<li><p>8-node <code class="docutils literal notranslate"><span class="pre">SLS</span></code> elements</p></li>
+<li><p>16-node <code class="docutils literal notranslate"><span class="pre">SLS</span></code> elements</p></li>
+</ul>
+</section>
+<section id="current-restrictions">
+<h2>Current Restrictions<a class="headerlink" href="#current-restrictions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">condensation</span> <span class="pre">=</span> <span class="pre">true</span></code> is not supported</p></li>
+<li><p>only the uncondensed formulation is available</p></li>
+<li><p>humidity is attached to the shell midsurface nodes</p></li>
+<li><p>use the element in transient analyses</p></li>
+</ul>
+</section>
+<section id="required-input">
+<h2>Required Input<a class="headerlink" href="#required-input" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;HygroSLS&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elements</span> <span class="pre">=</span> <span class="pre">&quot;&lt;group&gt;&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transient</span> <span class="pre">=</span> <span class="pre">true</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Material</span> <span class="pre">=</span> <span class="pre">&quot;&lt;materialName&gt;&quot;</span></code></p></li>
+</ul>
+<p>The material must provide elastic and hygro properties, typically:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hygroExpansion</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hygroCapacity</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hygroConductivity</span></code></p></li>
+</ul>
+</section>
+<section id="boundary-conditions">
+<h2>Boundary Conditions<a class="headerlink" href="#boundary-conditions" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">HygroSLS</span></code> can be combined with:</p>
+<ul class="simple">
+<li><p>prescribed shell displacements <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code></p></li>
+<li><p>prescribed nodal <code class="docutils literal notranslate"><span class="pre">humidity</span></code></p></li>
+<li><p>mechanical surface loads such as <code class="docutils literal notranslate"><span class="pre">DistributedLoad</span></code></p></li>
+</ul>
+<p>The current repository example drives moisture transport with prescribed
+humidity on opposite shell edges.</p>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Example case:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/sls/hygro/thin_plate_hygro.pro</span></code></p></li>
+</ul>
+<p>Core model setup:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>plate =
+{
+  type      = &quot;HygroSLS&quot;;
+  elements  = &quot;Plate&quot;;
+  transient = true;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;IsoFull&quot;;
+    Emod = 2.0e4;
+    Pois = 0.30;
+
+    hygroExpansion    = 1.0e-3;
+    hygroCapacity     = 0.5;
+    hygroConductivity = 0.02;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SLS</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GradSLS</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HygroSmallStrainCont</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HygroNeumann</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

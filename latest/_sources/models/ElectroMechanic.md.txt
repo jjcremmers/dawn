@@ -1,0 +1,75 @@
+# ElectroMechanic
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `ElectroMechanic` model implements coupled electro-mechanical
+analysis for piezoelectric or electroactive materials.
+
+## Overview
+
+**Model type:** `ElectroMechanic`
+
+The model implements:
+
+- Electro-mechanical coupling
+- Piezoelectric effects
+- 2D/3D formulations
+- Displacement DOFs: `dx`, `dy` (and `dz` for 3D)
+- Electric potential DOF: `phi`
+
+The model computes:
+
+- Mechanical stiffness matrix
+- Dielectric matrix
+- Piezoelectric coupling matrices
+- Electric field and polarization
+
+## Supported Elements
+
+(To be documented)
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"ElectroMechanic"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block with electro-mechanical properties
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Piezoelectric Analysis
+
+``` none
+model =
+{
+  type = "ElectroMechanic";
+  elements = "all";
+
+  material =
+  {
+    type = "Piezoelectric";
+    Emod = 60e9;
+    Pois = 0.3;
+    // Piezoelectric coefficients
+    // Dielectric constants
+    // To be documented
+  };
+};
+```
+
+## See Also
+
+- `SmallStrainCont`

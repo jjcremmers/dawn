@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.3.3. SmallStrainCohZone &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.4.1. ContactPenalty" href="ContactPenalty.html" />
+    <link rel="prev" title="6.3.2. Interface" href="Interface.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainCohZone.html">6.3.1. FiniteStrainCohZone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Interface.html">6.3.2. Interface</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.3.3. SmallStrainCohZone</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.3.3. </span>SmallStrainCohZone</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/SmallStrainCohZone.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="smallstraincohzone">
+<h1><span class="section-number">6.3.3. </span>SmallStrainCohZone<a class="headerlink" href="#smallstraincohzone" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">SmallStrainCohZone</span></code> is a cohesive-zone model for two-dimensional analyses
+with small strains and small displacements. It takes an ordinary continuum
+mesh, inserts zero-thickness cohesive elements between neighbouring
+continuum elements, and computes both the continuum (bulk) elements and the
+cohesive elements. It is intended for fracture along material interfaces,
+for example debonding between fibres and matrix in a composite, where the
+interfaces follow from the regions of the mesh instead of being meshed by
+hand.</p>
+<p>The model works on a 2D mesh; every node carries the displacements <code class="docutils literal notranslate"><span class="pre">dx</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dy</span></code>. The bulk materials (for example <code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code>) and the cohesive
+materials (for example
+<a class="reference internal" href="../materials/cohesive/XuNeedleman.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code></span></a>) are defined together
+in a <code class="docutils literal notranslate"><span class="pre">MaterialModels</span></code> block of the model, and the bulk elements are assigned
+to them through regions.</p>
+<p>The model differs from <a class="reference internal" href="Interface.html"><span class="std std-doc">Interface</span></a> in three ways: the
+interface elements are generated by the model instead of being part of the
+input mesh, the bulk elements are computed by the same model (no separate
+<a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a> is needed), and the input mesh is
+converted into a new mesh file at the start of the analysis. For large
+deformations of the bulk material, use
+<a class="reference internal" href="FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>In the bulk elements the deformation is measured by the infinitesimal strain
+tensor, stored as a vector with the engineering shear strain:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} = \tfrac{1}{2}\left( \nabla\mathbf{u} +
+(\nabla\mathbf{u})^{\mathrm{T}} \right),
+\qquad
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} &amp; \varepsilon_{yy} &amp; \gamma_{xy}
+\end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} &amp; \sigma_{yy} &amp; \sigma_{xy}
+\end{bmatrix}^{\mathrm{T}}.\]</div>
+<p>The out-of-plane condition (plane stress or plane strain) is part of the
+bulk material. A cohesive element has two faces that coincide in the
+undeformed mesh, a first face <span class="math notranslate nohighlight">\(\Gamma^{-}\)</span> on one bulk element and a
+second face <span class="math notranslate nohighlight">\(\Gamma^{+}\)</span> on its neighbour. Its deformation is the
+displacement jump</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Delta} = \mathbf{u}^{+} - \mathbf{u}^{-},\]</div>
+<p>which is transformed into a normal and a tangential component,
+<span class="math notranslate nohighlight">\(\boldsymbol{\Delta}_{\text{loc}} = \mathbf{R}\,\boldsymbol{\Delta}\)</span>.
+The normal <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is the unit normal of the first face in the
+undeformed mesh, pointing out of the first bulk element towards the second
+for an anticlockwise element numbering.
+The transformation implemented in the code is</p>
+<div class="math notranslate nohighlight">
+\[\Delta_n = \mathbf{n}\cdot\boldsymbol{\Delta},
+\qquad
+\Delta_t = \frac{n_x\Delta_y - n_y\Delta_x}{n_y}
+\quad (n_y \neq 0),
+\qquad
+\Delta_t = \Delta_y \quad (n_y = 0).\]</div>
+<p>For interfaces parallel to a coordinate axis, <span class="math notranslate nohighlight">\(\Delta_t\)</span> is the
+sliding displacement along the interface. For an inclined interface it is
+the sliding displacement divided by <span class="math notranslate nohighlight">\(|n_y|\)</span>, because the tangential
+base vector is not normalised. The frame is computed from the undeformed
+coordinates and does not rotate with the deformation.</p>
+</section>
+<section id="balance-of-momentum">
+<h3>Balance of momentum<a class="headerlink" href="#balance-of-momentum" title="Link to this heading"></a></h3>
+<p>The body <span class="math notranslate nohighlight">\(\Omega\)</span> contains the cohesive surfaces <span class="math notranslate nohighlight">\(\Gamma_c\)</span>.
+The cohesive material relates the local jump to the local traction,
+<span class="math notranslate nohighlight">\(\mathbf{t}_{\text{loc}}(\boldsymbol{\Delta}_{\text{loc}}, \kappa)\)</span>,
+with history variables <span class="math notranslate nohighlight">\(\kappa\)</span>. The weak form of the balance of
+momentum states that, for all admissible variations
+<span class="math notranslate nohighlight">\(\delta\mathbf{u}\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\int_{\Omega} \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\boldsymbol{\sigma} \,\mathrm{d}\Omega
++ \int_{\Gamma_c} \delta\boldsymbol{\Delta}_{\text{loc}}^{\mathrm{T}}
+\mathbf{t}_{\text{loc}} \,\mathrm{d}\Gamma
++ \int_\Omega \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\,\mathrm{d}\Omega
+=
+\int_{\Gamma_t} \delta\mathbf{u}^{\mathrm{T}} \bar{\mathbf{t}}
+\,\mathrm{d}\Gamma ,\]</div>
+<p>where the boundary tractions <span class="math notranslate nohighlight">\(\bar{\mathbf{t}}\)</span> and the other loads
+are applied by the analysis, not by this model. For static and quasi-static
+analyses the inertia term vanishes.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>In a bulk element the displacements and strains are interpolated from the
+nodal displacements <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> as in
+<a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>:
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \mathbf{B}\mathbf{a}\)</span>. In a cohesive
+element with <span class="math notranslate nohighlight">\(m\)</span> nodes per face and face shape functions
+<span class="math notranslate nohighlight">\(\phi_i\)</span>, the global jump is</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Delta} = \mathbf{N}_c\,\mathbf{a},
+\qquad
+\mathbf{N}_c =
+\begin{bmatrix}
+-\phi_1\mathbf{I} &amp; \cdots &amp; -\phi_m\mathbf{I} &amp;
+\phi_1\mathbf{I} &amp; \cdots &amp; \phi_m\mathbf{I}
+\end{bmatrix}.\]</div>
+<p>The element vectors and matrices are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\text{int}}^{\text{bulk}} = \int_{\Omega_e}
+\mathbf{B}^{\mathrm{T}} \boldsymbol{\sigma} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{K}^{\text{bulk}} = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}}
+\mathbf{D}\, \mathbf{B} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{M} = \int_{\Omega_e} \rho\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\,\mathrm{d}\Omega,\]</div>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\text{int}}^{\text{coh}} = \int_{\Gamma_e}
+\mathbf{N}_c^{\mathrm{T}} \mathbf{R}^{\mathrm{T}} \mathbf{t}_{\text{loc}}
+\,\mathrm{d}\Gamma,
+\qquad
+\mathbf{K}^{\text{coh}} = \int_{\Gamma_e} \mathbf{N}_c^{\mathrm{T}}
+\mathbf{R}^{\mathrm{T}} \mathbf{D}_c \mathbf{R}\, \mathbf{N}_c
+\,\mathrm{d}\Gamma,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> the tangent of the bulk material and
+<span class="math notranslate nohighlight">\(\mathbf{D}_c = \partial\mathbf{t}_{\text{loc}} / \partial\boldsymbol{\Delta}_{\text{loc}}\)</span> the tangent of the cohesive
+material. The assembled system
+<span class="math notranslate nohighlight">\(\mathbf{M}\ddot{\mathbf{a}} + \mathbf{f}_{\text{int}}(\mathbf{a}) = \mathbf{f}_{\text{ext}}\)</span> is solved by the analysis module, normally with
+Newton–Raphson iterations using the tangent stiffness. The bulk integrals
+are evaluated with Gauss quadrature, the cohesive integrals with
+Newton–Cotes rules whose points lie at the nodes of the face. All integrals
+are taken per unit thickness.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Degrees of freedom per node</p></th>
+<th class="head"><p>Bulk strain and stress components</p></th>
+<th class="head"><p>Cohesive jump and traction components</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code></p></td>
+<td><p>3: xx, yy, xy</p></td>
+<td><p>2: normal, tangential</p></td>
+</tr>
+</tbody>
+</table>
+<p>The model adds <code class="docutils literal notranslate"><span class="pre">dx</span></code> and <code class="docutils literal notranslate"><span class="pre">dy</span></code> to every node of the mesh. The stress output
+labels are defined by the materials: <code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code> uses <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code> and
+<code class="docutils literal notranslate"><span class="pre">S12</span></code>, <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> uses <code class="docutils literal notranslate"><span class="pre">Tn</span></code> and <code class="docutils literal notranslate"><span class="pre">Ts</span></code>.</p>
+<p>Only 2D meshes are supported. The mesh conversion and the base class also
+accept 3D meshes of 4-node tetrahedra, but the model defines only <code class="docutils literal notranslate"><span class="pre">dx</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dy</span></code> and three strain components, so it cannot be used in 3D.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The bulk element shape follows from the number of nodes of the elements in
+the group <code class="docutils literal notranslate"><span class="pre">Internal</span></code>; all bulk elements must have the same number of nodes.
+The cohesive elements follow from the faces of the bulk elements:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Bulk nodes</p></th>
+<th class="head"><p>Bulk shape</p></th>
+<th class="head"><p>Bulk integration points</p></th>
+<th class="head"><p>Cohesive element nodes</p></th>
+<th class="head"><p>Cohesive integration points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>Linear triangle</p></td>
+<td><p>3</p></td>
+<td><p>4</p></td>
+<td><p>2 (Newton–Cotes, at the nodes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Bilinear quadrilateral</p></td>
+<td><p>4 (2 × 2)</p></td>
+<td><p>4</p></td>
+<td><p>2 (Newton–Cotes, at the nodes)</p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p>Quadratic triangle</p></td>
+<td><p>7</p></td>
+<td><p>6</p></td>
+<td><p>3 (Newton–Cotes, at the nodes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>Quadratic (serendipity) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+<td><p>6</p></td>
+<td><p>3 (Newton–Cotes, at the nodes)</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>Biquadratic (Lagrange) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+<td><p>6</p></td>
+<td><p>3 (Newton–Cotes, at the nodes)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The bulk elements use the default Gauss rule of the Jive shape library. A
+cohesive element with <span class="math notranslate nohighlight">\(2m\)</span> nodes lists the <span class="math notranslate nohighlight">\(m\)</span> nodes of a face
+of the first bulk element, in the order of that element’s boundary, followed
+by the <span class="math notranslate nohighlight">\(m\)</span> coinciding nodes of the neighbouring element. The normal is
+the normal of the Jive boundary line through the first <span class="math notranslate nohighlight">\(m\)</span> nodes: the
+direction of the face rotated by 90 degrees clockwise, which points out of
+the first element for an anticlockwise element numbering. The Newton–Cotes
+weights are 1, 1 for two points and 1/3, 4/3, 1/3 for three points; the
+integration weights include the length of the face.</p>
+</section>
+<section id="mesh-conversion">
+<h3>Mesh conversion<a class="headerlink" href="#mesh-conversion" title="Link to this heading"></a></h3>
+<p>The cohesive mesh is created when the model is constructed:</p>
+<ol class="arabic simple">
+<li><p>The model reads the name of the input data file from <code class="docutils literal notranslate"><span class="pre">input.file</span></code> and
+takes the mesh file from the <code class="docutils literal notranslate"><span class="pre">source</span></code> of the first <code class="docutils literal notranslate"><span class="pre">&lt;Include&gt;</span></code> tag in
+that file.</p></li>
+<li><p>If the converted mesh file does not exist yet, or <code class="docutils literal notranslate"><span class="pre">remesh</span> <span class="pre">=</span> <span class="pre">true</span></code>, the
+mesh is converted and written to a file with a <code class="docutils literal notranslate"><span class="pre">c</span></code> in front of the
+extension, for example <code class="docutils literal notranslate"><span class="pre">cohsurface.mesh</span></code> becomes <code class="docutils literal notranslate"><span class="pre">cohsurface.cmesh</span></code>.
+When the converted file exists and <code class="docutils literal notranslate"><span class="pre">remesh</span></code> is not given, the program
+asks <code class="docutils literal notranslate"><span class="pre">Do</span> <span class="pre">you</span> <span class="pre">want</span> <span class="pre">to</span> <span class="pre">remesh</span> <span class="pre">(y/n)?</span></code> on the terminal.</p></li>
+<li><p>A copy of the input data file in which the mesh file is replaced by the
+converted mesh is written with the same naming rule (for example
+<code class="docutils literal notranslate"><span class="pre">cohsurftest.cdat</span></code>, made with the <code class="docutils literal notranslate"><span class="pre">sed</span></code> command) and read instead of the
+original data. Groups, constraints and tables of the input data file
+therefore remain available.</p></li>
+</ol>
+<p>During the conversion every pair of neighbouring bulk elements in the group
+<code class="docutils literal notranslate"><span class="pre">Internal</span></code> gets an interface type:</p>
+<ul class="simple">
+<li><p><strong>Different regions.</strong> The interface material given by
+<code class="docutils literal notranslate"><span class="pre">Interfaces.default</span></code>, unless the pair is excluded by an entry in
+<code class="docutils literal notranslate"><span class="pre">Interfaces.defaults</span></code> or overruled by an entry in <code class="docutils literal notranslate"><span class="pre">Interfaces.specific</span></code>.
+These cohesive elements are active from the start.</p></li>
+<li><p><strong>Same region.</strong> The material <code class="docutils literal notranslate"><span class="pre">&lt;material&gt;.Cohesive</span></code>, if the bulk material
+of the region has a <code class="docutils literal notranslate"><span class="pre">Cohesive</span></code> block in <code class="docutils literal notranslate"><span class="pre">MaterialModels</span></code>. These cohesive
+elements are initially rigid: their node pairs are tied by constraints
+(called connectors).</p></li>
+<li><p><strong>No interface.</strong> The two elements stay connected through their common
+nodes.</p></li>
+</ul>
+<p>Where an interface is inserted, the nodes are duplicated and a cohesive
+element is created. The converted mesh contains the element groups
+<code class="docutils literal notranslate"><span class="pre">Interfaces</span></code> (all cohesive elements), one group per interface material, and
+<code class="docutils literal notranslate"><span class="pre">&lt;material&gt;.Continuum</span></code> for the bulk elements of every bulk material. Node
+groups of the original mesh are extended with the duplicated nodes, so that
+constraints on a node group act on all copies of its nodes.</p>
+<p>The base class also contains a criterion to open initially rigid interfaces
+during the analysis: at the end of a step it computes the traction at the
+connectors from the internal forces, and the cohesive element with the
+largest value of <span class="math notranslate nohighlight">\(\sqrt{\langle t_n \rangle^2 + \beta^2 t_t^2}\)</span> above
+<code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> is released, with its traction stored as the initial traction
+of the cohesive material. This check is called in the <code class="docutils literal notranslate"><span class="pre">precommit</span></code> action,
+which no solver module issues in the current code. Initially rigid
+interfaces therefore stay closed during the whole analysis; only the
+interfaces between regions open.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<p>For every element, the model performs the following operations:</p>
+<ul class="simple">
+<li><p><strong>Material state.</strong> Every integration point of a bulk element is a sample
+point of its bulk material, and every integration point of a cohesive
+element a sample point of its cohesive material. The materials store
+their history variables per point.</p></li>
+<li><p><strong>Stiffness and internal force.</strong> In the bulk elements the strain and its
+increment are passed to the bulk material, which returns the stress and
+the tangent; in the cohesive elements the local jump and its increment
+are passed to the cohesive material, which returns the traction and the
+tangent. Both are integrated into the stiffness matrix and the internal
+force vector.</p></li>
+<li><p><strong>External force.</strong> The model contributes no external forces. Nodal loads
+and prescribed displacements are applied through the input data file and
+the load definitions of the analysis.</p></li>
+<li><p><strong>Mass.</strong> The bulk elements have a consistent mass matrix, computed with
+the density <code class="docutils literal notranslate"><span class="pre">rho</span></code> of the first bulk material for all bulk elements. The
+cohesive elements have no mass. There is no lumped mass, so explicit time
+integration is not supported.</p></li>
+<li><p><strong>Dissipation.</strong> The model computes no energy dissipation.</p></li>
+<li><p><strong>Output.</strong> The materials store their stresses and output values in the
+global nodal field database, which is used by the output modules. If the
+mesh has a node group <code class="docutils literal notranslate"><span class="pre">output</span></code> (or <code class="docutils literal notranslate"><span class="pre">output2</span></code>), the displacements and
+internal forces of these nodes and their averages are stored at every
+converged step as <code class="docutils literal notranslate"><span class="pre">var.disp</span></code>, <code class="docutils literal notranslate"><span class="pre">var.forc</span></code>, <code class="docutils literal notranslate"><span class="pre">var.avgdisp</span></code> and <code class="docutils literal notranslate"><span class="pre">var.avgforc</span></code>
+(with suffix <code class="docutils literal notranslate"><span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">output2</span></code>). The displacements of a node group
+<code class="docutils literal notranslate"><span class="pre">crack</span></code> are appended to the file <code class="docutils literal notranslate"><span class="pre">crackstate.dat</span></code>, which is created in
+the working directory.</p></li>
+<li><p><strong>Thickness.</strong> <code class="docutils literal notranslate"><span class="pre">Thickness</span></code> has no effect; all quantities are per unit
+thickness.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The model is defined by a block with the following parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;SmallStrainCohZone&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MaterialModels</span></code></p></td>
+<td><p>Bulk and cohesive materials (see below).</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Regions</span></code></p></td>
+<td><p>Names of the region blocks.</p></td>
+<td><p>Array of strings</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>region block</em></p></td>
+<td><p>One block per name in <code class="docutils literal notranslate"><span class="pre">Regions</span></code> (see below).</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Interfaces</span></code></p></td>
+<td><p>Interfaces between regions (see below).</p></td>
+<td><p>Block</p></td>
+<td><p>Optional; default no interfaces between regions</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">remesh</span></code></p></td>
+<td><p>Convert the mesh again when the converted mesh file exists.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; when it is missing and the file exists, the program asks on the terminal</p></td>
+</tr>
+</tbody>
+</table>
+<section id="mesh-and-input-files">
+<h3>Mesh and input files<a class="headerlink" href="#mesh-and-input-files" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The input data file must be given by <code class="docutils literal notranslate"><span class="pre">input.file</span></code>, and its first
+<code class="docutils literal notranslate"><span class="pre">&lt;Include&gt;</span></code> tag must refer to the mesh file.</p></li>
+<li><p>The mesh must contain the element group <code class="docutils literal notranslate"><span class="pre">Internal</span></code> with all bulk elements
+and the element group <code class="docutils literal notranslate"><span class="pre">Boundary</span></code> with line elements on the outer
+boundary.</p></li>
+<li><p>The model must be placed one level below the top-level model, as
+<code class="docutils literal notranslate"><span class="pre">model.model</span></code> inside a <code class="docutils literal notranslate"><span class="pre">Matrix</span></code> model in the examples: it finds
+<code class="docutils literal notranslate"><span class="pre">input.file</span></code> by removing the last two parts from its own name.</p></li>
+<li><p>The optional node groups <code class="docutils literal notranslate"><span class="pre">output</span></code>, <code class="docutils literal notranslate"><span class="pre">output2</span></code> and <code class="docutils literal notranslate"><span class="pre">crack</span></code> are used for
+output (see <a class="reference internal" href="#element-computations"><span class="xref myst">Element computations</span></a>).</p></li>
+</ul>
+</section>
+<section id="material-models">
+<h3>Material models<a class="headerlink" href="#material-models" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">MaterialModels</span></code> block contains:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Bulk</span></code></p></td>
+<td><p>Names of the bulk materials.</p></td>
+<td><p>Array of strings</p></td>
+<td><p>Required; every material used by a region must be listed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Interface</span></code></p></td>
+<td><p>Names of the interface materials.</p></td>
+<td><p>Array of strings</p></td>
+<td><p>Optional; every material used in <code class="docutils literal notranslate"><span class="pre">Interfaces</span></code> must be listed</p></td>
+</tr>
+<tr class="row-even"><td><p><em>bulk name</em><code class="docutils literal notranslate"><span class="pre">.Continuum</span></code></p></td>
+<td><p>Block with the bulk material, for example <code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required for every name in <code class="docutils literal notranslate"><span class="pre">Bulk</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><em>bulk name</em><code class="docutils literal notranslate"><span class="pre">.Cohesive</span></code></p></td>
+<td><p>Block with the cohesive material for initially rigid interfaces inside regions of this material.</p></td>
+<td><p>Block</p></td>
+<td><p>Optional</p></td>
+</tr>
+<tr class="row-even"><td><p><em>interface name</em></p></td>
+<td><p>Block with the cohesive material, for example <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required for every name in <code class="docutils literal notranslate"><span class="pre">Interface</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>A <code class="docutils literal notranslate"><span class="pre">Cohesive</span></code> block must contain, besides its cohesive material parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tultimate</span></code></p></td>
+<td><p>Traction of the opening criterion.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lc</span></code></p></td>
+<td><p>Length around crack tips used by the opening criterion.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">beta</span></code></p></td>
+<td><p>Weight of the tangential traction in the opening criterion.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>These three parameters are only used by the opening criterion, which is not
+active in the current code (see <a class="reference internal" href="#mesh-conversion"><span class="xref myst">Mesh conversion</span></a>). The
+bulk material parameter <code class="docutils literal notranslate"><span class="pre">rho</span></code> is required for dynamic analyses.</p>
+</section>
+<section id="regions">
+<h3>Regions<a class="headerlink" href="#regions" title="Link to this heading"></a></h3>
+<p>Every name in <code class="docutils literal notranslate"><span class="pre">Regions</span></code> refers to a block with two parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group of the region.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Name of a bulk material from <code class="docutils literal notranslate"><span class="pre">MaterialModels</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p>Alternatively, <code class="docutils literal notranslate"><span class="pre">Regions</span> <span class="pre">=</span> <span class="pre">[</span> <span class="pre">&quot;Groups&quot;</span> <span class="pre">];</span></code> makes every element group whose
+name starts with <code class="docutils literal notranslate"><span class="pre">Group</span></code> (as written by Gmsh) and whose first element is a
+bulk element a region. The block <code class="docutils literal notranslate"><span class="pre">Groups</span></code> then contains <code class="docutils literal notranslate"><span class="pre">material</span></code>, the
+default bulk material, and optionally a block per group name with its own
+<code class="docutils literal notranslate"><span class="pre">material</span></code>.</p>
+</section>
+<section id="interfaces">
+<h3>Interfaces<a class="headerlink" href="#interfaces" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
+<td><p>Interface material between elements of different regions.</p></td>
+<td><p>String</p></td>
+<td><p>Optional</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">defaults</span></code></p></td>
+<td><p>Names of blocks, each with a <code class="docutils literal notranslate"><span class="pre">region</span></code>, for which no interfaces with other regions are inserted.</p></td>
+<td><p>Array of strings</p></td>
+<td><p>Optional</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">specific</span></code></p></td>
+<td><p>Names of blocks, each with <code class="docutils literal notranslate"><span class="pre">region1</span></code>, <code class="docutils literal notranslate"><span class="pre">region2</span></code> and optionally <code class="docutils literal notranslate"><span class="pre">material</span></code>, for the interface between two regions. Without <code class="docutils literal notranslate"><span class="pre">material</span></code>, no interface is inserted between them.</p></td>
+<td><p>Array of strings</p></td>
+<td><p>Optional</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-fibre-in-a-matrix">
+<h3>Example 1: Fibre in a matrix<a class="headerlink" href="#example-1-fibre-in-a-matrix" title="Link to this heading"></a></h3>
+<p>A fibre embedded in an epoxy matrix, with a Xu–Needleman adhesive between
+the two regions, from
+<a class="reference internal" href="#../../../examples/model/cohzone/patchtest/cohsurftest.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/cohzone/patchtest/cohsurftest.pro</span></code></span></a>,
+which includes
+<a class="reference internal" href="#../../../examples/model/cohzone/patchtest/defaults.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/cohzone/patchtest/defaults.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type  = &quot;Matrix&quot;;
+
+  model =
+  {
+    type       = &quot;SmallStrainCohZone&quot;;
+    kinematics = &quot;mechanical&quot;;
+
+    //remesh = false;
+
+    MaterialModels =
+    {
+      Bulk      =  [&quot;Epoxy&quot;,&quot;Fibre&quot;];
+      Interface =  [&quot;Adhesive&quot;] ;
+
+      include   &quot;materials.dat&quot;;
+    };
+
+    Regions =  [&quot;fibrereg&quot;,&quot;epoxyreg&quot;] ;
+
+    fibrereg =
+    {
+      elements = &quot;Group_16&quot;;
+      material = &quot;Fibre&quot;;
+    };
+
+    epoxyreg =
+    {
+      elements = &quot;Group_17&quot;;
+      material = &quot;Epoxy&quot;;
+    };
+
+    Interfaces =
+    {
+      default = &quot;Adhesive&quot;;
+    };
+  };
+};
+</pre></div>
+</div>
+<p>The materials are in
+<a class="reference internal" href="#../../../examples/model/cohzone/patchtest/materials.dat"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/cohzone/patchtest/materials.dat</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Epoxy =
+{
+  Continuum =
+  {
+    type  = &quot;PlaneStrain&quot;;
+
+    Dens = 1230.0;
+    Emod = 4.2e3;
+    Pois = 0.34;
+  };
+
+  XCohesive =
+  {
+    type = &quot;XuNeedleman&quot;;
+
+    Dummy     = 1e10;
+    Toughness = 0.5e-1;
+
+    Tultimate = 200.;
+    lc        = 0.02;
+  };
+};
+
+Fibre =
+{
+  Continuum =
+  {
+    type  = &quot;PlaneStrain&quot;;
+
+    Dens = 1230.0;
+    Emod = 25.0e3;
+    Pois = 0.2;
+  };
+};
+
+Adhesive =
+{
+  type = &quot;XuNeedleman&quot;;
+  //type = &quot;Dummy&quot;;
+
+  History = true;
+
+  Toughness = 0.015;
+  Tultimate = 100.0;
+  Dummy     = 1e8;
+};
+</pre></div>
+</div>
+<p>The mesh <code class="docutils literal notranslate"><span class="pre">cohsurface.mesh</span></code> defines the groups <code class="docutils literal notranslate"><span class="pre">Internal</span></code> and <code class="docutils literal notranslate"><span class="pre">Boundary</span></code>;
+the model converts it into <code class="docutils literal notranslate"><span class="pre">cohsurface.cmesh</span></code> and reads <code class="docutils literal notranslate"><span class="pre">cohsurftest.cdat</span></code>.
+Interfaces are inserted only between the fibre and the matrix. Several
+entries of this file are not read and are reported as unknown properties:
+<code class="docutils literal notranslate"><span class="pre">kinematics</span></code>, <code class="docutils literal notranslate"><span class="pre">Dens</span></code> (the density key is <code class="docutils literal notranslate"><span class="pre">rho</span></code>), <code class="docutils literal notranslate"><span class="pre">History</span></code>, and the
+<code class="docutils literal notranslate"><span class="pre">XCohesive</span></code> block, which would define initially rigid interfaces inside the
+epoxy only under the name <code class="docutils literal notranslate"><span class="pre">Cohesive</span></code>.</p>
+</section>
+<section id="example-2-interface-options">
+<h3>Example 2: Interface options<a class="headerlink" href="#example-2-interface-options" title="Link to this heading"></a></h3>
+<p>Three regions with different interface materials, using <code class="docutils literal notranslate"><span class="pre">default</span></code> and
+<code class="docutils literal notranslate"><span class="pre">specific</span></code>, and initially rigid interfaces inside the epoxy matrix. It is an
+illustration; the element groups <code class="docutils literal notranslate"><span class="pre">&quot;Group_1&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;Group_3&quot;</span></code> and the groups
+<code class="docutils literal notranslate"><span class="pre">Internal</span></code> and <code class="docutils literal notranslate"><span class="pre">Boundary</span></code> must be defined in the mesh.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Matrix&quot;;
+
+  model =
+  {
+    type = &quot;SmallStrainCohZone&quot;;
+
+    remesh = true;
+
+    MaterialModels =
+    {
+      Bulk      = [ &quot;Epoxy&quot; , &quot;Fibre&quot; ];
+      Interface = [ &quot;Weak&quot; , &quot;Strong&quot; ];
+
+      Epoxy =
+      {
+        Continuum =
+        {
+          type = &quot;PlaneStrain&quot;;
+          Emod = 4.2e3;
+          Pois = 0.34;
+        };
+
+        Cohesive =
+        {
+          type      = &quot;XuNeedleman&quot;;
+          Toughness = 0.05;
+          Tultimate = 200.0;
+          lc        = 0.02;
+        };
+      };
+
+      Fibre =
+      {
+        Continuum =
+        {
+          type = &quot;PlaneStrain&quot;;
+          Emod = 25.0e3;
+          Pois = 0.2;
+        };
+      };
+
+      Weak   = { type = &quot;XuNeedleman&quot;; Toughness = 0.01; Tultimate = 50.0;  };
+      Strong = { type = &quot;XuNeedleman&quot;; Toughness = 0.05; Tultimate = 150.0; };
+    };
+
+    Regions = [ &quot;matrix&quot; , &quot;fibre1&quot; , &quot;fibre2&quot; ];
+
+    matrix = { elements = &quot;Group_1&quot;; material = &quot;Epoxy&quot;; };
+    fibre1 = { elements = &quot;Group_2&quot;; material = &quot;Fibre&quot;; };
+    fibre2 = { elements = &quot;Group_3&quot;; material = &quot;Fibre&quot;; };
+
+    Interfaces =
+    {
+      default  = &quot;Weak&quot;;
+
+      specific = [ &quot;f2&quot; ];
+
+      f2 =
+      {
+        region1  = &quot;matrix&quot;;
+        region2  = &quot;fibre2&quot;;
+        material = &quot;Strong&quot;;
+      };
+    };
+  };
+};
+</pre></div>
+</div>
+<p>The interface between the matrix and <code class="docutils literal notranslate"><span class="pre">fibre1</span></code> uses <code class="docutils literal notranslate"><span class="pre">Weak</span></code>, the interface
+between the matrix and <code class="docutils literal notranslate"><span class="pre">fibre2</span></code> uses <code class="docutils literal notranslate"><span class="pre">Strong</span></code>, and the two fibres, if they
+touch, are joined by <code class="docutils literal notranslate"><span class="pre">Weak</span></code>. Inside the matrix, cohesive elements with the
+material <code class="docutils literal notranslate"><span class="pre">Epoxy.Cohesive</span></code> are inserted between all elements; they are
+initially rigid and, in the current code, stay closed.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p>The patch test of Example 1 is the only input file in the <code class="docutils literal notranslate"><span class="pre">examples</span></code>
+directory that uses <code class="docutils literal notranslate"><span class="pre">SmallStrainCohZone</span></code>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>: the same cohesive-zone
+model with finite-strain bulk elements</p></li>
+<li><p><a class="reference internal" href="Interface.html"><span class="std std-doc">Interface</span></a>: interface elements that are part of the input
+mesh, combined with a separate continuum model</p></li>
+<li><p><a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: small-strain continuum element</p></li>
+<li><p><a class="reference internal" href="../materials/cohesive/XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>: the standard cohesive
+material</p></li>
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="Interface.html" class="btn btn-neutral float-left" title="6.3.2. Interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ContactPenalty.html" class="btn btn-neutral float-right" title="6.4.1. ContactPenalty" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

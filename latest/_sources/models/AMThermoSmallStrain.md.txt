@@ -1,0 +1,62 @@
+# AMThermoSmallStrainCont
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `AMThermoSmallStrainCont` model is a coupled thermo-mechanical finite element model specifically designed for simulating additive manufacturing processes. It combines heat transfer analysis with small strain mechanics, including thermal boundary conditions representative of AM processes such as convection and radiation.
+
+---
+
+## Overview
+
+**Model type:** `AMThermoSmallStrainCont`
+
+The model implements:
+
+- Coupled thermo-mechanical analysis for additive manufacturing
+- Small strain kinematics (infinitesimal strain theory)
+- Transient heat conduction with heat sources
+- Thermal boundary conditions: convection and radiation (Stefan-Boltzmann)
+- Material activation during layer-by-layer deposition
+- 2D formulation: displacement DOFs `dx`, `dy`, and temperature DOF `temp`
+- 3D formulation: displacement DOFs `dx`, `dy`, `dz`, and temperature DOF `temp`
+
+The model computes:
+
+- Coupled thermo-mechanical tangent stiffness matrix
+- Heat capacity matrix
+- Internal mechanical forces
+- Internal heat flux
+- Thermal-mechanical coupling terms
+- External boundary conditions (convection, radiation)
+
+---
+
+## Supported Elements
+
+### 2D Elements
+
+- 3-node triangular elements  
+- 4-node quadrilateral elements  
+- 6-node triangular elements  
+- 8-node quadrilateral elements  
+- 9-node quadrilateral elements  
+
+### 3D Elements
+
+- 4-node tetrahedral elements  
+- 8-node hexahedral elements  
+- 10-node tetrahedral elements  
+- 20-node hexahedral elements  
+
+---
+
+## Parameters
+
+### Mandatory Parameters
+
+#### `type`
+Must be set to:
+

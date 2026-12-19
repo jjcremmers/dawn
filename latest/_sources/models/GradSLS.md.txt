@@ -1,0 +1,266 @@
+# GradSLS
+
+`GradSLS` is the solid-like shell element of [SLS](SLS.md) extended with a
+gradient-enhanced (implicit nonlocal) damage formulation. Next to the
+displacements, the element interpolates a nonlocal equivalent strain field
+that drives the damage in the material. The gradient term of this field
+regularises the damage, so that the damaged zone does not shrink to a single
+row of elements when the mesh is refined.
+
+The mesh must be three-dimensional and built from solid-like shell elements
+with a bottom and a top face, as for [SLS](SLS.md). Every node carries the
+displacements `dx`, `dy` and `dz`. The corner nodes of the element carry the
+nonlocal equivalent strain `e`. Every element has four internal
+thickness-stretch parameters `wa`, `wb`, `wc` and `wd`. The material must
+support the gradient formulation; in 3D this is
+[`DamageIsotropic`](../materials/damage/DamageIsotropic.md).
+
+The kinematics, the layers and the material frame are the same as in
+[SLS](SLS.md); this page describes the differences. For gradient-enhanced
+damage in ordinary continuum elements, see
+[GradientCont](GradientCont.md).
+
+## Theory
+
+### Kinematics
+
+The displacement field, the Green–Lagrange strain {math}`\mathbf{E}` in the
+local material frame and the internal thickness-stretch parameters are those
+of [SLS](SLS.md#kinematics): the element is geometrically nonlinear and the
+strain is evaluated to first order in the thickness coordinate
+{math}`\zeta`.
+
+The additional field is the nonlocal equivalent strain
+{math}`\bar{e}(\xi,\eta,\zeta)`. It is interpolated from eight nodal values,
+four on the corners of the bottom face ({math}`\bar{e}^{b}_k`) and four on
+the corners of the top face ({math}`\bar{e}^{t}_k`), bilinearly in the plane
+and linearly through the thickness:
+
+```{math}
+\bar{e} = \mathbf{N}_e\,\bar{\mathbf{e}}
+= \sum_{k=1}^{4} \phi_k(\xi,\eta)\left[ \tfrac{1}{2}(1-\zeta)\,
+\bar{e}^{b}_k + \tfrac{1}{2}(1+\zeta)\,\bar{e}^{t}_k \right],
+```
+
+where {math}`\phi_k` are the bilinear functions of the four corners. Its
+gradient is taken with respect to the natural coordinates of the element,
+
+```{math}
+\hat{\nabla}\bar{e} = \mathbf{B}_e\,\bar{\mathbf{e}}
+= \begin{bmatrix}
+\partial\bar{e}/\partial\xi & \partial\bar{e}/\partial\eta &
+\partial\bar{e}/\partial\zeta \end{bmatrix}^{\mathrm{T}} ,
+```
+
+not with respect to the physical coordinates.
+
+### Governing equations
+
+The balance of momentum and its weak form are those of
+[SLS](SLS.md#balance-of-momentum), without body forces. The stress follows
+from the damage model of the material,
+
+```{math}
+\mathbf{S} = (1-\omega)\,\mathbf{C}_0\,\mathbf{E},
+\qquad
+\omega = \omega(\kappa),
+\qquad
+\kappa = \max_{\text{history}} \bar{e},
+```
+
+with the elastic stiffness {math}`\mathbf{C}_0`, the damage variable
+{math}`\omega` and the history variable {math}`\kappa`. The nonlocal
+equivalent strain satisfies a Helmholtz-type equation,
+
+```{math}
+\bar{e} - c\,\hat{\nabla}^2 \bar{e} = \eta(\mathbf{E}),
+```
+
+where {math}`\eta` is the local equivalent strain computed by the material
+and {math}`c` the gradient parameter. With the natural boundary condition
+{math}`\hat{\nabla}\bar{e}\cdot\mathbf{n} = 0`, its weak form is
+
+```{math}
+\int_{V_0} \left( \delta\bar{e}\,\bar{e} +
+c\,\hat{\nabla}\delta\bar{e}\cdot\hat{\nabla}\bar{e} \right) \mathrm{d}V
+= \int_{V_0} \delta\bar{e}\;\eta \,\mathrm{d}V .
+```
+
+The gradient parameter is fixed at {math}`c = 1` in the code. Because the
+gradient is taken in natural coordinates, the regularisation acts over a
+fixed fraction of an element, not over a fixed physical length.
+
+### Discretisation
+
+The element unknowns are the nodal displacements {math}`\mathbf{a}_u`, the
+nodal values {math}`\bar{\mathbf{e}}` and the internal parameters
+{math}`\mathbf{a}_w`. With {math}`\mathbf{B}` the strain matrix of
+[SLS](SLS.md#discretisation) (for {math}`\mathbf{a}_u` and
+{math}`\mathbf{a}_w`), the element vectors are
+
+```{math}
+\mathbf{f}_{u} = \int_{V_e} \mathbf{B}^{\mathrm{T}} \mathbf{S} \,\mathrm{d}V,
+\qquad
+\mathbf{f}_{e} = \mathbf{K}_{ee}\,\bar{\mathbf{e}} -
+\int_{V_e} \mathbf{N}_e^{\mathrm{T}}\,\eta \,\mathrm{d}V,
+```
+
+and the blocks of the tangent stiffness matrix are
+
+```{math}
+\mathbf{K}_{uu} = \int_{V_e} \mathbf{B}^{\mathrm{T}} \mathbf{C}\,\mathbf{B}
+\,\mathrm{d}V + \mathbf{K}_{\sigma},
+\qquad
+\mathbf{K}_{ee} = \int_{V_e} \left( \mathbf{N}_e^{\mathrm{T}}\mathbf{N}_e +
+c\,\mathbf{B}_e^{\mathrm{T}}\mathbf{B}_e \right) \mathrm{d}V,
+```
+
+```{math}
+\mathbf{K}_{ue} = -\int_{V_e} \mathbf{B}^{\mathrm{T}}\,
+\mathbf{C}_0\mathbf{E}\;\frac{\partial\omega}{\partial\kappa}\;
+\mathbf{N}_e \,\mathrm{d}V,
+\qquad
+\mathbf{K}_{eu} = -\int_{V_e} \mathbf{N}_e^{\mathrm{T}}
+\left(\frac{\partial\eta}{\partial\mathbf{E}}\right)^{\mathrm{T}}
+\mathbf{B} \,\mathrm{d}V,
+```
+
+where {math}`\mathbf{C} = (1-\omega)\,\mathbf{C}_0` is the secant tangent of
+the material and {math}`\mathbf{K}_{\sigma}` the geometric stiffness.
+{math}`\partial\omega/\partial\kappa` is nonzero only while the damage
+grows. The blocks for {math}`\mathbf{a}_u` include the internal parameters
+{math}`\mathbf{a}_w`. The tangent matrix is not symmetric. The coupled
+system is solved monolithically with Newton–Raphson iterations.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The mesh must be three-dimensional.
+
+| Degrees of freedom | Where | Remarks |
+| --- | --- | --- |
+| `dx`, `dy`, `dz` | Every node | Displacements |
+| `e` | Corner nodes of the bottom and top faces | Nonlocal equivalent strain; for 8-node elements all nodes, for 16-node elements nodes 1, 3, 5, 7, 9, 11, 13 and 15 |
+| `wa`, `wb`, `wc`, `wd` | Every element | Internal thickness-stretch parameters |
+
+The material receives six strain and stress components in the local
+material frame, in the same order as for [SLS](SLS.md#material).
+
+### Element shapes and integration
+
+The element shapes, node numbering and integration rules are those of
+[SLS](SLS.md#element-shapes-and-integration): 8-node elements (bilinear
+faces) or 16-node elements (serendipity faces), one type per model, with
+2 × 2 in-plane points and 2 points through the thickness of every layer.
+The 8-node element uses assumed natural strains for the transverse shear.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material of its layer. The model requests the gradient
+  version of the material: at each point it passes the strain and the
+  interpolated nonlocal equivalent strain {math}`\bar{e}`, and the material
+  returns the stress, the tangents, the local equivalent strain
+  {math}`\eta`, {math}`\partial\eta/\partial\mathbf{E}` and
+  {math}`\partial\omega/\partial\kappa`.
+- **Stiffness and internal force.** The blocks of the previous section are
+  integrated and assembled into one element matrix and vector, together
+  with the geometric stiffness.
+- **Internal force alone.** When a solution module requests the internal
+  force vector without the stiffness matrix (for example modified
+  Newton–Raphson iterations with `fullNewton = false`, or a linear module),
+  a separate routine is used. It does not reproduce the gradient terms of
+  {math}`\mathbf{f}_e` and prints a separator line for every integration
+  point. Use full Newton–Raphson iterations (the default).
+- **External force.** None: `bodyforces` and `thermalLoad` have no effect on
+  this element.
+- **Mass.** The element uses the mass matrix code of [SLS](SLS.md): a
+  consistent mass for the displacements, with fixed matrix positions that do
+  not match the `e` and `wa`–`wd` degrees of freedom of this element. The
+  element is not suitable for dynamic analyses.
+- **Output.** As for [SLS](SLS.md#element-computations), the stresses and
+  the additional output of the material (for `DamageIsotropic`, the damage
+  variable) are averaged at the nodes of the bottom and top faces. The
+  nodal values of `e` are part of the state vector.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"GradSLS"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required, also when `layers` is given |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+| `condensation` | Condense the internal parameters at element level. | Boolean | Optional; default `false`; `true` is not supported (see below) |
+| `orientation` | Angle of material axis 1, in degrees. | Float | Optional; default `0.0`; between −90 and 90; only used without `layers` |
+| `layers` | Names of the layers, from the bottom face to the top face. | String array | Optional; default one layer |
+| *layer blocks* | One block per name in `layers`, with `material`, `thickness` and `orientation`. | Block | Required for every layer |
+| `thickShape` | Through-thickness integration rule; read from `thickShape.zetaShape.ischeme`, which must have two points. | Block | Optional; default `"Gauss2"` |
+| `AspectRatioCutOff` | Read, but has no effect on the computation. | Float | Optional |
+
+The parameters `orientation`, `layers`, the layer blocks and `thickShape` are
+described on the [SLS](SLS.md#layers) page.
+
+With `condensation = true`, the element still has the `e` degrees of
+freedom, but the condensation routine assumes that only the displacements
+remain; the element vectors then have the wrong size. Keep the default
+`false`, as the example below does explicitly.
+
+### Material
+
+The material block is placed inside the model block. In 3D, the only material
+that uses the nonlocal equivalent strain is
+[`DamageIsotropic`](../materials/damage/DamageIsotropic.md): it computes the damage
+from {math}`\kappa = \max \bar{e}` and returns {math}`\eta` from its
+equivalent strain definition. See the material page for its parameters;
+the example below uses `Emod`, `Pois`, `Sult` and `Toughness`. Other
+materials ignore
+{math}`\bar{e}`; the `e` field then has no effect on the stresses.
+
+## Examples
+
+### Example 1: Gradient damage in a shell of 16-node elements
+
+A damage analysis with 16-node elements and the `DamageIsotropic` material,
+from
+[`examples/model/sls/gradslsdamage.pro`](../../../examples/model/sls/gradslsdamage.pro).
+The model is part of a `Multi` model with a `PointLoad` model. The
+`NonlinearSolver` module prescribes the displacements of the node table
+`load1` (`prescribedState`) with full Newton–Raphson iterations:
+
+```text
+cont =
+{
+  type     = "GradSLS";
+  elements = "all";
+  condensation = false;
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type = "DamageIsotropic";
+    Emod = 2.0e4;
+    Pois = 0.2;
+    Toughness   = 0.0125;
+    Sult = 2.0;
+  };
+};
+```
+
+### Additional examples
+
+No other input file in the `examples` directory uses `GradSLS`.
+
+## See also
+
+- [SLS](SLS.md): solid-like shell element without gradient enhancement
+- [GradientCont](GradientCont.md): gradient-enhanced continuum element
+- [DamageIsotropic](../materials/damage/DamageIsotropic.md): isotropic damage
+  material with gradient support
+- [Materials overview](../materials/overview.md): available material models

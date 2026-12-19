@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.2. Setting up an analysis &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="4. Modules" href="../modules/index.html" />
+    <link rel="prev" title="3.1. Quickstart" href="quickstart.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">3. User Manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html">3.1. Quickstart</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">3.2. Setting up an analysis</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#running-dawn">3.2.1. Running Dawn</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#parallel-runs">Parallel runs</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#the-input-file">3.2.2. The input file</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#syntax">Syntax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#structure">Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#the-mesh-file">3.2.3. The mesh file</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#nodes-and-elements">Nodes and elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#groups">Groups</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#constraints">Constraints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#node-tables">Node tables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#other-mesh-formats">Other mesh formats</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#the-model">3.2.4. The model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-matrix-model">The matrix model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#element-models-and-materials">Element models and materials</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#combining-models">Combining models</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#loads-and-load-cases">3.2.5. Loads and load cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-modules">3.2.6. The modules</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-module-chain">The module chain</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#solvers">Solvers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#preparing-a-new-analysis">3.2.7. Preparing a new analysis</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html"><span class="section-number">3. </span>User Manual</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">3.2. </span>Setting up an analysis</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/user-manual/analysis.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="setting-up-an-analysis">
+<h1><span class="section-number">3.2. </span>Setting up an analysis<a class="headerlink" href="#setting-up-an-analysis" title="Link to this heading"></a></h1>
+<p>This page describes in detail how an analysis with Dawn is defined and run.
+The <a class="reference internal" href="quickstart.html"><span class="std std-doc">Quickstart</span></a> gives a short example of all parts; the
+parameters of the individual models, materials and modules are described in
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">Models and Elements</span></a>,
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials</span></a> and <a class="reference internal" href="../modules/index.html"><span class="std std-doc">Modules</span></a>.</p>
+<p>An analysis is defined by two files:</p>
+<ul class="simple">
+<li><p>the <strong>input file</strong> (extension <code class="docutils literal notranslate"><span class="pre">.pro</span></code>), which selects the models, materials
+and modules and sets their parameters;</p></li>
+<li><p>the <strong>mesh file</strong> (usually extension <code class="docutils literal notranslate"><span class="pre">.dat</span></code>), which contains the nodes,
+elements, groups, constraints and prescribed values.</p></li>
+</ul>
+<p>Dawn reads both, builds the model, and executes the modules of the input
+file until the analysis ends.</p>
+<section id="running-dawn">
+<h2><span class="section-number">3.2.1. </span>Running Dawn<a class="headerlink" href="#running-dawn" title="Link to this heading"></a></h2>
+<p>An analysis is started with the name of the input file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dawn<span class="w"> </span><span class="k">case</span>.pro
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">dawn</span></code> is the optimised program; use it for all analyses. When Dawn is
+built from the source code, there is also <code class="docutils literal notranslate"><span class="pre">dawn-dbg</span></code>, a version with debug
+information and additional checks. It is several times slower, but gives
+clearer error messages; use it while testing new code or tracing an error.
+In such a build, <code class="docutils literal notranslate"><span class="pre">dawn</span></code>, the former name of <code class="docutils literal notranslate"><span class="pre">dawn</span></code>, still works.</p>
+<p>It is easiest to run Dawn in the directory that contains the input and mesh
+files; the output files are then written to the same directory.</p>
+<p>Parameters of the input file can be set or changed on the command line with
+<code class="docutils literal notranslate"><span class="pre">-p</span></code>, followed by one or more assignments in the syntax of the input file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dawn<span class="w"> </span><span class="k">case</span>.pro<span class="w"> </span>-p<span class="w"> </span><span class="s1">&#39;model.model.Mat.Emod = 2.0e5;&#39;</span>
+</pre></div>
+</div>
+<p>Assignments after the name of the input file override the values in the
+file; assignments before it are read first, so that the file overrides
+them. This is useful for parameter studies, for example in the job arrays
+described in HPC. <code class="docutils literal notranslate"><span class="pre">dawn</span> <span class="pre">--help</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">-h</span></code>, or <code class="docutils literal notranslate"><span class="pre">dawn</span></code> without an input file) lists the command-line options,
+and <code class="docutils literal notranslate"><span class="pre">dawn</span> <span class="pre">--version</span></code> prints the version of Dawn.</p>
+<section id="parallel-runs">
+<h3>Parallel runs<a class="headerlink" href="#parallel-runs" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">-np</span></code>, Dawn runs an analysis in parallel on one computer:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dawn<span class="w"> </span>-np<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="k">case</span>.pro
+</pre></div>
+</div>
+<p>Dawn then divides the mesh into as many blocks as there are processes, and
+each process computes one block. The processes run as threads of one
+program and share the memory of the computer, so <code class="docutils literal notranslate"><span class="pre">-np</span></code> needs no MPI and
+works with the compiled release. Choose at most the number of cores of the
+computer (<code class="docutils literal notranslate"><span class="pre">nproc</span></code> prints it).</p>
+<p><strong>The solver.</strong> A parallel run needs an iterative solver for the system of
+equations. The direct solvers <code class="docutils literal notranslate"><span class="pre">LU</span></code>, <code class="docutils literal notranslate"><span class="pre">SparseLU</span></code> and <code class="docutils literal notranslate"><span class="pre">Skyline</span></code> do not support
+distributed matrices; with them the run stops with the message
+<code class="docutils literal notranslate"><span class="pre">solver</span> <span class="pre">...</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">support</span> <span class="pre">distributed</span> <span class="pre">matrices</span></code>.</p>
+<p>For solid models, use <code class="docutils literal notranslate"><span class="pre">GMRES</span></code> with a two-level preconditioner: <code class="docutils literal notranslate"><span class="pre">ILUd</span></code> on
+the block of each process, combined with a <code class="docutils literal notranslate"><span class="pre">Coarse</span></code> preconditioner that
+couples the blocks through their rigid-body motions. This is the setting of
+the examples in <code class="docutils literal notranslate"><span class="pre">examples/hpc/raasch</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solv =
+{
+  type = &quot;LinearSolver&quot;;
+  ...
+  solver =
+  {
+    type = &quot;GMRES&quot;;
+
+    precon =
+    {
+      type = &quot;Dual&quot;;
+
+      precon0 =
+      {
+        type = &quot;Coarse&quot;;
+        restrictor.type = &quot;RigidBody&quot;;
+      };
+
+      precon1 =
+      {
+        type = &quot;ILUd&quot;;
+        reorder = true;
+      };
+    };
+  };
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ILUd</span></code> alone, with <code class="docutils literal notranslate"><span class="pre">CG</span></code> or <code class="docutils literal notranslate"><span class="pre">GMRES</span></code>, is often not enough: for the thin Raasch
+hook it converges on one process, but not on two or more, because each
+process then only sees its own block. A solver that does not converge stops
+the run with the message <code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">linear</span> <span class="pre">solver</span> <span class="pre">did</span> <span class="pre">not</span> <span class="pre">find</span> <span class="pre">a</span> <span class="pre">solution</span></code>. In a
+nonlinear analysis, the increment is restarted with a smaller step instead,
+until the analysis stops.</p>
+<p>Some problems, such as thin shells, are so ill-conditioned that no
+iterative solver converges. They need a direct solver and can only run on
+one process. Check first that the analysis converges with the iterative
+solver on one process (<code class="docutils literal notranslate"><span class="pre">-np</span> <span class="pre">1</span></code>).</p>
+<p><strong>The partition.</strong> The division of the mesh is written to
+<code class="docutils literal notranslate"><span class="pre">&lt;case&gt;.map.gz</span></code> and is read again by the next run with the same number of
+processes. A run with another number of processes prints a warning,
+discards the file and divides the mesh again. Delete the file after a
+change of the mesh.</p>
+<p><strong>The output.</strong> Each process writes the output of its own block:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Output</p></th>
+<th class="head"><p>Files in a parallel run</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>HDF5 (<code class="docutils literal notranslate"><span class="pre">HDF5Writer</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_p0.h5</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_p1.h5</span></code>, …</p></td>
+</tr>
+<tr class="row-odd"><td><p>VTK (<code class="docutils literal notranslate"><span class="pre">VTKWriter</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_t&lt;step&gt;_p&lt;rank&gt;.vtu</span></code>, all listed in one <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;.pvd</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Gnuplot (<code class="docutils literal notranslate"><span class="pre">Gnuplot</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;_p&lt;rank&gt;.gnu</span></code>; the module must have <code class="docutils literal notranslate"><span class="pre">prefix</span></code> instead of <code class="docutils literal notranslate"><span class="pre">file</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>A Gnuplot module with <code class="docutils literal notranslate"><span class="pre">file</span></code> stops a parallel run with an error that
+<code class="docutils literal notranslate"><span class="pre">file</span></code> cannot be used in a parallel run: replace <code class="docutils literal notranslate"><span class="pre">file</span> <span class="pre">=</span> <span class="pre">&quot;case.gnu&quot;;</span></code> by
+<code class="docutils literal notranslate"><span class="pre">prefix</span> <span class="pre">=</span> <span class="pre">&quot;$(CASE_NAME)&quot;;</span></code>.</p>
+<p><strong>The speed.</strong> A parallel run is not always faster. An iterative solver on
+several processes competes with a direct solver on one, and the processes
+share the memory bandwidth of the computer. In the Raasch example
+(150 000 degrees of freedom, <code class="docutils literal notranslate"><span class="pre">GMRES</span></code> with the preconditioner above), a load
+step took about 11 s on one process and about 6 s on four; the direct
+solver <code class="docutils literal notranslate"><span class="pre">SparseLU</span></code> needed about 28 s for one step on one process. Compare
+the time of a few steps with and without <code class="docutils literal notranslate"><span class="pre">-np</span></code> before starting a long
+analysis.</p>
+<p><strong>Clusters.</strong> On a computer cluster, Dawn built with MPI runs on several
+computers with <code class="docutils literal notranslate"><span class="pre">mpirun</span> <span class="pre">-np</span> <span class="pre">4</span> <span class="pre">dawn</span> <span class="pre">case.pro</span></code>; see
+HPC. For that, Jem must be configured after
+MPI (<code class="docutils literal notranslate"><span class="pre">libopenmpi-dev</span></code>) is installed. The compiled release of Dawn is built
+without MPI: use <code class="docutils literal notranslate"><span class="pre">-np</span></code> with it, as <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> would start independent copies
+of the same analysis.</p>
+</section>
+</section>
+<section id="the-input-file">
+<h2><span class="section-number">3.2.2. </span>The input file<a class="headerlink" href="#the-input-file" title="Link to this heading"></a></h2>
+<section id="syntax">
+<h3>Syntax<a class="headerlink" href="#syntax" title="Link to this heading"></a></h3>
+<p>The input file is a list of properties in the format of the Jem library:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>// A comment until the end of the line; /* ... */ for longer comments.
+
+name   = &quot;a string&quot;;         // strings in double quotes
+value  = 1.0e-3;             // numbers
+flag   = true;               // booleans: true or false
+list   = [ 1.0 , 2.0 ];      // arrays of numbers or strings
+names  = [ &quot;a&quot; , &quot;b&quot; ];
+
+block =                      // a block groups properties
+{
+  key = 1.0;
+  sub = { key = 2.0; };      // blocks can be nested
+};
+
+block.other = 3.0;           // a dot refers to a property inside a block
+
+include &quot;defaults.pro&quot;;      // reads the properties of another file
+</pre></div>
+</div>
+<p>Every assignment ends with a semicolon. Names are case-sensitive: <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and
+<code class="docutils literal notranslate"><span class="pre">emod</span></code> are different properties. <code class="docutils literal notranslate"><span class="pre">$(CASE_NAME)</span></code> is replaced by the name of
+the input file without its extension; use it to give the output files the
+same name as the input file.</p>
+</section>
+<section id="structure">
+<h3>Structure<a class="headerlink" href="#structure" title="Link to this heading"></a></h3>
+<p>At the top level, an input file contains:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>input =                      // the mesh file
+{
+  file = &quot;$(CASE_NAME).dat&quot;;
+};
+
+model =                      // the physics: elements, materials, loads
+{
+  ...
+};
+
+modules = [ &quot;solv&quot; , &quot;vtk&quot; ];   // the modules, in order of execution
+
+solv =                       // one block per module
+{
+  type = &quot;...&quot;;
+  ...
+};
+
+vtk =
+{
+  type = &quot;...&quot;;
+  ...
+};
+</pre></div>
+</div>
+<p>The following sections describe the mesh file, the <code class="docutils literal notranslate"><span class="pre">model</span></code> block, loads,
+and the modules.</p>
+</section>
+</section>
+<section id="the-mesh-file">
+<h2><span class="section-number">3.2.3. </span>The mesh file<a class="headerlink" href="#the-mesh-file" title="Link to this heading"></a></h2>
+<p>The mesh file consists of sections between tags such as <code class="docutils literal notranslate"><span class="pre">&lt;Nodes&gt;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&lt;/Nodes&gt;</span></code>.</p>
+<section id="nodes-and-elements">
+<h3>Nodes and elements<a class="headerlink" href="#nodes-and-elements" title="Link to this heading"></a></h3>
+<p>Each node has a number and its coordinates (two in 2D, three in 3D); each
+element has a number and the numbers of its nodes. Every line ends with a
+semicolon:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Nodes&gt;
+  1  0.00  0.00 ;
+  2  0.24  0.00 ;
+  ...
+&lt;/Nodes&gt;
+
+&lt;Elements&gt;
+  1   1  2  6  5 ;
+  2   2  3  7  6 ;
+  ...
+&lt;/Elements&gt;
+</pre></div>
+</div>
+<p>The dimension of the analysis follows from the number of coordinates. The
+type of an element (for example a linear triangle or a quadratic
+quadrilateral) follows from its number of nodes, and the node order follows
+the conventions of the Jive shape library; the element pages in
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">Models and Elements</span></a> list the supported shapes.</p>
+</section>
+<section id="groups">
+<h3>Groups<a class="headerlink" href="#groups" title="Link to this heading"></a></h3>
+<p>Groups of nodes and elements get a name, which is used in the input file and
+in the rest of the mesh file:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeGroup name = &quot;clamped&quot;&gt;
+  { [1:27] , [290:563;17] }
+&lt;/NodeGroup&gt;
+
+&lt;NodeGroup name = &quot;loadX&quot;&gt;
+  { 17 }
+&lt;/NodeGroup&gt;
+
+&lt;ElementGroup name = &quot;matrix&quot;&gt;
+  { [1:9] }
+&lt;/ElementGroup&gt;
+</pre></div>
+</div>
+<p>A group contains single numbers and ranges. The range <code class="docutils literal notranslate"><span class="pre">[a:b]</span></code> contains the
+numbers from <code class="docutils literal notranslate"><span class="pre">a</span></code> up to <em>but not including</em> <code class="docutils literal notranslate"><span class="pre">b</span></code>, and <code class="docutils literal notranslate"><span class="pre">[a:b;s]</span></code> takes every
+<code class="docutils literal notranslate"><span class="pre">s</span></code>-th number of that range. The group <code class="docutils literal notranslate"><span class="pre">clamped</span></code> above therefore contains
+the nodes 1 to 26 and the nodes 290, 307, 324, …, 545. The group <code class="docutils literal notranslate"><span class="pre">all</span></code>
+always exists and contains all nodes or all elements.</p>
+</section>
+<section id="constraints">
+<h3>Constraints<a class="headerlink" href="#constraints" title="Link to this heading"></a></h3>
+<p>Fixed degrees of freedom are defined with constraints. A degree of freedom
+is written as its name followed by a node group in square brackets:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
+  dx[clamped] = 0.0;
+  dy[clamped] = 0.0;
+&lt;/NodeConstraints&gt;
+</pre></div>
+</div>
+<p>The names of the degrees of freedom are defined by the models, for example
+<code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> and <code class="docutils literal notranslate"><span class="pre">dz</span></code> for displacements and <code class="docutils literal notranslate"><span class="pre">temp</span></code> for the temperature (see
+the model pages).</p>
+</section>
+<section id="node-tables">
+<h3>Node tables<a class="headerlink" href="#node-tables" title="Link to this heading"></a></h3>
+<p>A node table assigns values to degrees of freedom of node groups. It is
+used for prescribed displacements and for point loads (see
+<a class="reference internal" href="#loads-and-load-cases"><span class="xref myst">Loads</span></a>):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeTable name = &quot;load1&quot;&gt;
+  &lt;Section columns = &quot;dx&quot;&gt;
+    loadX  0.5;
+  &lt;/Section&gt;
+  &lt;Section columns = &quot;dy&quot;&gt;
+    loadY -10.0;
+  &lt;/Section&gt;
+&lt;/NodeTable&gt;
+</pre></div>
+</div>
+<p>Each section contains one degree of freedom; each line a node group (or a
+node number) and its value.</p>
+</section>
+<section id="other-mesh-formats">
+<h3>Other mesh formats<a class="headerlink" href="#other-mesh-formats" title="Link to this heading"></a></h3>
+<p>Meshes can also be read in other formats, or generated, with the mesh
+modules described in <a class="reference internal" href="../modules/index.html"><span class="std std-doc">Modules</span></a> (for example
+<a class="reference internal" href="../modules/meshreadmodule.html"><span class="std std-doc">MeshReadModule</span></a>). Many directories in
+<code class="docutils literal notranslate"><span class="pre">examples</span></code> contain a Python script that writes a <code class="docutils literal notranslate"><span class="pre">.dat</span></code> file for a
+parameterised geometry.</p>
+</section>
+</section>
+<section id="the-model">
+<h2><span class="section-number">3.2.4. </span>The model<a class="headerlink" href="#the-model" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">model</span></code> block describes the physics of the problem: the elements and
+their formulation, the materials, the loads and the constraints. Models are
+nested: a model can contain other models.</p>
+<section id="the-matrix-model">
+<h3>The matrix model<a class="headerlink" href="#the-matrix-model" title="Link to this heading"></a></h3>
+<p>The outer model is usually of type <code class="docutils literal notranslate"><span class="pre">Matrix</span></code>. It assembles the contributions
+of the models inside it into a global stiffness matrix:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Matrix&quot;;
+
+  matrix.type           = &quot;Sparse&quot;;
+  matrix.symmetric      = true;      // only for symmetric problems
+  matrix.findSuperNodes = true;
+
+  model =
+  {
+    ...
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="element-models-and-materials">
+<h3>Element models and materials<a class="headerlink" href="#element-models-and-materials" title="Link to this heading"></a></h3>
+<p>An element model assigns a formulation to a group of elements. The key
+<code class="docutils literal notranslate"><span class="pre">elements</span></code> selects the element group (default <code class="docutils literal notranslate"><span class="pre">all</span></code>), and most models have
+a material, defined in a block inside the model block whose name is given by
+<code class="docutils literal notranslate"><span class="pre">Material</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Steel&quot;;
+
+  Steel =
+  {
+    type = &quot;Isotropic&quot;;
+    Emod = 2.1e5;
+    Pois = 0.3;
+  };
+};
+</pre></div>
+</div>
+<p>The type of the model is chosen from
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">Models and Elements</span></a>, which also describes the
+parameters of each model (for example the thickness of 2D elements and body
+forces, see <a class="reference internal" href="../models/SmallStrainCont.html#parameters"><span class="std std-ref">SmallStrainCont</span></a>). The
+material type and its parameters are described in
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials</span></a>. The material must match the model:
+a 2D continuum element needs a 2D material such as
+<a class="reference internal" href="../materials/elastic/PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a> or
+<a class="reference internal" href="../materials/elastic/PlaneStress.html"><span class="std std-doc">PlaneStress</span></a>, and a coupled
+thermo-mechanical element a material with thermal parameters.</p>
+</section>
+<section id="combining-models">
+<h3>Combining models<a class="headerlink" href="#combining-models" title="Link to this heading"></a></h3>
+<p>Several models are combined with a model of type <code class="docutils literal notranslate"><span class="pre">Multi</span></code>. Its list <code class="docutils literal notranslate"><span class="pre">models</span></code>
+names the models, each defined in a block with that name:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Matrix&quot;;
+  matrix.type = &quot;Sparse&quot;;
+
+  model =
+  {
+    type   = &quot;Multi&quot;;
+    models = [ &quot;bulk&quot; , &quot;interface&quot; , &quot;load&quot; ];
+
+    bulk =
+    {
+      type     = &quot;SmallStrainCont&quot;;
+      elements = &quot;bulk&quot;;
+      ...
+    };
+
+    interface =
+    {
+      type     = &quot;Interface&quot;;
+      elements = &quot;cohesive&quot;;
+      ...
+    };
+
+    load =
+    {
+      type      = &quot;PointLoad&quot;;
+      loadTable = &quot;load1&quot;;
+      loadCase  = &quot;mainLoad&quot;;
+    };
+  };
+};
+</pre></div>
+</div>
+<p>In this way, regions with different materials, elements of different
+types, and load models are combined in one analysis. Each element model has
+one material, so a region with another material needs its own model and
+element group.</p>
+</section>
+</section>
+<section id="loads-and-load-cases">
+<h2><span class="section-number">3.2.5. </span>Loads and load cases<a class="headerlink" href="#loads-and-load-cases" title="Link to this heading"></a></h2>
+<p>Loads are applied in two ways:</p>
+<ul class="simple">
+<li><p><strong>Prescribed values</strong> of degrees of freedom, such as displacements, are
+given by a node table and connected to a load case of the solver module
+with <code class="docutils literal notranslate"><span class="pre">prescribedState</span></code>.</p></li>
+<li><p><strong>Forces</strong> are applied by load models in the <code class="docutils literal notranslate"><span class="pre">model</span></code> block. A
+<a class="reference internal" href="#combining-models"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">PointLoad</span></code></span></a> applies the values of a node table
+(<code class="docutils literal notranslate"><span class="pre">loadTable</span></code>) as nodal forces; other load models apply distributed loads,
+heat fluxes or convection (see <a class="reference internal" href="../models/overview.html"><span class="std std-doc">Models and Elements</span></a>).
+Each load model refers to a load case with <code class="docutils literal notranslate"><span class="pre">loadCase</span></code>.</p></li>
+</ul>
+<p>The load cases themselves are defined in the solver module, in the list
+<code class="docutils literal notranslate"><span class="pre">loadCases</span></code>, with one block per load case:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solv =
+{
+  type = &quot;NonlinearSolver&quot;;
+  ...
+
+  loadCases = [ &quot;mainLoad&quot; ];
+
+  mainLoad =
+  {
+    prescribedState = &quot;disp1&quot;;     // node table with prescribed values
+    lambda          = &quot;t&quot;;         // load factor as a function of time t
+  };
+};
+</pre></div>
+</div>
+<p>The load factor <code class="docutils literal notranslate"><span class="pre">lambda</span></code> is an expression of the time <code class="docutils literal notranslate"><span class="pre">t</span></code> of the analysis;
+the default is <code class="docutils literal notranslate"><span class="pre">&quot;t&quot;</span></code>. The applied loads and prescribed values are the values
+of the node tables multiplied by the load factor. How the time advances, in
+steps of fixed or adaptive size, depends on the solver; see the solver pages
+in <a class="reference internal" href="../modules/index.html"><span class="std std-doc">Modules</span></a>.</p>
+</section>
+<section id="the-modules">
+<h2><span class="section-number">3.2.6. </span>The modules<a class="headerlink" href="#the-modules" title="Link to this heading"></a></h2>
+<section id="the-module-chain">
+<h3>The module chain<a class="headerlink" href="#the-module-chain" title="Link to this heading"></a></h3>
+<p>The list <code class="docutils literal notranslate"><span class="pre">modules</span></code> defines the modules of the analysis, in the order in
+which they are executed:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>modules = [ &quot;solv&quot; , &quot;vtk&quot; , &quot;gnu&quot; ];
+</pre></div>
+</div>
+<p>Each name refers to a block with the settings of the module, which contains
+at least its <code class="docutils literal notranslate"><span class="pre">type</span></code>. In each step of the analysis, Dawn executes the modules
+in this order: typically, the solver computes the next step and the output
+writers then write its results. The analysis ends when a module stops it,
+for example when the solver has reached the final time or load, or after a
+single step for a linear analysis.</p>
+</section>
+<section id="solvers">
+<h3>Solvers<a class="headerlink" href="#solvers" title="Link to this heading"></a></h3>
+<p>Each analysis has one solver module, which determines the type of analysis:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Analysis</p></th>
+<th class="head"><p>Module</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Linear (one step)</p></td>
+<td><p><a class="reference internal" href="../modules/linearsolver.html"><span class="std std-doc">LinearSolver</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Nonlinear, load or time steps with Newton-Raphson iterations</p></td>
+<td><p><a class="reference internal" href="../modules/nonlinearsolver.html"><span class="std std-doc">NonlinearSolver</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Nonlinear with snap-through or snap-back</p></td>
+<td><p><a class="reference internal" href="../modules/rikssolver.html"><span class="std std-doc">RiksSolver</span></a>, <a class="reference internal" href="../modules/dissipationpathfollowsolver.html"><span class="std std-doc">DissipationPathFollowSolver</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Explicit dynamics</p></td>
+<td><p><a class="reference internal" href="../modules/explicitsolver.html"><span class="std std-doc">ExplicitSolver</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Coupled problems solved field by field</p></td>
+<td><p><a class="reference internal" href="../modules/staggeredsolver.html"><span class="std std-doc">StaggeredSolver</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>The solver block also contains the settings of the linear equation solver
+(the <code class="docutils literal notranslate"><span class="pre">solver</span></code> block) and of the constraints (the <code class="docutils literal notranslate"><span class="pre">constrainer</span></code> block). Some
+modules can be selected by more than one name, for example <code class="docutils literal notranslate"><span class="pre">LinearModule</span></code>
+and <code class="docutils literal notranslate"><span class="pre">LinearSolver</span></code>, or <code class="docutils literal notranslate"><span class="pre">GnuplotModule</span></code> and <code class="docutils literal notranslate"><span class="pre">Gnuplot</span></code>; both names give the
+same module.</p>
+</section>
+<section id="output">
+<h3>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h3>
+<p>Output writers write the results of every step, or of selected steps:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Output</p></th>
+<th class="head"><p>Module</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Fields on the mesh</p></td>
+<td><p><a class="reference internal" href="../modules/vtkwriter.html"><span class="std std-doc">VTKWriter</span></a></p></td>
+<td><p>Visualisation in ParaView (open the <code class="docutils literal notranslate"><span class="pre">.pvd</span></code> file)</p></td>
+</tr>
+<tr class="row-odd"><td><p>All data</p></td>
+<td><p><a class="reference internal" href="../modules/hdf5writer.html"><span class="std std-doc">HDF5Writer</span></a></p></td>
+<td><p>Post-processing with Python or other tools</p></td>
+</tr>
+<tr class="row-even"><td><p>Selected values per step</p></td>
+<td><p><a class="reference internal" href="../modules/gnuplot.html"><span class="std std-doc">Gnuplot</span></a></p></td>
+<td><p>Load-displacement curves and other graphs</p></td>
+</tr>
+</tbody>
+</table>
+<p>The Gnuplot module writes a table with one column for each entry of its
+list <code class="docutils literal notranslate"><span class="pre">labels</span></code>, for example a displacement (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;state&quot;</span></code>), a stress
+component (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;S11&quot;</span></code>), a reaction force (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;intforce&quot;</span></code>) or the
+time. Other output writers and utility modules are listed in
+<a class="reference internal" href="../modules/index.html"><span class="std std-doc">Modules</span></a>.</p>
+<p>Dawn also writes a log file, <code class="docutils literal notranslate"><span class="pre">$(CASE_NAME).log</span></code>, which contains the input
+as it was read (including default values) and a report of the analysis.
+Check it when a result is unexpected: a misspelled parameter name does not
+appear in the model as intended.</p>
+</section>
+</section>
+<section id="preparing-a-new-analysis">
+<h2><span class="section-number">3.2.7. </span>Preparing a new analysis<a class="headerlink" href="#preparing-a-new-analysis" title="Link to this heading"></a></h2>
+<p>A practical way to set up a new analysis:</p>
+<ol class="arabic simple">
+<li><p><strong>Start from an example.</strong> The <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory contains input files
+for most models, materials and modules. Copy the one closest to your
+problem.</p></li>
+<li><p><strong>Prepare the mesh.</strong> Write the <code class="docutils literal notranslate"><span class="pre">.dat</span></code> file, for example with a script or
+a mesh generator, and define the node and element groups needed for the
+models, constraints and loads.</p></li>
+<li><p><strong>Choose the models and materials.</strong> Look up their parameters in
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">Models and Elements</span></a> and
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials</span></a>.</p></li>
+<li><p><strong>Choose the solver and output.</strong> Look up their settings in
+<a class="reference internal" href="../modules/index.html"><span class="std std-doc">Modules</span></a>.</p></li>
+<li><p><strong>Test on a small mesh</strong> with <code class="docutils literal notranslate"><span class="pre">dawn</span></code>, and check the log file and a simple
+result against a known solution.</p></li>
+<li><p><strong>Run the analysis</strong> with <code class="docutils literal notranslate"><span class="pre">dawn</span></code>, on a computer cluster if needed
+(see HPC).</p></li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="quickstart.html" class="btn btn-neutral float-left" title="3.1. Quickstart" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../modules/index.html" class="btn btn-neutral float-right" title="4. Modules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

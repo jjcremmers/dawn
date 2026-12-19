@@ -1,0 +1,176 @@
+# XuYuanM1
+
+`XuYuanM1` is a shifted pure mode I version of the exponential cohesive law
+of Xu and Needleman, intended for brittle failure of initially rigid
+interfaces. The interface carries no jump until a traction criterion is met;
+at that moment the traction in the interface is taken as the starting point
+of the law, which then only softens. The curve is the
+[XuNeedleman](XuNeedleman.md) mode I curve shifted by one characteristic
+opening, so that it starts at its peak.
+
+The material has no history: the traction depends only on the current
+opening. It needs the initial traction that
+[Interface](../../models/Interface.md#initially-rigid-interfaces) stores when
+it releases a tied node pair with `initiallyRigid = true`; without it the
+traction is not defined (see [Restrictions](#restrictions)).
+
+For an interface that is elastic before it softens, see
+[XuNeedlemanM1](XuNeedlemanM1.md),
+[VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md) or the mixed-mode
+law [XuNeedleman](XuNeedleman.md).
+
+## Theory
+
+### Initial traction
+
+With `initiallyRigid = true`, the [Interface](../../models/Interface.md)
+model ties the two faces of the interface and, at the end of every
+converged step, computes the traction on the interface from the nodal
+stresses of the continuum. When the magnitude of this traction exceeds
+`Tultimate`, the model stores the traction as the initial traction of the
+material at that point and releases the node pair. `XuYuanM1` uses the
+normal component of the stored traction, {math}`T_0`.
+
+### Traction-separation law
+
+With the jump {math}`\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}`
+and the characteristic opening
+
+```{math}
+\delta_0 = \frac{G_c}{2\, T_0},
+```
+
+the normal traction for {math}`\Delta_n > 0` is
+
+```{math}
+T_n = e\, T_0 \, \frac{\delta_0 + \Delta_n}{\delta_0}
+\, e^{-(\delta_0 + \Delta_n)/\delta_0}
+= T_0 \left( 1 + \frac{\Delta_n}{\delta_0} \right) e^{-\Delta_n/\delta_0} ,
+```
+
+the curve {math}`(G_c/\delta^2)\,\Delta\, e^{-\Delta/\delta}` of the
+Xu–Needleman law shifted by {math}`\delta_0`. It starts at
+{math}`T_n = T_0` with a zero slope and decreases monotonically:
+
+```{math}
+\frac{\partial T_n}{\partial \Delta_n} = - \frac{T_0}{\delta_0}
+\, \frac{\Delta_n}{\delta_0} \, e^{-\Delta_n/\delta_0} .
+```
+
+The work of a complete separation is
+{math}`\int_0^\infty T_n \,\mathrm{d}\Delta_n = 2\,T_0\,\delta_0 = G_c`.
+For {math}`\Delta_n < 0` the normal traction is a penalty
+{math}`T_n = k_c\,\Delta_n` with the fixed stiffness {math}`k_c = 10^8`; for
+{math}`\Delta_n = 0` it is zero. The shear traction is always zero.
+
+### Damage
+
+The reported damage is the work done along the curve, divided by
+{math}`G_c`:
+
+```{math}
+d = \frac{1}{G_c} \int_0^{\Delta_n} T_n \,\mathrm{d}\Delta
+= \frac{T_0}{G_c} \left[ 2\,\delta_0
+- \left( 2\,\delta_0 + \Delta_n \right) e^{-\Delta_n/\delta_0} \right]
+\quad (\Delta_n > 0),
+```
+
+and {math}`d = 0` for {math}`\Delta_n \le 0`. It decreases again when the
+opening decreases.
+
+## Implementation
+
+### Traction update and tangent
+
+At every integration point the material reads the initial traction of the
+point and returns the traction above and the tangent
+{math}`\mathbf{D} = \mathrm{diag}(D_{nn}, 0)`, with {math}`D_{nn}` the
+derivative above for {math}`\Delta_n > 0`, {math}`k_c` for
+{math}`\Delta_n < 0` and zero for {math}`\Delta_n = 0`. The tangent is the
+exact derivative of the traction. The material declares one history
+variable but does not use it: unloading follows the curve back, and no
+dissipation rate is computed. The code uses `2.7183` for {math}`e` in the
+traction.
+
+### Traction components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` |
+
+`Ts` is always zero.
+
+### Restrictions
+
+- The law needs the initial traction {math}`T_0`. In the current code it is
+  only set by [Interface](../../models/Interface.md) with
+  `initiallyRigid = true`. Without it, {math}`T_0 = 0`,
+  {math}`\delta_0` is infinite and the traction is `nan` as soon as the
+  interface opens; a `dawn-mattest` run gives `nan` for this reason.
+- {math}`T_0` is the normal component of the traction at release, while the
+  release criterion uses the magnitude of the traction vector. When the
+  normal component is small or negative, {math}`\delta_0` becomes very
+  large or negative and the law is not meaningful.
+- `Tultimate` is read and checked (`0` to `1.0e20`), but the law does not
+  use it; it is the release traction read by `Interface`.
+- The initially rigid option of `Interface` is written for 2D elements with
+  4 nodes (see
+  [Interface](../../models/Interface.md#initially-rigid-interfaces)).
+- The shear traction and the shear stiffness are zero, and the penalty
+  stiffness {math}`10^8` cannot be changed.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"XuYuanM1"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Release traction; not used by the law. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20` |
+
+All parameters are in consistent units.
+
+### Parameters read by the element
+
+[Interface](../../models/Interface.md#material) with
+`initiallyRigid = true` reads `Tultimate` from the material block as the
+traction at which a tied node pair is released.
+
+## Examples
+
+No input file in `examples/` uses `XuYuanM1`.
+
+### Example 1: Initially rigid interface
+
+It is an illustration, based on the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro);
+the nodal stresses needed by the release criterion must be available in the
+nodal field database (see
+[Interface](../../models/Interface.md#initially-rigid-interfaces)):
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  initiallyRigid = true;
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "XuYuanM1";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+  };
+};
+```
+
+## See also
+
+- [Interface](../../models/Interface.md): zero-thickness interface element
+  with the initially rigid option
+- [XuNeedleman](XuNeedleman.md): the mixed-mode law
+- [XuNeedlemanM1](XuNeedlemanM1.md): the unshifted mode I law
+- [Materials overview](../overview.md): available material models
