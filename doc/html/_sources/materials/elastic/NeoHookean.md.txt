@@ -1,0 +1,357 @@
+# NeoHookean
+
+`NeoHookean` is a hyperelastic, isotropic material model for large
+deformations of rubber-like materials. The stress follows from a strain
+energy function of the compressible Neo-Hookean type, written in terms of the
+deformation gradient {math}`\mathbf{F}`; the parameters are Young's modulus
+and Poisson's ratio of the material at small strains. The material returns
+the Cauchy (true) stress, with six components.
+
+The material has no history variables: the stress depends only on the current
+deformation gradient, and loading and unloading follow the same path. It needs
+an element that passes {math}`\mathbf{F}` to the material, such as the
+finite-strain continuum element
+[FiniteStrainCont](../../models/FiniteStrainCont.md). Small-strain elements
+such as [SmallStrainCont](../../models/SmallStrainCont.md) do not compute
+{math}`\mathbf{F}` and cannot be used with this material. In a 3D mesh the
+material works with six stress components; in a 2D mesh it runs in plane
+strain mode (see [Alternatives](#alternatives)).
+
+`FiniteStrainCont` works with the second Piola–Kirchhoff stress by default,
+whereas `NeoHookean` returns the Cauchy stress. Read
+[Use with FiniteStrainCont](#use-with-finitestraincont) before using this
+material for large strains. For small strains, the response is that of
+[Isotropic](Isotropic.md).
+
+## Theory
+
+### Kinematics
+
+The deformation gradient {math}`\mathbf{F}` maps the reference configuration
+to the current configuration. With the volume ratio
+{math}`J = \det\mathbf{F}`, the left Cauchy–Green tensor and its isochoric
+(volume-preserving) part are
+
+```{math}
+\mathbf{b} = \mathbf{F}\mathbf{F}^{\mathrm{T}},
+\qquad
+\bar{\mathbf{b}} = J^{-2/3}\,\mathbf{b},
+\qquad
+\bar{I}_1 = \operatorname{tr}\bar{\mathbf{b}} .
+```
+
+The material uses only {math}`\mathbf{F}`; the strain vector that the element
+also passes to the material is not used. The stress is stored as a vector
+(Voigt notation) in the order
+
+```{math}
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} & \sigma_{yy} & \sigma_{zz} &
+\sigma_{yz} & \sigma_{xz} & \sigma_{xy}
+\end{bmatrix}^{\mathrm{T}}.
+```
+
+### Strain energy and stress
+
+The strain energy per unit reference volume is
+
+```{math}
+W = C_{10} \left( \bar{I}_1 - 3 \right)
++ \frac{1}{D_1} \left( J - 1 \right)^2 ,
+```
+
+with the constants computed from Young's modulus {math}`E` and Poisson's
+ratio {math}`\nu`:
+
+```{math}
+C_{10} = \frac{E}{4(1+\nu)} = \frac{\mu}{2},
+\qquad
+D_1 = \frac{6(1-2\nu)}{E} = \frac{2}{K},
+```
+
+where {math}`\mu = E/(2(1+\nu))` is the initial shear modulus and
+{math}`K = E/(3(1-2\nu))` the initial bulk modulus. The first term describes
+the response to a change of shape, the second the response to a change of
+volume. The Cauchy stress that follows from {math}`W` is
+
+```{math}
+\boldsymbol{\sigma}
+= \frac{2C_{10}}{J} \left( \bar{\mathbf{b}}
+- \tfrac{1}{3}\bar{I}_1\,\mathbf{I} \right)
++ \frac{2}{D_1}\left( J - 1 \right) \mathbf{I}
+= \frac{\mu}{J}\,\operatorname{dev}\bar{\mathbf{b}}
++ K \left( J - 1 \right) \mathbf{I} .
+```
+
+The deviatoric part depends only on the change of shape, and the pressure
+{math}`p = -K(J-1)` only on the change of volume.
+
+### Tangent
+
+The tangent relates the Jaumann rate of the Kirchhoff stress
+{math}`\boldsymbol{\tau} = J\boldsymbol{\sigma}` to the rate of deformation
+{math}`\mathbf{d}` (the symmetric part of the velocity gradient):
+
+```{math}
+\frac{1}{J}\,\overset{\nabla}{\boldsymbol{\tau}} = \mathbb{C} : \mathbf{d},
+\qquad
+\overset{\nabla}{\boldsymbol{\tau}} = \dot{\boldsymbol{\tau}}
+- \mathbf{w}\boldsymbol{\tau} + \boldsymbol{\tau}\mathbf{w},
+```
+
+with {math}`\mathbf{w}` the spin tensor. The components of the tangent are
+
+```{math}
+\mathbb{C}_{ijkl} = \frac{\mu}{J} \left[
+\tfrac{1}{2} \left( \delta_{ik}\bar{b}_{jl} + \bar{b}_{ik}\delta_{jl}
++ \delta_{il}\bar{b}_{jk} + \bar{b}_{il}\delta_{jk} \right)
+- \tfrac{2}{3} \left( \bar{b}_{ij}\delta_{kl} + \delta_{ij}\bar{b}_{kl} \right)
++ \tfrac{2}{9}\,\bar{I}_1\,\delta_{ij}\delta_{kl} \right]
++ K \left( 2J - 1 \right) \delta_{ij}\delta_{kl} .
+```
+
+It is stored as a symmetric 6 × 6 matrix in the Voigt order above, with
+engineering shear components of {math}`\mathbf{d}`
+({math}`2d_{yz}`, {math}`2d_{xz}`, {math}`2d_{xy}`).
+
+### Small-strain limit
+
+In the undeformed state ({math}`\mathbf{F} = \mathbf{I}`) the stress is zero
+and the tangent reduces to the linear elastic, isotropic matrix
+
+```{math}
+\mathbb{C} =
+\begin{bmatrix}
+\lambda+2\mu & \lambda & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda+2\mu & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda & \lambda+2\mu & 0 & 0 & 0 \\
+0 & 0 & 0 & \mu & 0 & 0 \\
+0 & 0 & 0 & 0 & \mu & 0 \\
+0 & 0 & 0 & 0 & 0 & \mu
+\end{bmatrix},
+\qquad
+\lambda = K - \tfrac{2}{3}\mu = \frac{E\nu}{(1+\nu)(1-2\nu)} .
+```
+
+For small strains and small rotations the material therefore behaves as
+[Isotropic](Isotropic.md) with the same `Emod` and `Pois`.
+
+## Implementation
+
+### Stress update and tangent
+
+The constants {math}`C_{10}` and {math}`D_1` are computed once, when the
+material is created. At every integration point the material
+
+- computes {math}`J`, {math}`\bar{\mathbf{b}}` and the Cauchy stress
+  {math}`\boldsymbol{\sigma}` from the deformation gradient
+  {math}`\mathbf{F}` of the element; the strain, the strain increment and the
+  previous stress are not used;
+- computes the tangent {math}`\mathbb{C}` when the element asks for it.
+  No initial or unloading tangent is set.
+
+The material stores no history variables and dissipates no energy.
+
+### Use with FiniteStrainCont
+
+[FiniteStrainCont](../../models/FiniteStrainCont.md) uses the stress and the
+tangent as returned by the material, without converting them. How they are
+interpreted depends on the `Lagrange` option of the element:
+
+- **Total Lagrangian (default).** The element treats the stress as the second
+  Piola–Kirchhoff stress {math}`\mathbf{S}` and the tangent as
+  {math}`\partial\mathbf{S}/\partial\mathbf{E}`. The Cauchy stress of this
+  material differs from {math}`\mathbf{S} = J\mathbf{F}^{-1}\boldsymbol{\sigma}
+  \mathbf{F}^{-\mathrm{T}}`, except for small strains and small rotations
+  ({math}`\mathbf{F} \approx \mathbf{I}`). For large deformations the
+  results are therefore not those of a Neo-Hookean material. For example,
+  for a bar under a homogeneous uniaxial stretch {math}`\lambda` with free
+  lateral faces, the element computes the axial force
+  {math}`\lambda\,\sigma_{xx} A_0` instead of
+  {math}`\sigma_{xx} A = (J/\lambda)\,\sigma_{xx} A_0`, with
+  {math}`A_0` and {math}`A` the reference and current cross-sections.
+- **Updated Lagrangian** (`Lagrange = "updated"`). The element integrates the
+  stress with the linear strain-displacement matrix and the integration
+  weights of the configuration of the last converged step (see
+  [Updated Lagrangian option](../../models/FiniteStrainCont.md#updated-lagrangian-option)).
+  This is the form that belongs to a Cauchy stress, except that the
+  configuration lags one step behind the current one; the deviation
+  decreases with the size of the load step. The deformation gradient passed
+  to the material is still taken with respect to the reference
+  configuration. The tangent is not the consistent linearisation of this
+  internal force, so Newton–Raphson iterations converge slower than
+  quadratically.
+
+With either option, check the results, for example by repeating the analysis
+with smaller load steps or by comparing with a known solution.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+The output values are the Cauchy stress components computed by the material,
+also when the element treats them as the second Piola–Kirchhoff stress. In a
+2D mesh all six components are written, including `S33`.
+
+At the start of the analysis the material reports Young's modulus, Poisson's
+ratio and the constants `c10` ({math}`C_{10}`) and `d1` ({math}`D_1`) in the
+log.
+
+### Restrictions
+
+- The material needs an element that computes {math}`\mathbf{F}`. With
+  `SmallStrainCont` the deformation gradient is not set and the results are
+  meaningless.
+- `Pois` must be at least `0` and smaller than `0.5`. The code accepts values
+  up to `1.0e20`, but at `Pois = 0.5` the constant {math}`D_1` is zero and
+  the stress becomes infinite, and for larger values the bulk modulus is
+  negative. Negative values are rejected, although they are physically
+  admissible.
+- `Emod` must be positive. The code accepts `0`, but then the stiffness is
+  zero.
+- The volume ratio {math}`J` must remain positive. For {math}`J \le 0`
+  (an inverted element) the factor {math}`J^{-1/3}` is not defined and the
+  stress is not a number.
+- The formulation is not split into displacement and pressure fields. For
+  values of `Pois` close to `0.5`, {math}`K` is large compared to
+  {math}`\mu`, and fully integrated linear elements lock. `FiniteStrainCont`
+  has no reduced or selective integration; use quadratic elements in that
+  case (see
+  [FiniteStrainCont](../../models/FiniteStrainCont.md#element-shapes-and-integration)).
+- The stress is computed from {math}`\mathbf{F}` only. Thermal and
+  hygroscopic expansion (`thermalExpansion`, `hygroExpansion`) have no effect
+  on the stress.
+
+### Alternatives
+
+In a 2D mesh the element passes three strain components and a 2 × 2
+deformation gradient, while the material has six stress components. The
+material then runs in plane strain mode: {math}`\mathbf{F}` is extended with
+{math}`F_{zz} = 1` and {math}`F_{xz} = F_{yz} = F_{zx} = F_{zy} = 0`, the 3D
+stress update is performed, and {math}`\sigma_{xx}`,
+{math}`\sigma_{yy}`, {math}`\sigma_{xy}` and the corresponding tangent are
+returned to the element. The log reports `PlaneStrainMode activated` when
+this happens. There is no plane stress version.
+
+For small deformations, use the linear elastic materials
+[Isotropic](Isotropic.md) (3D), [PlaneStrain](PlaneStrain.md) and
+[PlaneStress](PlaneStress.md) (2D). In `FiniteStrainCont` these give the
+Saint Venant–Kirchhoff model, with a stress that is consistent with the total
+Lagrangian formulation of the element. A separate material type,
+[NeoHookean3D](NeoHookean3D.md), implements a different compressible
+Neo-Hookean model that returns the second Piola–Kirchhoff stress; it cannot
+be used in the current version of Dawn (see its page).
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"NeoHookean"` |
+| `Emod` | Young's modulus {math}`E` at small strains. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20`; must be positive |
+| `Pois` | Poisson's ratio {math}`\nu` at small strains. | Float | Required; `0` ≤ `Pois` < `0.5` (the code accepts up to `1.0e20`) |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Parameters read by the element
+
+The following parameter is placed in the material block but is read by the
+element (see [FiniteStrainCont](../../models/FiniteStrainCont.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density in the reference configuration. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+
+## Examples
+
+### Example 1: 3D block with large deformation
+
+No input file in the `examples` directory uses `NeoHookean`. The example below
+is an illustration; the input syntax follows the
+[FiniteStrainCont](../../models/FiniteStrainCont.md#examples) page and the
+solver settings follow
+[`examples/material/plastic/isokinhard50.pro`](../../../../examples/material/plastic/isokinhard50.pro).
+The mesh file `block.dat` must define the elements, the constrained nodes and
+a node table `pres1` with the prescribed displacements. The updated
+Lagrangian option is selected, for the reasons given in
+[Use with FiniteStrainCont](#use-with-finitestraincont); the load is applied
+in fixed steps up to `endTime`.
+
+```text
+input =
+{
+  file = "block.dat";
+};
+
+model =
+{
+  type        = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type     = "FiniteStrainCont";
+    elements = "all";
+    Lagrange = "updated";
+
+    Material = "Rubber";
+
+    Rubber =
+    {
+      type = "NeoHookean";
+      Emod = 10.0;
+      Pois = 0.45;
+    };
+  };
+};
+
+modules = [ "solv" ];
+
+solv =
+{
+  type = "NonlinearSolver";
+
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+
+  matrix.type = "Sparse";
+
+  solver =
+  {
+    type = "Skyline";
+  };
+
+  loadCases = [ "case1" ];
+
+  case1 =
+  {
+    prescribedState = "pres1";
+  };
+
+  fixedStep = true;
+  endTime   = 50.0;
+
+  method    = "Total";
+  precision = 1.0e-4;
+  maxIter   = 50;
+};
+```
+
+The same material block can be used in a 2D mesh, where the material runs in
+plane strain mode.
+
+## See also
+
+- [FiniteStrainCont](../../models/FiniteStrainCont.md): finite-strain
+  continuum element
+- [Isotropic](Isotropic.md): linear elasticity in 3D
+- [PlaneStrain](PlaneStrain.md): linear elasticity in plane strain
+- [PlaneStress](PlaneStress.md): linear elasticity in plane stress
+- [Materials overview](../overview.md): available material models

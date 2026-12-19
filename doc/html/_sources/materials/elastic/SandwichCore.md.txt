@@ -1,0 +1,257 @@
+# SandwichCore
+
+`SandwichCore` is a linear elastic material model for the core of a sandwich
+panel, such as a honeycomb or a tube core between two face sheets. Such a
+core carries the load mainly in the thickness direction: it is stiff in
+compression and tension through the thickness and in transverse shear, and
+almost without stiffness in its own plane. The material describes this with
+a diagonal stiffness matrix: the out-of-plane modulus {math}`E_3` and the
+transverse shear moduli {math}`G_{13}` and {math}`G_{23}` are given (or
+computed from the cell geometry), and the in-plane stiffness is a small
+fraction of them.
+
+The material has no history variables. It has six strain and stress
+components and is written for the solid-like shell element
+[SLS](../../models/SLS.md), in which direction 3 is the thickness direction
+and the shear components are ordered {math}`[\,12, 23, 31\,]`. Read
+[Element and component order](#element-and-component-order) before using it
+with another element.
+
+## Theory
+
+### Element and component order
+
+The material multiplies each strain component by its own stiffness, in the
+order in which the element passes the components. It assumes the order of
+the solid-like shell,
+
+```{math}
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{11} & \varepsilon_{22} & \varepsilon_{33} &
+\gamma_{12} & \gamma_{23} & \gamma_{31} \end{bmatrix}^{\mathrm{T}},
+```
+
+in the local frame of the shell, with 3 the thickness direction (see
+[SLS](../../models/SLS.md#material)). The continuum elements, such as
+[SmallStrainCont](../../models/SmallStrainCont.md), pass the shear components
+in the order {math}`[\,yz, xz, xy\,]` instead. With these elements the
+stiffness of the fourth component (meant for the in-plane shear) acts on
+{math}`\gamma_{yz}`, {math}`G_{23}` acts on {math}`\gamma_{xz}` and
+{math}`G_{13}` on {math}`\gamma_{xy}`, so that the core has almost no
+transverse shear stiffness in the {math}`y`-{math}`z` plane. Use the material
+with `SLS`, or check the order of the components of the element.
+
+### Constitutive relation
+
+The stiffness matrix is diagonal:
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} = \operatorname{diag}\left( f E_3,\; f E_3,\; E_3,\;
+\tfrac{1}{2} f \left( G_{13} + G_{23} \right),\; G_{23},\; G_{13} \right),
+```
+
+where {math}`f` is the stabilisation factor `stabFactor` (default
+{math}`10^{-3}`). The in-plane moduli {math}`E_1 = E_2 = fE_3` and
+{math}`G_{12} = \tfrac{1}{2} f (G_{13}+G_{23})` are not physical properties of
+the core; they keep the stiffness matrix of the element regular. There is no
+Poisson coupling: each stress component depends only on its own strain
+component.
+
+### Properties from the cell geometry
+
+When `geometry` is given, {math}`E_3`, {math}`G_{13}` and {math}`G_{23}` are
+computed from Young's modulus {math}`E` and the shear modulus {math}`G` of the
+cell wall material and the cell dimensions.
+
+- **Honeycomb** (`geometry = "honeycomb"`), with wall thickness {math}`t`,
+  cell wall length {math}`a` and cell angle {math}`\theta`:
+
+  ```{math}
+  E_3 = \frac{t E\,(1 + 2\cos\theta)}{2a\sin\theta\,(1+\cos\theta)},
+  \qquad
+  G_{13} = \frac{t G\,(1 + 2\cos\theta)}{2a\sin\theta\,(1+\cos\theta)},
+  \qquad
+  G_{23} = \frac{t G\,(t + 2a\sin\theta)}{2a\,(1+\cos\theta)\,(t + a\sin\theta)} .
+  ```
+
+  The angle used in these expressions is not the input value: the code
+  computes {math}`\theta = (180/3.1415)\cdot\theta_{\mathrm{input}}`, which
+  converts radians to degrees, and passes the result to the trigonometric
+  functions, which expect radians. To obtain a cell angle
+  {math}`\theta` (in radians), enter
+  `theta` {math}`= \theta \cdot 3.1415/180`; for example, a cell angle of
+  30° ({math}`\theta = 0.5236`) requires `theta = 0.0091385`. Check the
+  computed moduli in the log.
+- **Tube** (`geometry = "tube"`), with wall thickness {math}`t` and radius
+  {math}`R`:
+
+  ```{math}
+  E_3 = \frac{2tE}{\sqrt{3}\,(R + t)},
+  \qquad
+  G_{13} = G_{23} = \frac{2tG}{\sqrt{3}\,(R + t)} .
+  ```
+
+  The code reads the radius {math}`R` from the key `E`, the same key as
+  Young's modulus. {math}`R` is therefore always equal to {math}`E`, and there
+  is no key for the radius.
+
+## Implementation
+
+### Stress update and tangent
+
+The diagonal of {math}`\mathbf{D}` is computed once, when the material is
+created. At every integration point the material returns
+
+- the stress {math}`\sigma_i = D_{ii}\,\varepsilon_i` (no summation), from
+  the total strain;
+- the tangent {math}`\mathbf{D}`, when the element asks for it. The initial
+  and unloading tangents are not set.
+
+The material has no history variables and dissipates no energy. Because the
+tangent is constant, a linear analysis converges in one iteration.
+
+Thermal and hygroscopic expansion are handled by the base class, as for the
+other elastic materials: in a model with a temperature or humidity degree of
+freedom, {math}`\boldsymbol{\alpha}T` and {math}`\boldsymbol{\beta}h` are
+subtracted from the strain, and the material is stress-free at
+{math}`T = h = 0`.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+In the solid-like shell the columns `S23`, `S13` and `S12` contain the
+stresses {math}`\sigma_{12}`, {math}`\sigma_{23}` and {math}`\sigma_{31}`
+(see [SLS](../../models/SLS.md#material)).
+
+At the start of the analysis the material reports the core type (when
+`geometry` is given) and the six moduli: `E-modulus 1` and `2`
+({math}`fE_3`), `E-modulus 3`, `G-modulus 12`, `G-modulus 13` and
+`G-modulus 23`.
+
+### Restrictions
+
+- The material assumes the component order of the solid-like shell (see
+  [Element and component order](#element-and-component-order)).
+- The honeycomb angle is converted in the wrong direction (see
+  [Properties from the cell geometry](#properties-from-the-cell-geometry)),
+  and the tube radius cannot be given: it equals `E`.
+- `geometry` must be `"honeycomb"` or `"tube"` when it is given; another
+  value stops the run with the message
+  `Coretype must be 'honeycomb' or 'tube'`.
+- The moduli are accepted from `0` to `1.0e20`; `theta` and `stabFactor` are
+  read without a range check. A `stabFactor` of zero gives a singular
+  stiffness matrix in the shell.
+- In a 2D mesh the material runs in plane strain mode (see
+  [Isotropic](Isotropic.md#plane-strain-mode)).
+
+### Alternatives
+
+- [Orthotropic](Orthotropic.md): orthotropic linear elasticity with Poisson
+  coupling.
+- [Anisotropic](Anisotropic.md): a stiffness matrix given directly, for
+  example a diagonal one with nine values.
+- [IsoFull](IsoFull.md): isotropic linear elasticity, used for the face
+  sheets in the solid-like shell input files.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model. Without `geometry`, the moduli are
+given directly:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"SandwichCore"` |
+| `E3` | Young's modulus {math}`E_3` in the thickness direction. | Float | Required; > `0` and ≤ `1.0e20` |
+| `G13` | Transverse shear modulus {math}`G_{13}`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `G23` | Transverse shear modulus {math}`G_{23}`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `stabFactor` | Stabilisation factor {math}`f` of the in-plane stiffness. | Float | Optional; default `1.0e-3` |
+
+With `geometry`, the moduli are computed:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"SandwichCore"` |
+| `geometry` | Core type: `"honeycomb"` or `"tube"`. | String | Optional; default `"none"` (direct input) |
+| `E` | Young's modulus {math}`E` of the cell walls (for a tube also used as the radius). | Float | Required with `geometry`; `0` ≤ `E` ≤ `1.0e20` |
+| `G` | Shear modulus {math}`G` of the cell walls. | Float | Required with `geometry`; `0` ≤ `G` ≤ `1.0e20` |
+| `thickness` | Wall thickness {math}`t`. | Float | Required with `geometry`; `0` ≤ `thickness` ≤ `1.0e20` |
+| `a` | Cell wall length {math}`a`. | Float | Required for `"honeycomb"`; `0` ≤ `a` ≤ `1.0e20`; use `a` > `0` |
+| `theta` | Cell angle (see [Properties from the cell geometry](#properties-from-the-cell-geometry)). | Float | Required for `"honeycomb"`; no range check |
+| `stabFactor` | Stabilisation factor {math}`f`. | Float | Optional; default `1.0e-3` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Parameters read by the element
+
+The solid-like shell reads the density `rho` from the material block (see
+[SLS](../../models/SLS.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+
+## Examples
+
+No input file in `examples/` uses `SandwichCore`. The examples below are
+illustrations; they are not part of the repository.
+
+### Example 1: Core moduli given directly
+
+It is an illustration, based on the material block of
+[`examples/model/sls/pinched8.pro`](../../../../examples/model/sls/pinched8.pro);
+only the material block is shown. It is placed in the model block of an
+`SLS` model, as the `IsoFull` block in that file:
+
+```text
+Core =
+{
+  type = "SandwichCore";
+
+  E3  = 100.0;
+  G13 = 40.0;
+  G23 = 20.0;
+};
+```
+
+A material point test with `dawn-mattest` and all six strain components equal
+to {math}`10^{-3}` gives the stresses
+{math}`[\,10^{-4}, 10^{-4}, 0.1, 3\cdot 10^{-5}, 0.02, 0.04\,]`: the diagonal
+{math}`[\,fE_3, fE_3, E_3, \tfrac{1}{2}f(G_{13}+G_{23}), G_{23}, G_{13}\,]`
+times the strain.
+
+### Example 2: Honeycomb core
+
+It is an illustration of the honeycomb input, for an aluminium honeycomb with
+a cell angle of 30° (see
+[Properties from the cell geometry](#properties-from-the-cell-geometry) for
+the value of `theta`):
+
+```text
+Core =
+{
+  type      = "SandwichCore";
+  geometry  = "honeycomb";
+
+  E         = 70000.0;
+  G         = 26000.0;
+  thickness = 0.05;
+  a         = 3.0;
+  theta     = 0.0091385;
+};
+```
+
+The log then reports `E-modulus 3` = 1708, which is
+{math}`tE(1+2\cos 30°)/(2a\sin 30°(1+\cos 30°))`.
+
+## See also
+
+- [SLS](../../models/SLS.md): solid-like shell element
+- [IsoFull](IsoFull.md): isotropic linear elasticity for the face sheets
+- [Orthotropic](Orthotropic.md): orthotropic linear elasticity
+- [Materials overview](../overview.md): available material models

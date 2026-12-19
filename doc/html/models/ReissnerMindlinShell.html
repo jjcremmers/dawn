@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReissnerMindlinShell &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">ReissnerMindlinShell</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/ReissnerMindlinShell.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="reissnermindlinshell">
+<h1>ReissnerMindlinShell<a class="headerlink" href="#reissnermindlinshell" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell</span></code> model implements a 4-node shell element with
+transverse shear deformation and rotational degrees of freedom. It is
+intended for thin to moderately thick plates and shells embedded in a
+3D geometry description.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p><strong>Model type:</strong> <code class="docutils literal notranslate"><span class="pre">ReissnerMindlinShell</span></code></p>
+<p>The model uses:</p>
+<ul class="simple">
+<li><p>4-node quadrilateral shell elements</p></li>
+<li><p>6 nodal DOFs per node:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></li>
+</ul>
+</li>
+<li><p>a layered shell section definition through the thickness</p></li>
+<li><p>membrane, bending, and transverse shear stiffness</p></li>
+<li><p>a drilling stabilization term on <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></li>
+</ul>
+<p>The formulation computes:</p>
+<ul class="simple">
+<li><p>internal force vector</p></li>
+<li><p>tangent stiffness matrix</p></li>
+<li><p>consistent mass matrix</p></li>
+<li><p>body-force contribution when body loads are active</p></li>
+<li><p>top and bottom surface stress output for post-processing</p></li>
+</ul>
+</section>
+<section id="supported-elements">
+<h2>Supported Elements<a class="headerlink" href="#supported-elements" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>4-node quadrilateral shell elements in a 3D node set</p></li>
+</ul>
+<p>The shell mid-surface geometry must be defined with 3D nodal coordinates,
+even for flat plates. The element builds its shell basis from the 3D
+surface geometry, so flat plates may be embedded in planes other than the
+global <code class="docutils literal notranslate"><span class="pre">x-y</span></code> plane.</p>
+</section>
+<section id="required-input">
+<h2>Required Input<a class="headerlink" href="#required-input" title="Link to this heading"></a></h2>
+<section id="mandatory-model-properties">
+<h3>Mandatory model properties<a class="headerlink" href="#mandatory-model-properties" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Must be set to <code class="docutils literal notranslate"><span class="pre">&quot;ReissnerMindlinShell&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group to which the shell model applies.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code></p></td>
+<td><p>Shell thickness for a single-layer section. Required for a single-layer definition.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">material</span></code></p></td>
+<td><p>Name of the material block used for a single-layer section. Required for a single-layer definition.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="single-layer-material-definition">
+<h3>Single-layer material definition<a class="headerlink" href="#single-layer-material-definition" title="Link to this heading"></a></h3>
+<p>For a single-layer shell, define the material block directly in the model:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>shell =
+{
+  type     = &quot;ReissnerMindlinShell&quot;;
+  elements = &quot;Plate&quot;;
+
+  thickness = 0.05;
+  material  = &quot;Mat&quot;;
+  theta     = 0.0;
+
+  Mat =
+  {
+    E   = 1.0e5;
+    nu  = 0.3;
+    rho = 1.0;
+  };
+};
+</pre></div>
+</div>
+<p>Supported material parameter sets are:</p>
+<ul class="simple">
+<li><p>isotropic:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">E</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nu</span></code></p></li>
+<li><p>optional <code class="docutils literal notranslate"><span class="pre">rho</span></code></p></li>
+</ul>
+</li>
+<li><p>orthotropic in shell material axes:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">E1</span></code>, <code class="docutils literal notranslate"><span class="pre">E2</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nu12</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">G12</span></code></p></li>
+<li><p>optional <code class="docutils literal notranslate"><span class="pre">G13</span></code>, <code class="docutils literal notranslate"><span class="pre">G23</span></code></p></li>
+<li><p>optional <code class="docutils literal notranslate"><span class="pre">rho</span></code></p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="optional-input">
+<h2>Optional Input<a class="headerlink" href="#optional-input" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code></p></td>
+<td><p>Material orientation angle in degrees for the single-layer case.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code></p></td>
+<td><p>Array of layer names for a layered shell section. When this is used, <code class="docutils literal notranslate"><span class="pre">thickness</span></code> and <code class="docutils literal notranslate"><span class="pre">material</span></code> are defined per layer instead of at the shell level.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tangentPerturbation</span></code></p></td>
+<td><p>Finite-difference perturbation size used for the numerical element tangent.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drillingScale</span></code></p></td>
+<td><p>Penalty-like stabilization factor for the drilling rotation.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shearCorrection</span></code></p></td>
+<td><p>Transverse shear correction factor. Default is <code class="docutils literal notranslate"><span class="pre">5/6</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reducedShearIntegration</span></code></p></td>
+<td><p>Boolean flag that enables reduced integration for the transverse shear terms. Default is <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="layered-section-input">
+<h2>Layered Section Input<a class="headerlink" href="#layered-section-input" title="Link to this heading"></a></h2>
+<p>Instead of a single <code class="docutils literal notranslate"><span class="pre">thickness</span></code> and <code class="docutils literal notranslate"><span class="pre">material</span></code>, a layered shell can be
+defined with <code class="docutils literal notranslate"><span class="pre">layers</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>shell =
+{
+  type     = &quot;ReissnerMindlinShell&quot;;
+  elements = &quot;Plate&quot;;
+
+  layers = [ &quot;layer1&quot;, &quot;layer2&quot; ];
+
+  layer1 =
+  {
+    thickness = 0.01;
+    material  = &quot;Mat0&quot;;
+    theta     = 0.0;
+  };
+
+  layer2 =
+  {
+    thickness = 0.01;
+    material  = &quot;Mat90&quot;;
+    theta     = 90.0;
+  };
+
+  Mat0 =
+  {
+    E1   = 1.5e5;
+    E2   = 1.0e4;
+    nu12 = 0.25;
+    G12  = 5.0e3;
+    G13  = 5.0e3;
+    G23  = 3.0e3;
+    rho  = 1.0;
+  };
+
+  Mat90 =
+  {
+    E1   = 1.5e5;
+    E2   = 1.0e4;
+    nu12 = 0.25;
+    G12  = 5.0e3;
+    G13  = 5.0e3;
+    G23  = 3.0e3;
+    rho  = 1.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="boundary-conditions-and-loading">
+<h2>Boundary Conditions and Loading<a class="headerlink" href="#boundary-conditions-and-loading" title="Link to this heading"></a></h2>
+<p>The element supports standard nodal constraints and nodal point loads.</p>
+<p>Typical shell supports use:</p>
+<ul class="simple">
+<li><p>translations: <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code></p></li>
+<li><p>rotations: <code class="docutils literal notranslate"><span class="pre">rx</span></code>, <code class="docutils literal notranslate"><span class="pre">ry</span></code>, <code class="docutils literal notranslate"><span class="pre">rz</span></code></p></li>
+</ul>
+<p>Point loads can be applied through a <code class="docutils literal notranslate"><span class="pre">PointLoad</span></code> model with a <code class="docutils literal notranslate"><span class="pre">NodeTable</span></code>,
+for example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeTable name = &quot;load1&quot;&gt;
+
+  &lt;Section columns = &quot;dz&quot;&gt;
+    tip  -1.0e-2;
+  &lt;/Section&gt;
+
+&lt;/NodeTable&gt;
+</pre></div>
+</div>
+<p>For a plate embedded in another global plane, the load component should be
+chosen in the physical transverse direction of that plate. For example, for
+a plate lying in the global <code class="docutils literal notranslate"><span class="pre">x-z</span></code> plane, the transverse direction is <code class="docutils literal notranslate"><span class="pre">dy</span></code>.</p>
+</section>
+<section id="post-processing-output">
+<h2>Post-Processing Output<a class="headerlink" href="#post-processing-output" title="Link to this heading"></a></h2>
+<p>The shell writes the following post-processing fields:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">S11_top</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S22_top</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S12_top</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S13_top</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S23_top</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S11_bot</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S22_bot</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S12_bot</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S13_bot</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">S23_bot</span></code></p></li>
+</ul>
+<p>These correspond to the generalized stress result evaluated at the top and
+bottom shell surfaces, at <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">+t/2</span></code> and <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">-t/2</span></code> relative to the shell
+mid-surface.</p>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>The repository contains a clamped plate example with a tip point force:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/shell/reissner_clamped_plate_tipload.pro</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/shell/reissner_clamped_plate_tipload.dat</span></code></p></li>
+</ul>
+<p>The repository also contains a rotated cantilever plate example:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/shell/reissner_clamped_plate_sideways.pro</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/shell/reissner_clamped_plate_sideways.dat</span></code></p></li>
+</ul>
+</section>
+<section id="current-status-and-limitations">
+<h2>Current Status and Limitations<a class="headerlink" href="#current-status-and-limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>only 4-node quadrilateral shell elements are supported</p></li>
+<li><p>the geometry must be defined in 3D</p></li>
+<li><p>the current implementation is suitable for linear static use</p></li>
+<li><p>the nonlinear response is still under active verification and should be
+treated with caution for production use</p></li>
+</ul>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SLS</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ThermoSLS</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HygroSLS</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BeamNonLin3D</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

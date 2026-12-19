@@ -1,0 +1,4 @@
+## License
+
+Dawn is distributed under the MIT License. See the repository [LICENSE](../../../LICENSE)
+file for the complete terms.

@@ -1,0 +1,28 @@
+# Additive manufacturing
+
+```{admonition} Under Construction
+:class: under-construction
+This tutorial is under construction.
+```
+
+This tutorial will show how to simulate an additive manufacturing process
+with Dawn: the activation of elements as material is deposited, the heat
+input of the process, and the resulting temperatures, stresses and
+deformations.
+
+```{admonition} See the LPBF tutorial
+:class: tip
+For a complete, worked additive-manufacturing analysis, see the
+[Laser powder bed fusion](laser-powder-bed-fusion.md) tutorial: the bed-based
+powder/melt/solid model, a moving laser, and the thermal and thermo-mechanical
+runs of the single melt line and a three-layer G-code demo.
+```
+
+Until the full tutorial is available, see also:
+
+- [Additive manufacturing](../models/additive-manufacturing.md) and
+  [AMThermoSmallStrainCont](../models/AMThermoSmallStrainCont.md) in
+  Models and Elements;
+- the [ThermoElastic](../materials/elastic/ThermoElastic.md) material;
+- the input files in `examples/model/amcontinuum`, for powder bed
+  (`bedbased`) and fused filament fabrication (`fff`) processes.

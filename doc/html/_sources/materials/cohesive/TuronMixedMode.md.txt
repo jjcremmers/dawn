@@ -1,0 +1,296 @@
+# TuronMixedMode
+
+`TuronMixedMode` is a mixed-mode cohesive law with bilinear softening after
+Turon et al. It relates the displacement jump across an interface (one
+normal and two sliding components) to the traction transferred between the
+two faces. The interface is linear elastic with a penalty stiffness until a
+damage onset criterion is met, then softens linearly until the fracture
+energy, which depends on the mode mixity through the Benzeggagh–Kenane (B-K)
+criterion, has been dissipated. A damaged interface unloads to the origin,
+and a compressive normal jump is resisted with the undamaged penalty
+stiffness, so that the faces do not penetrate each other.
+
+The law has history variables (the damage and the largest equivalent jump)
+and is intended for the zero-thickness interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md). The variants
+[TuronMixedMode2D](TuronMixedMode2D.md) (two components) and
+[TuronMixedModeContact](TuronMixedModeContact.md) (a fully cracked interface
+with contact only) use the same parameters.
+
+```{warning}
+In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (`MATMODELTYPE`), and the
+elements check it: the interface and cohesive-zone elements request a
+cohesive material, so the analysis stops at the start with the message
+`Your element is expecting a constitutive relation of the type .: Cohesive
+while your constitutive relation is of the type ........: Not specified.`
+`dawn-mattest` rejects the material for the same reason. This page
+describes the law as it is implemented.
+```
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+
+```{math}
+\boldsymbol{\Delta} =
+\begin{bmatrix} \Delta_n & \Delta_{s1} & \Delta_{s2} \end{bmatrix}^{\mathrm{T}},
+```
+
+where {math}`\Delta_n` is the normal opening (positive when the faces move
+apart) and {math}`\Delta_{s1}`, {math}`\Delta_{s2}` are the sliding
+displacements. It returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_{s1} \;\; t_{s2}\,]^{\mathrm{T}}`, a force
+per unit area, in the same frame. The resulting shear jump and the
+equivalent jump are
+
+```{math}
+\Delta_s = \sqrt{\Delta_{s1}^2 + \Delta_{s2}^2},
+\qquad
+\lambda = \sqrt{\langle \Delta_n \rangle^2 + \Delta_{s1}^2 + \Delta_{s2}^2},
+```
+
+with the Macaulay bracket {math}`\langle x \rangle = \max(x, 0)`: a
+compressive normal jump does not contribute to {math}`\lambda`.
+
+### Mode mixity and the B-K criterion
+
+The mode mixity is measured by
+
+```{math}
+\beta = \frac{\Delta_s}{\Delta_s + \langle \Delta_n \rangle},
+\qquad
+B = \frac{\beta^2}{1 + 2\beta^2 - 2\beta}
+  = \frac{\Delta_s^2}{\Delta_s^2 + \langle \Delta_n \rangle^2},
+```
+
+so that {math}`B = 0` in pure mode I and {math}`B = 1` in pure shear; the
+code sets {math}`\beta = 1` when {math}`\Delta_n = 0`. {math}`B` is the
+ratio of the shear energy to the total energy for equal penalty stiffness in
+all directions. With the penalty stiffness {math}`K` (parameter `Dummy`) and
+the strengths {math}`T_n` and {math}`T_s`, the onset jumps in pure mode are
+{math}`\Delta_n^0 = T_n / K` and {math}`\Delta_s^0 = T_s / K`. In mixed mode
+the onset jump is
+
+```{math}
+\Delta^0 = \sqrt{ (\Delta_n^0)^2
+  + \left[ (\Delta_s^0)^2 - (\Delta_n^0)^2 \right] B^{\eta} },
+```
+
+and the fracture energy follows the Benzeggagh–Kenane criterion
+
+```{math}
+G_c = G_{Ic} + \left( G_{IIc} - G_{Ic} \right) B^{\eta},
+```
+
+with the exponent {math}`\eta` (parameter `Eta`). The jump at complete
+separation is the one for which the area under the bilinear curve equals
+{math}`G_c`:
+
+```{math}
+\Delta^f = \frac{2\, G_c}{K\, \Delta^0}
+  = \frac{2 \left[ G_{Ic} + \left( G_{IIc} - G_{Ic} \right) B^{\eta}
+    \right]}{K\, \Delta^0}.
+```
+
+### Damage evolution
+
+The scalar damage variable {math}`d` follows from the largest equivalent
+jump reached so far, {math}`\lambda_{\max}`:
+
+```{math}
+d = \frac{\Delta^f \left( \lambda - \Delta^0 \right)}
+         {\lambda \left( \Delta^f - \Delta^0 \right)}
+\qquad \text{for } \Delta^0 \le \lambda < \Delta^f ,
+```
+
+evaluated when {math}`\lambda \ge \lambda_{\max}` (loading). It is zero
+below the onset jump and one at {math}`\lambda \ge \Delta^f`. During
+unloading ({math}`\lambda < \lambda_{\max}`) the stored damage is used.
+
+### Traction-separation law
+
+The traction is
+
+```{math}
+t_n = (1 - d)\, K\, \Delta_n - d\, K \langle -\Delta_n \rangle ,
+\qquad
+t_{si} = (1 - d)\, K\, \Delta_{si} \quad (i = 1, 2).
+```
+
+For an opening jump {math}`t_n = (1 - d) K \Delta_n`; for a closing jump the
+two terms add up to {math}`t_n = K \Delta_n`, a penalty contact with the
+undamaged stiffness. Under a proportional mode-I or shear loading the
+traction rises linearly to the strength, {math}`T_n` or {math}`T_s`, at
+{math}`\lambda = \Delta^0` and decreases linearly to zero at
+{math}`\lambda = \Delta^f`.
+
+### Tangent
+
+In the softening regime the tangent is
+
+```{math}
+\mathbf{D} = \frac{\partial \mathbf{t}}{\partial \boldsymbol{\Delta}}
+ = K (1 - d)\, \mathbf{I}
+ - K H\, \bar{\boldsymbol{\Delta}} \bar{\boldsymbol{\Delta}}^{\mathrm{T}},
+\qquad
+H = \frac{\Delta^f \Delta^0}{\left( \Delta^f - \Delta^0 \right) \lambda^3},
+\qquad
+\bar{\boldsymbol{\Delta}} =
+\begin{bmatrix} \langle \Delta_n \rangle & \Delta_{s1} & \Delta_{s2}
+\end{bmatrix}^{\mathrm{T}},
+```
+
+except that {math}`D_{nn} = K` when {math}`\Delta_n \le 0`. The second term
+is the derivative of {math}`d` with respect to {math}`\lambda` at a fixed
+{math}`\Delta^0` and {math}`\Delta^f`; the dependence of these two on the
+mode mixity is not included. The tangent is therefore exact in pure mode I
+and in pure shear (where the derivative of {math}`B` vanishes), and
+approximate in mixed mode. In the elastic regime {math}`\mathbf{D} = K
+\mathbf{I}`; during unloading and after complete separation it is the
+secant {math}`\mathbf{D} = K\,\mathrm{diag}(1 - d\,h, 1 - d, 1 - d)`, with
+{math}`h = 1` for {math}`\Delta_n > 0` and {math}`h = 0` otherwise.
+
+## Implementation
+
+### Stress update and tangent
+
+The update uses the total jump; the increment is not used. At every
+integration point the material
+
+1. computes {math}`\lambda`, {math}`\beta`, {math}`B`, {math}`\Delta^0` and
+   {math}`\Delta^f` from the current jump; when {math}`\lambda > \Delta^f`,
+   {math}`\lambda` is set to {math}`\Delta^f`;
+2. when {math}`\lambda \ge \lambda_{\max}`, stores {math}`\lambda` as the
+   new {math}`\lambda_{\max}` and
+   - for {math}`\lambda < \Delta^0` returns {math}`\mathbf{t} = K
+     \boldsymbol{\Delta}` and {math}`\mathbf{D} = K \mathbf{I}`;
+   - for {math}`\Delta^0 \le \lambda < \Delta^f` computes {math}`d`, stores
+     it, and returns the traction and the softening tangent;
+3. when {math}`\lambda < \lambda_{\max}`, returns the traction and the
+   secant tangent with the stored damage;
+4. when {math}`\lambda = \Delta^f` (complete separation), returns the
+   traction and the secant tangent with {math}`d = 1`.
+
+The material has five history variables, of which two are used: the damage
+{math}`d` and {math}`\lambda_{\max}`. It does not compute an energy
+dissipation rate: the rate passed to the element is zero, also while the
+interface softens.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 3 | `Tn`, `Ts1`, `Ts2` | `damage` |
+
+`damage` is the damage {math}`d` of the current evaluation. At the start of
+the analysis the base class prints the number of sample points, the traction
+labels, the additional output and the number of history variables (5); the
+material prints no parameters.
+
+### Restrictions
+
+- `Dummy`, `Tnorm` and `Tshear` must be positive, although the code accepts
+  zero: `Dummy = 0` divides by zero, and zero strengths give a zero onset
+  jump. For a softening branch, {math}`\Delta^f > \Delta^0` is needed, which
+  in pure mode means {math}`T_n^2 / K < 2 G_{Ic}` and
+  {math}`T_s^2 / K < 2 G_{IIc}`.
+- A purely compressive jump without sliding ({math}`\Delta_n < 0`,
+  {math}`\Delta_s = 0`) gives {math}`\beta = 0/0`, so the onset and
+  failure jumps are undefined. At a point that has never opened or slid
+  ({math}`\lambda_{\max} = 0`), none of the branches is then executed: the
+  material returns the traction of the last converged state (zero for an
+  interface loaded in compression from the start) and does not set the
+  tangent, so penetration is not resisted. At a point with
+  {math}`\lambda_{\max} > 0` the unloading branch applies and gives
+  {math}`t_n = K \Delta_n`.
+- After complete separation ({math}`\lambda \ge \Delta^f`) the traction is
+  computed with {math}`d = 1`, but the stored damage is not set to one. When
+  the interface is unloaded afterwards, the last stored damage (smaller
+  than one) is used, so the interface carries traction again.
+- Irreversibility is enforced on {math}`\lambda_{\max}`, not on {math}`d`.
+  When the mode mixity changes, {math}`d` is evaluated with the current
+  {math}`\Delta^0` and {math}`\Delta^f` and can decrease; when
+  {math}`\lambda \ge \lambda_{\max}` but {math}`\lambda` is below the
+  current onset jump, the undamaged traction {math}`K \boldsymbol{\Delta}`
+  is returned even if the interface was damaged before.
+- With three components, the material is meant for 3D interfaces. In a 2D
+  interface with two components, the base class would run it in plane
+  interface mode ({math}`\Delta_{s2} = 0`).
+
+### Alternatives
+
+- [TuronMixedMode2D](TuronMixedMode2D.md): the same law with two
+  components, for 2D interfaces.
+- [TuronMixedModeContact](TuronMixedModeContact.md): normal penalty contact
+  only, with the same parameters.
+- [XuNeedleman](XuNeedleman.md): an exponential cohesive law that can be used
+  with the interface elements.
+- [BilinMode1](BilinMode1.md) and [BilinearM1](BilinearM1.md): bilinear laws
+  for mode I only.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name
+given by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"TuronMixedMode"` |
+| `GIc` | Mode I fracture energy {math}`G_{Ic}`. | Float | Required; `0` ≤ `GIc` ≤ `1.0e20`; use > 0 |
+| `GIIc` | Mode II fracture energy {math}`G_{IIc}`. | Float | Required; `0` ≤ `GIIc` ≤ `1.0e20`; use > 0 |
+| `Eta` | B-K exponent {math}`\eta`. | Float | Required; `0` ≤ `Eta` ≤ `1.0e20` |
+| `Tnorm` | Normal strength {math}`T_n`. | Float | Required; `0` < `Tnorm` ≤ `1.0e20` |
+| `Tshear` | Shear strength {math}`T_s`. | Float | Required; `0` < `Tshear` ≤ `1.0e20` |
+| `Dummy` | Penalty stiffness {math}`K` (traction per unit jump), in all directions. | Float | Required; `0` < `Dummy` ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+key names are case sensitive (`Dummy`, `Eta`, `Tnorm`, `Tshear`).
+
+## Examples
+
+No input file in `examples/` uses `TuronMixedMode`. The following block is
+an illustration, written in the syntax of the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro);
+because of the warning at the top of this page, an analysis with it stops
+at the start in the current code:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type   = "TuronMixedMode";
+    GIc    = 0.1;
+    GIIc   = 0.3;
+    Eta    = 2.0;
+    Tnorm  = 1.0;
+    Tshear = 1.5;
+    Dummy  = 1.0e3;
+  };
+};
+```
+
+With these values {math}`\Delta_n^0 = 10^{-3}` and
+{math}`\Delta_n^f = 0.2` in pure mode I.
+
+## See also
+
+- [Interface](../../models/Interface.md): interface elements with a cohesive
+  material
+- [SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+  [FiniteStrainCohZone](../../models/FiniteStrainCohZone.md): cohesive-zone
+  models
+- [TuronMixedMode2D](TuronMixedMode2D.md) and
+  [TuronMixedModeContact](TuronMixedModeContact.md): variants
+- [Materials overview](../overview.md): available material models

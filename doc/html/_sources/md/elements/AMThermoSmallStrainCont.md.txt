@@ -1,0 +1,54 @@
+# Name
+`AMThermoSmallStrainCont`
+
+## Overview
+`AMThermoSmallStrainCont` is an additive-manufacturing coupled thermo-mechanical continuum model (small strain).
+It solves displacement and temperature fields together and assembles:
+- mechanical stiffness and internal force
+- heat conduction
+- transient heat capacity term
+- activation heat input (`energyDensity`)
+- material thermodynamic source term (`rmech`)
+- thermo-mechanical coupling terms (`dstressdtemp`)
+- convection/radiation/evaporation boundary contributions
+
+## Mandatory Parameters
+- `type = "AMThermoSmallStrainCont"`
+- `elements`: element group
+- `AMType`: AM process type (`"BedBased"`, `"FFF"`, `"General"`)
+- AM activation setup via `printStrategy`
+- thermal BC block (`thermalBoundaryConditions`) with convection and emissivity definition
+- material model with thermo-mechanical response
+
+## Optional Parameters
+- temperature-dependent boundary laws:
+`convCoefficientFunc`, `emissivityFunc`
+- material thermodynamic source response:
+`rmech`, `drmechdtemp` (from the chosen material model)
+- `baseTemperature` in `thermalBoundaryConditions` for strong base-node temperature constraint
+- `activation` block for smooth element birth (see `doc/user/md/amutil/ActivationRamp.md`)
+
+## Supported Formulations
+- 2D: `dx`, `dy`, `temp`
+- 3D: `dx`, `dy`, `dz`, `temp`
+
+## Model behaviour
+- `energyDensity` enters as process heat input.
+- `rmech` enters as material source/sink and is assembled as `rmech * DTIME`.
+- `drmechdtemp` contributes to the thermal tangent.
+- Thermo-mechanical coupling is added through `dstressdtemp`.
+- Boundary tangents include direct `h` and `epsilon` terms; full `dh/dT` and `depsilon/dT` linearization is currently marked as TODO in code.
+- Surface heat-transfer elements may project thermal phase-state output from the adjacent bulk element. This is an internal probe only: it suppresses material-output export, disables stress-free birth rebasing, clears mechanical probe strains, and restores the pre-probe current material history afterward. The real bulk integration point remains the owner of history variables such as maximum temperature and inelastic strains.
+- For AM thermo-mechanical runs, `convergence.type = "state"` is usually the most robust nonlinear convergence criterion, but has problems if nothing changes; `"statePerDof"` checks displacements and temperatures separately (the single state norm is dominated by the temperatures), more robust and more expensive. The `energy` criterion mixes thermal and mechanical DOF scales and can be fragile for phase-change problems or when changing between Pa- and GPa-scaled material parameters.
+
+## Examples
+- `examples/module/control/file/bedbased/AMControl.pro`
+- `examples/module/control/file/fff/AMControl.pro`
+- `examples/model/amcontinuum/fff/gcode-demo/gcode_fff_demo.pro`
+- `examples/model/amcontinuum/fff/shapes/wall_am_thermomech.pro`
+
+## See also
+- `doc/user/md/material/ThermoStandard3Phases.md`
+- `doc/user/md/thermal_boundary_conditions.md`
+- `doc/user/md/control_module.md`
+- `doc/user/md/amutil/ActivationRamp.md`

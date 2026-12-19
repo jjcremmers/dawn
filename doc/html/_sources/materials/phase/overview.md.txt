@@ -1,0 +1,41 @@
+# Phase Material Models
+
+The phase material models describe curing, melting, solidification, and other
+temperature- or state-dependent phase evolution processes.
+
+## Theory
+
+These models combine phase-fraction evolution with thermal and mechanical
+response. The available implementations support curing ceramics, powder/melt/
+solid transitions, and three-phase thermomechanical formulations.
+
+## Input Parameters
+
+The exact parameters depend on the selected implementation. The material type
+must be one of the phase models listed below.
+
+| Material | Description | Remarks |
+| --- | --- | --- |
+| `CuringIsotropicCeramic` | Isotropic ceramic curing model. | Phase-dependent response |
+| `SimpleCuringIsotropic` | Simplified isotropic curing model. | Simplified phase evolution |
+| `TempDepPhaseEvolConsistent` | Temperature-dependent phase evolution. | Consistent formulation |
+| `TempDepPhaseTrans2Phases` | Two-phase temperature-dependent transition. | Two phases |
+| `TempDepPhaseTrans3Phases` | Three-phase temperature-dependent transition. | Three phases |
+| `TempDepPhaseTransPowderMeltSolid` | Powder, melt, and solid transition. | Additive-manufacturing use |
+| [`ThermoMech3PhasesConsistent`](ThermoMech3PhasesConsistent.md) | Consistent three-phase thermomechanical model (powder/melt/solid). | Coupled response; LPBF |
+| `ThermoStandard3Phases` | Standard three-phase thermal model. | Three phases |
+| [`ThermoStandard3PhasesConsistent`](ThermoStandard3PhasesConsistent.md) | Consistent standard three-phase thermal model (powder/melt/solid). | Thermal only; LPBF |
+
+## Examples
+
+Refer to the phase-transition and additive-manufacturing examples for complete
+material blocks and calibrated parameter sets.
+
+## See also
+
+- [ThermoMech3PhasesConsistent](ThermoMech3PhasesConsistent.md) and
+  [ThermoStandard3PhasesConsistent](ThermoStandard3PhasesConsistent.md), the
+  powder/melt/solid models used for laser powder bed fusion
+- [Laser powder bed fusion tutorial](../../tutorial/laser-powder-bed-fusion.md)
+- [ThermoElastic](../elastic/ThermoElastic.md)
+- [Thermo small strain continuum](../../models/ThermoSmallStrainCont.md)

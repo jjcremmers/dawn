@@ -1,0 +1,237 @@
+# Unit System Conversion Guide
+
+## Overview
+
+The DAWN model works with any unit system, but thermal properties must be expressed in **consistent units**. This guide explains how to convert between common unit systems.
+
+## Common Unit Systems
+
+### System 1: SI (m, s, kg, K)
+
+| Quantity | Unit | Symbol |
+|----------|------|--------|
+| Length | meter | m |
+| Time | second | s |
+| Mass | kilogram | kg |
+| Temperature | Kelvin | K |
+| Density | kg/m³ | ρ |
+| Thermal conductivity | W/(m·K) | k |
+| Specific heat capacity | J/(kg·K) | cp |
+| Energy | Joule | J = kg·m²/s² |
+
+**Example - Steel**:
+```pro
+powder_density = 4000.0;                   // kg/m³
+powder_thermalConductivity = 10.0;         // W/(m·K)
+powder_specificHeatCapacity = 400.0;       // J/(kg·K)
+```
+
+### System 2: mm, s, N (typical for FEM)
+
+| Quantity | Unit | Symbol |
+|----------|------|--------|
+| Length | millimeter | mm |
+| Time | second | s |
+| Force | Newton | N |
+| Temperature | Kelvin | K |
+| Density | Mg/mm³ (or kg/m³) | ρ |
+| Thermal conductivity | N/(s·K) | k |
+| Specific heat capacity | mm²/(s²·K) | cp |
+| Energy | N·mm | J = N·mm |
+
+## Conversion Formulas
+
+### From SI to mm, s, N
+
+```
+Density [Mg/mm³]     = Density [kg/m³] × 1e-9
+Thermal conductivity [N/(s·K)] = k [W/(m·K)] × 1e-6
+Specific heat [mm²/(s²·K)] = cp [J/(kg·K)] × 1e-6
+```
+
+### From mm, s, N to SI
+
+```
+Density [kg/m³]      = Density [Mg/mm³] × 1e9
+Thermal conductivity [W/(m·K)] = k [N/(s·K)] × 1e6
+Specific heat [J/(kg·K)] = cp [mm²/(s²·K)] × 1e6
+```
+
+## Example: Steel Conversion
+
+### Starting Point: SI Values
+
+```
+Material: Steel (Iron)
+Temperature range: 273 K to 1811 K (0°C to 1538°C)
+
+Solid phase (cooled steel):
+  Density: 7850 kg/m³ (constant)
+  Thermal conductivity: 60 W/(m·K) (constant)
+  Specific heat capacity: 460 J/(kg·K) (constant)
+```
+
+### Convert to mm, s, N System
+
+Apply conversion: multiply by 1e-9 (density) or 1e-6 (thermal properties)
+
+```
+Solid phase (mm, s, N):
+  Density: 7850 × 1e-9 = 7.85e-6 Mg/mm³
+  Thermal conductivity: 60 × 1e-6 = 6.0e-5 N/(s·K)
+  Specific heat capacity: 460 × 1e-6 = 4.6e-4 mm²/(s²·K)
+```
+
+## Configuration Files
+
+### SI System (.pro)
+
+```pro
+material = 
+{
+  type = "ThermoStandard3Phases";
+  meltingPoint = 1811.0;
+  
+  solid_density = 7850.0;
+  solid_thermalConductivity = 60.0;
+  solid_specificHeatCapacity = 460.0;
+  
+};
+```
+
+### mm, s, N System (.pro)
+
+```pro
+material = 
+{
+  type = "ThermoStandard3Phases";
+  meltingPoint = 1811.0;  // K unchanged
+  
+  solid_density = 7.85e-6;
+  solid_thermalConductivity = 6.0e-5;
+  solid_specificHeatCapacity = 4.6e-4;
+
+};
+```
+
+## Temperature-Dependent Properties
+
+### SI System
+
+```pro
+material = 
+{
+  type = "ThermoStandard3Phases";
+  meltingPoint = 1811.0;
+  
+  solid_densityFunc = "7850 - temp*0.0001";
+  solid_thermalConductivityFunc = "60 - temp*0.02";
+  solid_specificHeatCapacityFunc = "460 + temp*0.1";
+  
+  // ... melt and powder phases
+};
+```
+
+## Verification Checklist
+
+### For SI System
+
+- [ ] Density: 1000-10000 kg/m³
+- [ ] Thermal conductivity: 1-500 W/(m·K)
+- [ ] Specific heat: 100-1200 J/(kg·K)
+
+### For mm, s, N System
+
+- [ ] Density: 1e-9 to 1e-5 Mg/mm³ (or 1e-6 to 1e-2 kg/m³ if using that unit)
+- [ ] Thermal conductivity: 1e-9 to 1e-3 N/(s·K)
+- [ ] Specific heat: 1e-7 to 1e-3 mm²/(s²·K)
+
+### For Temperature-Dependent Properties
+
+Check coefficient magnitudes:
+- SI: coefficients typically 1e-1 to 1e-4
+- mm,s,N: coefficients typically 1e-6 to 1e-13
+
+## Common Mistakes
+
+### Mistake 1: Forgetting Unit Conversion for Coefficients
+
+❌ **WRONG**: Just wrapping SI expression in scientific notation
+
+```pro
+// This is WRONG - forgot to convert 0.0001 coefficient
+solid_densityFunc = "7.85e-6 - temp*0.0001";  // 0.0001 is still in SI!
+```
+
+**CORRECT**: Convert ALL coefficients
+
+```pro
+// 0.0001 × 1e-9 = 1e-13
+solid_densityFunc = "7.85e-6 - temp*1.0e-13";
+```
+
+### Mistake 2: Inconsistent Units Across Properties
+
+❌ **WRONG**: Mixing SI and mm,s,N
+
+```pro
+powder_density = 4000.0;              // SI!
+powder_thermalConductivity = 1.0e-5;  // mm,s,N!
+powder_specificHeatCapacity = 400.0;  // SI!
+```
+
+**CORRECT**: All in same system
+
+```pro
+// All in SI
+powder_density = 4000.0;
+powder_thermalConductivity = 10.0;
+powder_specificHeatCapacity = 400.0;
+```
+
+### Mistake 3: Temperature Still in Kelvin
+
+Temperature (K) is **unit-independent** - never convert it!
+
+**CORRECT**: Temperature always in Kelvin
+
+```pro
+meltingPoint = 1811.0;  // Always K, never convert
+solid_densityFunc = "7.85e-6 - (temp-273)*1.0e-13";  // K stays K
+```
+
+## Python Conversion Script
+
+Use this to convert properties automatically:
+
+```python
+# SI to mm,s,N conversion
+def si_to_mmsN(density_si, k_si, cp_si):
+    """Convert SI thermal properties to mm,s,N system"""
+    density_mmsN = density_si * 1e-9
+    k_mmsN = k_si * 1e-6
+    cp_mmsN = cp_si * 1e-6
+    return density_mmsN, k_mmsN, cp_mmsN
+
+# Example
+density, k, cp = si_to_mmsN(7850, 60, 460)
+print(f"Density: {density:.2e} Mg/mm³")
+print(f"Thermal conductivity: {k:.2e} N/(s·K)")
+print(f"Specific heat: {cp:.2e} mm²/(s²·K)")
+
+# Output:
+# Density: 7.85e-06 Mg/mm³
+# Thermal conductivity: 6.00e-05 N/(s·K)
+# Specific heat: 4.60e-04 mm²/(s²·K)
+```
+
+## Summary Table
+
+| Property | SI | mm, s, N | Conversion |
+|----------|----|----|---|
+| Density | kg/m³ | Mg/mm³ | × 1e-9 |
+| Thermal conductivity | W/(m·K) | N/(s·K) | × 1e-6 |
+| Specific heat capacity | J/(kg·K) | mm²/(s²·K) | × 1e-6 |
+| Temperature | K | K | (no change) |
+| Melting point | K | K | (no change) |
+

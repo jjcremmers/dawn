@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.1.16. SmallStrainCont &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.1.17. SmallStrainPorous" href="SmallStrainPorous.html" />
+    <link rel="prev" title="6.1.15. SmallStrainAxiSym" href="SmallStrainAxiSym.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="AMHygroCont.html">6.1.1. AMHygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoCont.html">6.1.5. AMThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AxiSymmetricFiniteStrain.html">6.1.6. AxiSymmetricFiniteStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ElectroMechanic.html">6.1.7. ElectroMechanic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainCont.html">6.1.8. FiniteStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainPorous.html">6.1.9. FiniteStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GradientCont.html">6.1.10. GradientCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroAxiSym.html">6.1.11. HygroAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroCont.html">6.1.12. HygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroNeumann.html">6.1.13. HygroNeumann</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroSmallStrainCont.html">6.1.14. HygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainAxiSym.html">6.1.15. SmallStrainAxiSym</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.1.16. SmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainPorous.html">6.1.17. SmallStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoCont.html">6.1.18. ThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoHygroSmallStrainCont.html">6.1.19. ThermoHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoSmallStrainCont.html">6.1.20. ThermoSmallStrainCont</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.1.16. </span>SmallStrainCont</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/SmallStrainCont.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="smallstraincont">
+<h1><span class="section-number">6.1.16. </span>SmallStrainCont<a class="headerlink" href="#smallstraincont" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code> is the standard displacement-based continuum element of Dawn
+for two- and three-dimensional analyses under the assumption of small strains
+and small displacements. The element contains no constitutive assumptions of
+its own: the stress and the material tangent are supplied by the material
+model attached to it. The same element is therefore used for linear
+elasticity, plasticity, damage and other inelastic behaviour, in static,
+quasi-static and dynamic analyses.</p>
+<p>The element adapts to the dimension of the mesh. In a 2D mesh every node
+carries the displacements <code class="docutils literal notranslate"><span class="pre">dx</span></code> and <code class="docutils literal notranslate"><span class="pre">dy</span></code>, and the choice between plane stress
+and plane strain is made by the material (<code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code> or <code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code>). In
+a 3D mesh every node carries <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> and <code class="docutils literal notranslate"><span class="pre">dz</span></code>.</p>
+<p>For large displacements or rotations, use
+<a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>. For axisymmetric problems, use
+<a class="reference internal" href="SmallStrainAxiSym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>, and for coupled thermo-mechanical
+or hygro-mechanical problems, use
+<a class="reference internal" href="ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a> or
+<a class="reference internal" href="HygroSmallStrainCont.html"><span class="std std-doc">HygroSmallStrainCont</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The displacement field <span class="math notranslate nohighlight">\(\mathbf{u}(\mathbf{x})\)</span> is assumed to be small
+compared to the dimensions of the body, and its gradient small compared to
+one. The deformation is then measured by the infinitesimal strain tensor</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} = \tfrac{1}{2}\left( \nabla\mathbf{u} +
+(\nabla\mathbf{u})^{\mathrm{T}} \right),\]</div>
+<p>and no distinction is made between the reference and the current
+configuration. Strains and stresses are stored as vectors (Voigt notation),
+with engineering shear strains <span class="math notranslate nohighlight">\(\gamma_{ij} = 2\varepsilon_{ij}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\text{2D:}\quad
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} &amp; \varepsilon_{yy} &amp; \gamma_{xy}
+\end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} &amp; \sigma_{yy} &amp; \sigma_{xy}
+\end{bmatrix}^{\mathrm{T}},\]</div>
+<div class="math notranslate nohighlight">
+\[\text{3D:}\quad
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} &amp; \varepsilon_{yy} &amp; \varepsilon_{zz} &amp;
+\gamma_{yz} &amp; \gamma_{xz} &amp; \gamma_{xy} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} &amp; \sigma_{yy} &amp; \sigma_{zz} &amp;
+\sigma_{yz} &amp; \sigma_{xz} &amp; \sigma_{xy} \end{bmatrix}^{\mathrm{T}}.\]</div>
+<p>In 2D, the out-of-plane condition (plane stress, <span class="math notranslate nohighlight">\(\sigma_{zz} = 0\)</span>, or
+plane strain, <span class="math notranslate nohighlight">\(\varepsilon_{zz} = 0\)</span>) is part of the material model, not
+of the element.</p>
+</section>
+<section id="balance-of-momentum">
+<h3>Balance of momentum<a class="headerlink" href="#balance-of-momentum" title="Link to this heading"></a></h3>
+<p>The body <span class="math notranslate nohighlight">\(\Omega\)</span> with boundary <span class="math notranslate nohighlight">\(\Gamma\)</span> is in equilibrium when</p>
+<div class="math notranslate nohighlight">
+\[\nabla \cdot \boldsymbol{\sigma} + \mathbf{b} = \rho\,\ddot{\mathbf{u}}
+\quad \text{in } \Omega,\]</div>
+<p>with body force <span class="math notranslate nohighlight">\(\mathbf{b}\)</span> per unit volume and mass density
+<span class="math notranslate nohighlight">\(\rho\)</span>. The displacements are prescribed on <span class="math notranslate nohighlight">\(\Gamma_u\)</span> and the
+tractions <span class="math notranslate nohighlight">\(\bar{\mathbf{t}}\)</span> on <span class="math notranslate nohighlight">\(\Gamma_t\)</span>. The weak form of
+this equation states that, for all admissible variations
+<span class="math notranslate nohighlight">\(\delta\mathbf{u}\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\int_\Omega \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\boldsymbol{\sigma} \,\mathrm{d}\Omega
++ \int_\Omega \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\,\mathrm{d}\Omega
+=
+\int_\Omega \delta\mathbf{u}^{\mathrm{T}} \mathbf{b} \,\mathrm{d}\Omega
++ \int_{\Gamma_t} \delta\mathbf{u}^{\mathrm{T}} \bar{\mathbf{t}}
+\,\mathrm{d}\Gamma .\]</div>
+<p>For static and quasi-static analyses the inertia term vanishes.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>Within an element, the displacements are interpolated from the nodal
+displacements <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> with the shape functions
+<span class="math notranslate nohighlight">\(\phi_i\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{u} = \mathbf{N}\mathbf{a},
+\qquad
+\boldsymbol{\varepsilon} = \mathbf{B}\mathbf{a}.\]</div>
+<p>The strain-displacement matrix <span class="math notranslate nohighlight">\(\mathbf{B} = [\,\mathbf{B}_1 \; \mathbf{B}_2 \; \cdots\,]\)</span> contains one block per node. With
+<span class="math notranslate nohighlight">\(\phi_{i,x} = \partial\phi_i / \partial x\)</span>, these blocks are</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{B}_i^{\text{2D}} =
+\begin{bmatrix}
+\phi_{i,x} &amp; 0 \\
+0 &amp; \phi_{i,y} \\
+\phi_{i,y} &amp; \phi_{i,x}
+\end{bmatrix},
+\qquad
+\mathbf{B}_i^{\text{3D}} =
+\begin{bmatrix}
+\phi_{i,x} &amp; 0 &amp; 0 \\
+0 &amp; \phi_{i,y} &amp; 0 \\
+0 &amp; 0 &amp; \phi_{i,z} \\
+0 &amp; \phi_{i,z} &amp; \phi_{i,y} \\
+\phi_{i,z} &amp; 0 &amp; \phi_{i,x} \\
+\phi_{i,y} &amp; \phi_{i,x} &amp; 0
+\end{bmatrix}.\end{split}\]</div>
+<p>Substitution in the weak form gives, per element, the internal force vector,
+the tangent stiffness matrix, the external force vector due to body forces and
+the mass matrix:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\text{int}} = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{K} = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \,\mathrm{d}\Omega,\]</div>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\text{ext}} = \int_{\Omega_e} \mathbf{N}^{\mathrm{T}}
+\mathbf{b} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{M} = \int_{\Omega_e} \rho\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\,\mathrm{d}\Omega,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{D} = \partial\boldsymbol{\sigma} / \partial\boldsymbol{\varepsilon}\)</span> is the material tangent. The assembled
+system</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{M}\ddot{\mathbf{a}} + \mathbf{f}_{\text{int}}(\mathbf{a}) =
+\mathbf{f}_{\text{ext}}\]</div>
+<p>is solved by the analysis module: directly for a linear material, with
+Newton–Raphson iterations using <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> for a nonlinear one, or
+by explicit time integration. Because the strains depend linearly on the
+displacements, <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> contains only the material contribution;
+there is no geometric stiffness. All integrals are evaluated with Gauss
+quadrature.</p>
+<p>In 2D the integrals are taken per unit thickness, unless a thickness is
+specified (see <a class="reference internal" href="#parameters"><span class="xref myst">Parameters</span></a>).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<p>The dimension of the element is the dimension of the mesh; there is no input
+parameter for it.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Degrees of freedom per node</p></th>
+<th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code></p></td>
+<td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code></p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The stress output labels can be used in output modules, for example as the
+<code class="docutils literal notranslate"><span class="pre">type</span></code> of a <code class="docutils literal notranslate"><span class="pre">GnuplotModule</span></code> entry. One-dimensional meshes are not supported;
+the element check at the start of the analysis stops the calculation.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The element shape follows from the number of nodes per element. Each shape is
+integrated with the default Gauss rule of the Jive shape library (full
+integration):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Integration points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p>Linear triangle</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p>Bilinear quadrilateral</p></td>
+<td><p>4 (2 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>6</p></td>
+<td><p>Quadratic triangle</p></td>
+<td><p>7</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>8</p></td>
+<td><p>Quadratic (serendipity) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>9</p></td>
+<td><p>Biquadratic (Lagrange) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>4</p></td>
+<td><p>Linear tetrahedron</p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>6</p></td>
+<td><p>Linear wedge</p></td>
+<td><p>6 (3 × 2)</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>8</p></td>
+<td><p>Trilinear hexahedron</p></td>
+<td><p>8 (2 × 2 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>10</p></td>
+<td><p>Quadratic tetrahedron</p></td>
+<td><p>11</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>18</p></td>
+<td><p>Biquadratic wedge</p></td>
+<td><p>21 (7 × 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>20</p></td>
+<td><p>Quadratic (serendipity) hexahedron</p></td>
+<td><p>27 (3 × 3 × 3)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Elements with any other number of nodes are rejected when the analysis
+starts. The node numbering of each element follows the conventions of the
+Jive shape library.</p>
+<p>The shape family (linear or quadratic) is selected from the first element of
+the element group. Linear shapes can be mixed within one model (for example
+3- and 4-node elements in 2D), and so can quadratic shapes, but linear and
+quadratic elements cannot be combined in a single <code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code> model. Use
+two models on separate element groups in that case.</p>
+<p>There is no reduced or selective integration. Fully integrated linear
+elements can be overly stiff in bending and for nearly incompressible
+materials (Poisson’s ratio close to 0.5); quadratic elements behave better in
+these cases.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<p>For every element, the model performs the following operations:</p>
+<ul class="simple">
+<li><p><strong>Material state.</strong> Every integration point is registered as a sample
+point of the material, which stores its history variables (for example
+plastic strains or damage) per point.</p></li>
+<li><p><strong>Stiffness and internal force.</strong> At each integration point the strain
+<span class="math notranslate nohighlight">\(\mathbf{B}\mathbf{a}\)</span> and the strain increment of the current step
+are passed to the material, which returns the stress and the tangent
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span>. These are integrated into <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\text{int}}\)</span>.</p></li>
+<li><p><strong>External force.</strong> The element contributes body forces only, when
+<code class="docutils literal notranslate"><span class="pre">bodyforces</span></code> is specified. Nodal loads and boundary tractions are applied
+through the load definitions of the analysis, not by this element.</p></li>
+<li><p><strong>Mass.</strong> The mass matrix is the consistent mass matrix, computed with the
+density <code class="docutils literal notranslate"><span class="pre">rho</span></code> of the material. Explicit time integration uses a lumped
+mass, obtained as the row sums of the consistent matrix.</p></li>
+<li><p><strong>Dissipation.</strong> For materials that provide an energy dissipation rate, the
+element integrates it and its derivative with respect to the displacements.
+This is used by the dissipation-based path-following solver
+(<code class="docutils literal notranslate"><span class="pre">DissipationPathFollowModule</span></code>).</p></li>
+<li><p><strong>Output.</strong> Displacements and stresses are evaluated at the output points
+requested by the output modules (VTK, HDF5, Gnuplot).</p></li>
+<li><p><strong>Thickness.</strong> In 2D, all of the above (stiffness, forces, mass and
+dissipation) are multiplied by <code class="docutils literal notranslate"><span class="pre">Thickness</span></code> when it is given.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The model is defined by a block with the following parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;SmallStrainCont&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group to which the model applies.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Material</span></code></p></td>
+<td><p>Name of the material block.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>material block</em></p></td>
+<td><p>Block with the name given by <code class="docutils literal notranslate"><span class="pre">Material</span></code>, containing the material <code class="docutils literal notranslate"><span class="pre">type</span></code> and its parameters.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Thickness</span></code></p></td>
+<td><p>Out-of-plane thickness.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; 2D only; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bodyforces</span></code></p></td>
+<td><p>Body force definition (see below).</p></td>
+<td><p>Block</p></td>
+<td><p>Optional; default no body forces</p></td>
+</tr>
+</tbody>
+</table>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The material block is placed inside the model block and must contain a
+material <code class="docutils literal notranslate"><span class="pre">type</span></code>. The material must match the dimension of the mesh, for
+example <a class="reference internal" href="../materials/elastic/PlaneStress.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code></span></a> or
+<a class="reference internal" href="../materials/elastic/PlaneStrain.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code></span></a> in 2D and
+<a class="reference internal" href="../materials/elastic/Isotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Isotropic</span></code></span></a> in 3D. The other parameters
+depend on the material; see the <a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a>
+and the page of each material.</p>
+<p>Two material parameters are also read by the element itself:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required for dynamic analyses and whenever <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code> is given</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
+<td><p>Mass density used for the total mass of the model.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>; only used for the reported total mass (for example by the <code class="docutils literal notranslate"><span class="pre">RVE</span></code> model)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="body-forces">
+<h3>Body forces<a class="headerlink" href="#body-forces" title="Link to this heading"></a></h3>
+<p>The optional <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code> block defines a body force in one of three forms:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Form</p></th>
+<th class="head"><p>Parameters</p></th>
+<th class="head"><p>Body force per unit volume</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Gravity</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;gravity&quot;;</span></code> and optionally <code class="docutils literal notranslate"><span class="pre">g</span></code> (default <code class="docutils literal notranslate"><span class="pre">9.81</span></code>)</p></td>
+<td><p><span class="math notranslate nohighlight">\(-\rho g\)</span> in the last coordinate direction: <code class="docutils literal notranslate"><span class="pre">y</span></code> in 2D, <code class="docutils literal notranslate"><span class="pre">z</span></code> in 3D</p></td>
+</tr>
+<tr class="row-odd"><td><p>Centrifugal</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;centrifugal&quot;;</span></code> and <code class="docutils literal notranslate"><span class="pre">omega</span></code>, the angular velocity (required)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\rho\,\omega^2 r\)</span>, directed away from the <code class="docutils literal notranslate"><span class="pre">z</span></code>-axis through the origin</p></td>
+</tr>
+<tr class="row-even"><td><p>General</p></td>
+<td><p>no <code class="docutils literal notranslate"><span class="pre">type</span></code>; <code class="docutils literal notranslate"><span class="pre">b</span></code>, a vector with one component per direction (required)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">b</span></code>, independent of the density</p></td>
+</tr>
+</tbody>
+</table>
+<p>The element reads <code class="docutils literal notranslate"><span class="pre">rho</span></code> from the material block for all three forms, so
+<code class="docutils literal notranslate"><span class="pre">rho</span></code> must be present whenever <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code> is given.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>bodyforces =
+{
+  type = &quot;gravity&quot;;
+  g    = 9.81;
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-2d-plane-stress">
+<h3>Example 1: 2D plane stress<a class="headerlink" href="#example-1-2d-plane-stress" title="Link to this heading"></a></h3>
+<p>A linear-elastic plane-stress model on all elements of the mesh, from the
+installation test
+<a class="reference internal" href="#../../../examples/installation/test.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/installation/test.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;PlaneStress&quot;;
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+</pre></div>
+</div>
+<p>The same setup is used in the MacNeal–Harder patch test
+<a class="reference internal" href="#../../../examples/model/continuum/macneal_harder2d.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/continuum/macneal_harder2d.pro</span></code></span></a>.</p>
+</section>
+<section id="example-2-3d-linear-elasticity">
+<h3>Example 2: 3D linear elasticity<a class="headerlink" href="#example-2-3d-linear-elasticity" title="Link to this heading"></a></h3>
+<p>A 3D isotropic material. In
+<a class="reference internal" href="#../../../examples/model/rve/uniform/mech_uniform3D.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/rve/uniform/mech_uniform3D.pro</span></code></span></a>
+this model is combined with an <code class="docutils literal notranslate"><span class="pre">RVE</span></code> model in a <code class="docutils literal notranslate"><span class="pre">Multi</span></code> model:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>fibre =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;matrix_mat&quot;;
+
+  matrix_mat =
+  {
+    type = &quot;Isotropic&quot;;
+    Emod = 1000.0;
+    Pois = 0.3;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-3-plasticity">
+<h3>Example 3: Plasticity<a class="headerlink" href="#example-3-plasticity" title="Link to this heading"></a></h3>
+<p>An elastoplastic material with isotropic hardening, from
+<a class="reference internal" href="#../../../examples/material/plastic/isokinhard50.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/plastic/isokinhard50.pro</span></code></span></a>.
+The element is the same as in the elastic examples; only the material
+changes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Aluminium&quot;;
+
+  Aluminium =
+  {
+    type          = &quot;IsotropicHardeningPlasticity&quot;;
+    Emod          = 100.0;
+    Pois          = 0.3;
+    Syield        = 10.0;
+    Stresses      = [ 20.0 , 21.0 ];
+    EqPlasStrains = [ 0.3 , 2.0 ];
+  };
+};
+</pre></div>
+</div>
+<p>A nonlinear material requires a nonlinear solution module instead of the
+<code class="docutils literal notranslate"><span class="pre">LinearModule</span></code> used in Example 1.</p>
+</section>
+<section id="example-4-explicit-dynamics">
+<h3>Example 4: Explicit dynamics<a class="headerlink" href="#example-4-explicit-dynamics" title="Link to this heading"></a></h3>
+<p>A plane-strain model for explicit time integration, from
+<a class="reference internal" href="#../../../examples/module/explicit/xuneedle.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/module/explicit/xuneedle.pro</span></code></span></a>.
+The density <code class="docutils literal notranslate"><span class="pre">rho</span></code> is required for the mass matrix:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Aluminium&quot;;
+
+  Aluminium =
+  {
+    type = &quot;PlaneStrain&quot;;
+    Emod = 3.24e9;
+    Pois = 0.35;
+    rho  = 1190.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-5-two-materials-thickness-and-gravity">
+<h3>Example 5: Two materials, thickness and gravity<a class="headerlink" href="#example-5-two-materials-thickness-and-gravity" title="Link to this heading"></a></h3>
+<p>Each <code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code> model has one material. Regions with different
+materials are therefore modelled with one model per element group, combined in
+a <code class="docutils literal notranslate"><span class="pre">Multi</span></code> model. This example also sets the thickness of a 2D model and adds
+gravity. It is an illustration; the element groups <code class="docutils literal notranslate"><span class="pre">&quot;steel&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;rubber&quot;</span></code>
+must be defined in the mesh.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type   = &quot;Multi&quot;;
+  models = [ &quot;steel&quot; , &quot;rubber&quot; ];
+
+  steel =
+  {
+    type      = &quot;SmallStrainCont&quot;;
+    elements  = &quot;steel&quot;;
+    Thickness = 0.01;
+
+    bodyforces =
+    {
+      type = &quot;gravity&quot;;
+    };
+
+    Material = &quot;Steel&quot;;
+
+    Steel =
+    {
+      type = &quot;PlaneStress&quot;;
+      Emod = 2.1e11;
+      Pois = 0.3;
+      rho  = 7850.0;
+    };
+  };
+
+  rubber =
+  {
+    type      = &quot;SmallStrainCont&quot;;
+    elements  = &quot;rubber&quot;;
+    Thickness = 0.01;
+
+    bodyforces =
+    {
+      type = &quot;gravity&quot;;
+    };
+
+    Material = &quot;Rubber&quot;;
+
+    Rubber =
+    {
+      type = &quot;PlaneStress&quot;;
+      Emod = 5.0e6;
+      Pois = 0.45;
+      rho  = 1100.0;
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code> is used in many other input files in the <code class="docutils literal notranslate"><span class="pre">examples</span></code>
+directory, for example:</p>
+<ul class="simple">
+<li><p><strong>Plasticity:</strong> <code class="docutils literal notranslate"><span class="pre">examples/material/plastic/isokinhard0.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/material/plastic/isokinhard50ABQ.pro</span></code></p></li>
+<li><p><strong>Interface elements:</strong> <code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></p></li>
+<li><p><strong>Dissipation-based path following:</strong>
+<code class="docutils literal notranslate"><span class="pre">examples/module/dissipation/PeelTest60diss.pro</span></code></p></li>
+<li><p><strong>Parallel computing:</strong> <code class="docutils literal notranslate"><span class="pre">examples/hpc/raasch/raasch.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/module/repartition/repartition_test.pro</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+<li><p><a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>: continuum element for large
+deformations</p></li>
+<li><p><a class="reference internal" href="SmallStrainAxiSym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>: axisymmetric small-strain element</p></li>
+<li><p><a class="reference internal" href="ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a>: coupled
+thermo-mechanical small-strain element</p></li>
+<li><p><a class="reference internal" href="HygroSmallStrainCont.html"><span class="std std-doc">HygroSmallStrainCont</span></a>: coupled hygro-mechanical
+small-strain element</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="SmallStrainAxiSym.html" class="btn btn-neutral float-left" title="6.1.15. SmallStrainAxiSym" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="SmallStrainPorous.html" class="btn btn-neutral float-right" title="6.1.17. SmallStrainPorous" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

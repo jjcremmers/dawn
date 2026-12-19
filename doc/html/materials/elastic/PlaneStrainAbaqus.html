@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaneStrainAbaqus &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">PlaneStrainAbaqus</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/PlaneStrainAbaqus.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="planestrainabaqus">
+<h1>PlaneStrainAbaqus<a class="headerlink" href="#planestrainabaqus" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">PlaneStrainAbaqus</span></code> is a linear elastic, isotropic material model whose stress
+update is done by the Abaqus-format subroutine <code class="docutils literal notranslate"><span class="pre">UMAT02</span></code>
+(<code class="docutils literal notranslate"><span class="pre">src/material/abaqus/umat02.f</span></code>), the same subroutine that
+<a class="reference internal" href="IsotropicAbaqus.html"><span class="std std-doc">IsotropicAbaqus</span></a> uses. The name suggests a plane strain
+counterpart of <a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>, but the class is a
+three-dimensional material with six stress components, and in the current
+code it cannot be used in a 2D mesh (see <a class="reference internal" href="#restrictions"><span class="xref myst">Restrictions</span></a>). In a
+3D mesh it gives the same stress as <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a> and
+<a class="reference internal" href="IsotropicAbaqus.html"><span class="std std-doc">IsotropicAbaqus</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In a 2D mesh <code class="docutils literal notranslate"><span class="pre">UMAT02</span></code> stops the program at the first stress evaluation. In a
+3D mesh the material works, but it writes the tangent and the stress to the
+log at every integration point and every iteration, and its output labels
+are duplicated. For plane strain, use <a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>; for an
+Abaqus subroutine in 3D, use <a class="reference internal" href="IsotropicAbaqus.html"><span class="std std-doc">IsotropicAbaqus</span></a>.</p>
+</div>
+<p>The material has no history variables. It is connected to the subroutine
+through the <a class="reference internal" href="../external/AbaqusMaterialModel.html"><span class="std std-doc">AbaqusMaterialModel</span></a>
+interface.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The constitutive relation is that of
+<a class="reference internal" href="IsotropicAbaqus.html#theory"><span class="std std-ref">IsotropicAbaqus</span></a> and
+<a class="reference internal" href="Isotropic.html#constitutive-relation"><span class="std std-ref">Isotropic</span></a>: Hooke’s law with Young’s
+modulus <span class="math notranslate nohighlight">\(E\)</span> and Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>, updated incrementally,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\sigma} = \boldsymbol{\sigma}_n + \mathbf{D}\,\Delta\boldsymbol{\varepsilon},
+\qquad
+D_{ij} =
+\begin{cases}
+\lambda + 2\mu &amp; i = j \le 3, \\
+\lambda &amp; i \ne j,\; i, j \le 3, \\
+\mu &amp; i = j &gt; 3, \\
+0 &amp; \text{otherwise,}
+\end{cases}\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\lambda = E\nu / ((1+\nu)(1-2\nu))\)</span> and
+<span class="math notranslate nohighlight">\(\mu = E / (2(1+\nu))\)</span>, for the six components of a 3D strain.</p>
+<p>A plane strain state, <span class="math notranslate nohighlight">\(\varepsilon_{zz} = \gamma_{xz} = \gamma_{yz} = 0\)</span>,
+would follow from this law with the plane strain mode of the base class (see
+<a class="reference internal" href="Isotropic.html#plane-strain-mode"><span class="std std-ref">Isotropic</span></a>). This is not possible here,
+because the subroutine rejects the call (see <a class="reference internal" href="#restrictions"><span class="xref myst">Restrictions</span></a>).</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The class differs from <a class="reference internal" href="IsotropicAbaqus.html"><span class="std std-doc">IsotropicAbaqus</span></a> in the way it
+calls <code class="docutils literal notranslate"><span class="pre">UMAT02</span></code>:</p>
+<ul class="simple">
+<li><p>it fills its own local copies of the scalar and array arguments of the
+subroutine instead of the ones of the interface;</p></li>
+<li><p>it passes a local array of two state variables, set to zero before every
+call, instead of the history of the material point: nothing is kept between
+calls (<code class="docutils literal notranslate"><span class="pre">UMAT02</span></code> does not use state variables);</p></li>
+<li><p>it writes the tangent before the call (<code class="docutils literal notranslate"><span class="pre">STRESS</span> <span class="pre">in</span></code>) and the tangent and the
+stress after the call (<code class="docutils literal notranslate"><span class="pre">STRESS</span> <span class="pre">OUT</span></code>) to the log, at every call.</p></li>
+</ul>
+<p>As for <code class="docutils literal notranslate"><span class="pre">IsotropicAbaqus</span></code>, the subroutine fills the tangent with
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> and adds <span class="math notranslate nohighlight">\(\mathbf{D}\,\Delta\boldsymbol{\varepsilon}\)</span>
+to the stress of the last converged step. The tangent is returned at every
+call; the initial and unloading tangents are not set. The material
+dissipates no energy.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The six labels repeat the three labels of a 2D material, so the output
+columns cannot be identified by their label. The components are those of a
+3D strain in the order of the element (for <code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code>:
+<span class="math notranslate nohighlight">\(xx, yy, zz, yz, xz, xy\)</span>): the first <code class="docutils literal notranslate"><span class="pre">S12</span></code> is <span class="math notranslate nohighlight">\(\sigma_{zz}\)</span>, the
+second <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code> and <code class="docutils literal notranslate"><span class="pre">S12</span></code> are the three shear stresses.</p>
+<p>At the start of the analysis the material reports Young’s modulus and
+Poisson’s ratio in the log.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>No 2D meshes.</strong> In a 2D mesh the material runs in plane strain mode, and
+the number of direct stress components that is passed to <code class="docutils literal notranslate"><span class="pre">UMAT02</span></code> is the
+number of spatial dimensions, 2. The subroutine requires 3: it writes
+<code class="docutils literal notranslate"><span class="pre">THIS</span> <span class="pre">UMAT</span> <span class="pre">MAY</span> <span class="pre">ONLY</span> <span class="pre">BE</span> <span class="pre">USED</span> <span class="pre">FOR</span> <span class="pre">ELEMENTS</span> <span class="pre">WITH</span> <span class="pre">THREE</span> <span class="pre">DIRECT</span> <span class="pre">STRESS</span> <span class="pre">COMPONENTS</span></code>
+to the file <code class="docutils literal notranslate"><span class="pre">fort.7</span></code> in the working directory and stops the program with
+<code class="docutils literal notranslate"><span class="pre">&gt;&gt;&gt;</span> <span class="pre">UMAT</span> <span class="pre">called</span> <span class="pre">to</span> <span class="pre">abort</span> <span class="pre">execution</span></code>. The exit status of the program is
+zero, although the analysis did not run.</p></li>
+<li><p>In a 3D mesh, the log grows with two matrices per integration point and
+per iteration.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code> is accepted between <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Emod</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code> is accepted between <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, including both bounds; at
+<code class="docutils literal notranslate"><span class="pre">Pois</span> <span class="pre">=</span> <span class="pre">0.5</span></code> the stiffness is infinite.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>: isotropic linear elasticity in plane strain.</p></li>
+<li><p><a class="reference internal" href="IsotropicAbaqus.html"><span class="std std-doc">IsotropicAbaqus</span></a>: the same subroutine in 3D, through
+the interface variables and without the log output.</p></li>
+<li><p><a class="reference internal" href="../external/AbaqusMaterialModel.html"><span class="std std-doc">AbaqusMaterialModel</span></a>: how to connect an
+own Abaqus subroutine.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;PlaneStrainAbaqus&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>; passed as <code class="docutils literal notranslate"><span class="pre">PROPS(1)</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Emod</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>; passed as <code class="docutils literal notranslate"><span class="pre">PROPS(2)</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code>; use <code class="docutils literal notranslate"><span class="pre">Pois</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units. The
+element parameters <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">density</span></code> are read as for
+<a class="reference internal" href="Isotropic.html#parameters-read-by-the-element"><span class="std std-ref">Isotropic</span></a>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">PlaneStrainAbaqus</span></code>. The block below is an
+illustration, based on the 3D model block of
+<a class="reference internal" href="#../../../../examples/module/repartition/repartition_cube3d_10.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/module/repartition/repartition_cube3d_10.pro</span></code></span></a>,
+with the type of the material replaced. It runs, but prints two 6 × 6
+matrices per integration point and iteration:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;PlaneStrainAbaqus&quot;;
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+</pre></div>
+</div>
+<p>The same block in a 2D mesh stops at the first stress evaluation, as
+described in <a class="reference internal" href="#restrictions"><span class="xref myst">Restrictions</span></a>.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>: linear elasticity in plane strain</p></li>
+<li><p><a class="reference internal" href="IsotropicAbaqus.html"><span class="std std-doc">IsotropicAbaqus</span></a>: Abaqus subroutine for isotropic
+elasticity in 3D</p></li>
+<li><p><a class="reference internal" href="../external/AbaqusMaterialModel.html"><span class="std std-doc">AbaqusMaterialModel</span></a>: interface for
+Abaqus user subroutines</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

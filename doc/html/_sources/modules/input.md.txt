@@ -1,0 +1,25 @@
+---
+title: Input Module
+---
+
+# Input Module
+
+`InputModule` extends the standard Jive input stage with support for particle
+point-set input.
+
+## Module Type
+
+This module acts as an input-stage replacement rather than a typical
+user-registered Dawn module. Use it only when your application setup wires it
+in place of the default input handler.
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| none | No | - | - | - | No additional Dawn-specific parameters are parsed in this class. |
+
+## Notes
+
+- The main effect of this module is extended parser support.
+- Standard mesh and model input is still configured in the regular input file.

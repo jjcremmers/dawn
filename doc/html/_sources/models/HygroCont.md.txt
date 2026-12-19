@@ -1,0 +1,390 @@
+# HygroCont
+
+`HygroCont` is the moisture transport element of Dawn. It solves for a scalar
+humidity field only, without mechanical degrees of freedom, in steady-state or
+transient analyses. The moisture conductivity and capacity are supplied by the
+material model attached to the element, normally `HygroStandard`.
+
+The element adapts to the dimension of the mesh: every node of a 2D or 3D mesh
+carries one degree of freedom, the humidity `humidity`. Humidities are
+prescribed as node constraints on `humidity`; a prescribed moisture flux on
+the boundary is applied with [HygroNeumann](HygroNeumann.md).
+
+For axisymmetric problems, use [HygroAxiSym](HygroAxiSym.md). For coupled
+hygro-mechanical problems, use
+[HygroSmallStrainCont](HygroSmallStrainCont.md), and for the conduction of
+heat instead of moisture, use [ThermoCont](ThermoCont.md).
+
+## Theory
+
+### Humidity field and moisture flux
+
+The unknown is the scalar humidity field {math}`h(\mathbf{x},t)`. The
+moisture flux is proportional to the humidity gradient (Fick's law),
+
+```{math}
+\mathbf{j} = -\mathbf{D}\,\nabla h ,
+```
+
+with the moisture conductivity matrix {math}`\mathbf{D}`; for the
+`HygroStandard` material {math}`\mathbf{D} = D\,\mathbf{I}`. In 2D, the
+gradient has the components {math}`[\,h_{,x} \;\; h_{,y}\,]^{\mathrm{T}}`
+and in 3D {math}`[\,h_{,x} \;\; h_{,y} \;\; h_{,z}\,]^{\mathrm{T}}`. In 2D,
+the moisture flux normal to the plane is zero.
+
+### Balance of moisture
+
+The balance of moisture in the body {math}`\Omega` with boundary
+{math}`\Gamma` reads
+
+```{math}
+c_h\,\dot{h} + \nabla \cdot \mathbf{j} = 0
+\quad \text{in } \Omega,
+```
+
+with the moisture capacity {math}`c_h`. The humidity is prescribed on
+{math}`\Gamma_h` and the inward moisture flux {math}`\bar{\jmath}` on
+{math}`\Gamma_j`. The weak form states that, for all admissible variations
+{math}`\delta h`,
+
+```{math}
+\int_\Omega \delta h\, c_h\,\dot{h} \,\mathrm{d}\Omega
++ \int_\Omega (\nabla\delta h)^{\mathrm{T}}\, \mathbf{D}\, \nabla h
+\,\mathrm{d}\Omega
+=
+\int_{\Gamma_j} \delta h\, \bar{\jmath} \,\mathrm{d}\Gamma .
+```
+
+The boundary term is the contribution of [HygroNeumann](HygroNeumann.md). In
+a steady-state analysis the capacity term vanishes.
+
+### Discretisation
+
+Within an element, the humidity is interpolated from the nodal humidities
+{math}`\mathbf{a}` with the shape functions {math}`\phi_i`:
+
+```{math}
+h = \mathbf{N}\mathbf{a},
+\qquad
+\nabla h = \mathbf{B}\mathbf{a},
+\qquad
+\mathbf{N} = [\,\phi_1 \;\; \phi_2 \;\; \cdots\,],
+\qquad
+\mathbf{B} =
+\begin{bmatrix}
+\phi_{1,x} & \phi_{2,x} & \cdots \\
+\phi_{1,y} & \phi_{2,y} & \cdots \\
+\phi_{1,z} & \phi_{2,z} & \cdots
+\end{bmatrix},
+```
+
+where the last row of {math}`\mathbf{B}` is absent in 2D. Substitution in the
+weak form gives, per element, the conductivity matrix and the capacity
+matrix:
+
+```{math}
+\mathbf{K} = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{C} = \int_{\Omega_e} c_h\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\,\mathrm{d}\Omega .
+```
+
+The semi-discrete system {math}`\mathbf{C}\dot{\mathbf{a}} +
+\mathbf{K}\mathbf{a} = \mathbf{f}_{\text{ext}}` is integrated in time with
+the generalised trapezoidal rule. With {math}`\mathbf{a}_n` the humidities at
+the start of the time step {math}`\Delta t` and {math}`\mathbf{a}` those at
+its end, the element contributes the residual and the tangent matrix
+
+```{math}
+\mathbf{r} =
+\Big( \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K} \Big)\mathbf{a}
+- \Big( \tfrac{1}{\Delta t}\mathbf{C} - (1-\theta)\,\mathbf{K} \Big)
+\mathbf{a}_n,
+\qquad
+\mathbf{S} = \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K} .
+```
+
+In a transient analysis {math}`\theta = 1` (backward Euler); see
+[Parameters](#parameters) for the restriction on `theta`. In a steady-state
+analysis {math}`\mathbf{C} = \mathbf{0}`. The analysis module solves
+{math}`\mathbf{r} = \mathbf{f}_{\text{ext}}` with Newton–Raphson iterations
+using {math}`\mathbf{S}`; with the constant properties of `HygroStandard` the
+problem is linear and one iteration suffices.
+
+All integrals are evaluated with Gauss quadrature. In 2D the integrals are
+taken per unit thickness, unless a thickness is specified (see
+[Parameters](#parameters)).
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The dimension of the element is the dimension of the mesh; there is no input
+parameter for it.
+
+| Mesh | Degrees of freedom per node | Gradient components | Conductivity matrix |
+| --- | --- | --- | --- |
+| 2D | `humidity` | 2 | 2 × 2 |
+| 3D | `humidity` | 3 | 3 × 3 |
+
+The element check also accepts 1D meshes (2- and 3-node line elements), but
+the `HygroStandard` material writes the second diagonal entry of the
+conductivity matrix, which does not exist in 1D. One-dimensional analyses
+with this material are therefore not supported.
+
+### Element shapes and integration
+
+The element shape follows from the number of nodes per element. Each shape is
+integrated with the default Gauss rule of the Jive shape library (full
+integration):
+
+| Mesh | Nodes | Shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | 3 |
+| 2D | 4 | Bilinear quadrilateral | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 7 |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) |
+| 2D | 9 | Biquadratic (Lagrange) quadrilateral | 9 (3 × 3) |
+| 3D | 4 | Linear tetrahedron | 4 |
+| 3D | 6 | Linear wedge | 6 (3 × 2) |
+| 3D | 8 | Trilinear hexahedron | 8 (2 × 2 × 2) |
+| 3D | 10 | Quadratic tetrahedron | 11 |
+| 3D | 18 | Biquadratic wedge | 21 (7 × 3) |
+| 3D | 20 | Quadratic (serendipity) hexahedron | 27 (3 × 3 × 3) |
+
+Elements with any other number of nodes stop the analysis at the start with a
+message. This includes the boundary elements used by
+[HygroNeumann](HygroNeumann.md): the `elements` group of `HygroCont` must not
+contain them. The node numbering of each element follows the conventions of
+the Jive shape library.
+
+The shape family (linear or quadratic) is selected from the first element of
+the element group. Linear shapes can be mixed within one model (for example
+3- and 4-node elements in 2D), and so can quadratic shapes, but linear and
+quadratic elements cannot be combined in a single `HygroCont` model. Use two
+models on separate element groups in that case.
+
+For the linear 2D elements (3 and 4 nodes) only, the integration rule can be
+changed with `IntegrationScheme` in the model block:
+
+| `IntegrationScheme` | Integration points (triangle and quadrilateral) |
+| --- | --- |
+| `"reducedGauss"` | 1 |
+| `"increasedGauss"` | 9 (3 × 3) |
+| `"superGauss"` | 16 (4 × 4) |
+
+The triangle rules are collapsed quadrilateral rules. Any other value stops
+the analysis with an error. The key has no effect on the other shapes.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material. At each point, the humidity
+  {math}`\mathbf{N}\mathbf{a}` and its increment in the current step are
+  passed to the material, which returns the conductivity matrix
+  {math}`\mathbf{D}` and the capacity {math}`c_h`.
+- **Conductivity, capacity and residual.** These are integrated into
+  {math}`\mathbf{K}` and, in a transient analysis, the consistent capacity
+  matrix {math}`\mathbf{C}`, and combined into the tangent matrix and the
+  residual given in [Discretisation](#discretisation).
+- **External moisture input.** The element has no external vector and no
+  source term: body forces (`bodyforces`) are ignored. Boundary fluxes are
+  added by [HygroNeumann](HygroNeumann.md) in a `Multi` model.
+- **Mass.** The element has no mass matrix.
+- **Output.** The element produces no element output (no moisture fluxes).
+  The nodal humidity is written by the output modules as part of the state,
+  for example as a `GnuplotModule` entry with `type = "state"` and
+  `component = "humidity"`.
+- **Thickness.** In 2D, the matrix and the residual are multiplied by
+  `Thickness` when it is given. [HygroNeumann](HygroNeumann.md) does not
+  apply a thickness to its flux, so keep the default thickness when the two
+  are combined.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"HygroCont"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+| `transient` | Include the capacity term (transient analysis). | Boolean | Optional; default `true` |
+| `theta` | Time integration parameter {math}`\theta`. | Float | Optional; default `1.0`; only read when `transient = false` |
+| `IntegrationScheme` | Integration rule for linear 2D elements (see [Element shapes and integration](#element-shapes-and-integration)). | String | Optional; default: full integration |
+| `Thickness` | Out-of-plane thickness. | Float | Optional; 2D only; default `1.0` |
+
+`theta` is only read when `transient = false`, where there is no capacity
+term. Transient analyses therefore always use {math}`\theta = 1`. In a
+steady-state analysis, a value other than 1 gives the residual
+{math}`\theta\mathbf{K}\mathbf{a} + (1-\theta)\mathbf{K}\mathbf{a}_n` and
+the matrix {math}`\theta\mathbf{K}`; leave it at its default.
+
+A transient analysis needs a solution module that uses the residual and a
+time step, such as `NonlinearModule` with `deltat` and `endTime` (see
+[Example 1](#example-1-transient-diffusion-in-2d)). `LinearModule` solves
+{math}`\mathbf{S}\mathbf{a} = \mathbf{f}_{\text{ext}}` and drops the term
+with {math}`\mathbf{a}_n`, so it is only suitable for steady-state analyses.
+
+### Material
+
+The material block is placed inside the model block. The material
+`HygroStandard` is intended for this element. It has no page in this manual
+yet; its parameters are:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; `"HygroStandard"` |
+| `hygroConductivity` | Isotropic moisture conductivity {math}`D`. | Float | Required; between 0 and 1.0e20 |
+| `hygroCapacity` | Moisture capacity {math}`c_h`. | Float | Required; between 0 and 1.0e20 |
+
+The properties are constant. See the
+[materials overview](../materials/overview.md) for the other material models.
+
+## Examples
+
+### Example 1: Transient diffusion in 2D
+
+A transient analysis on a 2D mesh of 4-node quadrilaterals, with the humidity
+prescribed on the left (0.5) and right (0.2) edges, from
+[`examples/model/continuum/hygro/hygro2D.pro`](../../../examples/model/continuum/hygro/hygro2D.pro):
+
+```text
+model =
+{
+  type      = "HygroCont";
+  elements  = "all";
+  transient = true;
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "HygroStandard";
+    hygroCapacity     = 0.7;
+    hygroConductivity = 0.020;
+  };
+};
+```
+
+In the input file, this block is the `model` block inside a `Matrix` model.
+It is solved with `NonlinearModule` in 25 steps of 1.0:
+
+```text
+solv =
+{
+  type = "NonlinearModule";
+
+  solver =
+  {
+    type = "LU";
+  };
+
+  lambda    = "t/25";
+  fixedStep = true;
+  deltat    = 1.0;
+  endTime   = 25.0;
+};
+```
+
+The load factor `lambda` scales the prescribed humidities, which therefore
+increase linearly to their full values at {math}`t = 25`.
+
+### Example 2: Transient diffusion in 3D
+
+The same model block on a mesh of 8-node hexahedra, from
+[`examples/model/continuum/hygro/hygro3D.pro`](../../../examples/model/continuum/hygro/hygro3D.pro).
+The input is identical to Example 1; only the mesh file differs.
+
+### Example 3: Steady-state patch test
+
+A steady-state analysis with `LinearModule`, from
+[`examples/model/continuum/hygro/hygro_patchtest01.pro`](../../../examples/model/continuum/hygro/hygro_patchtest01.pro).
+The `elements` key is omitted, so the model applies to all elements:
+
+```text
+model =
+{
+  type     = "HygroCont";
+
+  Material = "Mat";
+
+  transient = false;
+
+  Mat =
+  {
+    type = "HygroStandard";
+    hygroCapacity     = 0.7;
+    hygroConductivity = 0.020;
+  };
+};
+```
+
+The humidity is prescribed on the left (0.5) and right (0.2) edges; the
+exact solution varies linearly between them, and the patch test checks that
+the elements reproduce it. The same test on 8-node hexahedra is
+[`examples/model/continuum/hygro/hygro_patchtest03.pro`](../../../examples/model/continuum/hygro/hygro_patchtest03.pro);
+the transient versions are `hygro_patchtest02.pro` (2D) and
+`hygro_patchtest04.pro` (3D) in the same directory.
+
+### Example 4: Boundary flux
+
+A `HygroCont` model on the bulk elements combined with a
+[HygroNeumann](HygroNeumann.md) model on boundary line elements, from
+[`examples/model/continuum/hygro/hygro_evaporation.pro`](../../../examples/model/continuum/hygro/hygro_evaporation.pro):
+
+```text
+model =
+{
+  type   = "Multi";
+  models = [ "bulk" , "flux" ];
+
+  bulk =
+  {
+    type      = "HygroCont";
+    elements  = "BulkElems";
+    transient = true;
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "HygroStandard";
+      hygroCapacity     = 0.7;
+      hygroConductivity = 0.020;
+    };
+  };
+
+  flux =
+  {
+    type = "HygroNeumann";
+    elements = "TopSurface";
+    hygroFlux = -0.01;
+  };
+};
+```
+
+The element group `BulkElems` contains the quadrilaterals and `TopSurface`
+the 2-node line elements on the top edge. This `flux` block has no
+`loadCase`, so the flux is multiplied by a load factor of zero and has no
+effect; see [HygroNeumann](HygroNeumann.md) for the correct input.
+
+### Additional examples
+
+`HygroCont` is also used, with a flux of the opposite sign and with zero
+flux, in `examples/model/continuum/hygro/hygro_applied_moisture.pro` and
+`examples/model/continuum/hygro/hygro_perfect_insulation.pro`.
+
+## See also
+
+- [HygroNeumann](HygroNeumann.md): prescribed moisture flux on a boundary
+- [HygroAxiSym](HygroAxiSym.md): axisymmetric moisture transport element
+- [HygroSmallStrainCont](HygroSmallStrainCont.md): coupled
+  hygro-mechanical small-strain element
+- [ThermoCont](ThermoCont.md): heat conduction element with the same
+  formulation
+- [Materials overview](../materials/overview.md): available material models

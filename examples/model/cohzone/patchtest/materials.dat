@@ -1,0 +1,48 @@
+Epoxy =
+{
+  Continuum = 
+  {
+    type  = "PlaneStrain";
+
+    Dens = 1230.0;
+    Emod = 4.2e3;
+    Pois = 0.34;
+  };
+
+  XCohesive =
+  {
+    type = "XuNeedleman";
+
+    Dummy     = 1e10;
+    Toughness = 0.5e-1;
+
+    Tultimate = 200.;
+    lc        = 0.02;
+  };
+};
+
+Fibre =
+{
+  Continuum =
+  {
+    type  = "PlaneStrain";
+
+    Dens = 1230.0;
+    Emod = 25.0e3;
+    Pois = 0.2;
+  };
+  
+
+};
+
+Adhesive =
+{
+  type = "XuNeedleman";
+  //type = "Dummy";
+
+  History = true;
+
+  Toughness = 0.015;
+  Tultimate = 100.0;
+  Dummy     = 1e8;
+};

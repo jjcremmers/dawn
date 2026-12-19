@@ -1,0 +1,154 @@
+# Materials
+
+Dawn provides material models for linear and nonlinear finite-element analyses. A material model defines how stresses, internal forces, and history variables respond to strains, temperature, displacement jumps, or contact motion. The documentation is organized into six categories: constitutive relations for continua, plasticity models, damage models, cohesive constitutive relations, failure criteria, and contact and friction models. Select a model that is compatible with the element formulation, kinematic assumptions, and units used in the input file. The sections below summarize the purpose and parameters of each category, together with assumptions and usage examples. For coupled analyses, check both the material and element documentation so that all required fields and state variables are defined consistently.
+
+Material models are selected in the input file by assigning a material type and its parameters to an element group. A minimal continuum example is:
+
+```text
+body = {
+  type = "SmallStrainCont";
+  material = {
+    type = "Isotropic";
+    youngsModulus = 210000.;
+    poissonRatio  = 0.3;
+  };
+};
+```
+
+The exact parameter names depend on the implementation. For example,
+`Isotropic` is appropriate for basic linear elasticity, while `PlaneStress` and
+`PlaneStrain` apply the corresponding two-dimensional reductions. Check the
+relevant material documentation before using class parameters in an input file.
+
+## Constitutive Relations for Continua
+
+These materials describe the recoverable response of continuum elements before permanent deformation or degradation is introduced. The group includes isotropic, orthotropic, plane-stress, plane-strain, hyperelastic, thermoelastic, and viscoelastic classes. Use the simplest formulation that represents the physics of the problem: isotropic elasticity is often sufficient for homogeneous metals, while orthotropic models are appropriate for composites or direction-dependent media. Plane-stress and plane-strain variants impose different out-of-plane assumptions and should match the geometry and boundary conditions. The individual material pages explain additional parameters, admissible loading conditions, and internal evolution laws.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+elastic/Isotropic
+elastic/PlaneStrain
+elastic/PlaneStress
+elastic/Orthotropic
+elastic/NeoHookean
+elastic/ThermoElastic
+```
+
+## Plasticity Models
+
+Plasticity models represent irreversible deformation after a yield condition is reached. They are intended for analyses in which unloading does not return the material to its original configuration and where the stress response depends on loading history. The available formulation is isotropic hardening plasticity, with parameters controlling initial yield, hardening, and the evolution of internal variables. Carefully distinguish material parameters from numerical controls: the former define the constitutive law, while the latter belong to the solver or time-stepping configuration. Use consistent stress and strain units, provide a suitable initial state, and select an element formulation that supports the required return-mapping and history update operations.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+plastic/IsotropicHardeningPlasticity
+```
+
+## Damage Models
+
+Damage models describe the gradual loss of load-carrying capacity caused by microcracking, degradation, or other irreversible deterioration mechanisms. They are useful when a material should soften after a threshold rather than remain perfectly elastic or plastic. The isotropic damage formulation applies the same degradation in all directions, whereas the orthotropic formulation can represent direction-dependent damage in two-dimensional settings. Damage parameters commonly control initiation, evolution, residual stiffness, and sometimes regularization of the softening response. Because softening can produce mesh-sensitive results and convergence difficulties, users should consider element size, loading increments, and the available stabilization or fracture-energy interpretation when setting up a calculation.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+damage/DamageIsotropic
+damage/DamageOrtho2D
+```
+
+## Cohesive Constitutive Relations
+
+Cohesive constitutive relations model the behavior of an interface through the relative displacement, or opening, between adjacent faces and the tractions transferred across them. They can represent adhesive joints, delamination, debonding, and fracture-process zones. The Xu–Needleman class combines an initial traction response with damage and softening until complete separation, with parameters governing peak traction, characteristic separation, and fracture energy. Cohesive materials must be paired with a compatible interface or cohesive-zone element, and their normal and tangential directions must be defined consistently. Check the associated element page for the displacement-jump convention, mixed-mode behavior, and required input names before assigning the material.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+cohesive/XuNeedleman
+```
+
+## Failure Criteria
+
+Failure criteria evaluate whether a computed stress or strain state has reached a prescribed limit. Unlike a damage or plasticity model, a failure criterion may only identify the onset or mode of failure; it does not necessarily change the constitutive response unless it is coupled to another model or module. Maximum-stress and maximum-strain criteria provide direct component-wise checks, while von Mises failure is suited to pressure-insensitive ductile behavior. Tsai–Wu combines stress components for an anisotropic composite criterion. Interpret the results in the material coordinate system, use strengths with consistent signs and units, and verify whether the selected criterion is intended for screening, post-processing, or progressive failure simulation.
+
+A failure model is assigned in addition to a constitutive material. For example,
+an orthotropic laminate with a Tsai–Wu failure criterion can use:
+
+```text
+laminate = {
+  type = "SmallStrainCont";
+  
+  material = {
+    type = "Orthotropic";
+    E1 = 135000.;
+    E2 = 10000.;
+    E3 = 10000.;
+    nu12 = 0.3;
+    nu23 = 0.4;
+    nu13 = 0.3;
+    G12 = 5000.;
+    G23 = 3500.;
+    G13 = 5000.;
+
+    failure = "TsaiWu";
+    F1t = 1500.;
+    F1c = 1200.;
+    F2t = 40.;
+    F2c = 150.;
+    Fs  = 60.;
+  };
+};
+```
+
+Here `Orthotropic` supplies the constitutive stiffness, while `failure =
+"TsaiWu"` adds the failure criterion to that constitutive response. `E1`, `E2`,
+`E3`, the Poisson ratios, and the shear moduli define the orthotropic material.
+`F1t`, `F1c`, `F2t`, `F2c`, and `Fs` define tensile, compressive, and shear
+strengths for the criterion. Replace the illustrative values with data in the
+unit system of the analysis. The material orientation must be aligned with the
+laminate directions. The criterion evaluates the computed stress state and
+reports a failure indicator; it does not replace the constitutive model.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+failure/MaximumStress
+failure/MaximumStrain
+failure/VonMisesFailure
+failure/TsaiWu
+```
+
+## Contact and Friction
+
+Contact and friction materials define the local response when bodies or surfaces interact. The Coulomb friction class relates tangential traction to normal contact pressure through a friction coefficient, while the contact formulation and contact element determine how normal penetration, constraint enforcement, and active contact regions are handled. Material parameters should be chosen together with the contact penalty or constraint settings; an appropriate friction coefficient alone cannot correct an unsuitable contact stiffness or surface definition. Check the contact-model documentation for sign conventions, admissible normal pressure, stick–slip behavior, and the treatment of separation. Contact results are especially sensitive to units, mesh resolution, and load-increment size.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+contact/CoulombFriction
+```
+
+## Viscoelastic Models
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+visco/ViscoElastic
+```
+
+## Phase Models
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+phase/overview
+phase/ThermoMech3PhasesConsistent
+phase/ThermoStandard3PhasesConsistent
+```

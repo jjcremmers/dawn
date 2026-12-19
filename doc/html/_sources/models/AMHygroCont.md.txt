@@ -1,0 +1,78 @@
+# AMHygroCont
+
+> [!WARNING]
+> **Additive Manufacturing Module** - This element is part of the Dawn-AM add-on.
+
+The `AMHygroCont` model is the additive-manufacturing variant of
+`HygroCont`. It solves a scalar transient humidity field on an AM mesh
+and supports AM-specific activation through the shared `AMModel`
+infrastructure.
+
+## Overview
+
+**Model type:** `AMHygroCont`
+
+The model provides:
+
+- transient moisture transport
+- nodal `humidity` degrees of freedom
+- AM element activation support
+- optional surface exchange through `hygroBoundaryConditions`
+
+It assembles:
+
+- the humidity conductivity matrix
+- the transient capacity matrix
+- the internal humidity residual
+- optional surface exchange contributions
+
+## Supported Elements
+
+The implementation accepts:
+
+- 2D elements with 3, 4, 6, 8 or 9 nodes
+- 3D elements with 4, 6, 8, 10, 18 or 20 nodes
+
+## Required Input
+
+- `type = "AMHygroCont"`
+- `elements = "<group>"`
+- `transient = true`
+- AM process settings required by `AMModel`
+- `Material = "<materialName>"`
+
+The material must provide hygro transport properties such as:
+
+- `hygroCapacity`
+- `hygroConductivity`
+
+## Hygro Boundary Conditions
+
+Optional surface exchange is configured with:
+
+```none
+hygroBoundaryConditions =
+{
+  convCoefficient = 10.0;
+  humidity        = 0.2;
+};
+```
+
+Accepted field names are:
+
+- exchange coefficient: `convCoefficient`, `hygroCoefficient`,
+  `exchangeCoefficient`
+- ambient humidity: `humidity`, `externalHumidity`, `ambientHumidity`
+
+If no exchange coefficient is given, the surface term is inactive.
+
+## Notes
+
+- This is a pure humidity model. There are no displacement DOFs.
+- Surface exchange uses a Robin-type boundary contribution.
+
+## See Also
+
+- `AMHygroSmallStrainCont`
+- `HygroCont`
+- `HygroNeumann`

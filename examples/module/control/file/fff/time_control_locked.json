@@ -1,0 +1,19 @@
+{
+  "start": {
+    "position": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
+    "absolute_mode": true
+  },
+  "deltat": {
+    "min": 0.02,
+    "max": 0.25,
+    "travel_resolution": 0.2
+  },
+  "commands": {
+    "skip": []
+  },
+  "end": {
+    "append_terminate": true,
+    "end_dwell": 0.5,
+    "baseplate": "none"
+  }
+}

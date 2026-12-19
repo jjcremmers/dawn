@@ -1,0 +1,76 @@
+# BeamNonLin2D
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `BeamNonLin2D` model is a geometrically nonlinear 2D beam element
+formulation. This model is appropriate for problems involving large
+displacements and rotations of beam structures in plane.
+
+## Overview
+
+**Model type:** `BeamNonLin2D`
+
+The model implements:
+
+- Geometrically nonlinear beam theory
+- 2D plane formulation
+- Displacement DOFs: `dx`, `dy`
+- Rotation DOF: `rz`
+- Suitable for large displacements and rotations
+
+The model computes:
+
+- Tangent stiffness matrix (including geometric stiffness)
+- Internal force vector
+- Mass matrix for dynamic analysis
+
+## Supported Elements
+
+- 2-node beam elements
+- 3-node beam elements
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"BeamNonLin2D"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block defining beam section properties
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Nonlinear 2D Beam Analysis
+
+``` none
+model =
+{
+  type = "BeamNonLin2D";
+  elements = "beams";
+
+  material =
+  {
+    type = "BeamMaterial";
+    Emod = 210e9;
+    Area = 0.01;      // Cross-sectional area
+    Inertia = 1e-6;   // Second moment of area
+    rho = 7850.0;
+  };
+};
+```
+
+## See Also
+
+- `BeamNonLin3D`
+- `Rod`

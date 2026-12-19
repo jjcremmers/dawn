@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AM Canonical Input Schema &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">AM Canonical Input Schema</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/md/am_input_schema.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="am-canonical-input-schema">
+<h1>AM Canonical Input Schema<a class="headerlink" href="#am-canonical-input-schema" title="Link to this heading"></a></h1>
+<p>This is the single supported naming for AM input keys and values.</p>
+<p>Use these names as-is in <code class="docutils literal notranslate"><span class="pre">.pro</span></code> files.</p>
+<section id="top-level-am-model-keys">
+<h2>Top-Level AM Model Keys<a class="headerlink" href="#top-level-am-model-keys" title="Link to this heading"></a></h2>
+<p>Inside <code class="docutils literal notranslate"><span class="pre">model</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;AMThermoSmallStrainCont&quot;</span></code> (or another AM model type)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AMType</span> <span class="pre">=</span> <span class="pre">&quot;FFF&quot;</span> <span class="pre">|</span> <span class="pre">&quot;BedBased&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">birthModel</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">processStrategy</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code></p></li>
+</ul>
+</section>
+<section id="birthmodel">
+<h2><code class="docutils literal notranslate"><span class="pre">birthModel</span></code><a class="headerlink" href="#birthmodel" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">stressFreeReference</span> <span class="pre">=</span> <span class="pre">true|false</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">temperatureConstraint</span> <span class="pre">=</span> <span class="pre">true|false</span></code> (default <code class="docutils literal notranslate"><span class="pre">true</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiffnessRamp</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">minScale,</span> <span class="pre">durationFactor,</span> <span class="pre">minDuration</span> <span class="pre">}</span></code></p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">stressFreeReference</span></code> is AM birth logic. When enabled, thermo-mechanical AM models store explicit material init data (<code class="docutils literal notranslate"><span class="pre">stressFreeBirth</span></code>, birth strain, birth temperature, and birth time). Incremental materials consume the birth strain once at activation; total materials subtract it every stress evaluation. Non-AM simulations do not trigger this logic unless the explicit init flag is present.</p>
+<p>Birth temperature at shared nodes (known limitation): at activation, the birth temperature (BedBased: <code class="docutils literal notranslate"><span class="pre">bedTemperature</span></code>, FFF: <code class="docutils literal notranslate"><span class="pre">birthTemperature</span></code>) is set on all nodes of the new elements, including the nodes they share with elements that are already active (BedBased: the top nodes of the previous layer). With <code class="docutils literal notranslate"><span class="pre">temperatureConstraint</span> <span class="pre">=</span> <span class="pre">true</span></code> these nodes are held at the birth temperature for the whole birth step, with <code class="docutils literal notranslate"><span class="pre">false</span></code> they are set to it once. This is negligible as long as the underlying layer has cooled down close to the bed temperature. If it is still hot at the birth (short dwell, little heat loss), the underlying layer loses a large part of its heat in the birth step, and the step after the birth can fail to converge. Possible extension: set the birth temperature only on new nodes and keep the temperature of nodes that already belong to active elements.</p>
+<p>Example:</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>birthModel =
+{
+  stressFreeReference = true;
+  temperatureConstraint = true;
+  stiffnessRamp =
+  {
+    minScale       = 1e-3;
+    durationFactor = 0.3;
+    minDuration    = 0.1;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="processstrategy-shared">
+<h2><code class="docutils literal notranslate"><span class="pre">processStrategy</span></code> (Shared)<a class="headerlink" href="#processstrategy-shared" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;gcode&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;pixel&quot;</span></code> (pixel where supported)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">file</span> <span class="pre">=</span> <span class="pre">&quot;...&quot;</span></code> (G-code file path; optional in injected FFF mode)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">=</span> <span class="pre">&quot;file&quot;</span> <span class="pre">|</span> <span class="pre">&quot;injected&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;mm&quot;</span></code> (optional convenience)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>, <code class="docutils literal notranslate"><span class="pre">width</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">layerThickness</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementHeight</span></code> or <code class="docutils literal notranslate"><span class="pre">nelementHeight</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code></p></li>
+</ul>
+<p>BedBased only:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">initialLayers</span> <span class="pre">=</span> <span class="pre">n</span></code> (default 1): layers built at t = 0 (with <code class="docutils literal notranslate"><span class="pre">baseConvCoefficient</span></code> as well).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">substrateLayers</span> <span class="pre">=</span> <span class="pre">n</span></code> (default 0): the first n layers get material 1, i.e. the second
+entry of <code class="docutils literal notranslate"><span class="pre">Material</span></code> (e.g. a dense plate or previously built material with
+<code class="docutils literal notranslate"><span class="pre">initialPhase</span> <span class="pre">=</span> <span class="pre">&quot;solid&quot;</span></code>); all other layers material 0. Requires two materials.</p></li>
+</ul>
+<p>Material key of <code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code> and <code class="docutils literal notranslate"><span class="pre">ThermoMech3PhasesConsistent</span></code>:
+<code class="docutils literal notranslate"><span class="pre">initialPhase</span> <span class="pre">=</span> <span class="pre">&quot;powder&quot;</span> <span class="pre">|</span> <span class="pre">&quot;solid&quot;</span></code> (default <code class="docutils literal notranslate"><span class="pre">powder</span></code>). With <code class="docutils literal notranslate"><span class="pre">solid</span></code> the material starts
+fully solid, and the default <code class="docutils literal notranslate"><span class="pre">referenceDensity</span></code> is the solid density at 293.15 K.</p>
+</section>
+<section id="baserelease-optional-thermo-mechanical-am-models">
+<h2><code class="docutils literal notranslate"><span class="pre">baseRelease</span></code> (optional, thermo-mechanical AM models)<a class="headerlink" href="#baserelease-optional-thermo-mechanical-am-models" title="Link to this heading"></a></h2>
+<p>Options of the baseplate release, which is triggered by the ControlModule action
+<code class="docutils literal notranslate"><span class="pre">&quot;baseplate&quot;:</span> <span class="pre">&quot;release&quot;</span></code> (e.g. in an NDJSON action file). In a thermal model
+(no displacements) only <code class="docutils literal notranslate"><span class="pre">depowder</span></code> and <code class="docutils literal notranslate"><span class="pre">cutOff</span></code> apply, e.g. to keep only the
+part active at the end:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">referencePoint</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">x,</span> <span class="pre">y,</span> <span class="pre">z</span> <span class="pre">}</span></code>: point of the part for the support after the release.
+It must lie in an active element without powder (powder mass fraction &lt; 0.5),
+otherwise the run stops with an error. Default: the part node next to the centroid
+of the part.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">depowder</span> <span class="pre">=</span> <span class="pre">true|false</span></code> (default <code class="docutils literal notranslate"><span class="pre">false</span></code>): remove the elements that are still powder
+(mean nodal powder mass fraction &gt;= 0.5) at the release.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cutOff</span> <span class="pre">=</span> <span class="pre">true|false</span></code> (default <code class="docutils literal notranslate"><span class="pre">false</span></code>): remove the substrate (material 1,
+<code class="docutils literal notranslate"><span class="pre">substrateLayers</span></code>) at the release. Without it only the bottom of the plate is released.</p></li>
+</ul>
+<p>At the release the base constraints are removed, and the rigid-body motion is fixed by
+a statically determinate 3-2-1 support at part nodes, each component at its current
+value: A (reference point) all components; B (farthest part node from A) the components
+across the main direction of AB; C (farthest from the line AB) the main component of the
+normal of the plane ABC. Nodes of removed elements that are no longer attached to an
+active element keep their current values, and surface elements whose face is no longer
+on an active element are removed. A checkpoint written after the release stores the
+3-2-1 support; on resume the constraints of the release are rebuilt.</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>baseRelease =
+{
+  referencePoint = { x = 0.3; y = 0.15; z = 0.08; };
+  depowder = true;
+  cutOff   = false;
+};
+</pre></div>
+</div>
+</section>
+<section id="processstrategy-source-shared">
+<h2><code class="docutils literal notranslate"><span class="pre">processStrategy.source</span></code> (Shared)<a class="headerlink" href="#processstrategy-source-shared" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span></code> (canonical for all AM types)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">shape</span></code> (FFF-only alias for <code class="docutils literal notranslate"><span class="pre">type</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">birthTemperature</span></code> (FFF temperature mode)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">power</span></code> (BedBased power mode; <code class="docutils literal notranslate"><span class="pre">M106</span></code>/<code class="docutils literal notranslate"><span class="pre">M101</span></code> <code class="docutils literal notranslate"><span class="pre">S</span></code> values use a fixed 0..255 range)</p></li>
+<li><p>shape keys: <code class="docutils literal notranslate"><span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">width</span></code>, <code class="docutils literal notranslate"><span class="pre">length</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">birth</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">type,</span> <span class="pre">samples,</span> <span class="pre">threshold</span> <span class="pre">}</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">powerIntegration</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">type,</span> <span class="pre">points</span> <span class="pre">}</span></code></p></li>
+</ul>
+</section>
+<section id="canonical-enum-values">
+<h2>Canonical Enum Values<a class="headerlink" href="#canonical-enum-values" title="Link to this heading"></a></h2>
+<section id="fff">
+<h3>FFF<a class="headerlink" href="#fff" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">processStrategy.type</span> <span class="pre">=</span> <span class="pre">&quot;gcode&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">processStrategy.mode</span> <span class="pre">=</span> <span class="pre">&quot;file&quot;</span> <span class="pre">|</span> <span class="pre">&quot;injected&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.mode</span> <span class="pre">=</span> <span class="pre">&quot;temperature&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.shape</span></code> may be used instead of <code class="docutils literal notranslate"><span class="pre">source.type</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.type</span> <span class="pre">=</span> <span class="pre">&quot;capsule&quot;</span> <span class="pre">|</span> <span class="pre">&quot;cylindrical&quot;</span> <span class="pre">|</span> <span class="pre">&quot;rect&quot;</span> <span class="pre">|</span> <span class="pre">&quot;spherical&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.birth.type</span> <span class="pre">=</span> <span class="pre">&quot;continuous&quot;</span> <span class="pre">|</span> <span class="pre">&quot;discrete&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.powerIntegration.type</span> <span class="pre">=</span> <span class="pre">&quot;off&quot;</span> <span class="pre">|</span> <span class="pre">&quot;substep&quot;</span> <span class="pre">|</span> <span class="pre">&quot;gauss&quot;</span> <span class="pre">|</span> <span class="pre">&quot;endpoint&quot;</span></code></p>
+<ul>
+<li><p>note: currently ignored in FFF temperature mode.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="bedbased">
+<h3>BedBased<a class="headerlink" href="#bedbased" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">processStrategy.type</span> <span class="pre">=</span> <span class="pre">&quot;gcode&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.mode</span> <span class="pre">=</span> <span class="pre">&quot;power&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.type</span> <span class="pre">=</span> <span class="pre">&quot;spherical&quot;</span> <span class="pre">|</span> <span class="pre">&quot;gaussian&quot;</span> <span class="pre">|</span> <span class="pre">&quot;cylindrical&quot;</span> <span class="pre">|</span> <span class="pre">&quot;gaussianPixel&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.birth.type</span> <span class="pre">=</span> <span class="pre">&quot;continuous&quot;</span> <span class="pre">|</span> <span class="pre">&quot;discrete&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source.powerIntegration.type</span> <span class="pre">=</span> <span class="pre">&quot;off&quot;</span> <span class="pre">|</span> <span class="pre">&quot;substep&quot;</span> <span class="pre">|</span> <span class="pre">&quot;gauss&quot;</span> <span class="pre">|</span> <span class="pre">&quot;endpoint&quot;</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="compatibility-rules-bedbased">
+<h2>Compatibility Rules (BedBased)<a class="headerlink" href="#compatibility-rules-bedbased" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">birth.type</span> <span class="pre">=</span> <span class="pre">&quot;continuous&quot;</span></code> requires <code class="docutils literal notranslate"><span class="pre">powerIntegration.type</span> <span class="pre">=</span> <span class="pre">&quot;substep&quot;</span> <span class="pre">|</span> <span class="pre">&quot;gauss&quot;</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">birth.type</span> <span class="pre">=</span> <span class="pre">&quot;discrete&quot;</span></code> requires <code class="docutils literal notranslate"><span class="pre">powerIntegration.type</span> <span class="pre">=</span> <span class="pre">&quot;endpoint&quot;</span> <span class="pre">|</span> <span class="pre">&quot;off&quot;</span></code>.</p></li>
+</ul>
+</section>
+<section id="minimal-fff-example">
+<h2>Minimal FFF Example<a class="headerlink" href="#minimal-fff-example" title="Link to this heading"></a></h2>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type   = &quot;AMThermoSmallStrainCont&quot;;
+  AMType = &quot;FFF&quot;;
+
+  birthModel =
+  {
+    stressFreeReference = true;
+    stiffnessRamp =
+    {
+      minScale       = 1e-3;
+      durationFactor = 0.3;
+      minDuration    = 0.1;
+    };
+  };
+
+  processStrategy =
+  {
+    type = &quot;gcode&quot;;
+    mode = &quot;injected&quot;;
+    units = &quot;mm&quot;;
+    length = 20.0;
+    width  = 20.0;
+    elementSize = 0.2;
+    layerThickness = 0.2;
+    elementHeight = 0.05;
+
+    source =
+    {
+      shape = &quot;capsule&quot;;
+      mode = &quot;temperature&quot;;
+      birthTemperature = 503.15;
+      radius = 0.4;
+      birth =
+      {
+        type = &quot;continuous&quot;;
+        samples = 3;
+        threshold = 0.15;
+      };
+      powerIntegration =
+      {
+        type = &quot;off&quot;;
+        points = 1;
+      };
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="minimal-bedbased-example">
+<h2>Minimal BedBased Example<a class="headerlink" href="#minimal-bedbased-example" title="Link to this heading"></a></h2>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type   = &quot;AMThermoSmallStrainCont&quot;;
+  AMType = &quot;BedBased&quot;;
+
+  processStrategy =
+  {
+    type = &quot;gcode&quot;;
+    mode = &quot;injected&quot;;
+    units = &quot;mm&quot;;
+    length = 10.0;
+    width  = 10.0;
+    elementSize = 0.2;
+    layerThickness = 0.5;
+    elementHeight = 0.1;
+
+    source =
+    {
+      type = &quot;spherical&quot;;
+      mode = &quot;power&quot;;
+      power = 10000.0;
+      width = 0.8;
+      birth =
+      {
+        type = &quot;continuous&quot;;
+      };
+      powerIntegration =
+      {
+        type = &quot;substep&quot;;
+        points = 1;
+      };
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="notes">
+<h2>Notes<a class="headerlink" href="#notes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Legacy aliases/synonyms are intentionally not documented.</p></li>
+<li><p>If an old key is rejected, migrate to the keys on this page.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

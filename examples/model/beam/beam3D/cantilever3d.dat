@@ -1,0 +1,53 @@
+<Nodes>
+  1   0.0   0.0   0.0 ;
+  2  40.0   0.0   0.0 ;
+  3  80.0   0.0   0.0 ;
+  4 120.0   0.0   0.0 ;
+  5 160.0   0.0   0.0 ;
+  6 200.0   0.0   0.0 ;
+</Nodes>
+
+
+<Elements>
+  1  1  2 ;
+  2  2  3 ;
+  3  3  4 ;
+  4  4  5 ;
+  5  5  6 ;
+</Elements>
+
+
+<NodeGroup name = "base">
+
+  { 1 }
+
+</NodeGroup>
+
+<NodeGroup name = "tip">
+
+  { 6 }
+
+</NodeGroup>
+
+
+<NodeConstraints>
+
+  dx[base] = 0.0;
+  dy[base] = 0.0;
+  dz[base] = 0.0;
+  rx[base] = 0.0;
+  ry[base] = 0.0;
+  rz[base] = 0.0;
+
+</NodeConstraints>
+
+
+<NodeTable name = "load1">
+
+  <Section columns = "dz">
+
+    tip  -1.0;
+
+  </Section>
+
+</NodeTable>

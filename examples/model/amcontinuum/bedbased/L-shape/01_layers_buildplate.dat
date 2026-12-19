@@ -1,0 +1,32 @@
+<Nodes>
+ 1 x y z ;        // Node should match element size in BedBasedModel. One node should be in the origin.
+ 2 x y z ;
+ .... 
+</Nodes>
+
+
+<Elements>
+  1    1 2 3 4 5 6 7 8;
+  ....
+
+  1001 1 2 3 4;
+  ....
+</Elements>
+
+<ElementGroup name = "BasePlate">
+  { [ 1:1001] }
+</ElementGroup>
+
+<ElementGroup name = "PlateSurface">
+  { [ 1001:1501]}
+</ElementGroup>
+
+<NodeGroup name = "PlateSurface">
+  { [ 1200:1600] }
+</NodeGroup>
+
+<NodeConstraints>
+  dx[PlateSurface] = 0.0;
+  dy[PlateSurface] = 0.0;
+  dz[PlateSurface] = 0.0;
+</NodeConstraints>

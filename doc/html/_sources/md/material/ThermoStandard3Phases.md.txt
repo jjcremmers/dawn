@@ -1,0 +1,127 @@
+# Name
+`ThermoStandard3Phases`
+
+## Overview
+`ThermoStandard3Phases` is a three-phase thermal material model for additive manufacturing with:
+- phase fractions `powder`, `melt`, `solid`
+- temperature-dependent `density`, `thermalConductivity`, and `specificHeatCapacity` per phase
+- latent heat handled by either:
+`latentMode = "apparentCp"` (adds latent contribution to heat capacity),
+or `latentMode = "source"` (writes latent contribution to `rmech`)
+
+The phase transition uses a smooth tanh relation around `meltingPoint` with width `deltaTemp`.
+
+## Mandatory Parameters
+- `type`: `"ThermoStandard3Phases"`
+- `meltingPoint`
+- `powder_density`, `powder_thermalConductivity`, `powder_specificHeatCapacity`
+- `solid_density`, `solid_thermalConductivity`, `solid_specificHeatCapacity`
+- `melt_density`, `melt_thermalConductivity`, `melt_specificHeatCapacity`
+
+Each property can be provided as:
+- constant value, e.g. `solid_density = 7800.0;`
+- function, e.g. `solid_densityFunc = "7800.0 - 0.2*(temp-293.15)";`
+
+## Optional Parameters
+- `deltaTemp` (default `50.0`): smoothing width of phase transition
+- `zetaEvolutionRate` (default `1.0`): phase-fraction relaxation factor
+- `latentHeat` (default `0.0`): latent heat of fusion
+- `latentMode` (default `"apparentCp"`): `"apparentCp"` or `"source"`
+
+Internal safeguard defaults for source mode are fixed in code:
+- `dzetaDtTol = 0.0`
+- `dzetaDtMax = 1.0e6`
+
+## Units
+- `latentHeat`: energy per mass
+SI: `J/kg`
+
+- `heatCapacity` (stored as `rho * cp` in the material response): volumetric heat capacity
+SI: `J/(m^3*K)`
+
+- `rmech` (used in source mode): volumetric power density
+SI: `W/m^3`
+
+In the thermal continuum assembly, `rmech` is multiplied by `dtime` before entering the residual, so the assembled source contribution is an energy density increment per step. In contrast, `ActivationEnergyBase.cpp` supplies `energyDensity` as a rate term (not pre-multiplied by `dtime`).
+
+## Examples
+### Example 1: Apparent heat capacity mode
+```pro
+material =
+{
+  type = "ThermoStandard3Phases";
+  meltingPoint = 1878.0;
+  deltaTemp = 50.0;
+  zetaEvolutionRate = 1.0;
+  latentHeat = 2.6e5;
+  latentMode = "apparentCp";
+
+  powder_density = 4.5e-6;
+  powder_thermalConductivity = 1.0e-5;
+  powder_specificHeatCapacity = 5.0e-4;
+
+  solid_density = 7.9e-6;
+  solid_thermalConductivity = 2.4e-5;
+  solid_specificHeatCapacity = 6.0e-4;
+
+  melt_density = 7.2e-6;
+  melt_thermalConductivity = 2.0e-5;
+  melt_specificHeatCapacity = 7.0e-4;
+};
+```
+
+### Example 2: Source-term latent heat mode
+```pro
+material =
+{
+  type = "ThermoStandard3Phases";
+  meltingPoint = 1878.0;
+  deltaTemp = 40.0;
+  zetaEvolutionRate = 1.0;
+  latentHeat = 2.6e5;
+  latentMode = "source";
+
+  powder_densityFunc = "4.5e-6";
+  powder_thermalConductivityFunc = "1.0e-5 + 1.0e-8*(temp-293.15)";
+  powder_specificHeatCapacityFunc = "5.0e-4 + 1.0e-7*(temp-293.15)";
+
+  solid_densityFunc = "7.9e-6";
+  solid_thermalConductivityFunc = "2.4e-5 - 1.0e-8*(temp-293.15)";
+  solid_specificHeatCapacityFunc = "6.0e-4 + 1.5e-7*(temp-293.15)";
+
+  melt_densityFunc = "7.2e-6";
+  melt_thermalConductivityFunc = "2.0e-5";
+  melt_specificHeatCapacityFunc = "7.0e-4";
+};
+```
+
+## Model behaviour
+- **Phase logic**
+The model computes a smooth melt fraction around `meltingPoint` using a tanh transition with width `deltaTemp`.
+From this it derives:
+`fractionPowder` = material that has never melted,
+`fractionMelt` = currently molten fraction,
+`fractionSolid` = remelted and re-solidified fraction.
+
+- **Latent heat treatment**
+Two modes are supported:
+`latentMode = "apparentCp"` adds `rho * latentHeat * d(zeta_melt)/dT` to effective heat capacity.
+`latentMode = "source"` adds latent heat as `rmech` source term based on melt-fraction rate.
+Use one mode at a time for latent heat accounting.
+
+- **Difference to `ThermoStandard`**
+`ThermoStandard` uses one thermal property set.
+`ThermoStandard3Phases` uses separate powder/solid/melt properties and state-dependent phase fractions, so thermal response changes with process history.
+
+- **Output variables**
+The model writes:
+`FractionPowder`, `FractionMelt`, `FractionSolid`.
+
+- **History variables**
+The model stores:
+maximum temperature, current evolved melt fraction, and maximum melt fraction reached.
+
+## See also
+- `doc/user/md/gcode_reader_and_control.md`
+- `doc/user/md/control_module.md`
+- `doc/user/md/thermal_boundary_conditions.md`

@@ -1,0 +1,36 @@
+# VonMisesFailure
+
+> Under construction — content may be incomplete.
+
+The `VonMisesFailure` material implements a failure criterion based on the von Mises (J2) equivalent stress.
+
+## Overview
+
+- Material type: `VonMisesFailure`
+- Supports: J2 failure criterion, ductile yield/failure detection
+- Compatible with continuum elements
+
+## Parameters
+
+### Mandatory Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `type` | Must be set to `"VonMisesFailure"` |
+| `sigma_y` | Yield or failure stress (Pa) |
+
+### Optional Parameters
+
+To be documented.
+
+## Examples
+
+To be documented.
+
+## See Also
+
+```{eval-rst}
+- :doc:`MaximumStress`
+- :doc:`MaximumStrain`
+- :doc:`../plastic/IsotropicHardeningPlasticity`
+```

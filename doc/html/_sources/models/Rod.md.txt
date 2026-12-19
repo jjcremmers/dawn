@@ -1,0 +1,74 @@
+# Rod
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `Rod` model is a one-dimensional truss/rod element formulation. This
+model is appropriate for structures where axial deformation is the
+primary mode of deformation.
+
+## Overview
+
+**Model type:** `Rod`
+
+The model implements:
+
+- 1D axial deformation (truss behavior)
+- 2D/3D formulations
+- Displacement DOFs: `dx`, `dy` (and `dz` for 3D)
+- Only axial stiffness (no bending)
+
+The model computes:
+
+- Axial stiffness matrix
+- Internal force vector
+- Mass matrix for dynamic analysis
+
+## Supported Elements
+
+- 2-node rod elements
+- 3-node rod elements
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"Rod"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block defining rod properties
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Basic Rod/Truss Analysis
+
+``` none
+model =
+{
+  type = "Rod";
+  elements = "trusses";
+
+  material =
+  {
+    type = "RodMaterial";
+    Emod = 210e9;
+    Area = 0.001;   // Cross-sectional area
+    rho = 7850.0;
+  };
+};
+```
+
+## See Also
+
+- `BeamNonLin2D`
+- `BeamNonLin3D`

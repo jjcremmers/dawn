@@ -1,0 +1,351 @@
+# TransverseIsotropic
+
+`TransverseIsotropic` is a linear elastic material model for
+three-dimensional stress states, meant for a material with a preferred
+direction, such as a fibre or a unidirectional fibre-reinforced composite.
+Direction 1 is the fibre direction, directions 2 and 3 are transverse. The
+elastic constants are given directly (`E1`, `E2`, `nu12`, `G12` and,
+optionally, `nu23`), or they are computed from the properties of fibre and
+matrix and the fibre volume fraction with micromechanical rules.
+
+The material has no history variables: loading and unloading follow the same
+path. It works with six strain and stress components and is used with the 3D
+continuum elements, for example
+[SmallStrainCont](../../models/SmallStrainCont.md) and
+[ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md). In a 2D mesh
+it runs in plane strain mode, as described for
+[Isotropic](Isotropic.md#plane-strain-mode).
+
+For a general orthotropic material, use [Orthotropic](Orthotropic.md) or
+[Anisotropic](Anisotropic.md).
+
+## Theory
+
+### Constitutive relation
+
+The strains and stresses are stored in the Voigt order
+{math}`[\,11, 22, 33, 23, 13, 12\,]`, with engineering shear strains, as for
+[Orthotropic](Orthotropic.md#material-axes-and-voigt-notation). The material
+uses the orthotropic compliance
+
+```{math}
+\mathbf{S} =
+\begin{bmatrix}
+\dfrac{1}{E_1} & -\dfrac{\nu_{12}}{E_1} & -\dfrac{\nu_{13}}{E_1} & 0 & 0 & 0 \\[1ex]
+-\dfrac{\nu_{12}}{E_1} & \dfrac{1}{E_2} & -\dfrac{\nu_{23}}{E_2} & 0 & 0 & 0 \\[1ex]
+-\dfrac{\nu_{13}}{E_1} & -\dfrac{\nu_{23}}{E_2} & \dfrac{1}{E_3} & 0 & 0 & 0 \\[1ex]
+0 & 0 & 0 & \dfrac{1}{G_{23}} & 0 & 0 \\[1ex]
+0 & 0 & 0 & 0 & \dfrac{1}{G_{13}} & 0 \\[1ex]
+0 & 0 & 0 & 0 & 0 & \dfrac{1}{G_{12}}
+\end{bmatrix},
+\qquad
+\boldsymbol{\sigma} = \mathbf{S}^{-1}\boldsymbol{\varepsilon},
+```
+
+with the closed-form inverse of
+[Orthotropic](Orthotropic.md#constitutive-relation), and with the constants
+
+```{math}
+E_3 = E_2, \qquad
+G_{13} = G_{12}, \qquad
+G_{23} = \frac{E_2}{2\,(1+\nu_{23})}, \qquad
+\nu_{13} = \nu_{23} .
+```
+
+The shear modulus {math}`G_{23}` is the one of an isotropic 2-3 plane, and is
+not an input. Note the last relation: the code sets {math}`\nu_{13}` equal to
+{math}`\nu_{23}`, not to {math}`\nu_{12}`. For a material that is
+transversely isotropic about direction 1, {math}`\nu_{13} = \nu_{12}` would
+hold. With {math}`\nu_{13} = \nu_{23}`, directions 2 and 3 are only
+equivalent when {math}`\nu_{12} = \nu_{23}`; otherwise
+{math}`D_{12} \ne D_{13}` and {math}`D_{22} \ne D_{33}` (see
+[Example 3](#example-3-material-point-test)).
+
+When `nu23` is not given, it is computed from
+
+```{math}
+\nu_{23} = \nu_{12}\,\frac{1 - \nu_{21}}{1 - \nu_{12}},
+\qquad
+\nu_{21} = \nu_{12}\,\frac{E_2}{E_1} .
+```
+
+### Properties from fibre and matrix
+
+When the material block contains a block `fibre`, the constants
+{math}`E_1`, {math}`E_2`, {math}`\nu_{12}` and {math}`G_{12}` are computed from
+the fibre properties (subscript f), the matrix properties (subscript m) and
+the fibre volume fraction {math}`v_f`, with {math}`v_m = 1 - v_f`. The
+longitudinal constants follow the rule of mixtures:
+
+```{math}
+E_1 = v_f E_{f1} + v_m E_m, \qquad
+\nu_{12} = v_f \nu_f + v_m \nu_m .
+```
+
+For the transverse constants there are two options.
+
+- **Halpin–Tsai**, when `xi1` is given, with the factors {math}`\xi_1` and
+  {math}`\xi_2` (default 1):
+
+  ```{math}
+  E_2 = E_m\,\frac{1 + \xi_1\eta_1 v_f}{1 - \eta_1 v_f},
+  \quad
+  \eta_1 = \frac{E_{f2} - E_m}{E_{f2} + \xi_1 E_m},
+  \qquad
+  G_{12} = G_m\,\frac{1 + \xi_2\eta_2 v_f}{1 - \eta_2 v_f},
+  \quad
+  \eta_2 = \frac{G_f - G_m}{G_f + \xi_2 G_m}.
+  ```
+
+- **Inverse rule of mixtures**, otherwise, with
+  {math}`E_m' = E_m / (1 - \nu_m^2)`:
+
+  ```{math}
+  E_2 = \frac{E_{f2}\,E_m'}{v_f E_m' + v_m E_{f2}},
+  \qquad
+  G_{12} = \frac{G_f\,G_m}{v_f G_m + v_m G_m} = G_f .
+  ```
+
+  The denominator of {math}`G_{12}` contains {math}`G_m` twice, so the code
+  returns the fibre shear modulus {math}`G_f`, whatever the matrix and the
+  volume fraction are. (The inverse rule of mixtures would have
+  {math}`v_f G_m + v_m G_f` in the denominator.)
+
+In this form {math}`\nu_{23}` is not computed and `nu23` is not read: the
+value is undefined (see [Restrictions](#restrictions)).
+
+### Thermal and hygroscopic expansion
+
+In a model with a temperature or humidity degree of freedom, the base class
+subtracts the expansion strains before the stress update and returns
+{math}`\partial\boldsymbol{\sigma}/\partial T =
+-\mathbf{D}\boldsymbol{\alpha}`, as for
+[Orthotropic](Orthotropic.md#thermal-and-hygroscopic-expansion). Three values
+{math}`[\,\alpha_1, \alpha_2, \alpha_3\,]` give a different expansion along and
+across the fibre. Because the stress is updated incrementally, only changes of
+the temperature and humidity during the analysis cause stress. The
+conductivity can be given per direction, for example
+`thermalConductivity = [ 100.0 , 20.0 , 20.0 ];`.
+
+### Material orientation
+
+The base class can rotate the material axes with `fibreDirection`,
+`fibreAxis` or `O1`/`O2`, as described for
+[Orthotropic](Orthotropic.md#material-orientation). The transformations of
+the base class are only correct when the material axes coincide with the
+global axes (see [Orthotropic](Orthotropic.md#restrictions)): align the fibre
+with the `x` axis of the mesh.
+
+## Implementation
+
+### Stress update and tangent
+
+The matrix {math}`\mathbf{D}` is computed once, when the material is created.
+At every integration point the material returns
+
+- the stress, updated from the stress of the last converged step with the
+  strain increment,
+  {math}`\boldsymbol{\sigma} = \boldsymbol{\sigma}_n +
+  \mathbf{D}\,\Delta\boldsymbol{\varepsilon}` (the total-strain form
+  {math}`\mathbf{D}\boldsymbol{\varepsilon}` is used only when the caller asks
+  for it, which the elements do not);
+- the tangent, the initial tangent and the unloading tangent, all equal to
+  {math}`\mathbf{D}`.
+
+The material has no history variables and dissipates no energy. In the fibre
+and matrix form, the computed values are written back into the material
+properties as `E1`, `E2`, `G12` and `nu12`.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+At the start of the analysis the material reports {math}`E_1` (`E-modulus 1`),
+{math}`E_2`, {math}`G_{12}`, {math}`\nu_{12}` and {math}`\nu_{23}`, and prints
+the matrix {math}`\mathbf{D}` after the word `TANGENT`.
+
+### Restrictions
+
+- **Fibre and matrix form.** {math}`\nu_{23}` is not set in this form; the
+  stiffness uses an undefined value (in a test it was zero). The computed
+  {math}`G_{12}` equals the fibre shear modulus (see
+  [Properties from fibre and matrix](#properties-from-fibre-and-matrix)).
+  Check the reported constants in the log, or use the direct form.
+- {math}`\nu_{13} = \nu_{23}` is used instead of {math}`\nu_{12}` (see
+  [Constitutive relation](#constitutive-relation)), so the material is not
+  transversely isotropic about direction 1 unless `nu12` equals `nu23`.
+- `E1`, `E2` and `G12` are accepted from `0` to `1.0e20` but must be
+  positive. `nu12` is accepted from `0` to `0.5`; `nu23` is read without a
+  range check and must be larger than `-1`, because {math}`G_{23}` contains
+  {math}`1+\nu_{23}`. The combination must give a positive definite
+  {math}`\mathbf{D}` (see [Orthotropic](Orthotropic.md#constitutive-relation)).
+- In the fibre and matrix form, the Poisson's ratios `nu` are accepted from
+  `-1` to `0.5`, `vf` from `0` to `1`, and `xi1` and `xi2` from `0` to `5`.
+- The orientation keys of the base class do not give correct results (see
+  [Material orientation](#material-orientation)).
+- In a 2D mesh the material runs in plane strain mode, in which the thermal
+  and hygroscopic parameters are not used.
+
+### Alternatives
+
+- [Orthotropic](Orthotropic.md): orthotropic stiffness from nine constants,
+  or transversely isotropic from six (`E11`, `E22`, `Pois12`, `Pois23`,
+  `G12`, `G23`), with {math}`\nu_{13} = \nu_{12}`.
+- [Anisotropic](Anisotropic.md): the stiffness matrix given directly.
+- [Isotropic](Isotropic.md): isotropic linear elasticity.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model. In the direct form:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"TransverseIsotropic"` |
+| `E1` | Young's modulus {math}`E_1` in the fibre direction. | Float | Required; > `0` and ≤ `1.0e20` |
+| `E2` | Transverse Young's modulus {math}`E_2 = E_3`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `nu12` | Poisson's ratio {math}`\nu_{12}`. | Float | Required; `0` ≤ `nu12` ≤ `0.5` |
+| `G12` | Shear modulus {math}`G_{12} = G_{13}`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `nu23` | Transverse Poisson's ratio {math}`\nu_{23}`, also used as {math}`\nu_{13}`. | Float | Optional; computed from `nu12`, `E1` and `E2` when absent; no range check |
+
+The fibre and matrix form is used when the block `fibre` is present; the keys
+of the direct form are then not read:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"TransverseIsotropic"` |
+| `fibre` | Properties of the fibre (see [Fibre and matrix blocks](#fibre-and-matrix-blocks)). | Block | Required for this form |
+| `matrix` | Properties of the matrix. | Block | Required with `fibre` |
+| `vf` | Fibre volume fraction {math}`v_f`. | Float | Required with `fibre`; `0` ≤ `vf` ≤ `1` |
+| `xi1` | Halpin–Tsai factor {math}`\xi_1` for {math}`E_2`; selects the Halpin–Tsai rules. | Float | Optional; `0` ≤ `xi1` ≤ `5` |
+| `xi2` | Halpin–Tsai factor {math}`\xi_2` for {math}`G_{12}`. | Float | Optional; default `1.0`; `0` ≤ `xi2` ≤ `5`; only read with `xi1` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Fibre and matrix blocks
+
+| Block | Parameter | Description | Remarks |
+| --- | --- | --- | --- |
+| `fibre` | `E1` | Longitudinal Young's modulus {math}`E_{f1}`. | Optional; when present, `E2` is required |
+| `fibre` | `E2` | Transverse Young's modulus {math}`E_{f2}`. | Required with `E1`; ≥ `0` |
+| `fibre` | `E` | Young's modulus of an isotropic fibre, {math}`E_{f1} = E_{f2}`. | Required when `E1` is absent; ≥ `0` |
+| `fibre` | `nu` | Poisson's ratio {math}`\nu_f`. | Required; `-1` ≤ `nu` ≤ `0.5` |
+| `fibre` | `G` | Shear modulus {math}`G_f`. | Required; ≥ `0` |
+| `matrix` | `E` | Young's modulus {math}`E_m`. | Required; ≥ `0` |
+| `matrix` | `nu` | Poisson's ratio {math}`\nu_m`. | Required; `-1` ≤ `nu` ≤ `0.5` |
+| `matrix` | `G` | Shear modulus {math}`G_m`. | Required; ≥ `0` |
+
+All values are Floats with an upper bound of `1.0e20` for the moduli.
+
+### Parameters read by the element
+
+The following parameters are placed in the material block but are read by the
+element (see [SmallStrainCont](../../models/SmallStrainCont.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+| `density` | Mass density used for the total mass of the model. | Float | Optional; default `1.0`; required with `specificHeatCapacity` |
+
+### Coupled analyses
+
+The thermal and hygroscopic keys of the base class are read as for
+[Orthotropic](Orthotropic.md#coupled-analyses): `thermalExpansion` (one value
+or up to six values), `thermalConductivity` (one value or one per
+direction), `heatCapacity`, `specificHeatCapacity`, `hygroExpansion`,
+`hygroConductivity` and `hygroCapacity`. They only have an effect in a 3D
+model with a temperature or humidity degree of freedom.
+
+## Examples
+
+### Example 1: Thermal expansion of a fibre (RVE)
+
+A transversely isotropic carbon fibre with orthotropic expansion and
+conduction, used with
+[ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md) in an `RVE`
+analysis of the effective thermal expansion, from
+[`examples/model/rve/uniform/cte_uniform3D.pro`](../../../../examples/model/rve/uniform/cte_uniform3D.pro):
+
+```text
+fibre =
+{
+  type     = "ThermoSmallStrainCont";
+  elements = "all";
+
+  Material = "fibre_mat";
+
+  fibre_mat =
+  {
+    type = "TransverseIsotropic";
+
+    E1                    = 100.0e9;    // Pa     //         
+    E2                    = 10.0e9;     // Mpa    // Estimate
+    nu12                  = 0.2;        //
+    G12                   = 150.0e9;    // MPa    // Estimate
+
+    thermalExpansion      = [-1.0e-6,5.0e-6,5.0e-6];    // ppm
+    thermalConductivity   = [ 100.0 , 20.0 , 20.0 ];    //    kL 2000 kT
+    specificHeatCapacity  = 700.0;
+    density               = 2000.0; 
+  };
+};
+```
+
+`nu23` is not given and is computed as 0.245. The value of `G12` in this file
+is larger than `E1`.
+
+### Example 2: Thermal conductivity (RVE)
+
+The same material block is used in a purely thermal analysis with
+`ThermoCont`, in
+[`examples/model/rve/uniform/cond_uniform3D.pro`](../../../../examples/model/rve/uniform/cond_uniform3D.pro)
+(effective conductivity) and
+[`examples/model/rve/uniform/capac_uniform3D.pro`](../../../../examples/model/rve/uniform/capac_uniform3D.pro)
+(effective heat capacity). There only `thermalConductivity`,
+`specificHeatCapacity` and `density` are used; the elastic constants are
+read but have no effect.
+
+### Example 3: Material point test
+
+It is an illustration, based on
+[`examples/material/mattest/isotropic.pro`](../../../../examples/material/mattest/isotropic.pro),
+for `dawn-mattest`, with the elastic constants of Example 1 but
+{math}`G_{12} = 5\cdot 10^9`, loaded by a strain in direction 2:
+
+```text
+material = "M";
+
+M =
+{
+  type = "TransverseIsotropic";
+  E1   = 100.0e9;
+  E2   = 10.0e9;
+  nu12 = 0.2;
+  G12  = 5.0e9;
+};
+
+load =
+{
+  strain1 = [ 0.0 , 0.001 , 0.0 , 0.0 , 0.0 , 0.0 ];
+  steps   = 1;
+};
+```
+
+The result is `S11` = {math}`2.803\cdot 10^{6}`, `S22` =
+{math}`1.0716\cdot 10^{7}` and `S33` = {math}`2.694\cdot 10^{6}`. A strain
+{math}`\varepsilon_{33} = 0.001` instead gives `S11` =
+{math}`3.170\cdot 10^{6}` and `S33` = {math}`1.0738\cdot 10^{7}`: because
+{math}`\nu_{13} = \nu_{23} = 0.245` while {math}`\nu_{12} = 0.2`, directions 2
+and 3 do not respond in the same way. The shear modulus in the 2-3 plane is
+{math}`G_{23} = 10^{10}/(2 \cdot 1.245) = 4.016\cdot 10^{9}`.
+
+## See also
+
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md):
+  thermo-mechanical small-strain continuum element
+- [Orthotropic](Orthotropic.md): orthotropic linear elasticity
+- [Materials overview](../overview.md): available material models

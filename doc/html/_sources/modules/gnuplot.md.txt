@@ -1,0 +1,39 @@
+---
+title: Gnuplot Module
+---
+
+# Gnuplot Module
+
+`GnuplotModule` writes selected scalar history outputs to a `.gnu` file for
+plotting and quick inspection.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "Gnuplot";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | Conditionally | string | `"None"` | valid file prefix | Alternative base name for the output file. |
+| `file` | Conditionally | string | not set | valid file path | Explicit output file name. |
+| `labels` | Yes | string array | none | list of labels | History quantities to write. |
+| `<label>.type` | No | string | implementation-defined | supported label types | Selects how a label is evaluated. |
+| `<label>.factor` | No | real | `1.0` | real value | Scaling factor for a label. |
+| `<label>.factors` | No | vector | not set | valid numeric vector | Component-wise scaling factors. |
+
+## Notes
+
+- Give either `file` or `prefix`. In a parallel run (`dawn -np 4`, or
+  with `mpirun`), use `prefix`: each process then writes
+  `<prefix>_p<rank>.gnu`. A parallel run with `file` stops with an error,
+  since the processes cannot share one file. See
+  [Parallel runs](../user-manual/analysis.md#parallel-runs).
+- Each label can refer to solver info, energy output, model size, or a field
+  reader configuration.
+- `loadfactor` is retained as a backward-compatible alias in the implementation.

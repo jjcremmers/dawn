@@ -1,0 +1,27 @@
+---
+title: EmptyModule
+---
+
+# EmptyModule
+
+`EmptyModule` is a no-operation module that can be used as a placeholder in a
+module chain.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "EmptyModule";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| none | No | - | - | - | This module does not read user parameters. |
+
+## Notes
+
+- Useful for testing or temporarily disabling parts of a module chain.
+- It performs no action during execution.

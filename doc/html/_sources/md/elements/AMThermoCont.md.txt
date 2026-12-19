@@ -1,0 +1,47 @@
+# Name
+`AMThermoCont`
+
+## Overview
+`AMThermoCont` is an additive-manufacturing thermal continuum model with temperature DOFs only.
+It assembles:
+- heat conduction
+- transient heat capacity term
+- activation heat input (`energyDensity`)
+- material thermodynamic source term (`rmech`)
+- convection/radiation/evaporation boundary contributions
+
+## Mandatory Parameters
+- `type = "AMThermoCont"`
+- `elements`: element group
+- `AMType`: AM process type (`"BedBased"`, `"FFF"`, `"General"`)
+- AM activation setup via `printStrategy`
+- thermal BC block (`thermalBoundaryConditions`) with convection and emissivity definition
+- material model with thermal response (`heatConductivity`, `heatCapacity`)
+
+## Optional Parameters
+- temperature-dependent boundary laws:
+`convCoefficientFunc`, `emissivityFunc`
+- material thermodynamic source response:
+`rmech`, `drmechdtemp` (from the chosen material model)
+- `baseTemperature` in `thermalBoundaryConditions` for strong base-node temperature constraint
+
+## Supported Formulations
+- 2D thermal continuum (`temp` DOF)
+- 3D thermal continuum (`temp` DOF)
+
+## Model behaviour
+- `energyDensity` enters as process heat input.
+- `rmech` enters as material source/sink and is assembled as `rmech * DTIME`.
+- `drmechdtemp` contributes to the thermal tangent.
+- Boundary tangents include direct `h` and `epsilon` terms; full `dh/dT` and `depsilon/dT` linearization is currently marked as TODO in code.
+- Surface heat-transfer elements may project thermal phase-state output from the adjacent bulk element. This is an internal probe used for surface convection/radiation/evaporation data only; it suppresses material-output export and restores the pre-probe current material history so history variables such as maximum temperature remain owned by the real bulk update.
+
+## Examples
+- `examples/model/amcontinuum/bedbased/L-shape/02_layers_Isotropic.pro`
+- `examples/model/amcontinuum/bedbased/L-shape/02_layers_3Phases_Solid_standard.pro`
+- `examples/model/amcontinuum/bedbased/gcode-demo/gcode_demo.pro`
+
+## See also
+- `doc/user/md/material/ThermoStandard3Phases.md`
+- `doc/user/md/thermal_boundary_conditions.md`
+- `doc/user/md/control_module.md`

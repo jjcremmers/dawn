@@ -1,0 +1,27 @@
+---
+title: ParticleWriterVTK Module
+---
+
+# ParticleWriterVTK Module
+
+`ParticleWriterVTK` writes particle-based data to VTK files.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "ParticleWriterVTK";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the VTK output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+
+## Notes
+
+- Formatting details are delegated to Dawn's VTK writer utilities.

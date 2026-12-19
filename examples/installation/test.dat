@@ -1,0 +1,94 @@
+<Nodes>
+ 1  0.00  0.00 ;
+ 2  0.24  0.00 ;
+ 3  0.24  0.12 ;
+ 4  0.00  0.12 ;
+ 5  0.04  0.02 ;
+ 6  0.18  0.03 ;
+ 7  0.16  0.08 ;
+ 8  0.08  0.08 ;
+</Nodes>
+
+<Elements>
+  1   1  2  6  5 ;
+  2   2  3  7  6 ;
+  3   3  4  8  7 ;
+  4   4  1  5  8 ;
+  5   5  6  7  8 ;
+</Elements>
+
+<NodeGroup name = "n1">
+
+  { 1 }
+
+</NodeGroup>
+
+<NodeGroup name = "n2">
+
+  { 2 }
+
+</NodeGroup>
+
+
+<NodeGroup name = "n3">
+
+  { 3 }
+
+</NodeGroup>
+
+<NodeGroup name = "n4">
+
+  { 4 }
+
+</NodeGroup>
+
+<NodeGroup name = "left">
+
+  { 1,2 }
+
+</NodeGroup>
+
+<NodeGroup name = "top">
+
+  { 2,3 }
+
+</NodeGroup>
+
+<NodeGroup name = "right">
+
+  { 3,4 }
+
+</NodeGroup>
+
+<NodeGroup name = "bottom">
+
+  { 4,5 }
+
+</NodeGroup>
+
+<NodeConstraints>
+
+  dx[n1] =  0.00;
+  dy[n1] =  0.00;
+
+</NodeConstraints>
+
+<NodeTable name = "load1">
+
+  <Section columns = "dx">
+
+    n2  0.24e-3;
+    n3  0.30e-3;
+    n4  0.06e-3;
+
+  </Section>
+
+  <Section columns = "dy" >
+
+    n2  0.12e-3;
+    n3  0.24e-3;
+    n4  0.12e-3;
+
+  </Section>
+
+</NodeTable>

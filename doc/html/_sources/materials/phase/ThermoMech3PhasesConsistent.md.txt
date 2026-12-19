@@ -1,0 +1,331 @@
+# ThermoMech3PhasesConsistent
+
+`ThermoMech3PhasesConsistent` is the coupled thermo-mechanical constitutive
+model for bed-based metal additive manufacturing. At every integration point
+the material is a mixture of three phases — **powder**, **melt** and
+**solid** — whose fractions follow the temperature, and each phase has its own
+mechanical response: a compliant elastic powder, a viscoelastic melt and a
+viscoplastic solid. The phases are homogenised consistently so that the
+material returns one stress, one tangent, one conductivity and one heat
+capacity, together with the latent heat of melting and the mechanical
+dissipation as heat. It is used with the coupled element
+[`AMThermoSmallStrainCont`](../../models/AMThermoSmallStrainCont.md), which
+provides the displacement and temperature degrees of freedom, and it is the
+material of the thermo-mechanical case in the
+[laser powder bed fusion tutorial](../../tutorial/laser-powder-bed-fusion.md).
+
+For a temperature-only analysis (the same phase model and thermal properties
+without the mechanical response) use
+[`ThermoStandard3PhasesConsistent`](ThermoStandard3PhasesConsistent.md) with the
+[`AMThermoCont`](../../models/AMThermoCont.md) element.
+
+```{admonition} Consistent units
+:class: tip
+Dawn does not convert units. All properties must be given in one consistent
+system; the additive-manufacturing examples use mm, s, tonne and N (stress in
+MPa, energy in mJ, power in mW, temperature in K). A temperature-dependent
+property is written as an expression in the variable `temp` (in the chosen
+temperature unit).
+```
+
+## Theory
+
+### The three phases and the melt fraction
+
+The state of the mixture is described by a **melt fraction**
+{math}`\zeta \in [0,1]`. Its equilibrium value follows the temperature
+{math}`T` through a smooth transition centred on the melting point
+{math}`T_\mathrm{m}` (`meltingPoint`) with width {math}`\Delta T` (`deltaTemp`):
+
+```{math}
+\zeta_\mathrm{eq}(T) = \tfrac{1}{2}
+  \left[ 1 + \tanh\!\left( \frac{2\,(T - T_\mathrm{m})}{\Delta T} \right) \right].
+```
+
+With `etaZeta` {math}`= \eta_\zeta > 0` the melt fraction is relaxed towards the
+equilibrium over a temperature scale {math}`\eta_\zeta`, which keeps the
+transition rate-limited and history dependent:
+
+```{math}
+\zeta = \zeta_\mathrm{eq} + (\zeta^{\,n} - \zeta_\mathrm{eq})\,
+        \exp\!\left( -\,|\Delta T| / \eta_\zeta \right),
+```
+
+where {math}`\zeta^{\,n}` is the melt fraction of the previous step and
+{math}`\Delta T` the temperature increment (smoothed near zero); the result is
+clamped to {math}`[0,1]` and kept monotonic in the direction of
+{math}`\Delta T`. With {math}`\eta_\zeta \le 0` the equilibrium value is used
+directly.
+
+The three mass fractions follow from {math}`\zeta` and an **irreversible**
+maximum melt fraction {math}`\zeta_\mathrm{max}` (the largest melt fraction ever
+reached at the point, so that powder which has melted never returns as powder):
+
+```{math}
+\zeta_\mathrm{max} = \max(\zeta_\mathrm{max}^{\,n}, \zeta), \qquad
+\zeta_\mathrm{pow} = 1 - \zeta_\mathrm{max}, \qquad
+\zeta_\mathrm{sol} = \zeta_\mathrm{max} - \zeta .
+```
+
+With `initialPhase = "solid"` the point starts fully solid
+({math}`\zeta_\mathrm{max} = 1`), for a dense substrate; the default
+`"powder"` starts as powder. The mass fractions are exported as
+`MassFraction{Powder,Melt,Solid}`.
+
+### Homogenisation
+
+The phase **volume fractions** {math}`\xi` are obtained from the mass fractions
+with a reference density {math}`\rho_\mathrm{ref}` (`referenceDensity`) and the
+temperature-dependent phase densities {math}`\rho_p(T)`:
+
+```{math}
+\xi_p = \frac{\rho_\mathrm{ref}\,\zeta_p}{\rho_p(T)}, \qquad
+p \in \{\mathrm{pow}, \mathrm{mel}, \mathrm{sol}\}.
+```
+
+The effective properties mix the phases consistently. The density follows a
+mass-weighted (Reuss) rule, the conductivity {math}`k` a volume-weighted
+(Voigt) rule, and the volumetric heat capacity {math}`C` a mass-weighted
+specific heat scaled by the reference density:
+
+```{math}
+\frac{1}{\rho} = \sum_p \frac{\zeta_p}{\rho_p(T)}, \qquad
+k = \sum_p \xi_p\,k_p(T), \qquad
+C = \rho_\mathrm{ref} \sum_p \zeta_p\,c_{p,p}(T).
+```
+
+The mechanical quantities are homogenised with the same volume fractions under
+a common (iso-strain) total strain: the stress, the tangent, the elastic strain
+and the expansion coefficient are each {math}`\sum_p \xi_p (\cdot)_p`.
+
+### Constitutive response of each phase
+
+Each phase has an isotropic elastic stiffness built from a temperature-dependent
+Young's modulus {math}`E_p(T)` (`<phase>_Emod`) and Poisson ratio
+{math}`\nu_p(T)` (`<phase>_Pois`). On top of this:
+
+- **powder** is purely elastic and responds to the full strain. It is kept
+  compliant through a small `powder_Emod`, so it carries almost no stress until
+  it melts and resolidifies as solid.
+- **melt** is a Maxwell-type viscoelastic fluid: a viscous strain relaxes the
+  stress over a time scale set by `melt_viscosity`, and the melt is nearly
+  incompressible (a high `melt_Pois`). Its thermal and transformation strains
+  are subtracted before the elastic stress is evaluated.
+- **solid** is elasto-viscoplastic with a {math}`J_2` radial-return update. The
+  yield stress `solid_sigy` and modulus `solid_Emod` are temperature dependent,
+  isotropic hardening uses `solid_hmod`, and the flow is made rate dependent
+  (Perzyna / Duvaut–Lions) through `solid_viscosity`: the plastic multiplier
+  carries a term {math}`\eta_\mathrm{vis}/\Delta t`, so the overstress relaxes
+  over the step.
+
+### Latent heat and transformation strain
+
+The **latent heat** of melting `latentHeat` is added in one of two ways,
+selected by `latentMode`:
+
+- `"apparentCp"` (default) folds it into the heat capacity as an *apparent*
+  contribution proportional to the rate of change of the melt fraction with
+  temperature,
+  {math}`C \mathrel{+}= \rho_\mathrm{ref}\,L\,\max(0, \mathrm{d}\zeta/\mathrm{d}T)`;
+- `"source"` releases it as a volumetric heat source
+  {math}`r = \rho_\mathrm{ref}\,T\,(L/T_\mathrm{m})\,\dot{\zeta}`.
+
+As a phase melts or solidifies its density changes; the resulting volume change
+enters the mechanics as a **transformation (phase-change) eigenstrain**, scaled
+by `transformationStrainFactor`:
+
+```{math}
+\boldsymbol{\varepsilon}^\mathrm{tr}_p =
+  \frac{f}{3}\left( \frac{\rho_\mathrm{ref}}{\rho_p(T^\mathrm{init}_p)} - 1 \right)
+  \mathbf{I},
+```
+
+evaluated for the melt and the solid at each phase's own reference temperature
+`<phase>_initTemp`.
+
+### Mechanical dissipation and thermo-mechanical coupling
+
+When `mechanicalDissipation` is on (the default), the viscous dissipation of the
+melt and the plastic dissipation of the solid are returned to the heat equation
+as a source, so that self-heating from inelastic flow is captured. The
+temperature tangent {math}`\partial\boldsymbol{\sigma}/\partial T` passed back to
+the element is selected by `tempTangent` (see the parameter table). The
+material therefore supplies the element with a mechanical tangent, a
+temperature tangent, a conductivity, a heat capacity and a heat source, which
+the coupled element assembles into one monolithic system.
+
+## Implementation
+
+### Stress update and history
+
+The update is incremental and history dependent: the material stores the
+previous temperature and melt fraction, the irreversible maximum melt fraction,
+the melt viscous strain, the solid plastic strain and the solid hardening
+variable (21 history slots). It is stress-free when each phase is at its own
+initial temperature with no inelastic strain.
+
+Because the model sets its own multiphysics handling, the standard thermal- and
+hygro-expansion of the material base class is **disabled**: the material
+supplies all of its thermophysical properties through the `<phase>_*` keys, and
+plain (non-prefixed) keys such as `thermalExpansion` or `thermalConductivity`
+have no effect.
+
+### Stress components and output
+
+The material has 6 stress components in the Voigt order
+{math}`[xx, yy, zz, yz, xz, xy]`, with the output labels `S11`, `S22`, `S33`,
+`S23`, `S13`, `S12`. The full output vector always holds the phase mass and
+volume fractions, the temperature, several strain measures (elastic, thermal,
+melt-viscous, solid-plastic, the AM *inherent* strain and the total strain),
+the von Mises stress, the von Mises inherent strain and the phase-mixed surface
+properties. `outputLabelSet` selects which of these carry a column label:
+
+| `outputLabelSet` | Labelled output |
+| --- | --- |
+| `"smallOutput"` | mass fractions, time, inherent strain, total strain, von Mises stress, von Mises inherent strain, volume fractions |
+| `"largeDebug"` (default) | the full set, including every strain measure, the transformation strains, the surface properties and the solid hardening variable |
+
+The phase-mixed surface heat-transfer coefficient, emissivity and melt volume
+fraction are computed from the surface keys below and used by the element when
+`phaseDependentSurfaceThermal = true`.
+
+### Restrictions
+
+- The material has 6 stress components and is meant for 3D. In a 2D mesh the
+  base class runs it in plane-strain mode.
+- **Every** `<phase>_*` property is evaluated for all three phases at every
+  step, so all ten per-phase keys must be present for each phase even where a
+  property does not enter that phase's law (for example `powder_viscosity`,
+  `powder_hmod`, `powder_sigy`, `melt_hmod` and `melt_sigy` are read but not
+  used; set them to `0`).
+- The powder stress uses the full strain, so `powder_thermalExpansion` and
+  `powder_initTemp` do not enter the powder mechanics (they still contribute to
+  the reported, phase-mixed thermal strain).
+- The powder and melt conductivities are floored at a tiny positive value, but
+  the solid conductivity is not; a non-positive `solid_thermalConductivity`
+  reaches the mixture and makes the analysis stop.
+- `referenceDensity` is read without a range; if it is left out it defaults to
+  the initial phase's density at 293.15 K.
+
+## Parameters
+
+The material block is named by the model's `Material` list and selected with
+`type = "ThermoMech3PhasesConsistent"`. The global keys:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `meltingPoint` | melting point {math}`T_\mathrm{m}`, centre of the melt transition | double | Required; range `[0, 4000]` |
+| `deltaTemp` | width {math}`\Delta T` of the melt transition | double | Required; range `[1, 500]` |
+| `etaZeta` | melt-fraction relaxation {math}`\eta_\zeta` | double | Optional; default `0.0` (instantaneous); range `[0, 1e20]` |
+| `latentHeat` | latent heat of fusion {math}`L` (per reference mass) | double | Optional; default `0.0`; range `[0, 1e20]` |
+| `latentMode` | latent-heat treatment | string | Optional; `"apparentCp"` (default) or `"source"` |
+| `transformationStrainFactor` | scale {math}`f` on the phase-change strain | double | Optional; default `1.0`; range `[0, 1]` |
+| `mechanicalDissipation` | add inelastic dissipation as a heat source | bool | Optional; default `true` |
+| `tempTangent` | temperature tangent {math}`\partial\boldsymbol{\sigma}/\partial T` | string | Optional; `"simple"` (default), `"zero"`, `"analytic"` or `"numerical"` |
+| `initialPhase` | initial phase of the material | string | Optional; `"powder"` (default) or `"solid"` |
+| `referenceDensity` | reference density {math}`\rho_\mathrm{ref}` | double | Optional; default = initial phase density at 293.15 K |
+| `outputLabelSet` | which outputs carry a label | string | Optional; `"largeDebug"` (default) or `"smallOutput"` |
+
+### Per-phase properties
+
+Each key exists for the three prefixes `powder_`, `melt_` and `solid_`, and may
+be given either as a constant (`<phase>_Emod = 120.0`) or as a temperature
+expression (`<phase>_EmodFunc = "..."` in the variable `temp`). All ten are
+evaluated for every phase and must be present.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `<phase>_density` / `<phase>_densityFunc` | mass density {math}`\rho_p(T)` | double or expr | Required |
+| `<phase>_thermalConductivity` / `...Func` | conductivity {math}`k_p(T)` | double or expr | Required |
+| `<phase>_specificHeatCapacity` / `...Func` | specific heat {math}`c_{p,p}(T)` | double or expr | Required |
+| `<phase>_Emod` / `<phase>_EmodFunc` | Young's modulus {math}`E_p(T)` | double or expr | Required |
+| `<phase>_Pois` / `<phase>_PoisFunc` | Poisson ratio {math}`\nu_p(T)` | double or expr | Required |
+| `<phase>_thermalExpansion` / `...Func` | expansion coefficient {math}`\alpha_p(T)` | double or expr | Required |
+| `<phase>_initTemp` / `...Func` | phase reference temperature | double or expr | Required |
+| `<phase>_viscosity` / `...Func` | viscosity (melt) / rate parameter (solid) | double or expr | Required; unused for powder |
+| `<phase>_hmod` / `...Func` | hardening modulus | double or expr | Required; used by the solid only |
+| `<phase>_sigy` / `...Func` | yield stress | double or expr | Required; used by the solid only |
+
+The solid keys also accept the legacy spelling `solidb_*`.
+
+### Surface properties
+
+Optional; read only when present, and used for the phase-mixed surface
+conditions when the element has `phaseDependentSurfaceThermal = true`. Give all
+three phases for a property, or the phase mixing of that property falls back to
+the element's global value.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `<phase>_convCoefficient` / `...Func` | surface heat-transfer coefficient | double or expr | Optional |
+| `<phase>_emissivity` / `...Func` | surface emissivity | double or expr | Optional |
+
+### Parameters read by the element
+
+The surrounding element provides the degrees of freedom and reads the
+`thermalBoundaryConditions` block (convection, radiation, evaporation and the
+base plate); see [`AMThermoSmallStrainCont`](../../models/AMThermoSmallStrainCont.md).
+This material requires a temperature degree of freedom: it is meant for the
+coupled AM element, not for a purely mechanical analysis.
+
+## Examples
+
+### Example 1: Ti6Al4V in laser powder bed fusion
+
+From the single-line case of the LPBF tutorial. The material block selects the
+model, includes the phase properties and sets the melt-transition and
+latent-heat parameters:
+
+```text
+Ti6Al4V =
+{
+  type           = "ThermoMech3PhasesConsistent";
+  include "material/10_baseline_all_active_tempdep_surface_phase_dependent.pro";
+  outputLabelSet = "smallOutput";
+  etaZeta        = 20.0;          // K, relaxation of the melt fraction
+  latentHeat     = 2.9e11;        // mJ/t = 290 kJ/kg
+  latentMode     = "apparentCp";
+};
+```
+
+The included file sets, for each phase, the temperature-dependent properties,
+for example
+
+```text
+meltingPoint     = 1903.0;
+deltaTemp        = 100.0;
+referenceDensity = 2.665e-9;
+
+solid_densityFunc              = "(-5.13e-5*temp^2 - 0.01935*temp + 4451) * 1.0e-12";
+solid_thermalConductivityFunc  = "0.012 * temp + 3.3";
+solid_specificHeatCapacityFunc = "(0.25 * temp + 483) * 1.0e6";
+solid_EmodFunc                 = "max(1e3, (-102.0 * temp + 1.39e5))";
+solid_Pois                     = 0.33;
+solid_thermalExpansionFunc     = "4.197e-9 * temp + 7.758e-6";
+solid_initTemp                 = 1878.0;
+solid_viscosity                = 0.1;
+solid_sigyFunc                 = "max(1.0, -1.117 * temp + 1422.6)";
+// powder_* and melt_* likewise
+```
+
+The complete input files are
+[`examples/tutorials/lpbf/single-line/A00_thermomech.pro`](../../../../examples/tutorials/lpbf/single-line/A00_thermomech.pro)
+and the material files it includes. The
+[laser powder bed fusion tutorial](../../tutorial/laser-powder-bed-fusion.md)
+walks through the whole model.
+
+### Additional examples
+
+- [`examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermomech.pro`](../../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermomech.pro)
+  — three layers driven by a G-code path.
+
+## See also
+
+- [`AMThermoSmallStrainCont`](../../models/AMThermoSmallStrainCont.md) — the
+  coupled element that uses this material.
+- [`ThermoStandard3PhasesConsistent`](ThermoStandard3PhasesConsistent.md) — the
+  thermal-only counterpart, for use with
+  [`AMThermoCont`](../../models/AMThermoCont.md).
+- [Phase materials overview](overview.md) and the
+  [Materials overview](../overview.md).
+- The [laser powder bed fusion tutorial](../../tutorial/laser-powder-bed-fusion.md).

@@ -1,0 +1,235 @@
+# Quickstart
+
+This page runs a complete analysis with Dawn and explains its input. The
+analysis is the installation test in
+[`examples/installation`](../../../examples/installation/test.pro): a patch
+test of five plane-stress elements. It assumes that Dawn has been installed
+as described in the [installation guide](../installation/installation.md).
+
+## Running the analysis
+
+Go to the directory of the example and start Dawn with the input file:
+
+```bash
+cd ~/dawn/examples/installation
+dawn test.pro
+```
+
+Dawn prints a summary of the input and of the analysis to the
+terminal; the analysis takes less than a second.
+
+An analysis is defined by two files:
+
+| File | Contents |
+| --- | --- |
+| `test.pro` | The *input file*: which models, materials and modules are used, and their parameters. |
+| `test.dat` | The *mesh file*: nodes, elements, groups of nodes, constraints and prescribed values. |
+
+The results are written to the same directory:
+
+| File | Contents |
+| --- | --- |
+| `test.pvd`, `test_t1.vtu` | Displacements and stresses for [ParaView](https://www.paraview.org/) (open the `.pvd` file). |
+| `test.gnu` | A table with selected values per step, for Gnuplot or a spreadsheet. |
+| `test.h5` | All results in HDF5 format. |
+| `test.log` | A log of the analysis. |
+
+## The problem
+
+The mesh consists of a rectangle of 0.24 × 0.12 with five irregular
+quadrilateral elements. Node 1 is fixed, and the displacements of the other
+corner nodes (2, 3 and 4) are prescribed according to the linear field
+
+```{math}
+u_x = 10^{-3}\left(x + \tfrac{1}{2}y\right), \qquad
+u_y = 10^{-3}\left(y + \tfrac{1}{2}x\right).
+```
+
+This field gives a uniform strain
+{math}`\varepsilon_{xx} = \varepsilon_{yy} = \gamma_{xy} = 10^{-3}`. A
+correct element reproduces it exactly, in every element, whatever the shape
+of the elements. With Young's modulus {math}`E = 10^6` and Poisson's ratio
+{math}`\nu = 0.25` in plane stress, the exact stresses are
+{math}`\sigma_{xx} = \sigma_{yy} = 1333.3` and {math}`\sigma_{xy} = 400`.
+These values appear in the columns `stressxx`, `stressyy` and `stressxy` of
+`test.gnu`.
+
+## The mesh file
+
+The mesh file `test.dat` lists the nodes with their coordinates, and the
+elements with their nodes:
+
+```text
+<Nodes>
+ 1  0.00  0.00 ;
+ 2  0.24  0.00 ;
+ ...
+</Nodes>
+
+<Elements>
+  1   1  2  6  5 ;
+  2   2  3  7  6 ;
+  ...
+</Elements>
+```
+
+Groups of nodes get a name, which is used elsewhere to refer to them:
+
+```text
+<NodeGroup name = "n1">
+  { 1 }
+</NodeGroup>
+```
+
+The fixed node is defined by constraints on its degrees of freedom `dx` and
+`dy`, and the prescribed displacements by a *node table*, here called
+`load1`:
+
+```text
+<NodeConstraints>
+  dx[n1] =  0.00;
+  dy[n1] =  0.00;
+</NodeConstraints>
+
+<NodeTable name = "load1">
+  <Section columns = "dx">
+    n2  0.24e-3;
+    n3  0.30e-3;
+    n4  0.06e-3;
+  </Section>
+  <Section columns = "dy" >
+    n2  0.12e-3;
+    ...
+  </Section>
+</NodeTable>
+```
+
+## The input file
+
+The input file `test.pro` consists of blocks of the form
+`name = { ... };`. The first block names the mesh file; `$(CASE_NAME)`
+stands for the name of the input file without its extension, here `test`:
+
+```text
+input =
+{
+  file = "$(CASE_NAME).dat";
+};
+```
+
+### The model
+
+The `model` block describes the physics. The outer model of type `Matrix`
+assembles the system of equations in a sparse matrix. The inner model
+defines the elements: all elements (`elements = "all"`) are small-strain
+continuum elements ([SmallStrainCont](../models/SmallStrainCont.md)) with a
+plane-stress material ([PlaneStress](../materials/elastic/PlaneStress.md)):
+
+```text
+model =
+{
+  type  = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type     = "SmallStrainCont";
+    elements = "all";
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "PlaneStress";
+      Emod = 1.0e6;
+      Pois = 0.25;
+    };
+  };
+};
+```
+
+The available element formulations are listed in
+[Models and Elements](../models/overview.md), and the material models in
+[Materials](../materials/overview.md).
+
+### The modules
+
+The `modules` list defines which modules perform the analysis, and in which
+order. Each name refers to a block with the settings of that module:
+
+```text
+modules = [ "solv" , "vtk" , "gnu" , "h5" ];
+```
+
+The first module solves the linear system of equations. The constraints of
+the mesh file are applied, and the load case `mainLoad` prescribes the
+values of node table `load1`:
+
+```text
+solv =
+{
+  type = "LinearModule";
+
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+
+  matrix.type = "Sparse";
+
+  solver =
+  {
+    type = "LU";
+  };
+
+  loadCases = ["mainLoad"];
+
+  mainLoad =
+  {
+    prescribedState = "load1";
+  };
+};
+```
+
+The other three modules write the results: `vtk` the files for ParaView, `h5`
+the HDF5 file, and `gnu` the table `test.gnu`, with one column for each entry
+in its `labels` list:
+
+```text
+gnu =
+{
+  type = "GnuplotModule";
+
+  file = "$(CASE_NAME).gnu";
+
+  labels = [ "dispx5" , ... , "stressxx" , ... ];
+
+  dispx5 =
+  {
+    type      = "state";
+    nodes     = 5;
+    component = "dx";
+  };
+
+  stressxx =
+  {
+    type  = "S11";
+    nodes = 5;
+  };
+  ...
+};
+```
+
+All solvers and output writers are described in [Modules](../modules/index.md).
+
+## Next steps
+
+- Change the input and run the analysis again: for example, change `Pois`
+  and compare the stresses with the exact solution, or replace
+  `PlaneStress` by [PlaneStrain](../materials/elastic/PlaneStrain.md).
+- Read [Setting up an analysis](analysis.md) for a complete description of
+  the input file, the mesh file, loads and modules.
+- Browse the `examples` directory of Dawn: it contains input files for most
+  models and modules. Starting from an example close to your problem is
+  usually the fastest way to set up a new analysis.

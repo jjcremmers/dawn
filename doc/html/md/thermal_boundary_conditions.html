@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Name</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/md/thermal_boundary_conditions.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="name">
+<h1>Name<a class="headerlink" href="#name" title="Link to this heading"></a></h1>
+<p>Thermal Boundary Conditions (AM Models)</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>This page documents the current thermal boundary-condition syntax used by AM models in Dawn, in particular:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AMThermoCont</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></p></li>
+</ul>
+<p>Thermal BC data is read from:
+<code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">}</span></code></p>
+<p>Current implementation combines:</p>
+<ul class="simple">
+<li><p>convective flux (<code class="docutils literal notranslate"><span class="pre">convCoefficient</span></code>)</p></li>
+<li><p>radiative flux (<code class="docutils literal notranslate"><span class="pre">emissivity</span></code>)</p></li>
+<li><p>external/chamber temperature field (<code class="docutils literal notranslate"><span class="pre">chamberTemperature</span></code>)</p></li>
+<li><p>optional base temperature constraint (<code class="docutils literal notranslate"><span class="pre">baseTemperature</span></code>)</p></li>
+</ul>
+</section>
+<section id="mandatory-parameters">
+<h2>Mandatory Parameters<a class="headerlink" href="#mandatory-parameters" title="Link to this heading"></a></h2>
+<p>For AM thermal continuum models, define in <code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">convCoefficient</span></code> or <code class="docutils literal notranslate"><span class="pre">convCoefficientFunc</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">emissivity</span></code> or <code class="docutils literal notranslate"><span class="pre">emissivityFunc</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chamberTemperature</span></code> or <code class="docutils literal notranslate"><span class="pre">chamberTemperatureFunc</span></code></p></li>
+</ul>
+<p>At least one of each pair above must be provided.</p>
+<p>The enclosing model also needs valid AM setup keys (not part of this block), including <code class="docutils literal notranslate"><span class="pre">AMType</span></code> and <code class="docutils literal notranslate"><span class="pre">processStrategy</span></code>.</p>
+</section>
+<section id="optional-parameters">
+<h2>Optional Parameters<a class="headerlink" href="#optional-parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">baseTemperature</span></code>:
+If set, base-node temperature DOFs are constrained to this value each step.
+This is a strong Dirichlet-type constraint at the base.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bedTemperature</span></code>:
+Used by bed-based strategy initialization (initial bed/mesh temperature setup), not as a surface heat-flux law.</p></li>
+</ul>
+</section>
+<section id="current-syntax">
+<h2>Current Syntax<a class="headerlink" href="#current-syntax" title="Link to this heading"></a></h2>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>thermalBoundaryConditions =
+{
+  convCoefficient    = 1.5e-10;
+  emissivity         = 0.0;
+  chamberTemperature = 353.15;
+  baseTemperature    = 353.15;   // optional
+  bedTemperature     = 353.15;   // optional (initialization use)
+};
+</pre></div>
+</div>
+<p>Temperature-dependent example:</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>thermalBoundaryConditions =
+{
+  convCoefficientFunc    = &quot;10.0 + 0.015*(temp-293.15)&quot;;
+  emissivityFunc         = &quot;0.35 + 3.7e-5*(temp-293.15)&quot;;
+  chamberTemperatureFunc = &quot;353.15&quot;;   // function of z,t is allowed
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">chamberTemperature</span></code> functions use variables <code class="docutils literal notranslate"><span class="pre">z,t</span></code>.
+<code class="docutils literal notranslate"><span class="pre">convCoefficient</span></code> and <code class="docutils literal notranslate"><span class="pre">emissivity</span></code> functions use variable <code class="docutils literal notranslate"><span class="pre">temp</span></code>.</p>
+</section>
+<section id="model-behaviour-notes">
+<h2>Model Behaviour Notes<a class="headerlink" href="#model-behaviour-notes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Convection/radiation fluxes are assembled on boundary elements in AM thermal continuum models.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">baseTemperature</span></code> is set, base thermal DOFs are constrained each step, which can dominate cooling behaviour near the base.</p></li>
+<li><p>In current continuum implementation, boundary tangents include direct <code class="docutils literal notranslate"><span class="pre">h</span></code> and <code class="docutils literal notranslate"><span class="pre">epsilon</span></code> terms; full <code class="docutils literal notranslate"><span class="pre">dh/dT</span></code> and <code class="docutils literal notranslate"><span class="pre">depsilon/dT</span></code> linearization is still marked as TODO.</p></li>
+</ul>
+</section>
+<section id="deprecated-not-used-in-current-am-continuum-syntax">
+<h2>Deprecated / Not Used in Current AM Continuum Syntax<a class="headerlink" href="#deprecated-not-used-in-current-am-continuum-syntax" title="Link to this heading"></a></h2>
+<p>These keys/options are from older docs and are not the current AM continuum interface:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">baseConstraintType</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">baseConvCoefficient</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">baseAmbientTemp</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thermalBC</span></code> (use <code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code>)</p></li>
+</ul>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/am_input_schema.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/elements/AMThermoCont.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/elements/AMThermoSmallStrainCont.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/material/ThermoStandard3Phases.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/control_module.md</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

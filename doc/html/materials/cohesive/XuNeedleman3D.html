@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XuNeedleman3D &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">XuNeedleman3D</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/XuNeedleman3D.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="xuneedleman3d">
+<h1>XuNeedleman3D<a class="headerlink" href="#xuneedleman3d" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">XuNeedleman3D</span></code> is the exponential cohesive law of Xu and Needleman for
+three-dimensional interfaces. It relates the displacement jump across an
+interface, with one normal and two sliding components, to the traction
+transferred between its two sides. The law is the 2D law of
+<a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>, applied to the normal opening and the
+magnitude of the sliding displacement; the shear traction acts in the
+direction of the sliding.</p>
+<p>The material has history variables: unloading follows a secant to the
+origin, and the dissipated energy is kept. It is used with the 3D
+<a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> elements, which pass a local jump
+with three components to the material. In a 2D interface it runs in
+<a class="reference internal" href="#plane-interface-mode"><span class="xref myst">plane interface mode</span></a>; for 2D interfaces, use
+<a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="displacement-jump-and-traction">
+<h3>Displacement jump and traction<a class="headerlink" href="#displacement-jump-and-traction" title="Link to this heading"></a></h3>
+<p>The element computes the jump in a local frame with the normal
+<span class="math notranslate nohighlight">\(\mathbf{n}\)</span> and the tangential directions <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{s}\)</span> (see <a class="reference internal" href="../../models/Interface.html#kinematics"><span class="std std-ref">Interface</span></a>):</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Delta} =
+\begin{bmatrix} \Delta_n &amp; \Delta_{s1} &amp; \Delta_{s2} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\mathbf{t} =
+\begin{bmatrix} T_n &amp; T_{s1} &amp; T_{s2} \end{bmatrix}^{\mathrm{T}}.\]</div>
+<p>The material reduces the sliding components to their magnitude and
+direction:</p>
+<div class="math notranslate nohighlight">
+\[\Delta_s = \sqrt{\Delta_{s1}^2 + \Delta_{s2}^2},
+\qquad
+\beta_i = \frac{\Delta_{si}}{\Delta_s} \quad (i = 1, 2),\]</div>
+<p>with <span class="math notranslate nohighlight">\(\beta_1 = \beta_2 = 1/\sqrt{2}\)</span> when <span class="math notranslate nohighlight">\(\Delta_s = 0\)</span>.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>The 2D law of <a class="reference internal" href="XuNeedleman.html#traction-separation-law"><span class="std std-ref">XuNeedleman</span></a>, with
+the same potential <span class="math notranslate nohighlight">\(\phi\)</span>, the same parameters and the same
+characteristic openings <span class="math notranslate nohighlight">\(\delta_n\)</span> and <span class="math notranslate nohighlight">\(\delta_t\)</span>, is evaluated
+for <span class="math notranslate nohighlight">\((\Delta_n, \Delta_s)\)</span>. It gives the normal traction
+<span class="math notranslate nohighlight">\(T_n\)</span>, the shear traction <span class="math notranslate nohighlight">\(T_s\)</span> and the 2D tangent
+<span class="math notranslate nohighlight">\(\mathbf{D}^{\text{2D}}\)</span>. The shear traction is divided over the two
+directions,</p>
+<div class="math notranslate nohighlight">
+\[T_{si} = \beta_i \, T_s ,\]</div>
+<p>so that it is parallel to the sliding displacement. The 3D tangent is</p>
+<div class="math notranslate nohighlight">
+\[D_{nn} = D^{\text{2D}}_{nn},
+\qquad
+D_{n\,si} = D_{si\,n} = \beta_i \, D^{\text{2D}}_{ns},
+\qquad
+D_{si\,sj} = K_s \, \delta_{ij}
++ \beta_i \beta_j \left( D^{\text{2D}}_{ss} - K_s \right),\]</div>
+<p>with the secant shear stiffness <span class="math notranslate nohighlight">\(K_s = T_s/\Delta_s\)</span>, or
+<span class="math notranslate nohighlight">\(K_s = D^{\text{2D}}_{ss}\)</span> when <span class="math notranslate nohighlight">\(\Delta_s = 0\)</span>. This is the
+exact derivative of <span class="math notranslate nohighlight">\(T_{si}\)</span>; the tangent is symmetric.</p>
+</section>
+<section id="differences-from-the-2d-law">
+<h3>Differences from the 2D law<a class="headerlink" href="#differences-from-the-2d-law" title="Link to this heading"></a></h3>
+<p>Besides the reduction of the sliding components, the 3D law differs from
+<a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a> in the treatment of a negative normal
+opening:</p>
+<ul>
+<li><p>The equivalent opening uses <span class="math notranslate nohighlight">\(\Delta_n\)</span> itself instead of
+<span class="math notranslate nohighlight">\(\langle\Delta_n\rangle\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\lambda = \sqrt{ \Delta_n^2 + q^2 \Delta_s^2 } .\]</div>
+<p>A penetration larger than the largest previous opening is therefore
+treated as loading: the traction then follows the exponential law in
+compression, and <span class="math notranslate nohighlight">\(\lambda_{\max}\)</span> and the secant stiffnesses are
+updated.</p>
+</li>
+<li><p>The potential in the dissipated energy
+<span class="math notranslate nohighlight">\(\mathcal{D} = \phi - \tfrac{1}{2}\boldsymbol{\Delta}^{\mathrm{T}} \mathbf{t}\)</span> is not set to zero for <span class="math notranslate nohighlight">\(\Delta_n &lt; 0\)</span>.</p></li>
+</ul>
+<p>The unloading branch, the penalty <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> for <span class="math notranslate nohighlight">\(\Delta_n &lt; 0\)</span>, the
+switch <code class="docutils literal notranslate"><span class="pre">history</span></code> and the damage variable are the same as in 2D, with
+<span class="math notranslate nohighlight">\(\Delta_t\)</span> replaced by <span class="math notranslate nohighlight">\(\Delta_s\)</span>. The damage variable has the
+same peculiarity: with the defaults it reaches 1 at
+<span class="math notranslate nohighlight">\(\Delta_n = \delta_n\)</span> (see <a class="reference internal" href="XuNeedleman.html#damage"><span class="std std-ref">XuNeedleman</span></a>).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="traction-update-and-tangent">
+<h3>Traction update and tangent<a class="headerlink" href="#traction-update-and-tangent" title="Link to this heading"></a></h3>
+<p>At every integration point the material evaluates the 2D law for
+<span class="math notranslate nohighlight">\((\Delta_n, \Delta_s)\)</span> with the history of the last converged step
+and returns the traction, the tangent and the dissipation rate
+<span class="math notranslate nohighlight">\(g\)</span>. The five history variables are those of the 2D law. The tangent
+is always computed.</p>
+<p>The derivative of the dissipation rate with respect to the normal opening
+is that of the 2D law. For the sliding components the code uses</p>
+<div class="math notranslate nohighlight">
+\[\frac{\partial g}{\partial \Delta_{si}} = \frac{g}{\Delta_s}
++ \beta_i^2 \left( \frac{\partial g}{\partial \Delta_s}
+- \frac{g}{\Delta_s} \right),\]</div>
+<p>(with <span class="math notranslate nohighlight">\(\partial g/\partial\Delta_s\)</span> instead of <span class="math notranslate nohighlight">\(g/\Delta_s\)</span>
+when <span class="math notranslate nohighlight">\(\Delta_s = 0\)</span>), which is not the derivative
+<span class="math notranslate nohighlight">\(\beta_i\,\partial g/\partial\Delta_s\)</span>. This only matters for the
+dissipation-based path-following solver.</p>
+</section>
+<section id="traction-components-and-output">
+<h3>Traction components and output<a class="headerlink" href="#traction-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+<th class="head"><p>Additional output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code>, <code class="docutils literal notranslate"><span class="pre">vn</span></code>, <code class="docutils literal notranslate"><span class="pre">Dissip</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Tn</span></code> is the normal traction and <code class="docutils literal notranslate"><span class="pre">Ts1</span></code> and <code class="docutils literal notranslate"><span class="pre">Ts2</span></code> are the shear tractions in
+the directions <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{s}\)</span> of the element.
+<code class="docutils literal notranslate"><span class="pre">vn</span></code> is the normal opening <span class="math notranslate nohighlight">\(\Delta_n\)</span>, <code class="docutils literal notranslate"><span class="pre">damage</span></code> the damage variable and
+<code class="docutils literal notranslate"><span class="pre">Dissip</span></code> the largest dissipated energy per unit area
+<span class="math notranslate nohighlight">\(\mathcal{D}_{\max}\)</span>.</p>
+<p>At the start of the analysis the log shows the traction components, the
+additional output and the number of history variables (5).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The ranges of the parameters are those of
+<a class="reference internal" href="XuNeedleman.html#restrictions"><span class="std std-ref">XuNeedleman</span></a>: <code class="docutils literal notranslate"><span class="pre">Toughness</span></code>, <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> and
+<code class="docutils literal notranslate"><span class="pre">q</span></code> must be positive and <code class="docutils literal notranslate"><span class="pre">r</span></code> ≠ <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p></li>
+<li><p>The key of the history switch is <code class="docutils literal notranslate"><span class="pre">history</span></code>, in lower case.</p></li>
+<li><p>A penetration counts as loading (see
+<a class="reference internal" href="#differences-from-the-2d-law"><span class="xref myst">Differences from the 2D law</span></a>); add a
+penalty stiffness <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> when the faces are pressed together.</p></li>
+</ul>
+</section>
+<section id="plane-interface-mode">
+<h3>Plane interface mode<a class="headerlink" href="#plane-interface-mode" title="Link to this heading"></a></h3>
+<p>In a 2D interface, the element passes two jump components and the material
+has three. The base class then runs the material in plane interface mode,
+and the log reports <code class="docutils literal notranslate"><span class="pre">PlaneInterfaceMode</span> <span class="pre">activated.</span></code>: the two components of
+the element are passed as <span class="math notranslate nohighlight">\(\Delta_n\)</span> and <span class="math notranslate nohighlight">\(\Delta_{s1}\)</span>, the 3D
+law is evaluated, and the first two traction components and the upper
+2 × 2 block of the tangent are returned. The output contains all three
+traction components. The third jump component is not set by the
+conversion, so the mode relies on it staying zero; for 2D interfaces,
+<a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a> is the direct choice.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;XuNeedleman3D&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code></p></td>
+<td><p>Mode I fracture toughness <span class="math notranslate nohighlight">\(G_c\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Toughness</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Toughness</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tultimate</span></code></p></td>
+<td><p>Strength <span class="math notranslate nohighlight">\(T_{\text{ult}}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>Ratio <span class="math notranslate nohighlight">\(q\)</span> of the mode II and the mode I toughness.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">q</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">q</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">r</span></code></p></td>
+<td><p>Coupling parameter <span class="math notranslate nohighlight">\(r\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; <code class="docutils literal notranslate"><span class="pre">r</span></code> ≠ <code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p>Penalty stiffness added for a negative normal opening.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">history</span></code></p></td>
+<td><p>Unload along the secant (<code class="docutils literal notranslate"><span class="pre">true</span></code>) or along the loading curve (<code class="docutils literal notranslate"><span class="pre">false</span></code>).</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units. For their meaning, see
+<a class="reference internal" href="XuNeedleman.html#potential"><span class="std std-ref">XuNeedleman</span></a>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">XuNeedleman3D</span></code>.</p>
+<section id="example-1-3d-interface">
+<h3>Example 1: 3D interface<a class="headerlink" href="#example-1-3d-interface" title="Link to this heading"></a></h3>
+<p>The interface model of a 3D analysis. It is an illustration, taken from
+<a class="reference internal" href="../../models/Interface.html#example-3-3d-interface"><span class="std std-ref">Interface</span></a>; the element
+group <code class="docutils literal notranslate"><span class="pre">&quot;interface&quot;</span></code> with 8-node interface elements must be defined in the
+mesh:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type     = &quot;Interface&quot;;
+  elements = &quot;interface&quot;;
+
+  Material = &quot;Glue&quot;;
+
+  Glue =
+  {
+    type      = &quot;XuNeedleman3D&quot;;
+    Toughness = 0.1;
+    Tultimate = 1.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-2-material-point-test">
+<h3>Example 2: Material point test<a class="headerlink" href="#example-2-material-point-test" title="Link to this heading"></a></h3>
+<p>It is an illustration, written for this page in the format of
+<a class="reference internal" href="#../../../../examples/material/materialfiles/cohesive.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/materialfiles/cohesive.pro</span></code></span></a>:
+the interface is opened in a mixed direction with three jump components,
+unloaded, pressed together and opened to failure.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material =
+{
+  type      = &quot;XuNeedleman3D&quot;;
+  Toughness = 0.1;
+  Tultimate = 1.0;
+  q         = 0.5;
+  r         = 0.2;
+  Dummy     = 100.0;
+};
+
+load =
+{
+  jump1 = [ 0.03 , 0.012 , 0.016 ];
+  jump2 = [ 0.01 , 0.003 , 0.004 ];
+  jump3 = [ -0.01, 0.0   , 0.0   ];
+  jump4 = [ 0.1  , 0.03  , 0.04  ];
+  steps = 4;
+};
+
+check = { tangent = true; };
+</pre></div>
+</div>
+<p>Because <span class="math notranslate nohighlight">\(\Delta_s = 0.02\)</span> at the first corner point, the tractions
+are those of <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> with the jump <span class="math notranslate nohighlight">\((0.03, 0.02)\)</span>:
+<code class="docutils literal notranslate"><span class="pre">Tn</span></code> = 0.879, and the shear traction 0.624 is divided into <code class="docutils literal notranslate"><span class="pre">Ts1</span></code> = 0.374
+and <code class="docutils literal notranslate"><span class="pre">Ts2</span></code> = 0.499. The tangent check passes in every increment.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: zero-thickness interface element</p></li>
+<li><p><a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>: the 2D law, with the full theory</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

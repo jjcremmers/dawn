@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IsoFull &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">IsoFull</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/IsoFull.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="isofull">
+<h1>IsoFull<a class="headerlink" href="#isofull" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">IsoFull</span></code> is a linear elastic, isotropic material model for
+three-dimensional stress states. It has the same stiffness and the same two
+parameters, <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code>, as <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>, but it always
+computes the stress from the total strain,
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}\)</span>, with a full
+6 × 6 matrix product. It is the material used in most solid-like shell input
+files (<a class="reference internal" href="../../models/SLS.html"><span class="std std-doc">SLS</span></a> and <a class="reference internal" href="../../models/HygroSLS.html"><span class="std std-doc">HygroSLS</span></a>),
+and it can also be used with the 3D continuum element
+<a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>.</p>
+<p>The material has no history variables: the stress depends only on the current
+strain, and loading and unloading follow the same path. In a 2D mesh it runs
+in plane strain mode, as described for
+<a class="reference internal" href="Isotropic.html#plane-strain-mode"><span class="std std-ref">Isotropic</span></a>.</p>
+<p>For the incremental variant, use <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>; for 2D materials,
+<a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a> and <a class="reference internal" href="PlaneStress.html"><span class="std std-doc">PlaneStress</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="constitutive-relation">
+<h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>The constitutive relation is that of
+<a class="reference internal" href="Isotropic.html#constitutive-relation"><span class="std std-ref">Isotropic</span></a>: Hooke’s law with Young’s
+modulus <span class="math notranslate nohighlight">\(E\)</span> and Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} =
+\begin{bmatrix}
+\lambda + 2\mu &amp; \lambda &amp; \lambda &amp; 0 &amp; 0 &amp; 0 \\
+\lambda &amp; \lambda + 2\mu &amp; \lambda &amp; 0 &amp; 0 &amp; 0 \\
+\lambda &amp; \lambda &amp; \lambda + 2\mu &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; \mu &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \mu &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; \mu
+\end{bmatrix},\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\lambda = E\nu / ((1+\nu)(1-2\nu))\)</span> and
+<span class="math notranslate nohighlight">\(\mu = E / (2(1+\nu))\)</span>. The three normal components come first, followed
+by the three engineering shear strains (and the corresponding shear stresses).
+Because the three shear moduli are equal, the order of the shear components
+does not matter: the material gives the same result for the order
+<span class="math notranslate nohighlight">\([\,yz, xz, xy\,]\)</span> of the continuum elements and for the order
+<span class="math notranslate nohighlight">\([\,12, 23, 31\,]\)</span> of the solid-like shell (see
+<a class="reference internal" href="../../models/SLS.html#material"><span class="std std-ref">SLS</span></a>).</p>
+<p>The strain measure is the one supplied by the element: the small strain in
+<code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code>, the Green–Lagrange strain in the local frame of the
+element in <code class="docutils literal notranslate"><span class="pre">SLS</span></code>.</p>
+</section>
+<section id="thermal-and-hygroscopic-expansion">
+<h3>Thermal and hygroscopic expansion<a class="headerlink" href="#thermal-and-hygroscopic-expansion" title="Link to this heading"></a></h3>
+<p>In a model with a temperature or humidity degree of freedom, for example
+<a class="reference internal" href="../../models/HygroSLS.html"><span class="std std-doc">HygroSLS</span></a>, the base class subtracts the expansion
+strain before the stress is computed:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\alpha}\, T - \boldsymbol{\beta}\, h \right),\]</div>
+<p>with <span class="math notranslate nohighlight">\(\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; \alpha \;\; 0 \;\; 0 \;\; 0\,]^{\mathrm{T}}\)</span> for a single coefficient, and likewise for
+<span class="math notranslate nohighlight">\(\beta\)</span>. Because <code class="docutils literal notranslate"><span class="pre">IsoFull</span></code> uses the total strain, the material is
+stress-free at <span class="math notranslate nohighlight">\(T = h = 0\)</span>, not at the initial temperature and humidity
+of the analysis. This is the main difference with
+<a class="reference internal" href="Isotropic.html#thermal-and-hygroscopic-expansion"><span class="std std-ref">Isotropic</span></a>, which updates the
+stress incrementally and is stress-free in the initial state. Start a coupled
+analysis from <span class="math notranslate nohighlight">\(T = h = 0\)</span>, or measure the temperature and humidity from
+the stress-free state.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The matrix <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is computed once, when the material is created.
+At every integration point the material returns</p>
+<ul class="simple">
+<li><p>the stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}\)</span>,
+computed from the total strain; the strain increment and the previous
+stress are not used;</p></li>
+<li><p>the tangent <span class="math notranslate nohighlight">\(\partial\boldsymbol{\sigma} / \partial\boldsymbol{\varepsilon} = \mathbf{D}\)</span>, when the element asks for
+it.</p></li>
+</ul>
+<p>Unlike <a class="reference internal" href="Isotropic.html#stress-update-and-tangent"><span class="std std-ref">Isotropic</span></a>, <code class="docutils literal notranslate"><span class="pre">IsoFull</span></code> does not
+set the separate initial and unloading tangents. The continuum and shell
+elements do not use them, but elements that do (for example
+<a class="reference internal" href="../../models/GradientCont.html"><span class="std std-doc">GradientCont</span></a>) should not be combined with
+<code class="docutils literal notranslate"><span class="pre">IsoFull</span></code>.</p>
+<p>Because the tangent is constant, a linear analysis converges in one
+iteration. The material has no history variables and dissipates no energy.
+In the coupled elements the base class also returns
+<span class="math notranslate nohighlight">\(\partial\boldsymbol{\sigma}/\partial T = -\mathbf{D}\boldsymbol{\alpha}\)</span>
+and the conductivities and capacities, as for
+<a class="reference internal" href="Isotropic.html#stress-update-and-tangent"><span class="std std-ref">Isotropic</span></a>.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>In the solid-like shell the columns <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code> and <code class="docutils literal notranslate"><span class="pre">S12</span></code> contain the
+stresses <span class="math notranslate nohighlight">\(S_{12}\)</span>, <span class="math notranslate nohighlight">\(S_{23}\)</span> and <span class="math notranslate nohighlight">\(S_{31}\)</span> in the local frame
+(see <a class="reference internal" href="../../models/SLS.html#material"><span class="std std-ref">SLS</span></a>).</p>
+<p>At the start of the analysis the material reports Young’s modulus and
+Poisson’s ratio in the log.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code> is accepted between <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; <code class="docutils literal notranslate"><span class="pre">Emod</span> <span class="pre">=</span> <span class="pre">0</span></code> gives a zero
+stiffness matrix.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code> is accepted between <code class="docutils literal notranslate"><span class="pre">-1</span></code> and <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, including both bounds. The
+material works for <span class="math notranslate nohighlight">\(-1 &lt; \nu &lt; 0.5\)</span>: at both bounds
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is infinite.</p></li>
+<li><p>In a 2D mesh the material runs in plane strain mode (see
+<a class="reference internal" href="Isotropic.html#plane-strain-mode"><span class="std std-ref">Isotropic</span></a>); the thermal and hygroscopic
+parameters are then not used.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: the same stiffness, updated incrementally, with
+initial and unloading tangents.</p></li>
+<li><p><a class="reference internal" href="IsotropicBoom.html"><span class="std std-doc">IsotropicBoom</span></a>: a copy of <code class="docutils literal notranslate"><span class="pre">Isotropic</span></code>.</p></li>
+<li><p><a class="reference internal" href="Orthotropic.html"><span class="std std-doc">Orthotropic</span></a> and <a class="reference internal" href="TransverseIsotropic.html"><span class="std std-doc">TransverseIsotropic</span></a>:
+direction-dependent stiffness.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;IsoFull&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Emod</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">-1</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code>; use <code class="docutils literal notranslate"><span class="pre">-1</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Pois</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units.</p>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p>The following parameters are placed in the material block but are read by the
+element (see <a class="reference internal" href="../../models/SmallStrainCont.html#material"><span class="std std-ref">SmallStrainCont</span></a> and
+<a class="reference internal" href="../../models/SLS.html#material"><span class="std std-ref">SLS</span></a>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required for dynamic analyses and whenever the model has <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
+<td><p>Mass density used for the total mass of the model (<code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code>).</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="coupled-analyses">
+<h3>Coupled analyses<a class="headerlink" href="#coupled-analyses" title="Link to this heading"></a></h3>
+<p>The thermal and hygroscopic keys of the base class are read as for
+<a class="reference internal" href="Isotropic.html#coupled-analyses"><span class="std std-ref">Isotropic</span></a>: <code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code>,
+<code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code>, <code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code>, <code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hygroExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">hygroConductivity</span></code> and <code class="docutils literal notranslate"><span class="pre">hygroCapacity</span></code>. They only have an
+effect in a model with a temperature or humidity degree of freedom.</p>
+</section>
+<section id="failure-criterion">
+<h3>Failure criterion<a class="headerlink" href="#failure-criterion" title="Link to this heading"></a></h3>
+<p>A failure criterion can be added with the <code class="docutils literal notranslate"><span class="pre">failure</span></code> key, as for
+<a class="reference internal" href="Isotropic.html#failure-criterion"><span class="std std-ref">Isotropic</span></a>.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-solid-like-shell">
+<h3>Example 1: Solid-like shell<a class="headerlink" href="#example-1-solid-like-shell" title="Link to this heading"></a></h3>
+<p>The pinched cylinder
+<a class="reference internal" href="#../../../../examples/model/sls/pinched8.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/sls/pinched8.pro</span></code></span></a>
+uses <code class="docutils literal notranslate"><span class="pre">IsoFull</span></code> in an <code class="docutils literal notranslate"><span class="pre">SLS</span></code> model. The material block also contains the
+parameters of a Tsai–Wu criterion (<code class="docutils literal notranslate"><span class="pre">F1t</span></code>, <code class="docutils literal notranslate"><span class="pre">F1c</span></code>, …), but the key that would
+select it is written as <code class="docutils literal notranslate"><span class="pre">xxfailure</span></code>, so no criterion is active:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>mech =
+{
+  type     = &quot;SLS&quot;;
+  elements = &quot;all&quot;;
+
+  condensation = true;
+
+  Material = &quot;Aluminium&quot;;
+
+  condensation = false;
+
+  loadCase = &quot;case1&quot;;
+  Aluminium =
+  {
+    type = &quot;IsoFull&quot;;
+    Emod = 6.8253e7;
+    Pois   = 0.3;
+
+    xxfailure = &quot;TsaiWu&quot;;
+
+    F1t = 1.0e5;
+    F1c = 2.0e5;
+
+    F2t = 1.0e5;
+    F2c = 2.0e5;
+
+    Fs  = 2.0e5;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-2-hygro-mechanical-shell">
+<h3>Example 2: Hygro-mechanical shell<a class="headerlink" href="#example-2-hygro-mechanical-shell" title="Link to this heading"></a></h3>
+<p>The coupled parameters are added to the material block, from
+<a class="reference internal" href="#../../../../examples/model/sls/hygro/thin_plate_hygro.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/sls/hygro/thin_plate_hygro.pro</span></code></span></a>.
+The plate is stress-free at a humidity of zero:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>plate =
+{
+  type      = &quot;HygroSLS&quot;;
+  elements  = &quot;Plate&quot;;
+  transient = true;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;IsoFull&quot;;
+    Emod = 2.0e4;
+    Pois = 0.30;
+
+    hygroExpansion    = 1.0e-3;
+    hygroCapacity     = 0.5;
+    hygroConductivity = 0.02;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-3-3d-continuum">
+<h3>Example 3: 3D continuum<a class="headerlink" href="#example-3-3d-continuum" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">IsoFull</span></code> with the small-strain continuum element, from
+<a class="reference internal" href="#../../../../examples/hpc/raasch/raasch.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/hpc/raasch/raasch.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>mech =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;bulk&quot;;
+
+  Material = &quot;Aluminium&quot;;
+
+  Aluminium =
+  {
+    type = &quot;IsoFull&quot;;
+    Emod = 3300.0;
+    Pois = 0.35;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">IsoFull</span></code> is also used in the following input files:</p>
+<ul class="simple">
+<li><p><strong>Solid-like shell:</strong> <code class="docutils literal notranslate"><span class="pre">examples/model/sls/pinched8nl.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/model/sls/pinched8test.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">examples/model/sls/pinched8Ramm.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/model/sls/pinched8energy.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/model/sls/pinched8state.pro</span></code>, <code class="docutils literal notranslate"><span class="pre">examples/model/sls/channel8.pro</span></code>
+(here the density is written <code class="docutils literal notranslate"><span class="pre">Rho</span></code>, which the element does not read),
+<code class="docutils literal notranslate"><span class="pre">examples/model/sls/channel_defaults.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/model/sls/raasch_defaults.pro</span></code></p></li>
+<li><p><strong>Parallel runs:</strong> <code class="docutils literal notranslate"><span class="pre">examples/hpc/raasch/raasch_defaults.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/hpc/raasch/raasch_small.pro</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../models/SLS.html"><span class="std std-doc">SLS</span></a>: solid-like shell element</p></li>
+<li><p><a class="reference internal" href="../../models/HygroSLS.html"><span class="std std-doc">HygroSLS</span></a>: hygro-mechanical solid-like shell</p></li>
+<li><p><a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: small-strain continuum
+element</p></li>
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: isotropic linear elasticity, incremental update</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.1.5. NeoHookean &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="5.1.6. ThermoElastic" href="ThermoElastic.html" />
+    <link rel="prev" title="5.1.4. Orthotropic" href="Orthotropic.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">5. Materials</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#constitutive-relations-for-continua">5.1. Constitutive Relations for Continua</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="Isotropic.html">5.1.1. Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrain.html">5.1.2. PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStress.html">5.1.3. PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Orthotropic.html">5.1.4. Orthotropic</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5.1.5. NeoHookean</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoElastic.html">5.1.6. ThermoElastic</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#plasticity-models">5.2. Plasticity Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#damage-models">5.3. Damage Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cohesive-constitutive-relations">5.4. Cohesive Constitutive Relations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#failure-criteria">5.5. Failure Criteria</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#contact-and-friction">5.6. Contact and Friction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#viscoelastic-models">5.7. Viscoelastic Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#phase-models">5.8. Phase Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../overview.html"><span class="section-number">5. </span>Materials</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.1.5. </span>NeoHookean</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/NeoHookean.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="neohookean">
+<h1><span class="section-number">5.1.5. </span>NeoHookean<a class="headerlink" href="#neohookean" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">NeoHookean</span></code> is a hyperelastic, isotropic material model for large
+deformations of rubber-like materials. The stress follows from a strain
+energy function of the compressible Neo-Hookean type, written in terms of the
+deformation gradient <span class="math notranslate nohighlight">\(\mathbf{F}\)</span>; the parameters are Young’s modulus
+and Poisson’s ratio of the material at small strains. The material returns
+the Cauchy (true) stress, with six components.</p>
+<p>The material has no history variables: the stress depends only on the current
+deformation gradient, and loading and unloading follow the same path. It needs
+an element that passes <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> to the material, such as the
+finite-strain continuum element
+<a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>. Small-strain elements
+such as <a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a> do not compute
+<span class="math notranslate nohighlight">\(\mathbf{F}\)</span> and cannot be used with this material. In a 3D mesh the
+material works with six stress components; in a 2D mesh it runs in plane
+strain mode (see <a class="reference internal" href="#alternatives"><span class="xref myst">Alternatives</span></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">FiniteStrainCont</span></code> works with the second Piola–Kirchhoff stress by default,
+whereas <code class="docutils literal notranslate"><span class="pre">NeoHookean</span></code> returns the Cauchy stress. Read
+<a class="reference internal" href="#use-with-finitestraincont"><span class="xref myst">Use with FiniteStrainCont</span></a> before using this
+material for large strains. For small strains, the response is that of
+<a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The deformation gradient <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> maps the reference configuration
+to the current configuration. With the volume ratio
+<span class="math notranslate nohighlight">\(J = \det\mathbf{F}\)</span>, the left Cauchy–Green tensor and its isochoric
+(volume-preserving) part are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{b} = \mathbf{F}\mathbf{F}^{\mathrm{T}},
+\qquad
+\bar{\mathbf{b}} = J^{-2/3}\,\mathbf{b},
+\qquad
+\bar{I}_1 = \operatorname{tr}\bar{\mathbf{b}} .\]</div>
+<p>The material uses only <span class="math notranslate nohighlight">\(\mathbf{F}\)</span>; the strain vector that the element
+also passes to the material is not used. The stress is stored as a vector
+(Voigt notation) in the order</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} &amp; \sigma_{yy} &amp; \sigma_{zz} &amp;
+\sigma_{yz} &amp; \sigma_{xz} &amp; \sigma_{xy}
+\end{bmatrix}^{\mathrm{T}}.\]</div>
+</section>
+<section id="strain-energy-and-stress">
+<h3>Strain energy and stress<a class="headerlink" href="#strain-energy-and-stress" title="Link to this heading"></a></h3>
+<p>The strain energy per unit reference volume is</p>
+<div class="math notranslate nohighlight">
+\[W = C_{10} \left( \bar{I}_1 - 3 \right)
++ \frac{1}{D_1} \left( J - 1 \right)^2 ,\]</div>
+<p>with the constants computed from Young’s modulus <span class="math notranslate nohighlight">\(E\)</span> and Poisson’s
+ratio <span class="math notranslate nohighlight">\(\nu\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[C_{10} = \frac{E}{4(1+\nu)} = \frac{\mu}{2},
+\qquad
+D_1 = \frac{6(1-2\nu)}{E} = \frac{2}{K},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mu = E/(2(1+\nu))\)</span> is the initial shear modulus and
+<span class="math notranslate nohighlight">\(K = E/(3(1-2\nu))\)</span> the initial bulk modulus. The first term describes
+the response to a change of shape, the second the response to a change of
+volume. The Cauchy stress that follows from <span class="math notranslate nohighlight">\(W\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma}
+= \frac{2C_{10}}{J} \left( \bar{\mathbf{b}}
+- \tfrac{1}{3}\bar{I}_1\,\mathbf{I} \right)
++ \frac{2}{D_1}\left( J - 1 \right) \mathbf{I}
+= \frac{\mu}{J}\,\operatorname{dev}\bar{\mathbf{b}}
++ K \left( J - 1 \right) \mathbf{I} .\]</div>
+<p>The deviatoric part depends only on the change of shape, and the pressure
+<span class="math notranslate nohighlight">\(p = -K(J-1)\)</span> only on the change of volume.</p>
+</section>
+<section id="tangent">
+<h3>Tangent<a class="headerlink" href="#tangent" title="Link to this heading"></a></h3>
+<p>The tangent relates the Jaumann rate of the Kirchhoff stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\tau} = J\boldsymbol{\sigma}\)</span> to the rate of deformation
+<span class="math notranslate nohighlight">\(\mathbf{d}\)</span> (the symmetric part of the velocity gradient):</p>
+<div class="math notranslate nohighlight">
+\[\frac{1}{J}\,\overset{\nabla}{\boldsymbol{\tau}} = \mathbb{C} : \mathbf{d},
+\qquad
+\overset{\nabla}{\boldsymbol{\tau}} = \dot{\boldsymbol{\tau}}
+- \mathbf{w}\boldsymbol{\tau} + \boldsymbol{\tau}\mathbf{w},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{w}\)</span> the spin tensor. The components of the tangent are</p>
+<div class="math notranslate nohighlight">
+\[\mathbb{C}_{ijkl} = \frac{\mu}{J} \left[
+\tfrac{1}{2} \left( \delta_{ik}\bar{b}_{jl} + \bar{b}_{ik}\delta_{jl}
++ \delta_{il}\bar{b}_{jk} + \bar{b}_{il}\delta_{jk} \right)
+- \tfrac{2}{3} \left( \bar{b}_{ij}\delta_{kl} + \delta_{ij}\bar{b}_{kl} \right)
++ \tfrac{2}{9}\,\bar{I}_1\,\delta_{ij}\delta_{kl} \right]
++ K \left( 2J - 1 \right) \delta_{ij}\delta_{kl} .\]</div>
+<p>It is stored as a symmetric 6 × 6 matrix in the Voigt order above, with
+engineering shear components of <span class="math notranslate nohighlight">\(\mathbf{d}\)</span>
+(<span class="math notranslate nohighlight">\(2d_{yz}\)</span>, <span class="math notranslate nohighlight">\(2d_{xz}\)</span>, <span class="math notranslate nohighlight">\(2d_{xy}\)</span>).</p>
+</section>
+<section id="small-strain-limit">
+<h3>Small-strain limit<a class="headerlink" href="#small-strain-limit" title="Link to this heading"></a></h3>
+<p>In the undeformed state (<span class="math notranslate nohighlight">\(\mathbf{F} = \mathbf{I}\)</span>) the stress is zero
+and the tangent reduces to the linear elastic, isotropic matrix</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbb{C} =
+\begin{bmatrix}
+\lambda+2\mu &amp; \lambda &amp; \lambda &amp; 0 &amp; 0 &amp; 0 \\
+\lambda &amp; \lambda+2\mu &amp; \lambda &amp; 0 &amp; 0 &amp; 0 \\
+\lambda &amp; \lambda &amp; \lambda+2\mu &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; \mu &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \mu &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; \mu
+\end{bmatrix},
+\qquad
+\lambda = K - \tfrac{2}{3}\mu = \frac{E\nu}{(1+\nu)(1-2\nu)} .\end{split}\]</div>
+<p>For small strains and small rotations the material therefore behaves as
+<a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a> with the same <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The constants <span class="math notranslate nohighlight">\(C_{10}\)</span> and <span class="math notranslate nohighlight">\(D_1\)</span> are computed once, when the
+material is created. At every integration point the material</p>
+<ul class="simple">
+<li><p>computes <span class="math notranslate nohighlight">\(J\)</span>, <span class="math notranslate nohighlight">\(\bar{\mathbf{b}}\)</span> and the Cauchy stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}\)</span> from the deformation gradient
+<span class="math notranslate nohighlight">\(\mathbf{F}\)</span> of the element; the strain, the strain increment and the
+previous stress are not used;</p></li>
+<li><p>computes the tangent <span class="math notranslate nohighlight">\(\mathbb{C}\)</span> when the element asks for it.
+No initial or unloading tangent is set.</p></li>
+</ul>
+<p>The material stores no history variables and dissipates no energy.</p>
+</section>
+<section id="use-with-finitestraincont">
+<h3>Use with FiniteStrainCont<a class="headerlink" href="#use-with-finitestraincont" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a> uses the stress and the
+tangent as returned by the material, without converting them. How they are
+interpreted depends on the <code class="docutils literal notranslate"><span class="pre">Lagrange</span></code> option of the element:</p>
+<ul class="simple">
+<li><p><strong>Total Lagrangian (default).</strong> The element treats the stress as the second
+Piola–Kirchhoff stress <span class="math notranslate nohighlight">\(\mathbf{S}\)</span> and the tangent as
+<span class="math notranslate nohighlight">\(\partial\mathbf{S}/\partial\mathbf{E}\)</span>. The Cauchy stress of this
+material differs from <span class="math notranslate nohighlight">\(\mathbf{S} = J\mathbf{F}^{-1}\boldsymbol{\sigma} \mathbf{F}^{-\mathrm{T}}\)</span>, except for small strains and small rotations
+(<span class="math notranslate nohighlight">\(\mathbf{F} \approx \mathbf{I}\)</span>). For large deformations the
+results are therefore not those of a Neo-Hookean material. For example,
+for a bar under a homogeneous uniaxial stretch <span class="math notranslate nohighlight">\(\lambda\)</span> with free
+lateral faces, the element computes the axial force
+<span class="math notranslate nohighlight">\(\lambda\,\sigma_{xx} A_0\)</span> instead of
+<span class="math notranslate nohighlight">\(\sigma_{xx} A = (J/\lambda)\,\sigma_{xx} A_0\)</span>, with
+<span class="math notranslate nohighlight">\(A_0\)</span> and <span class="math notranslate nohighlight">\(A\)</span> the reference and current cross-sections.</p></li>
+<li><p><strong>Updated Lagrangian</strong> (<code class="docutils literal notranslate"><span class="pre">Lagrange</span> <span class="pre">=</span> <span class="pre">&quot;updated&quot;</span></code>). The element integrates the
+stress with the linear strain-displacement matrix and the integration
+weights of the configuration of the last converged step (see
+<a class="reference internal" href="../../models/FiniteStrainCont.html#updated-lagrangian-option"><span class="std std-ref">Updated Lagrangian option</span></a>).
+This is the form that belongs to a Cauchy stress, except that the
+configuration lags one step behind the current one; the deviation
+decreases with the size of the load step. The deformation gradient passed
+to the material is still taken with respect to the reference
+configuration. The tangent is not the consistent linearisation of this
+internal force, so Newton–Raphson iterations converge slower than
+quadratically.</p></li>
+</ul>
+<p>With either option, check the results, for example by repeating the analysis
+with smaller load steps or by comparing with a known solution.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The output values are the Cauchy stress components computed by the material,
+also when the element treats them as the second Piola–Kirchhoff stress. In a
+2D mesh all six components are written, including <code class="docutils literal notranslate"><span class="pre">S33</span></code>.</p>
+<p>At the start of the analysis the material reports Young’s modulus, Poisson’s
+ratio and the constants <code class="docutils literal notranslate"><span class="pre">c10</span></code> (<span class="math notranslate nohighlight">\(C_{10}\)</span>) and <code class="docutils literal notranslate"><span class="pre">d1</span></code> (<span class="math notranslate nohighlight">\(D_1\)</span>) in the
+log.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The material needs an element that computes <span class="math notranslate nohighlight">\(\mathbf{F}\)</span>. With
+<code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code> the deformation gradient is not set and the results are
+meaningless.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code> must be at least <code class="docutils literal notranslate"><span class="pre">0</span></code> and smaller than <code class="docutils literal notranslate"><span class="pre">0.5</span></code>. The code accepts values
+up to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>, but at <code class="docutils literal notranslate"><span class="pre">Pois</span> <span class="pre">=</span> <span class="pre">0.5</span></code> the constant <span class="math notranslate nohighlight">\(D_1\)</span> is zero and
+the stress becomes infinite, and for larger values the bulk modulus is
+negative. Negative values are rejected, although they are physically
+admissible.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code> must be positive. The code accepts <code class="docutils literal notranslate"><span class="pre">0</span></code>, but then the stiffness is
+zero.</p></li>
+<li><p>The volume ratio <span class="math notranslate nohighlight">\(J\)</span> must remain positive. For <span class="math notranslate nohighlight">\(J \le 0\)</span>
+(an inverted element) the factor <span class="math notranslate nohighlight">\(J^{-1/3}\)</span> is not defined and the
+stress is not a number.</p></li>
+<li><p>The formulation is not split into displacement and pressure fields. For
+values of <code class="docutils literal notranslate"><span class="pre">Pois</span></code> close to <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, <span class="math notranslate nohighlight">\(K\)</span> is large compared to
+<span class="math notranslate nohighlight">\(\mu\)</span>, and fully integrated linear elements lock. <code class="docutils literal notranslate"><span class="pre">FiniteStrainCont</span></code>
+has no reduced or selective integration; use quadratic elements in that
+case (see
+<a class="reference internal" href="../../models/FiniteStrainCont.html#element-shapes-and-integration"><span class="std std-ref">FiniteStrainCont</span></a>).</p></li>
+<li><p>The stress is computed from <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> only. Thermal and
+hygroscopic expansion (<code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">hygroExpansion</span></code>) have no effect
+on the stress.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<p>In a 2D mesh the element passes three strain components and a 2 × 2
+deformation gradient, while the material has six stress components. The
+material then runs in plane strain mode: <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> is extended with
+<span class="math notranslate nohighlight">\(F_{zz} = 1\)</span> and <span class="math notranslate nohighlight">\(F_{xz} = F_{yz} = F_{zx} = F_{zy} = 0\)</span>, the 3D
+stress update is performed, and <span class="math notranslate nohighlight">\(\sigma_{xx}\)</span>,
+<span class="math notranslate nohighlight">\(\sigma_{yy}\)</span>, <span class="math notranslate nohighlight">\(\sigma_{xy}\)</span> and the corresponding tangent are
+returned to the element. The log reports <code class="docutils literal notranslate"><span class="pre">PlaneStrainMode</span> <span class="pre">activated</span></code> when
+this happens. There is no plane stress version.</p>
+<p>For small deformations, use the linear elastic materials
+<a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a> (3D), <a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a> and
+<a class="reference internal" href="PlaneStress.html"><span class="std std-doc">PlaneStress</span></a> (2D). In <code class="docutils literal notranslate"><span class="pre">FiniteStrainCont</span></code> these give the
+Saint Venant–Kirchhoff model, with a stress that is consistent with the total
+Lagrangian formulation of the element. A separate material type,
+<a class="reference internal" href="NeoHookean3D.html"><span class="std std-doc">NeoHookean3D</span></a>, implements a different compressible
+Neo-Hookean model that returns the second Piola–Kirchhoff stress; it cannot
+be used in the current version of Dawn (see its page).</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;NeoHookean&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span> at small strains.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; must be positive</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span> at small strains.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">0.5</span></code> (the code accepts up to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units.</p>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p>The following parameter is placed in the material block but is read by the
+element (see <a class="reference internal" href="../../models/FiniteStrainCont.html#material"><span class="std std-ref">FiniteStrainCont</span></a>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density in the reference configuration.</p></td>
+<td><p>Float</p></td>
+<td><p>Required for dynamic analyses and whenever the model has <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-3d-block-with-large-deformation">
+<h3>Example 1: 3D block with large deformation<a class="headerlink" href="#example-1-3d-block-with-large-deformation" title="Link to this heading"></a></h3>
+<p>No input file in the <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory uses <code class="docutils literal notranslate"><span class="pre">NeoHookean</span></code>. The example below
+is an illustration; the input syntax follows the
+<a class="reference internal" href="../../models/FiniteStrainCont.html#examples"><span class="std std-ref">FiniteStrainCont</span></a> page and the
+solver settings follow
+<a class="reference internal" href="#../../../../examples/material/plastic/isokinhard50.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/plastic/isokinhard50.pro</span></code></span></a>.
+The mesh file <code class="docutils literal notranslate"><span class="pre">block.dat</span></code> must define the elements, the constrained nodes and
+a node table <code class="docutils literal notranslate"><span class="pre">pres1</span></code> with the prescribed displacements. The updated
+Lagrangian option is selected, for the reasons given in
+<a class="reference internal" href="#use-with-finitestraincont"><span class="xref myst">Use with FiniteStrainCont</span></a>; the load is applied
+in fixed steps up to <code class="docutils literal notranslate"><span class="pre">endTime</span></code>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>input =
+{
+  file = &quot;block.dat&quot;;
+};
+
+model =
+{
+  type        = &quot;Matrix&quot;;
+  matrix.type = &quot;Sparse&quot;;
+
+  model =
+  {
+    type     = &quot;FiniteStrainCont&quot;;
+    elements = &quot;all&quot;;
+    Lagrange = &quot;updated&quot;;
+
+    Material = &quot;Rubber&quot;;
+
+    Rubber =
+    {
+      type = &quot;NeoHookean&quot;;
+      Emod = 10.0;
+      Pois = 0.45;
+    };
+  };
+};
+
+modules = [ &quot;solv&quot; ];
+
+solv =
+{
+  type = &quot;NonlinearSolver&quot;;
+
+  constrainer =
+  {
+    type = &quot;Point&quot;;
+    mode = &quot;Filter&quot;;
+  };
+
+  matrix.type = &quot;Sparse&quot;;
+
+  solver =
+  {
+    type = &quot;Skyline&quot;;
+  };
+
+  loadCases = [ &quot;case1&quot; ];
+
+  case1 =
+  {
+    prescribedState = &quot;pres1&quot;;
+  };
+
+  fixedStep = true;
+  endTime   = 50.0;
+
+  method    = &quot;Total&quot;;
+  precision = 1.0e-4;
+  maxIter   = 50;
+};
+</pre></div>
+</div>
+<p>The same material block can be used in a 2D mesh, where the material runs in
+plane strain mode.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>: finite-strain
+continuum element</p></li>
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: linear elasticity in 3D</p></li>
+<li><p><a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>: linear elasticity in plane strain</p></li>
+<li><p><a class="reference internal" href="PlaneStress.html"><span class="std std-doc">PlaneStress</span></a>: linear elasticity in plane stress</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="Orthotropic.html" class="btn btn-neutral float-left" title="5.1.4. Orthotropic" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ThermoElastic.html" class="btn btn-neutral float-right" title="5.1.6. ThermoElastic" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

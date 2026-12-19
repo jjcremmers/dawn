@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThermoElasticTensor &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">ThermoElasticTensor</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/ThermoElasticTensor.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="thermoelastictensor">
+<h1>ThermoElasticTensor<a class="headerlink" href="#thermoelastictensor" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ThermoElasticTensor</span></code> is a linear elastic, isotropic material model for
+coupled thermo-mechanical analyses in three dimensions. It is a variant of
+<a class="reference internal" href="ThermoElastic.html"><span class="std std-doc">ThermoElastic</span></a> that computes the stress with second-order
+tensors and a fourth-order elasticity tensor instead of Voigt matrices. For
+the same input the two materials give the same stress, tangent, thermal
+coupling, heat conductivity and heat capacity, and both support the element
+birth of the additive manufacturing models. They differ in the keys
+(<code class="docutils literal notranslate"><span class="pre">ThermoElasticTensor</span></code> requires <code class="docutils literal notranslate"><span class="pre">initTemp</span></code> and accepts smaller ranges for
+three keys), in the coupling with the base class, in the output (no von Mises
+stress) and in the log, which receives several lines of debug output at every
+stress evaluation.</p>
+<p>The material is used with the 3D coupled small-strain elements, for example
+<a class="reference internal" href="../../models/ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a> and
+<a class="reference internal" href="../../models/AMThermoSmallStrainCont.html"><span class="std std-doc">AMThermoSmallStrainCont</span></a>. It stores
+history variables for its output. It cannot be used in 2D meshes.</p>
+<p>Use <a class="reference internal" href="ThermoElastic.html"><span class="std std-doc">ThermoElastic</span></a> for production runs; this page lists
+what the two materials share and where they differ.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The theory is that of <a class="reference internal" href="ThermoElastic.html#theory"><span class="std std-ref">ThermoElastic</span></a>. The strain is
+split into an elastic part and an isotropic thermal part, and the stress is
+updated in rate form,</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma}_{n+1} = \boldsymbol{\sigma}_n
++ \mathbb{C} : \left( \Delta\boldsymbol{\varepsilon}
+- \alpha\,\Delta T\,\mathbf{I} \right),
+\qquad
+\mathbb{C} = \lambda\,\mathbf{I}\otimes\mathbf{I} + 2\mu\,\mathbb{I}^{\mathrm{s}},\]</div>
+<p>with the second-order identity <span class="math notranslate nohighlight">\(\mathbf{I}\)</span>, the symmetric fourth-order
+identity <span class="math notranslate nohighlight">\(\mathbb{I}^{\mathrm{s}}\)</span>, and the Lamé constants</p>
+<div class="math notranslate nohighlight">
+\[\lambda = \frac{E\nu}{(1+\nu)(1-2\nu)},
+\qquad
+\mu = \frac{E}{2(1+\nu)} .\]</div>
+<p>The code computes them as <span class="math notranslate nohighlight">\(\lambda = (3K - 2\mu)/3\)</span> with
+<span class="math notranslate nohighlight">\(3K = E/(1-2\nu)\)</span> and <span class="math notranslate nohighlight">\(2\mu = E/(1+\nu)\)</span>, which is the same. The
+strain vectors of the element (with engineering shear strains) are converted
+to tensors before the update, and the stress tensor is converted back, so
+that in Voigt notation the update equals the one of
+<a class="reference internal" href="ThermoElastic.html#constitutive-relation"><span class="std std-ref">ThermoElastic</span></a>,
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \boldsymbol{\sigma}_n + \mathbf{D}(\Delta \boldsymbol{\varepsilon} - \alpha\,\Delta T\,\mathbf{m})\)</span> with
+<span class="math notranslate nohighlight">\(\mathbf{m} = [\,1, 1, 1, 0, 0, 0\,]^{\mathrm{T}}\)</span>. A material point that
+starts without stress is stress-free at the temperature at which the analysis
+starts.</p>
+<p>The derivative of the stress to the temperature is
+<span class="math notranslate nohighlight">\(\partial\boldsymbol{\sigma}/\partial T = -\alpha\,\mathbf{D}\mathbf{m}\)</span>,
+the heat conductivity is <span class="math notranslate nohighlight">\(k\,\mathbf{I}\)</span> and the heat capacity per unit
+volume is <span class="math notranslate nohighlight">\(\rho c_p\)</span> (see
+<a class="reference internal" href="ThermoElastic.html#heat-conduction"><span class="std std-ref">ThermoElastic</span></a>). The reference temperature
+<code class="docutils literal notranslate"><span class="pre">Tg</span></code> only defines the thermal strain of the output,
+<span class="math notranslate nohighlight">\(\alpha (T - T_{\mathrm{ref}})\,\mathbf{m}\)</span>, and the birth temperature
+when no other is available (see
+<a class="reference internal" href="ThermoElastic.html#reference-temperature"><span class="std std-ref">ThermoElastic</span></a>).</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>At every call, the material computes <span class="math notranslate nohighlight">\(\mathbb{C}\)</span> from <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Pois</span></code>, applies the stiffness ramp of the additive manufacturing models when
+it is active, and returns</p>
+<ul class="simple">
+<li><p>the stress, updated incrementally as above; at the first update of a point
+with a stress-free birth, the stress is computed from the strain and
+temperature since birth (see
+<a class="reference internal" href="ThermoElastic.html#element-birth-in-additive-manufacturing"><span class="std std-ref">ThermoElastic</span></a>);</p></li>
+<li><p>the tangent <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> (the Voigt matrix of <span class="math notranslate nohighlight">\(\mathbb{C}\)</span>); it
+is returned at every call, also when the element does not ask for it;</p></li>
+<li><p>the coupling term, the heat conductivity and the heat capacity.</p></li>
+</ul>
+<p>The birth options and the ramp are the same as in <code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code>, with the
+same global keys (<code class="docutils literal notranslate"><span class="pre">activation.enabled</span></code>, <code class="docutils literal notranslate"><span class="pre">activation.rhoMin</span></code>) and the same
+birth data.</p>
+<p>The material overrides the thermal expansion rule of the base class (the
+expansion is handled in the stress update), but, unlike <code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code>, it
+does not switch off the other coupling terms of the base class. In a model
+with a temperature degree of freedom, the base class therefore sets the
+coupling term, the conductivity and the capacity again after the stress
+update, from its own keys. For the input of this page these are the same
+values, with two exceptions:</p>
+<ul class="simple">
+<li><p>a <code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code> key in the material block replaces
+<span class="math notranslate nohighlight">\(\rho c_p\)</span> (for <code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code> it has no effect);</p></li>
+<li><p>the hygroscopic keys of the base class (<code class="docutils literal notranslate"><span class="pre">hygroExpansion</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hygroConductivity</span></code>, <code class="docutils literal notranslate"><span class="pre">hygroCapacity</span></code>) are applied in a model with a
+humidity degree of freedom.</p></li>
+</ul>
+<p>The material has eight history variables per integration point, with the
+same contents as in <a class="reference internal" href="ThermoElastic.html#stress-update-and-tangent"><span class="std std-ref">ThermoElastic</span></a>:
+the temperature of the last converged step, the number of converged steps and
+the six components of the elastic strain. The material dissipates no energy.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The material has 12 additional output values (<code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code> has 13):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Output labels</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">elStrain11</span></code>, <code class="docutils literal notranslate"><span class="pre">elStrain22</span></code>, <code class="docutils literal notranslate"><span class="pre">elStrain33</span></code>, <code class="docutils literal notranslate"><span class="pre">elStrain23</span></code>, <code class="docutils literal notranslate"><span class="pre">elStrain13</span></code>, <code class="docutils literal notranslate"><span class="pre">elStrain12</span></code></p></td>
+<td><p>Elastic strain, the sum of the increments <span class="math notranslate nohighlight">\(\Delta\boldsymbol{\varepsilon} - \alpha\,\Delta T\,\mathbf{m}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thermalStrain11</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalStrain22</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalStrain33</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalStrain23</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalStrain13</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalStrain12</span></code></p></td>
+<td><p>Thermal strain <span class="math notranslate nohighlight">\(\alpha (T - T_{\mathrm{ref}})\,\mathbf{m}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>There is no <code class="docutils literal notranslate"><span class="pre">Svm</span></code> (von Mises stress) column.</p>
+<p>The material parameters (Young’s modulus, Poisson’s ratio, thermal
+expansion, reference temperature, density, heat conductivity, specific heat
+capacity) are printed twice at the start of the analysis. In addition, the
+material writes debug output to the log at every stress evaluation: the step
+number and cycle, the strain, strain increment, stress and temperature, the
+6 × 6 stiffness matrix, the thermal strain tensors, the elastic strain and
+stress increments and the updated stress. For a mesh with many integration
+points this makes the log very large.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The material works in 3D meshes only. In a 2D mesh it stops at the start
+of the analysis with the message
+<code class="docutils literal notranslate"><span class="pre">ThermoElastic:</span> <span class="pre">Plane</span> <span class="pre">stress/strain</span> <span class="pre">condition</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">supported.</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initTemp</span></code> is required, but its value is not used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Tg</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code> and <code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code> are accepted from
+<code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">2000</span></code> only (<code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code>: <code class="docutils literal notranslate"><span class="pre">4000</span></code>, <code class="docutils literal notranslate"><span class="pre">200000</span></code> and <code class="docutils literal notranslate"><span class="pre">2.0e12</span></code>). In a
+millimetre-newton-second system, a specific heat capacity of a metal (for
+example <code class="docutils literal notranslate"><span class="pre">565000.0</span></code>) is rejected; use <code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code> together with an
+admissible <code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code>, or <code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code> and <code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code> are single values;
+<code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code> must be zero or positive.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code> is accepted from <code class="docutils literal notranslate"><span class="pre">-1</span></code> to <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, including both bounds; at both
+bounds <span class="math notranslate nohighlight">\(\mathbb{C}\)</span> is infinite.</p></li>
+<li><p>The elastic strain output of the first step can be wrong. When a point is
+updated for the first time, the previous elastic strain is not taken from
+its history (the stored temperature is still zero) but from a working
+variable of the material that holds the result of the previous call, which
+may belong to another integration point or another iteration. The error is
+carried into the later steps through the history. The same happens at
+every step when the temperature is exactly zero. The stress is not
+affected.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="ThermoElastic.html"><span class="std std-doc">ThermoElastic</span></a>: the same material in Voigt notation,
+without debug output and with wider parameter ranges.</p></li>
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a> with the thermal keys of the base class, and
+<a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a> and <a class="reference internal" href="PlaneStress.html"><span class="std std-doc">PlaneStress</span></a> in 2D.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model. All parameters are required:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;ThermoElasticTensor&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">-1</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code>; use <code class="docutils literal notranslate"><span class="pre">-1</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Pois</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code></p></td>
+<td><p>Thermal expansion coefficient <span class="math notranslate nohighlight">\(\alpha\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tg</span></code></p></td>
+<td><p>Reference temperature <span class="math notranslate nohighlight">\(T_{\mathrm{ref}}\)</span> of the thermal strain output.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Tg</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">2000</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
+<td><p>Mass density <span class="math notranslate nohighlight">\(\rho\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">density</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code></p></td>
+<td><p>Heat conductivity <span class="math notranslate nohighlight">\(k\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">2000</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code></p></td>
+<td><p>Heat capacity per unit mass <span class="math notranslate nohighlight">\(c_p\)</span>; multiplied by <code class="docutils literal notranslate"><span class="pre">density</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">2000</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initTemp</span></code></p></td>
+<td><p>Initial temperature.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; not used</p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units. The
+temperature unit of <code class="docutils literal notranslate"><span class="pre">Tg</span></code> must be the one of the temperature field.</p>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../../models/ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a> also reads
+<code class="docutils literal notranslate"><span class="pre">density</span></code> from the material block, to compute the total mass of the model.</p>
+</section>
+<section id="parameters-of-the-base-class">
+<h3>Parameters of the base class<a class="headerlink" href="#parameters-of-the-base-class" title="Link to this heading"></a></h3>
+<p>The base class reads <code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code> and the hygroscopic keys and applies them
+in a coupled analysis (see <a class="reference internal" href="#stress-update-and-tangent"><span class="xref myst">Stress update and tangent</span></a>).</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-material-point-test">
+<h3>Example 1: Material point test<a class="headerlink" href="#example-1-material-point-test" title="Link to this heading"></a></h3>
+<p>A test of one material point with
+<a class="reference internal" href="../../modules/materialtest.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code></span></a>, from
+<a class="reference internal" href="#../../../../examples/material/mattest/thermo_elasticity_tensor.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/mattest/thermo_elasticity_tensor.pro</span></code></span></a>.
+The point is strained in the <span class="math notranslate nohighlight">\(x\)</span> direction and heated from 293 to 313
+in five steps:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material = &quot;TiAl&quot;;
+
+TiAl =
+{
+  type = &quot;ThermoElasticTensor&quot;;
+  
+  Emod = 50.4;
+  Pois = 0.33;
+  thermalExpansion = 0.00011;  
+  Tg = 293.0; 
+  density = 4309.0;    
+  thermalConductivity = 17.8;
+  specificHeatCapacity = 714.0;
+  initTemp = 293.0; 
+
+};
+
+load =
+{ 
+  strain0 = [ 0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+  strain1 = [ 0.1 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+  
+  temp0   = 293.0;
+  temp1   = 313.0;
+  
+  endtime = 5.0;
+  dtime   = 1.0;
+};
+</pre></div>
+</div>
+<p>At the end the thermal strain is <span class="math notranslate nohighlight">\(0.00011 \times 20 = 0.0022\)</span> in each
+normal direction and the elastic strain is
+<span class="math notranslate nohighlight">\([\,0.0978, -0.0022, -0.0022, 0, 0, 0\,]\)</span>. With
+<span class="math notranslate nohighlight">\(\lambda = 36.78\)</span> and <span class="math notranslate nohighlight">\(\mu = 18.95\)</span>, the stresses are
+<code class="docutils literal notranslate"><span class="pre">S11</span></code> = <span class="math notranslate nohighlight">\((\lambda + 2\mu) \cdot 0.0978 - 2\lambda \cdot 0.0022 = 7.141\)</span>
+and <code class="docutils literal notranslate"><span class="pre">S22</span></code> = <code class="docutils literal notranslate"><span class="pre">S33</span></code> = <span class="math notranslate nohighlight">\(\lambda \cdot 0.0978 - 2(\lambda + \mu) \cdot 0.0022 = 3.352\)</span>. <code class="docutils literal notranslate"><span class="pre">ThermoElastic</span></code> gives the same values for this load.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="ThermoElastic.html"><span class="std std-doc">ThermoElastic</span></a>: thermo-elastic material in Voigt
+notation</p></li>
+<li><p><a class="reference internal" href="../../models/ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a>:
+thermo-mechanical small-strain continuum element</p></li>
+<li><p><a class="reference internal" href="../../models/AMThermoSmallStrainCont.html"><span class="std std-doc">AMThermoSmallStrainCont</span></a>:
+thermo-mechanical additive manufacturing element</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

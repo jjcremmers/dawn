@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Name</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/md/material/ThermoStandard3Phases.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="name">
+<h1>Name<a class="headerlink" href="#name" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ThermoStandard3Phases</span></code></p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ThermoStandard3Phases</span></code> is a three-phase thermal material model for additive manufacturing with:</p>
+<ul class="simple">
+<li><p>phase fractions <code class="docutils literal notranslate"><span class="pre">powder</span></code>, <code class="docutils literal notranslate"><span class="pre">melt</span></code>, <code class="docutils literal notranslate"><span class="pre">solid</span></code></p></li>
+<li><p>temperature-dependent <code class="docutils literal notranslate"><span class="pre">density</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code>, and <code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code> per phase</p></li>
+<li><p>latent heat handled by either:
+<code class="docutils literal notranslate"><span class="pre">latentMode</span> <span class="pre">=</span> <span class="pre">&quot;apparentCp&quot;</span></code> (adds latent contribution to heat capacity),
+or <code class="docutils literal notranslate"><span class="pre">latentMode</span> <span class="pre">=</span> <span class="pre">&quot;source&quot;</span></code> (writes latent contribution to <code class="docutils literal notranslate"><span class="pre">rmech</span></code>)</p></li>
+</ul>
+<p>The phase transition uses a smooth tanh relation around <code class="docutils literal notranslate"><span class="pre">meltingPoint</span></code> with width <code class="docutils literal notranslate"><span class="pre">deltaTemp</span></code>.</p>
+</section>
+<section id="mandatory-parameters">
+<h2>Mandatory Parameters<a class="headerlink" href="#mandatory-parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;ThermoStandard3Phases&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meltingPoint</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">powder_density</span></code>, <code class="docutils literal notranslate"><span class="pre">powder_thermalConductivity</span></code>, <code class="docutils literal notranslate"><span class="pre">powder_specificHeatCapacity</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">solid_density</span></code>, <code class="docutils literal notranslate"><span class="pre">solid_thermalConductivity</span></code>, <code class="docutils literal notranslate"><span class="pre">solid_specificHeatCapacity</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">melt_density</span></code>, <code class="docutils literal notranslate"><span class="pre">melt_thermalConductivity</span></code>, <code class="docutils literal notranslate"><span class="pre">melt_specificHeatCapacity</span></code></p></li>
+</ul>
+<p>Each property can be provided as:</p>
+<ul class="simple">
+<li><p>constant value, e.g. <code class="docutils literal notranslate"><span class="pre">solid_density</span> <span class="pre">=</span> <span class="pre">7800.0;</span></code></p></li>
+<li><p>function, e.g. <code class="docutils literal notranslate"><span class="pre">solid_densityFunc</span> <span class="pre">=</span> <span class="pre">&quot;7800.0</span> <span class="pre">-</span> <span class="pre">0.2*(temp-293.15)&quot;;</span></code></p></li>
+</ul>
+</section>
+<section id="optional-parameters">
+<h2>Optional Parameters<a class="headerlink" href="#optional-parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deltaTemp</span></code> (default <code class="docutils literal notranslate"><span class="pre">50.0</span></code>): smoothing width of phase transition</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zetaEvolutionRate</span></code> (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>): phase-fraction relaxation factor</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">latentHeat</span></code> (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>): latent heat of fusion</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">latentMode</span></code> (default <code class="docutils literal notranslate"><span class="pre">&quot;apparentCp&quot;</span></code>): <code class="docutils literal notranslate"><span class="pre">&quot;apparentCp&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;source&quot;</span></code></p></li>
+</ul>
+<p>Internal safeguard defaults for source mode are fixed in code:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dzetaDtTol</span> <span class="pre">=</span> <span class="pre">0.0</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dzetaDtMax</span> <span class="pre">=</span> <span class="pre">1.0e6</span></code></p></li>
+</ul>
+</section>
+<section id="units">
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">latentHeat</span></code>: energy per mass
+SI: <code class="docutils literal notranslate"><span class="pre">J/kg</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code> (stored as <code class="docutils literal notranslate"><span class="pre">rho</span> <span class="pre">*</span> <span class="pre">cp</span></code> in the material response): volumetric heat capacity
+SI: <code class="docutils literal notranslate"><span class="pre">J/(m^3*K)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rmech</span></code> (used in source mode): volumetric power density
+SI: <code class="docutils literal notranslate"><span class="pre">W/m^3</span></code></p></li>
+</ul>
+<p>In the thermal continuum assembly, <code class="docutils literal notranslate"><span class="pre">rmech</span></code> is multiplied by <code class="docutils literal notranslate"><span class="pre">dtime</span></code> before entering the residual, so the assembled source contribution is an energy density increment per step. In contrast, <code class="docutils literal notranslate"><span class="pre">ActivationEnergyBase.cpp</span></code> supplies <code class="docutils literal notranslate"><span class="pre">energyDensity</span></code> as a rate term (not pre-multiplied by <code class="docutils literal notranslate"><span class="pre">dtime</span></code>).</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-apparent-heat-capacity-mode">
+<h3>Example 1: Apparent heat capacity mode<a class="headerlink" href="#example-1-apparent-heat-capacity-mode" title="Link to this heading"></a></h3>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>material =
+{
+  type = &quot;ThermoStandard3Phases&quot;;
+  meltingPoint = 1878.0;
+  deltaTemp = 50.0;
+  zetaEvolutionRate = 1.0;
+  latentHeat = 2.6e5;
+  latentMode = &quot;apparentCp&quot;;
+
+  powder_density = 4.5e-6;
+  powder_thermalConductivity = 1.0e-5;
+  powder_specificHeatCapacity = 5.0e-4;
+
+  solid_density = 7.9e-6;
+  solid_thermalConductivity = 2.4e-5;
+  solid_specificHeatCapacity = 6.0e-4;
+
+  melt_density = 7.2e-6;
+  melt_thermalConductivity = 2.0e-5;
+  melt_specificHeatCapacity = 7.0e-4;
+};
+</pre></div>
+</div>
+</section>
+<section id="example-2-source-term-latent-heat-mode">
+<h3>Example 2: Source-term latent heat mode<a class="headerlink" href="#example-2-source-term-latent-heat-mode" title="Link to this heading"></a></h3>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>material =
+{
+  type = &quot;ThermoStandard3Phases&quot;;
+  meltingPoint = 1878.0;
+  deltaTemp = 40.0;
+  zetaEvolutionRate = 1.0;
+  latentHeat = 2.6e5;
+  latentMode = &quot;source&quot;;
+
+  powder_densityFunc = &quot;4.5e-6&quot;;
+  powder_thermalConductivityFunc = &quot;1.0e-5 + 1.0e-8*(temp-293.15)&quot;;
+  powder_specificHeatCapacityFunc = &quot;5.0e-4 + 1.0e-7*(temp-293.15)&quot;;
+
+  solid_densityFunc = &quot;7.9e-6&quot;;
+  solid_thermalConductivityFunc = &quot;2.4e-5 - 1.0e-8*(temp-293.15)&quot;;
+  solid_specificHeatCapacityFunc = &quot;6.0e-4 + 1.5e-7*(temp-293.15)&quot;;
+
+  melt_densityFunc = &quot;7.2e-6&quot;;
+  melt_thermalConductivityFunc = &quot;2.0e-5&quot;;
+  melt_specificHeatCapacityFunc = &quot;7.0e-4&quot;;
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="model-behaviour">
+<h2>Model behaviour<a class="headerlink" href="#model-behaviour" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Phase logic</strong>
+The model computes a smooth melt fraction around <code class="docutils literal notranslate"><span class="pre">meltingPoint</span></code> using a tanh transition with width <code class="docutils literal notranslate"><span class="pre">deltaTemp</span></code>.
+From this it derives:
+<code class="docutils literal notranslate"><span class="pre">fractionPowder</span></code> = material that has never melted,
+<code class="docutils literal notranslate"><span class="pre">fractionMelt</span></code> = currently molten fraction,
+<code class="docutils literal notranslate"><span class="pre">fractionSolid</span></code> = remelted and re-solidified fraction.</p></li>
+<li><p><strong>Latent heat treatment</strong>
+Two modes are supported:
+<code class="docutils literal notranslate"><span class="pre">latentMode</span> <span class="pre">=</span> <span class="pre">&quot;apparentCp&quot;</span></code> adds <code class="docutils literal notranslate"><span class="pre">rho</span> <span class="pre">*</span> <span class="pre">latentHeat</span> <span class="pre">*</span> <span class="pre">d(zeta_melt)/dT</span></code> to effective heat capacity.
+<code class="docutils literal notranslate"><span class="pre">latentMode</span> <span class="pre">=</span> <span class="pre">&quot;source&quot;</span></code> adds latent heat as <code class="docutils literal notranslate"><span class="pre">rmech</span></code> source term based on melt-fraction rate.
+Use one mode at a time for latent heat accounting.</p></li>
+<li><p><strong>Difference to <code class="docutils literal notranslate"><span class="pre">ThermoStandard</span></code></strong>
+<code class="docutils literal notranslate"><span class="pre">ThermoStandard</span></code> uses one thermal property set.
+<code class="docutils literal notranslate"><span class="pre">ThermoStandard3Phases</span></code> uses separate powder/solid/melt properties and state-dependent phase fractions, so thermal response changes with process history.</p></li>
+<li><p><strong>Output variables</strong>
+The model writes:
+<code class="docutils literal notranslate"><span class="pre">FractionPowder</span></code>, <code class="docutils literal notranslate"><span class="pre">FractionMelt</span></code>, <code class="docutils literal notranslate"><span class="pre">FractionSolid</span></code>.</p></li>
+<li><p><strong>History variables</strong>
+The model stores:
+maximum temperature, current evolved melt fraction, and maximum melt fraction reached.</p></li>
+</ul>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/gcode_reader_and_control.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/control_module.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/thermal_boundary_conditions.md</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

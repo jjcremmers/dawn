@@ -1,0 +1,106 @@
+# HygroSmallStrainCont
+
+The `HygroSmallStrainCont` model is a coupled hygro-mechanical continuum
+element for small-strain problems. It combines linearized mechanics with
+moisture transport and hygroscopic expansion.
+
+## Overview
+
+**Model type:** `HygroSmallStrainCont`
+
+The model provides:
+
+- small-strain mechanics
+- transient moisture transport
+- coupling from humidity to stress through hygroscopic expansion
+- nodal displacement DOFs `dx`, `dy` and optionally `dz`
+- nodal `humidity` DOFs
+
+It assembles:
+
+- the mechanical stiffness matrix
+- the humidity conductivity and capacity matrices
+- the mechanical-humidity coupling block
+- internal force and humidity residual vectors
+
+## Supported Elements
+
+The implementation accepts:
+
+- 2D elements with 3, 4, 6, 8 or 9 nodes
+- 3D elements with 4, 6, 8, 10, 18 or 20 nodes
+
+## Required Input
+
+### Model Block
+
+- `type = "HygroSmallStrainCont"`
+- `elements = "<group>"`
+- `transient = true`
+- `Material = "<materialName>"`
+
+### Material Block
+
+The material must define elastic and hygro properties. Typical entries are:
+
+- `Emod`
+- `Pois`
+- `hygroExpansion`
+- `hygroCapacity`
+- `hygroConductivity`
+
+In 2D, a plane formulation such as `PlaneStrain` can be used.
+
+## Boundary Conditions
+
+This model supports:
+
+- displacement constraints on `dx`, `dy`, `dz`
+- prescribed `humidity` constraints
+- surface moisture fluxes through `HygroNeumann`
+
+## Example
+
+Repository examples are available in:
+
+- `examples/model/continuum/hygrosmallstrain/hygrosmallstrain2D.pro`
+- `examples/model/continuum/hygrosmallstrain/hygrosmallstrain3D.pro`
+
+Minimal setup:
+
+```none
+bulk =
+{
+  type      = "HygroSmallStrainCont";
+  elements  = "BulkElems";
+  transient = true;
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "PlaneStrain";
+    Emod = 1000.0;
+    Pois = 0.3;
+
+    hygroExpansion    = 1.0e-3;
+    hygroCapacity     = 0.7;
+    hygroConductivity = 0.02;
+  };
+};
+```
+
+## Notes
+
+- Humidity affects the mechanical stress state, but the implemented
+  tangent is one-way in the sense that the moisture equation is diffusion
+  driven and not pressure driven.
+- The primary scalar field is `humidity`.
+
+## See Also
+
+- `SmallStrainCont`
+- `HygroCont`
+- `HygroAxiSym`
+- `HygroNeumann`
+- `ThermoHygroSmallStrainCont`

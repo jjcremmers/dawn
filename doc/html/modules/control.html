@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.3.8. Control Module &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="4.3.9. MaterialTest Module" href="materialtest.html" />
+    <link rel="prev" title="4.3.7. ReportModule" href="reportmodule.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">4. Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#solvers">4.1. Solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#output-writers">4.2. Output writers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#input-control-and-utility-modules">4.3. Input, control, and utility modules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="init.html">4.3.1. Init Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html">4.3.2. Input Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="meshreadmodule.html">4.3.3. MeshReadModule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="meshprintmodule.html">4.3.4. MeshPrintModule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="emptymodule.html">4.3.5. EmptyModule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="restart.html">4.3.6. Restart Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reportmodule.html">4.3.7. ReportModule</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">4.3.8. Control Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materialtest.html">4.3.9. MaterialTest Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="testmodule.html">4.3.10. TestModule</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html"><span class="section-number">4. </span>Modules</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">4.3.8. </span>Control Module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/modules/control.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="control-module">
+<h1><span class="section-number">4.3.8. </span>Control Module<a class="headerlink" href="#control-module" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ControlModule</span></code> pauses a simulation on configured triggers, exports selected
+data, and accepts control actions from a file, a controller process, or other
+external logic.</p>
+<section id="module-type">
+<h2>Module Type<a class="headerlink" href="#module-type" title="Link to this heading"></a></h2>
+<p>Use one of the module types:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>type = &quot;ControlModule&quot;;
+</pre></div>
+</div>
+<p>or</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>type = &quot;Control&quot;;
+</pre></div>
+</div>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Required</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed values</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">actionMode</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string</p></td>
+<td><p>implementation-defined</p></td>
+<td><p>backend-dependent values</p></td>
+<td><p>Selects how actions are received and applied.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">controller.mode</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string</p></td>
+<td><p>implementation-defined</p></td>
+<td><p>controller-specific modes</p></td>
+<td><p>Control backend mode.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">controller.file</span></code></p></td>
+<td><p>Conditionally</p></td>
+<td><p>string</p></td>
+<td><p>none</p></td>
+<td><p>valid file path</p></td>
+<td><p>Controller file used by file-based control.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">controller.actionFile</span></code></p></td>
+<td><p>Conditionally</p></td>
+<td><p>string</p></td>
+<td><p>none</p></td>
+<td><p>valid file path</p></td>
+<td><p>Alternative file path for action input.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">controller.rules</span></code></p></td>
+<td><p>No</p></td>
+<td><p>object</p></td>
+<td><p>not set</p></td>
+<td><p>rule blocks</p></td>
+<td><p>Trigger-to-action mapping for scripted control.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">triggers.mode</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string</p></td>
+<td><p>implementation-defined</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">steps</span></code>, <code class="docutils literal notranslate"><span class="pre">every_n_steps</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">every_time</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code>, <code class="docutils literal notranslate"><span class="pre">on_event</span></code></p></td>
+<td><p>Trigger interpretation mode.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">triggers.interval</span></code></p></td>
+<td><p>No</p></td>
+<td><p>integer or real</p></td>
+<td><p>implementation-defined</p></td>
+<td><p>positive value</p></td>
+<td><p>Step or time interval for automatic triggers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">triggers.layer_complete.enabled</span></code></p></td>
+<td><p>No</p></td>
+<td><p>boolean</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>Enables event triggering on layer completion.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output.info</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string array</p></td>
+<td><p>not set</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">fields</span></code>, <code class="docutils literal notranslate"><span class="pre">mesh</span></code>, …</p></td>
+<td><p>Selects which data categories are exported on pause.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output.mode</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string</p></td>
+<td><p>implementation-defined</p></td>
+<td><p>backend-dependent values</p></td>
+<td><p>Output format or sink mode.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output.dir</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string</p></td>
+<td><p>not set</p></td>
+<td><p>valid directory</p></td>
+<td><p>Directory for control snapshots.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output.maxInlineValues</span></code></p></td>
+<td><p>No</p></td>
+<td><p>integer</p></td>
+<td><p>implementation-defined</p></td>
+<td><p>positive integer</p></td>
+<td><p>Maximum number of values written inline.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output.verbose</span></code></p></td>
+<td><p>No</p></td>
+<td><p>boolean</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>Enables verbose control output.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output.fields</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string array</p></td>
+<td><p>not set</p></td>
+<td><p>list of field names</p></td>
+<td><p>Field names to include in exported state.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="notes">
+<h2>Notes<a class="headerlink" href="#notes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>This module supports both a dedicated module block and a top-level fallback
+configuration style.</p></li>
+<li><p>Use it when a simulation needs external pause/resume or inspection hooks.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="reportmodule.html" class="btn btn-neutral float-left" title="4.3.7. ReportModule" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="materialtest.html" class="btn btn-neutral float-right" title="4.3.9. MaterialTest Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

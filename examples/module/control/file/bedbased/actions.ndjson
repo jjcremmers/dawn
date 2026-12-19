@@ -1,0 +1,19 @@
+{"type": "gcode","commands": ["G90"]}
+{"type": "gcode","commands": ["G21"]}
+{"type": "gcode","commands": ["G1 F150"]}
+{"type": "gcode","commands": ["G1 Z0.5"]}
+{"type": "gcode","commands": ["G1 X2.5 Y2.5"],"deltat": 1.4142135623730951}
+{"type": "gcode","commands": ["M106 S1000"]}
+{"type": "gcode","commands": ["G1 X7.5 Y2.5 F100"],"deltat": 0.12}
+{"type": "gcode","commands": ["G1 X7.5 Y7.5 F100"],"deltat": 0.12}
+{"type": "gcode","commands": ["M107"]}
+{"type":"gcode","commands":["G4 S25"],"deltat":5.0}
+{"type":"gcode","commands":["G1 X2.5 Y2.5 F150"],"deltat":1.4142135623730951}
+{"type":"gcode","commands":["G1 Z1"],"deltat":0.1}
+{"type": "gcode","commands": ["M106 S1000"]}
+{"type": "gcode","commands": ["G1 X7.5 Y2.5 F100"],"deltat": 0.12}
+{"type": "gcode","commands": ["G1 X7.5 Y7.5 F100"],"deltat": 0.12}
+{"type": "gcode","commands": ["M107"]}
+{"type": "gcode","commands": ["G4 S50"],"deltat": 5.0}
+{"type": "gcode","commands": ["G4 P200"],"deltat": 0.2,"baseplate": "release"}
+{"terminate": true}

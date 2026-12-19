@@ -1,0 +1,35 @@
+---
+title: LinearSolver Module
+---
+
+# LinearSolver Module
+
+`LinearModule` performs a single linear solve with solver time-control
+bookkeeping.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "LinearSolver";
+```
+
+## Parameters
+
+This module delegates most configuration to its solver-control helpers.
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deltat` | No | real | implementation-defined | positive real | Time increment. |
+| `endTime` | No | real | implementation-defined | positive real | End time for time-controlled runs. |
+| `optIter` | No | integer | implementation-defined | non-negative integer | Preferred iteration count used by time control. |
+| `maxIter` | No | integer | implementation-defined | positive integer | Maximum number of iterations. |
+| `fullNewton` | No | boolean | implementation-defined | `true`, `false` | Enables full Newton updates where supported. |
+| `fixedStep` | No | boolean | implementation-defined | `true`, `false` | Prevents adaptive time-step updates. |
+
+## Notes
+
+- The linear module itself reads little configuration directly.
+- Linear solver backend settings are typically configured through nested solver
+  blocks that are resolved by Jive and Dawn solver helpers.

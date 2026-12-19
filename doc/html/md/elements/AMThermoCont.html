@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Name</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/md/elements/AMThermoCont.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="name">
+<h1>Name<a class="headerlink" href="#name" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">AMThermoCont</span></code></p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">AMThermoCont</span></code> is an additive-manufacturing thermal continuum model with temperature DOFs only.
+It assembles:</p>
+<ul class="simple">
+<li><p>heat conduction</p></li>
+<li><p>transient heat capacity term</p></li>
+<li><p>activation heat input (<code class="docutils literal notranslate"><span class="pre">energyDensity</span></code>)</p></li>
+<li><p>material thermodynamic source term (<code class="docutils literal notranslate"><span class="pre">rmech</span></code>)</p></li>
+<li><p>convection/radiation/evaporation boundary contributions</p></li>
+</ul>
+</section>
+<section id="mandatory-parameters">
+<h2>Mandatory Parameters<a class="headerlink" href="#mandatory-parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;AMThermoCont&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elements</span></code>: element group</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AMType</span></code>: AM process type (<code class="docutils literal notranslate"><span class="pre">&quot;BedBased&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;FFF&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;General&quot;</span></code>)</p></li>
+<li><p>AM activation setup via <code class="docutils literal notranslate"><span class="pre">printStrategy</span></code></p></li>
+<li><p>thermal BC block (<code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code>) with convection and emissivity definition</p></li>
+<li><p>material model with thermal response (<code class="docutils literal notranslate"><span class="pre">heatConductivity</span></code>, <code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code>)</p></li>
+</ul>
+</section>
+<section id="optional-parameters">
+<h2>Optional Parameters<a class="headerlink" href="#optional-parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>temperature-dependent boundary laws:
+<code class="docutils literal notranslate"><span class="pre">convCoefficientFunc</span></code>, <code class="docutils literal notranslate"><span class="pre">emissivityFunc</span></code></p></li>
+<li><p>material thermodynamic source response:
+<code class="docutils literal notranslate"><span class="pre">rmech</span></code>, <code class="docutils literal notranslate"><span class="pre">drmechdtemp</span></code> (from the chosen material model)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">baseTemperature</span></code> in <code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code> for strong base-node temperature constraint</p></li>
+</ul>
+</section>
+<section id="supported-formulations">
+<h2>Supported Formulations<a class="headerlink" href="#supported-formulations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>2D thermal continuum (<code class="docutils literal notranslate"><span class="pre">temp</span></code> DOF)</p></li>
+<li><p>3D thermal continuum (<code class="docutils literal notranslate"><span class="pre">temp</span></code> DOF)</p></li>
+</ul>
+</section>
+<section id="model-behaviour">
+<h2>Model behaviour<a class="headerlink" href="#model-behaviour" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">energyDensity</span></code> enters as process heat input.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rmech</span></code> enters as material source/sink and is assembled as <code class="docutils literal notranslate"><span class="pre">rmech</span> <span class="pre">*</span> <span class="pre">DTIME</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drmechdtemp</span></code> contributes to the thermal tangent.</p></li>
+<li><p>Boundary tangents include direct <code class="docutils literal notranslate"><span class="pre">h</span></code> and <code class="docutils literal notranslate"><span class="pre">epsilon</span></code> terms; full <code class="docutils literal notranslate"><span class="pre">dh/dT</span></code> and <code class="docutils literal notranslate"><span class="pre">depsilon/dT</span></code> linearization is currently marked as TODO in code.</p></li>
+<li><p>Surface heat-transfer elements may project thermal phase-state output from the adjacent bulk element. This is an internal probe used for surface convection/radiation/evaporation data only; it suppresses material-output export and restores the pre-probe current material history so history variables such as maximum temperature remain owned by the real bulk update.</p></li>
+</ul>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/amcontinuum/bedbased/L-shape/02_layers_Isotropic.pro</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/amcontinuum/bedbased/L-shape/02_layers_3Phases_Solid_standard.pro</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/model/amcontinuum/bedbased/gcode-demo/gcode_demo.pro</span></code></p></li>
+</ul>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/material/ThermoStandard3Phases.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/thermal_boundary_conditions.md</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doc/user/md/control_module.md</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+---
+title: ParticleWriterDat Module
+---
+
+# ParticleWriterDat Module
+
+`ParticleWriterDat` writes particle data to Dawn's custom `.dat` text format.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "ParticleWriterDat";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the `.dat` output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+| `bondOutput` | No | boolean | implementation-defined | `true`, `false` | Includes bond data when available. |
+| `rotationOutput` | No | boolean | implementation-defined | `true`, `false` | Includes rotational data when available. |
+| `typeOutput` | No | boolean | implementation-defined | `true`, `false` | Includes particle type identifiers. |
+
+## Notes
+
+- Some options are only meaningful when the underlying DEM model provides the
+  corresponding data.

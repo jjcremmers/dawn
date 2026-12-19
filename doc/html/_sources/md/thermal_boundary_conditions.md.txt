@@ -1,0 +1,78 @@
+# Name
+Thermal Boundary Conditions (AM Models)
+
+## Overview
+This page documents the current thermal boundary-condition syntax used by AM models in Dawn, in particular:
+- `AMThermoCont`
+- `AMThermoSmallStrainCont`
+
+Thermal BC data is read from:
+`thermalBoundaryConditions = { ... }`
+
+Current implementation combines:
+- convective flux (`convCoefficient`)
+- radiative flux (`emissivity`)
+- external/chamber temperature field (`chamberTemperature`)
+- optional base temperature constraint (`baseTemperature`)
+
+## Mandatory Parameters
+For AM thermal continuum models, define in `thermalBoundaryConditions`:
+- `convCoefficient` or `convCoefficientFunc`
+- `emissivity` or `emissivityFunc`
+- `chamberTemperature` or `chamberTemperatureFunc`
+
+At least one of each pair above must be provided.
+
+The enclosing model also needs valid AM setup keys (not part of this block), including `AMType` and `processStrategy`.
+
+## Optional Parameters
+- `baseTemperature`:
+If set, base-node temperature DOFs are constrained to this value each step.
+This is a strong Dirichlet-type constraint at the base.
+
+- `bedTemperature`:
+Used by bed-based strategy initialization (initial bed/mesh temperature setup), not as a surface heat-flux law.
+
+## Current Syntax
+```pro
+thermalBoundaryConditions =
+{
+  convCoefficient    = 1.5e-10;
+  emissivity         = 0.0;
+  chamberTemperature = 353.15;
+  baseTemperature    = 353.15;   // optional
+  bedTemperature     = 353.15;   // optional (initialization use)
+};
+```
+
+Temperature-dependent example:
+```pro
+thermalBoundaryConditions =
+{
+  convCoefficientFunc    = "10.0 + 0.015*(temp-293.15)";
+  emissivityFunc         = "0.35 + 3.7e-5*(temp-293.15)";
+  chamberTemperatureFunc = "353.15";   // function of z,t is allowed
+};
+```
+
+`chamberTemperature` functions use variables `z,t`.
+`convCoefficient` and `emissivity` functions use variable `temp`.
+
+## Model Behaviour Notes
+- Convection/radiation fluxes are assembled on boundary elements in AM thermal continuum models.
+- If `baseTemperature` is set, base thermal DOFs are constrained each step, which can dominate cooling behaviour near the base.
+- In current continuum implementation, boundary tangents include direct `h` and `epsilon` terms; full `dh/dT` and `depsilon/dT` linearization is still marked as TODO.
+
+## Deprecated / Not Used in Current AM Continuum Syntax
+These keys/options are from older docs and are not the current AM continuum interface:
+- `baseConstraintType`
+- `baseConvCoefficient`
+- `baseAmbientTemp`
+- `thermalBC` (use `thermalBoundaryConditions`)
+
+## See also
+- `doc/user/md/am_input_schema.md`
+- `doc/user/md/elements/AMThermoCont.md`
+- `doc/user/md/elements/AMThermoSmallStrainCont.md`
+- `doc/user/md/material/ThermoStandard3Phases.md`
+- `doc/user/md/control_module.md`

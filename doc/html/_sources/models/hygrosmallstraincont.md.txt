@@ -1,0 +1,182 @@
+# HygroSmallStrainCont
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `HygroSmallStrainCont` model is a coupled hygro-mechanical finite
+element model for 2D and 3D small strain analysis with moisture
+diffusion effects. This element formulation combines mechanical
+displacement behavior with moisture transport, accounting for
+hygroscopic expansion/shrinkage and moisture-dependent material
+properties.
+
+\[TODO: Complete description\]
+
+## Overview
+
+**Model type:** `HygroSmallStrainCont`
+
+The model implements:
+
+- **Coupled hygro-mechanical formulation**: \[TODO\]
+- **Small strain formulation**: \[TODO\]
+- **Moisture diffusion**: \[TODO\]
+- **2D formulation**: \[TODO: DOFs\]
+- **3D formulation**: \[TODO: DOFs\]
+- **Hygroscopic expansion**: \[TODO\]
+- **Hygro-mechanical coupling**: \[TODO\]
+
+The model computes:
+
+- \[TODO: List computational features\]
+
+## Supported Elements
+
+### 2D Elements
+
+- \[TODO: List supported 2D elements\]
+
+### 3D Elements
+
+- \[TODO: List supported 3D elements\]
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"HygroSmallStrainCont"`
+
+**elements**  
+Element group to which this model applies (e.g., `"all"`, `"domain1"`)
+
+**Material Definition**  
+\[TODO: Describe material requirements\]
+
+Material parameters typically include:
+
+**Mechanical properties:**
+
+- `Emod`: Young's modulus
+- `Pois`: Poisson's ratio
+- \[TODO: Add hygroscopic expansion coefficient\]
+- `rho` or `density`: Material density
+
+**Moisture transport properties:**
+
+- \[TODO: Add diffusion coefficient, permeability, etc.\]
+
+### Optional Parameters
+
+\[TODO: List optional parameters\]
+
+## Examples
+
+### Example 1: Basic Hygro-Mechanical Analysis
+
+\[TODO: Add example\]
+
+    model =
+    {
+      type = "Multi";
+      models = ["hygromech"];
+
+      hygromech =
+      {
+        type = "HygroSmallStrainCont";
+        elements = "all";
+
+        Material = "Wood";
+
+        Wood =
+        {
+          type = "HygroElastic";
+          // [TODO: Add material properties]
+        };
+      };
+    };
+
+### Example 2: Transient Moisture Diffusion
+
+\[TODO: Add transient analysis example\]
+
+### Example 3: 3D Hygro-Mechanical Analysis
+
+\[TODO: Add 3D example\]
+
+### Example 4: Multiple Material Zones
+
+\[TODO: Add multi-material example\]
+
+## Solver Requirements
+
+The `HygroSmallStrainCont` model requires a transient or nonlinear
+solver to handle the coupled hygro-mechanical system:
+
+### Transient Solver
+
+\[TODO: Add transient solver configuration example\]
+
+    modules = ["trans"];
+
+    trans =
+    {
+      type = "TransientModule";
+
+      // [TODO: Add configuration parameters]
+    };
+
+### Nonlinear Solver
+
+\[TODO: Add nonlinear solver configuration example\]
+
+## Theory Background
+
+### Governing Equations
+
+\[TODO: Add governing equations\]
+
+**Mechanical equilibrium:**
+
+$$[TODO]$$
+
+**Moisture diffusion equation:**
+
+$$[TODO]$$
+
+### Hygroscopic Strain
+
+\[TODO: Describe hygroscopic strain formulation\]
+
+### Time Integration
+
+\[TODO: Describe time integration scheme\]
+
+### Coupling Matrix
+
+\[TODO: Describe coupling matrix structure\]
+
+## Features
+
+- Fully coupled hygro-mechanical formulation
+- \[TODO: List additional features\]
+
+## Applicability
+
+The `HygroSmallStrainCont` model is appropriate for:
+
+- \[TODO: List application areas\]
+- Wood structures with moisture effects
+- Concrete drying and shrinkage
+- Polymer composites with moisture absorption
+- \[TODO: Add more applications\]
+
+## See Also
+
+- SmallStrainCont - Small strain continuum model (mechanical only)
+- ThermoSmallStrainCont - Coupled thermo-mechanical small strain model
+- FiniteStrainCont - Finite strain continuum model
+- Material Models Documentation
+- Transient and Nonlinear Solver Documentation

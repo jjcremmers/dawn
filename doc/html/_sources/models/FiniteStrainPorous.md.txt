@@ -1,0 +1,280 @@
+# FiniteStrainPorous
+
+`FiniteStrainPorous` is a coupled solid–fluid element for fluid-saturated
+porous media with large deformations. It extends
+[SmallStrainPorous](SmallStrainPorous.md) to finite strains: the skeleton is
+described with the Green–Lagrange strain and the second Piola–Kirchhoff
+stress in a total Lagrangian formulation, as in
+[FiniteStrainCont](FiniteStrainCont.md), and the unknowns are the
+displacements and the pore pressure (a {math}`\mathbf{u}`–{math}`p`
+formulation). The effective stress of the skeleton is supplied by the
+material model; the fluid parameters are read from the same material block.
+
+The element is written for 2D meshes. Every node carries the displacements
+`dx` and `dy`, and the pore pressure `pres` is interpolated linearly: it is
+carried by all nodes of linear elements and by the corner nodes of quadratic
+elements.
+
+```{warning}
+In the current version this element does not run. The element matrices of
+the stiffness routine are never given a size, so the first stiffness
+computation stops with an assertion failure (or an invalid memory reference
+in an optimised build). The page documents the formulation as it is
+implemented; see [Element computations](#element-computations).
+```
+
+For small deformations, use [SmallStrainPorous](SmallStrainPorous.md).
+
+## Theory
+
+### Kinematics and effective stress
+
+The deformation gradient {math}`\mathbf{F}`, its determinant
+{math}`J = \det\mathbf{F}` and the Green–Lagrange strain
+{math}`\mathbf{E} = \tfrac{1}{2}(\mathbf{F}^{\mathrm{T}}\mathbf{F} -
+\mathbf{I})` are computed with respect to the reference configuration, as
+in [FiniteStrainCont](FiniteStrainCont.md). The material returns the
+effective second Piola–Kirchhoff stress {math}`\mathbf{S}'` and the tangent
+{math}`\mathbf{D} = \partial\mathbf{S}'/\partial\mathbf{E}`. The total
+stress used by the element is
+
+```{math}
+\mathbf{S} = \mathbf{S}' - \alpha\, p\, \mathbf{I},
+```
+
+that is, {math}`\alpha p` is subtracted from the two in-plane normal
+components {math}`S_{xx}` and {math}`S_{yy}`, with the Biot coefficient
+{math}`\alpha` (`Alpha`).
+
+### Governing equations
+
+Equilibrium is expressed in the reference configuration {math}`\Omega_0`.
+For the fluid, the element uses the rate of the volume change
+
+```{math}
+\dot{J} = J\, \operatorname{tr}\!\left( \mathbf{F}^{-\mathrm{T}}
+\dot{\mathbf{E}}\, \mathbf{F}^{-1} \right),
+```
+
+where the trace is taken over the two in-plane components, and the Darcy
+flux
+
+```{math}
+\mathbf{q} = -\frac{k}{\mu}\, \mathbf{F}^{-1}\, \nabla_0 p ,
+```
+
+with the intrinsic permeability {math}`k` (`IntrinsicPermeability`), the
+dynamic viscosity {math}`\mu` (`DynamicViscosity`) and the pressure gradient
+{math}`\nabla_0 p` with respect to the reference coordinates. The
+compressibility of the constituents is
+
+```{math}
+\frac{1}{Q} = \frac{\alpha - n}{K_s} + \frac{n}{K_f},
+```
+
+with the porosity {math}`n` (`Porosity`) and the bulk moduli of the grains
+{math}`K_s` (`Ks`) and of the fluid {math}`K_f` (`Kf`). The flux used in a
+step is {math}`\theta\,\mathbf{q}(p) + (1 - \theta)\,\mathbf{q}(p_n)`, with
+{math}`\theta` (`Theta`) and the pressure {math}`p_n` of the last converged
+step.
+
+### Discretisation
+
+The displacements are interpolated with the shape functions of the element
+and the pressure with linear shape functions {math}`\mathbf{N}_p`, as in
+[SmallStrainPorous](SmallStrainPorous.md). With the nonlinear
+strain-displacement matrix {math}`\mathbf{B}_{\mathrm{NL}}` of
+[FiniteStrainCont](FiniteStrainCont.md) and
+{math}`\mathbf{m} = [1, 1, 0]^{\mathrm{T}}`, the element vectors are
+
+```{math}
+\mathbf{f}_u = \int_{\Omega_{0,e}} \mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}
+\mathbf{S} \,\mathrm{d}\Omega_0,
+```
+
+```{math}
+\mathbf{f}_p = -\Delta t \int_{\Omega_{0,e}} \left(
+\alpha\, \dot{J}\, \mathbf{N}_p^{\mathrm{T}}
++ \frac{J}{Q}\, \dot{p}\, \mathbf{N}_p^{\mathrm{T}}
+- (\nabla_0\mathbf{N}_p)^{\mathrm{T}}\, \mathbf{F}^{-1}\, \mathbf{q}
+\right) \mathrm{d}\Omega_0 ,
+```
+
+where the rates are the increments of the step divided by the time step
+{math}`\Delta t`. The tangent matrix is assembled from
+
+```{math}
+\mathbf{K}_m = \int_{\Omega_{0,e}} \mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}
+\mathbf{D}\, \mathbf{B}_{\mathrm{NL}} \,\mathrm{d}\Omega_0,
+\qquad
+\mathbf{L} = \alpha \int_{\Omega_{0,e}} \mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}
+\mathbf{m}\, \mathbf{N}_p \,\mathrm{d}\Omega_0,
+\qquad
+\mathbf{C} = \frac{1}{Q} \int_{\Omega_{0,e}} \mathbf{N}_p^{\mathrm{T}}
+\mathbf{N}_p \,\mathrm{d}\Omega_0,
+```
+
+```{math}
+\mathbf{H} = -\frac{k}{\mu}\, \theta\, \Delta t \int_{\Omega_{0,e}}
+(\nabla_0\mathbf{N}_p)^{\mathrm{T}}\, \mathbf{F}^{-1}
+\mathbf{F}^{-\mathrm{T}}\, \nabla_0\mathbf{N}_p \,\mathrm{d}\Omega_0,
+```
+
+and the geometric stiffness {math}`\mathbf{K}_{\mathrm{geo}}` of
+[FiniteStrainCont](FiniteStrainCont.md), computed with the total stress
+{math}`\mathbf{S}`:
+
+```{math}
+\mathbf{K} =
+\begin{bmatrix}
+\mathbf{K}_m + \mathbf{K}_{\mathrm{geo}} & -\mathbf{L} \\
+-\mathbf{L}^{\mathrm{T}} & -\theta\,\Delta t\, \mathbf{H} - \mathbf{C}
+\end{bmatrix}.
+```
+
+Note that {math}`\mathbf{H}` already contains the factor
+{math}`\theta\,\Delta t`, so that the pressure-pressure block contains
+{math}`(\theta\,\Delta t)^2` with a positive sign, whereas the derivative of
+{math}`\mathbf{f}_p` with respect to the pressure contains
+{math}`\theta\,\Delta t` once, with a negative sign. The tangent is therefore
+not consistent with the residual.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Degrees of freedom | Strain and stress components | Flux output labels |
+| --- | --- | --- | --- |
+| 2D | `dx`, `dy` at all nodes; `pres` at the pressure nodes | 3 | `flow.x`, `flow.y` |
+
+The total stress, the volume change {math}`\dot{J}`, the vector
+{math}`\mathbf{m}` and several work arrays are written for two dimensions
+only. The constructor also accepts 3D meshes (4-, 6- and 8-node elements,
+with an additional `dz` and a `flow.z` label) and 1D meshes, but the
+element computations do not support them.
+
+### Element shapes and integration
+
+| Mesh | Nodes | Displacement shape | Pressure nodes | Integration points |
+| --- | --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | all 3 | 3 |
+| 2D | 4 | Bilinear quadrilateral | all 4 | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 3 corner nodes | 7 |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 4 corner nodes | 9 (3 × 3) |
+
+Other node counts stop the run when the model is created, with the message
+`2D example, element should have 3, 4, 6 or 8 nodes`. The pressure nodes and
+the integration rules are chosen as in
+[SmallStrainPorous](SmallStrainPorous.md), including the mismatch of the
+pressure integration points for 6-node triangles and the change of the
+global `IntegrationScheme` property when the first element has more than
+four nodes.
+
+### Element computations
+
+- **Material state.** Every integration point of the displacement shape is
+  registered as a sample point of the material, which receives
+  {math}`\mathbf{F}`, {math}`\mathbf{E}` and the strain increment, and returns
+  {math}`\mathbf{S}'` and {math}`\mathbf{D}`.
+- **Stiffness and internal force.** The element computes the vectors and
+  matrices given above. The matrices {math}`\mathbf{K}_m`,
+  {math}`\mathbf{K}_{\mathrm{geo}}`, {math}`\mathbf{L}`, {math}`\mathbf{C}`
+  and {math}`\mathbf{H}` are work arrays that are never resized to the
+  number of element degrees of freedom; adding the first integration point
+  contribution to them fails, and the run stops (see the warning at the top
+  of the page).
+- **External force.** The element has no external force routine: body forces
+  have no effect, and there is no prescribed flux.
+- **Mass and dissipation.** The element has no mass matrix and computes no
+  dissipation.
+- **Output.** The flux {math}`\theta\,\mathbf{q} + (1 - \theta)\,
+  \mathbf{q}_n` is averaged to the nodes as the nodal fields `flow.x` and
+  `flow.y`. Stresses are available through the material (effective stress,
+  without the pore pressure).
+- **Thickness.** All element matrices and vectors are multiplied by
+  `Thickness` when it is given.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"FiniteStrainPorous"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type`, its parameters and the porous-medium parameters below. | Block | Required |
+| `Thickness` | Out-of-plane thickness. | Float | Optional; default `1.0` |
+
+The model has no `Lagrange` key; the formulation is always total
+Lagrangian.
+
+### Material
+
+The material block describes the skeleton, for example
+[`PlaneStrain`](../materials/elastic/PlaneStrain.md); see the
+[materials overview](../materials/overview.md) and the remarks on the stress
+measure in [FiniteStrainCont](FiniteStrainCont.md). In addition, the element
+reads the following parameters from the material block. All of them are
+required; a missing parameter or a value outside the range stops the run.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `IntrinsicPermeability` | Intrinsic permeability {math}`k`. | Float | Required; range 0 to 1.0e20 |
+| `DynamicViscosity` | Dynamic viscosity of the fluid {math}`\mu`. | Float | Required; range 0 to 1.0 |
+| `Alpha` | Biot coefficient {math}`\alpha`. | Float | Required; range 0 to 1.0e20 |
+| `Theta` | Time integration parameter {math}`\theta`. | Float | Required; range 0 to 1.0 |
+| `Kf` | Bulk modulus of the fluid {math}`K_f`. | Float | Required; range 0 to 1.0e20 |
+| `Ks` | Bulk modulus of the solid grains {math}`K_s`. | Float | Required; range 0 to 1.0e20 |
+| `Porosity` | Porosity {math}`n`. | Float | Required; range 0 to 1.0 |
+| `Emod` | Young's modulus. Read by the element but not used by it; it is also a parameter of the elastic materials. | Float | Required |
+
+## Examples
+
+No input file in the `examples` directory uses `FiniteStrainPorous`.
+
+### Example 1: Model block
+
+The model block for a plane-strain skeleton. It is an illustration; with the
+current implementation the analysis stops at the first stiffness computation
+(see the warning at the top of the page). The solver settings would be those
+of the example in [SmallStrainPorous](SmallStrainPorous.md).
+
+```text
+model =
+{
+  type        = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type     = "FiniteStrainPorous";
+    elements = "all";
+
+    Material = "Soil";
+
+    Soil =
+    {
+      type = "PlaneStrain";
+      Emod = 1.0e4;
+      Pois = 0.25;
+
+      IntrinsicPermeability = 1.0e-3;
+      DynamicViscosity      = 1.0e-3;
+      Alpha                 = 1.0;
+      Theta                 = 1.0;
+      Kf                    = 2.0e6;
+      Ks                    = 1.0e7;
+      Porosity              = 0.3;
+    };
+  };
+};
+```
+
+## See also
+
+- [SmallStrainPorous](SmallStrainPorous.md): porous-medium element for small
+  deformations
+- [FiniteStrainCont](FiniteStrainCont.md): finite-strain continuum element
+  for a dry solid
+- [Materials overview](../materials/overview.md): available material models

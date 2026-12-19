@@ -1,0 +1,290 @@
+# ContactPenalty
+
+`ContactPenalty` models frictionless contact between the nodes of a mesh and
+a single rigid object, such as a disc, a sphere, a plane or a rigid surface
+mesh. Contact is enforced with a penalty method: a node that penetrates the
+object is pushed back by a force proportional to the penetration depth. The
+model is used, for example, for indentation by a rigid punch or for a body
+resting on a rigid floor.
+
+The model has no elements and no degrees of freedom of its own. It acts on
+the displacements `dx`, `dy` (and `dz` in 3D) of the nodes in a node group,
+which must be defined by another model, usually
+[SmallStrainCont](SmallStrainCont.md) or
+[FiniteStrainCont](FiniteStrainCont.md), combined with `ContactPenalty` in a
+`Multi` model. The dimension follows from the mesh. The rigid object can be
+fixed, move with a prescribed displacement, or, in a limited form, move as a
+rigid body with mass under gravity.
+
+For contact between two parts of a mesh along a known interface, interface
+elements with a cohesive material ([Interface](Interface.md)) are an
+alternative.
+
+## Theory
+
+### Contact kinematics
+
+For every node of the node group, the current position is
+{math}`\mathbf{x} = \mathbf{X} + \mathbf{u}`, with {math}`\mathbf{X}` the
+coordinates in the mesh. The rigid object defines, for each position, a
+penetration (overlap) {math}`g(\mathbf{x})` and a unit normal
+{math}`\mathbf{n}(\mathbf{x})` that points from the object towards the
+admissible region. A node is in contact when {math}`g > 0`. The
+definitions of {math}`g` and {math}`\mathbf{n}` for each object are listed
+under [Rigid objects](#rigid-objects).
+
+### Penalty formulation
+
+The non-penetration condition {math}`g \le 0` is enforced approximately by
+a penalty energy
+
+```{math}
+\Pi_c = \sum_{\text{nodes}} \tfrac{1}{2}\, k \,\langle g \rangle^2,
+\qquad
+\langle g \rangle = \max(g, 0),
+```
+
+with penalty stiffness {math}`k`. The resulting contact force on a node in
+contact is
+
+```{math}
+\mathbf{f}_c = k\, g\, \mathbf{n},
+```
+
+which pushes the node out of the object along the normal. The penalty
+stiffness is a nodal spring stiffness (force per unit length); it does not
+depend on the element size or the thickness. The contact condition is only
+satisfied approximately: in equilibrium a node penetrates by
+{math}`|\mathbf{f}_c|/k`, so a larger {math}`k` gives a smaller
+penetration but a worse conditioned system. There is no friction; the
+contact force has no tangential component.
+
+### Discretisation
+
+The contact forces enter the internal force vector with a negative sign, so
+that the residual {math}`\mathbf{f}_{\text{ext}} - \mathbf{f}_{\text{int}}`
+contains {math}`+\mathbf{f}_c`. Per node in contact, the contributions to
+the internal force vector and the tangent stiffness matrix are
+
+```{math}
+\mathbf{f}_{\text{int}} \mathrel{+}= -k\, g\, \mathbf{n},
+\qquad
+\mathbf{K} \mathrel{+}= k\, \mathbf{n}\, \mathbf{n}^{\mathrm{T}} .
+```
+
+The tangent neglects the change of the normal with the position of the node,
+which is exact for flat objects and an approximation for curved ones. The
+contact state (which nodes are in contact) is evaluated again every time the
+internal force vector or the stiffness matrix is computed, so it can change
+during the Newton–Raphson iterations.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Degrees of freedom used | Rigid objects |
+| --- | --- | --- |
+| 2D | `dx`, `dy` | `disc`, `line` |
+| 3D | `dx`, `dy`, `dz` | `sphere`, `cylinder`, `plane`, `mesh` |
+
+The model uses the displacement degrees of freedom of the nodes in the node
+group; it does not create them. The model that defines them must therefore
+be created first: list it before `ContactPenalty` in the `models` array of
+the `Multi` model. Only in the rigid-body mode (see
+[Motion of the rigid object](#motion-of-the-rigid-object)) the model adds a
+node of its own, with the same degrees of freedom.
+
+### Rigid objects
+
+The rigid object is selected with `object`. The objects use the following
+overlap and normal:
+
+| Object | Mesh | Geometry | Overlap {math}`g` and normal {math}`\mathbf{n}` | Moves |
+| --- | --- | --- | --- | --- |
+| `disc` | 2D | Solid disc with centre {math}`\mathbf{c}` and radius {math}`R` | {math}`g = R - \lvert\mathbf{x}-\mathbf{c}\rvert`, {math}`\mathbf{n} = (\mathbf{x}-\mathbf{c})/\lvert\mathbf{x}-\mathbf{c}\rvert` | Yes |
+| `sphere` | 3D | Solid sphere with centre {math}`\mathbf{c}` and radius {math}`R` | as `disc` | Yes |
+| `cylinder` | 3D | Solid cylinder of radius {math}`R`, axis parallel to {math}`y` through {math}`\mathbf{c}` | as `disc`, with the {math}`y` components of {math}`\mathbf{x}-\mathbf{c}` set to zero | Yes |
+| `line` | 2D | Half-plane bounded by the line through {math}`\mathbf{c}` with unit normal {math}`\mathbf{n}` | {math}`g = (\mathbf{c}-\mathbf{x})\cdot\mathbf{n}` | No |
+| `plane` | 3D | Half-space bounded by the plane through {math}`\mathbf{c}` with unit normal {math}`\mathbf{n}` | as `line` | No |
+| `mesh` | 3D | Closed surface of 3- or 4-node faces from an element group | see below | Yes |
+
+For `disc`, `sphere` and `cylinder` the nodes must stay outside the object.
+For `line` and `plane` the given `normal` points to the admissible side: a
+node on the other side is pushed back in the direction of the normal. The
+normal is normalised by the model.
+
+For `mesh`, the faces are the elements of the element group given by
+`elements`. The normal of each face is computed from its first three nodes
+and oriented away from the centroid of all surface nodes. A node is in
+contact with a face when its distance behind the face plane,
+{math}`g = -\mathbf{n}\cdot(\mathbf{x} - \mathbf{x}_1)` with
+{math}`\mathbf{x}_1` the first node of the face, is positive and smaller
+than a maximum depth, and its projection along the normal lies inside the
+face (4-node faces are split into two triangles). Of all such faces, the one
+with the smallest overlap is used. The maximum depth is `maxDepth`, or by
+default the smallest distance between the centroid and the face planes.
+The object is moved by translating the nodes of its faces.
+
+### Motion of the rigid object
+
+The object is moved at the start of every step; its position does not change
+during the iterations of a step. There are two modes:
+
+- **Prescribed displacement.** When `prescribedDisplacement` is given, the
+  object is translated at the start of every step by this vector times the
+  increment of the load factor of the load case named by `loadCase`. Without
+  `loadCase` the increment is zero and the object stays where it is. Use
+  `prescribedDisplacement` with zeros for a fixed object.
+- **Rigid body.** Otherwise the model adds a reference node at the origin
+  with the degrees of freedom `dx`, `dy` (and `dz`) and the lumped mass
+  `mass` on each of them. The opposite of the total contact force acts on
+  this node, as well as the weight {math}`-m\,g` in the last coordinate
+  direction, with {math}`g` given by `gravityConstant`. At the start of
+  every step the object is translated by the current displacement increment
+  of the reference node. The first two degrees of freedom of the reference
+  node are constrained in every step, so in 2D the object cannot move and in
+  3D it can only move in the {math}`z`-direction. This mode needs a solver
+  that uses the lumped mass (explicit time integration). An
+  `initialVelocity` can be given, but it is not used. Note that the flag
+  that selects the prescribed-displacement mode is not initialised in the
+  code when `prescribedDisplacement` is missing, so the rigid-body mode is
+  not selected reliably.
+
+The `line` and `plane` objects never move, whatever the mode.
+
+### Element computations
+
+The model performs the following operations:
+
+- **Stiffness and internal force.** For every node of the node group, the
+  current position is checked against the rigid object. For each node in
+  contact, {math}`-k g \mathbf{n}` is added to the internal force vector
+  and {math}`k \mathbf{n}\mathbf{n}^{\mathrm{T}}` to the stiffness matrix.
+  In the rigid-body mode the opposite of the total contact force is added
+  to the reference node.
+- **External force.** Only in the rigid-body mode: the weight of the rigid
+  object on the reference node.
+- **Mass.** Only in the rigid-body mode: the lumped mass `mass` on the
+  degrees of freedom of the reference node. There is no consistent mass
+  matrix.
+- **Output.** The number of nodes in contact and the magnitude of the total
+  contact force are stored in an information container named
+  `RigidBodyContact`, which is printed by the report module. Because this
+  name must be unique, an analysis can contain only one `ContactPenalty`
+  model, and not together with a `RigidBodyContact` model, which uses the
+  same name.
+- **Thickness.** `Thickness` has no effect.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"ContactPenalty"` |
+| `penalty` | Penalty stiffness {math}`k`. | Float | Required; from 0 to 1e20 |
+| `nodeGroup` | Node group of the nodes that can come into contact. | String | Optional; default `"all"` |
+| `object` | Rigid object: `"disc"`, `"line"`, `"sphere"`, `"cylinder"`, `"plane"` or `"mesh"`. | String | Required |
+| `prescribedDisplacement` | Displacement of the object per unit load factor. | Array of floats | Optional; one component per direction; selects the prescribed-displacement mode |
+| `loadCase` | Load case whose load factor increment scales `prescribedDisplacement`. | String | Optional; needed to move the object |
+| `mass` | Mass of the rigid object. | Float | Required when `prescribedDisplacement` is not given |
+| `gravityConstant` | Gravitational acceleration in the rigid-body mode. | Float | Optional; default `9.81` |
+| `initialVelocity` | Initial velocity of the rigid object. | Array of floats | Optional; one component per direction; not used |
+
+### Rigid object
+
+The geometry of the object is defined in the same block:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `centre` | Centre of the disc, sphere or cylinder, or a point on the line or plane. | Array of floats | Required for all objects except `mesh` |
+| `radius` | Radius of the disc, sphere or cylinder. | Float | Required for `disc`, `sphere`, `cylinder` |
+| `normal` | Normal of the line or plane, pointing to the admissible side. | Array of floats | Required for `line`, `plane` |
+| `elements` | Element group with the faces of the rigid surface. | String | `mesh` only; optional; default `"all"` |
+| `maxDepth` | Largest overlap for which contact with a face is detected. | Float | `mesh` only; optional; default the smallest distance between the centroid and the face planes |
+
+The key `elements` is also the element group of the model itself; for the
+`mesh` object both refer to the faces of the rigid surface.
+
+## Examples
+
+There are no input files in the `examples` directory that use
+`ContactPenalty`. The examples below are illustrations.
+
+### Example 1: Indentation by a rigid disc
+
+A 2D plane-strain block indented by a rigid disc that moves down by 0.1 per
+unit load factor. It is an illustration; the node group `"top"` must be
+defined in the mesh, and the load case `"mainLoad"` in the solution module.
+
+```text
+model =
+{
+  type   = "Multi";
+  models = [ "block" , "contact" ];
+
+  block =
+  {
+    type     = "SmallStrainCont";
+    elements = "all";
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "PlaneStrain";
+      Emod = 1000.0;
+      Pois = 0.3;
+    };
+  };
+
+  contact =
+  {
+    type      = "ContactPenalty";
+    nodeGroup = "top";
+    penalty   = 1.0e6;
+
+    object = "disc";
+    centre = [ 0.0 , 1.5 ];
+    radius = 0.5;
+
+    prescribedDisplacement = [ 0.0 , -0.1 ];
+    loadCase               = "mainLoad";
+  };
+};
+```
+
+The disc touches the top surface of the block when the top is at
+{math}`y = 1`. The `block` model is listed first, so that `dx` and `dy`
+exist when the contact model is created.
+
+### Example 2: Rigid floor
+
+A 3D body resting on a fixed rigid plane {math}`z = 0`, with the normal
+pointing upwards to the admissible side. It is an illustration; the node
+group `"bottom"` must be defined in the mesh. The zero
+`prescribedDisplacement` keeps the plane fixed without the rigid-body mode.
+
+```text
+contact =
+{
+  type      = "ContactPenalty";
+  nodeGroup = "bottom";
+  penalty   = 1.0e8;
+
+  object = "plane";
+  centre = [ 0.0 , 0.0 , 0.0 ];
+  normal = [ 0.0 , 0.0 , 1.0 ];
+
+  prescribedDisplacement = [ 0.0 , 0.0 , 0.0 ];
+};
+```
+
+## See also
+
+- [SmallStrainCont](SmallStrainCont.md) and
+  [FiniteStrainCont](FiniteStrainCont.md): continuum elements that provide
+  the displacement degrees of freedom
+- [Interface](Interface.md): interface elements with a cohesive material
+  between two parts of a mesh
+- [Materials overview](../materials/overview.md): available material models

@@ -1,0 +1,5 @@
+# Additive-manufacturing models
+
+Additive-manufacturing models provide process-specific continuum formulations,
+activation sources, thermal fields, and deposition strategies. Their element
+names are listed in this [models and elements overview](overview.md).

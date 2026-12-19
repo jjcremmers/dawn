@@ -1,0 +1,101 @@
+# XuNeedleman1D
+
+`XuNeedleman1D` is a one-component version of the exponential cohesive law
+of Xu and Needleman: a single opening is related to a single traction by the
+pure mode I curve of [XuNeedleman](XuNeedleman.md). It has no shear
+component, no unloading branch and no penalty for compression, and it
+computes a dissipation rate for path-following solvers.
+
+```{warning}
+In the current code this material cannot be used with any element. Its
+constructor does not declare the material as a cohesive or a continuum
+model (`MATMODELTYPE` is not set), and every element rejects it when the
+analysis starts with the message *Your element is expecting a constitutive
+relation of the type ... while your constitutive relation is of the type
+........: Not specified.* `dawn-mattest` rejects it as well. The page
+documents the law as it is implemented.
+```
+
+For a mode I law in a 2D interface, see
+[VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md) or
+[XuNeedlemanM1](XuNeedlemanM1.md).
+
+## Theory
+
+### Traction-separation law
+
+With the opening {math}`\Delta` and the characteristic opening
+{math}`\delta_n = G_c/(e\,T_{\text{ult}})`, the traction and the tangent are
+
+```{math}
+T = \frac{G_c}{\delta_n^2} \, \Delta \, e^{-\Delta/\delta_n},
+\qquad
+\frac{\mathrm{d}T}{\mathrm{d}\Delta} = \frac{G_c}{\delta_n^2}
+\left( 1 - \frac{\Delta}{\delta_n} \right) e^{-\Delta/\delta_n},
+```
+
+for every value of {math}`\Delta`. The peak {math}`T_{\text{ult}}` is
+reached at {math}`\Delta = \delta_n`, and the work of a complete separation
+is {math}`G_c`. The law is nonlinear elastic: the traction depends only on
+the current opening, also when it decreases. For a negative opening the
+compressive traction grows exponentially.
+
+### Dissipation rate
+
+With the traction {math}`T_0` and the opening {math}`\Delta_0` of the last
+converged step, the material computes
+
+```{math}
+g = \tfrac{1}{2} \left[ T_0 \left( \Delta - \Delta_0 \right)
+- \Delta_0 \left( T - T_0 \right) \right],
+\qquad
+\frac{\partial g}{\partial \Delta} = \tfrac{1}{2} \left( T_0
+- \Delta_0 \, \frac{\mathrm{d}T}{\mathrm{d}\Delta} \right).
+```
+
+{math}`g` is not limited to positive values.
+
+## Implementation
+
+The traction and the tangent follow from the total opening. The two history
+variables are the traction and the opening of the last converged step,
+which are only used for the dissipation rate. The damage output is always
+zero.
+
+| Components | Traction output label | Additional output |
+| --- | --- | --- |
+| 1 | `S11` | `damage` |
+
+`Toughness` and `Tultimate` are accepted from `0` to `1.0e20`; both must be
+positive.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"XuNeedleman1D"` |
+| `Toughness` | Fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Strength {math}`T_{\text{ult}}`. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20`; use `Tultimate` > `0` |
+
+All parameters are in consistent units.
+
+## Examples
+
+No input file in `examples/` uses `XuNeedleman1D`. A material block has
+the following form; it is an illustration, and the analysis stops at the
+start because of the missing model type:
+
+```text
+Spring =
+{
+  type      = "XuNeedleman1D";
+  Toughness = 0.1;
+  Tultimate = 1.0;
+};
+```
+
+## See also
+
+- [XuNeedleman](XuNeedleman.md): the mixed-mode law
+- [XuNeedlemanM1](XuNeedlemanM1.md): a mode I law for 2D interfaces
+- [Materials overview](../overview.md): available material models

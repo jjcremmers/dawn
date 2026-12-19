@@ -1,0 +1,6 @@
+# Constraint models
+
+Constraint models impose kinematic relations such as prescribed values,
+periodicity, fixed-edge conditions, and representative-volume-element (RVE)
+constraints. They are used together with solver modules and are configured
+from the input file.

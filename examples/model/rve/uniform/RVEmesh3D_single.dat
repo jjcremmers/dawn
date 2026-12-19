@@ -1,0 +1,45 @@
+<Nodes>
+0 0.00 0.00 0.00 ;
+1 0.01e-3 0.00 0.00 ;
+2 0.01e-3 0.05e-3 0.00 ;
+3 0.00 0.05e-3 0.00 ;
+4 0.00 0.00 0.05e-3 ;
+5 0.01e-3 0.00 0.05e-3 ;
+6 0.01e-3 0.05e-3 0.05e-3 ;
+7 0.00 0.05e-3 0.05e-3 ;
+</Nodes>
+
+<Elements>
+  0  0 1 2 3 4 5 6 7 ;
+</Elements>
+
+<ElementGroup name = 'matrix'>
+  { 0 }
+</ElementGroup>
+
+<ElementGroup name = 'mat1'>
+</ElementGroup>
+
+<NodeGroup name='bottom'>
+{ 0 1 4 5 }
+</NodeGroup>
+
+<NodeGroup name='right'>
+{ 1 2 5 6 }
+</NodeGroup>
+
+<NodeGroup name='top'>
+{ 2 3 6 7 }
+</NodeGroup>
+
+<NodeGroup name='left'>
+{ 0 3 4 7 }
+</NodeGroup>
+
+<NodeGroup name='back'>
+{ 0 1 2 3 }
+</NodeGroup>
+
+<NodeGroup name='front'>
+{ 4 5 6 7 }
+</NodeGroup>
