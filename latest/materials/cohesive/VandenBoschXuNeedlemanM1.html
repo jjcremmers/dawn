@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VandenBoschXuNeedlemanM1 &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">VandenBoschXuNeedlemanM1</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/VandenBoschXuNeedlemanM1.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="vandenboschxuneedlemanm1">
+<h1>VandenBoschXuNeedlemanM1<a class="headerlink" href="#vandenboschxuneedlemanm1" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">VandenBoschXuNeedlemanM1</span></code> is the pure mode I (opening mode) version of
+<a class="reference internal" href="VandenBoschXuNeedleman.html"><span class="std std-doc">VandenBoschXuNeedleman</span></a> for 2D interfaces. Only
+the normal opening carries a traction, which follows the exponential curve
+of the Xu–Needleman law in pure tension; the shear traction is zero. When
+the opening decreases, the traction returns along a secant to the origin,
+and a penetration is resisted by a fixed penalty stiffness.</p>
+<p>The material has history variables and computes a dissipation rate. It is
+used with the 2D interface elements
+<a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>,
+<a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>.</p>
+<p>For the mixed-mode law, see
+<a class="reference internal" href="VandenBoschXuNeedleman.html"><span class="std std-doc">VandenBoschXuNeedleman</span></a>; for the mode II
+version, <a class="reference internal" href="VandenBoschXuNeedlemanM2.html"><span class="std std-doc">VandenBoschXuNeedlemanM2</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>With the jump <span class="math notranslate nohighlight">\(\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}\)</span>,
+the characteristic opening <span class="math notranslate nohighlight">\(\delta_n = G_c/(e\,T_{\text{ult}})\)</span> and
+<span class="math notranslate nohighlight">\(x = \Delta_n/\delta_n\)</span>, the loading curve is</p>
+<div class="math notranslate nohighlight">
+\[T_n = \frac{G_c}{\delta_n} \, x \, e^{-x} = e\, T_{\text{ult}} \, x\, e^{-x},
+\qquad
+D_{nn} = \frac{G_c}{\delta_n^2} \left( 1 - x \right) e^{-x},\]</div>
+<p>the law of <a class="reference internal" href="VandenBoschXuNeedleman.html"><span class="std std-doc">VandenBoschXuNeedleman</span></a> with
+<span class="math notranslate nohighlight">\(\Delta_t = 0\)</span>. The peak <span class="math notranslate nohighlight">\(T_{\text{ult}}\)</span> is reached at
+<span class="math notranslate nohighlight">\(\Delta_n = \delta_n\)</span>, and the work of a complete separation is
+<span class="math notranslate nohighlight">\(G_c\)</span>. The shear traction and all other terms of the tangent are
+zero, whatever the sliding displacement is.</p>
+</section>
+<section id="loading-and-unloading">
+<h3>Loading and unloading<a class="headerlink" href="#loading-and-unloading" title="Link to this heading"></a></h3>
+<p>The material keeps the largest normal opening <span class="math notranslate nohighlight">\(\Delta_{\max}\)</span> of the
+converged steps. Compared with the mixed-mode law, the branches are:</p>
+<ul class="simple">
+<li><p><strong>Loading</strong>, <span class="math notranslate nohighlight">\(\Delta_n \geq \Delta_{\max}\)</span> and
+<span class="math notranslate nohighlight">\(\Delta_n &gt; 0\)</span>: the curve above; <span class="math notranslate nohighlight">\(\Delta_{\max}\)</span> and the
+secant stiffness <span class="math notranslate nohighlight">\(K_n = T_n/\Delta_n\)</span> are updated.</p></li>
+<li><p><strong>Unloading or reloading</strong>, <span class="math notranslate nohighlight">\(0 \le \Delta_n &lt; \Delta_{\max}\)</span>:
+<span class="math notranslate nohighlight">\(T_n = K_n \Delta_n\)</span>, <span class="math notranslate nohighlight">\(D_{nn} = K_n\)</span>.</p></li>
+<li><p><strong>Compression</strong>, <span class="math notranslate nohighlight">\(\Delta_n &lt; 0\)</span>: <span class="math notranslate nohighlight">\(T_n = k_c \Delta_n\)</span>,
+<span class="math notranslate nohighlight">\(D_{nn} = k_c\)</span>, with the fixed penalty stiffness
+<span class="math notranslate nohighlight">\(k_c = 10^8\)</span> (there is no <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> parameter).</p></li>
+<li><p><strong>Closed</strong>, <span class="math notranslate nohighlight">\(\Delta_n = 0\)</span> before any opening: the traction and the
+tangent are zero.</p></li>
+</ul>
+</section>
+<section id="dissipated-energy-and-damage">
+<h3>Dissipated energy and damage<a class="headerlink" href="#dissipated-energy-and-damage" title="Link to this heading"></a></h3>
+<p>The material evaluates</p>
+<div class="math notranslate nohighlight">
+\[G_I = G_c \left[ 1 - \left( 1 + x \right) e^{-x} \right]
+- \tfrac{1}{2} \, \Delta_n T_n ,\]</div>
+<p>keeps its largest value <span class="math notranslate nohighlight">\(G_{I,\max}\)</span> and computes the dissipation
+rate <span class="math notranslate nohighlight">\(g = \max(G_I - G_{I,\max}, 0)\)</span> with
+<span class="math notranslate nohighlight">\(\partial g/\partial\boldsymbol{\Delta} = \tfrac{1}{2}(\mathbf{t} - \mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta})\)</span>
+when <span class="math notranslate nohighlight">\(g &gt; 0\)</span>. The
+damage is <span class="math notranslate nohighlight">\(d = G_I/G_c\)</span>, limited to <span class="math notranslate nohighlight">\(d \ge 0\)</span>; it is evaluated
+from the current <span class="math notranslate nohighlight">\(G_I\)</span> and decreases during unloading.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<p>At every integration point the material uses the total jump and the
+history of the last converged step. The three history variables are
+<span class="math notranslate nohighlight">\(\Delta_{\max}\)</span>, <span class="math notranslate nohighlight">\(K_n\)</span> and <span class="math notranslate nohighlight">\(G_{I,\max}\)</span>. The tangent is
+the exact derivative of the traction, except at a closed interface, where it
+is zero.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+<th class="head"><p>Additional output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Ts</span></code> is always zero.</p>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The shear traction and the shear stiffness are zero: the interface does
+not resist sliding.</p></li>
+<li><p>At <span class="math notranslate nohighlight">\(\Delta_n = 0\)</span> before the first opening the tangent is zero, so
+a closed interface has no stiffness in the first iteration.</p></li>
+<li><p>Every time the damage is 0.99 or larger, the material writes the line
+<code class="docutils literal notranslate"><span class="pre">DAMAGE</span> <span class="pre">&#64;</span> <span class="pre">VandenBosch</span> <span class="pre">mode</span> <span class="pre">I:</span></code> with the damage to the log, for every
+integration point and iteration. A fully opened interface therefore
+produces a large log file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code> and <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> are accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; both must
+be positive. The penalty stiffness <span class="math notranslate nohighlight">\(10^8\)</span> cannot be changed.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;VandenBoschXuNeedlemanM1&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code></p></td>
+<td><p>Mode I fracture toughness <span class="math notranslate nohighlight">\(G_c\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Toughness</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Toughness</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tultimate</span></code></p></td>
+<td><p>Strength <span class="math notranslate nohighlight">\(T_{\text{ult}}\)</span>, the peak normal traction.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">VandenBoschXuNeedlemanM1</span></code>.</p>
+<section id="example-1-material-point-test">
+<h3>Example 1: Material point test<a class="headerlink" href="#example-1-material-point-test" title="Link to this heading"></a></h3>
+<p>It is an illustration, written for this page in the format of
+<a class="reference internal" href="#../../../../examples/material/materialfiles/cohesive.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/materialfiles/cohesive.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material =
+{
+  type      = &quot;VandenBoschXuNeedlemanM1&quot;;
+  Toughness = 0.1;
+  Tultimate = 1.0;
+};
+
+load =
+{
+  jump1 = [ 0.03 , 0.02  ];
+  jump2 = [ 0.01 , 0.005 ];
+  jump3 = [ -0.01, 0.0   ];
+  jump4 = [ 0.1  , 0.05  ];
+  steps = 4;
+};
+</pre></div>
+</div>
+<p>At <span class="math notranslate nohighlight">\(\Delta_n = 0.03\)</span> the normal traction is <code class="docutils literal notranslate"><span class="pre">Tn</span></code> = 0.981 and
+<code class="docutils literal notranslate"><span class="pre">damage</span></code> = 0.050; the shear traction is zero despite the sliding. On
+unloading to <span class="math notranslate nohighlight">\(\Delta_n = 0.01\)</span> the traction follows the secant to
+<code class="docutils literal notranslate"><span class="pre">Tn</span></code> = 0.327, and <code class="docutils literal notranslate"><span class="pre">damage</span></code> decreases to 0.015. At
+<span class="math notranslate nohighlight">\(\Delta_n = -0.01\)</span> the penalty gives <code class="docutils literal notranslate"><span class="pre">Tn</span></code> = <span class="math notranslate nohighlight">\(-10^6\)</span>. With
+<code class="docutils literal notranslate"><span class="pre">check</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">tangent</span> <span class="pre">=</span> <span class="pre">true;</span> <span class="pre">}</span></code> the check fails at increment 0, the closed
+initial state, where the tangent is zero.</p>
+<p>In an analysis the material block is placed in an
+<a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> model, as in
+<a class="reference internal" href="XuNeedleman.html#example-1-peel-test"><span class="std std-ref">XuNeedleman</span></a>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="VandenBoschXuNeedleman.html"><span class="std std-doc">VandenBoschXuNeedleman</span></a>: the mixed-mode law</p></li>
+<li><p><a class="reference internal" href="XuNeedlemanM1.html"><span class="std std-doc">XuNeedlemanM1</span></a>: the same curve without unloading
+branch</p></li>
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: zero-thickness interface element</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

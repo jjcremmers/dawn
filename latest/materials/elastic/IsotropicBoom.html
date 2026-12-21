@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IsotropicBoom &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">IsotropicBoom</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/IsotropicBoom.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="isotropicboom">
+<h1>IsotropicBoom<a class="headerlink" href="#isotropicboom" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">IsotropicBoom</span></code> is a copy of the linear elastic, isotropic 3D material
+<a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>. It computes the same stress and tangent from the
+same two parameters, <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code>, and is used with the same elements.
+The only difference is the log at the start of the analysis: <code class="docutils literal notranslate"><span class="pre">IsotropicBoom</span></code>
+also prints the full 6 × 6 stiffness matrix. Use <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>
+for new input files; this page lists what the two materials share and the one
+difference.</p>
+<p>The material has no history variables. It works with six strain and stress
+components and is used with the 3D continuum elements, in particular
+<a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>. In a 2D mesh it runs in
+plane strain mode, as described for
+<a class="reference internal" href="Isotropic.html#plane-strain-mode"><span class="std std-ref">Isotropic</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The theory is that of <a class="reference internal" href="Isotropic.html#theory"><span class="std std-ref">Isotropic</span></a>: Hooke’s law for an
+isotropic material in Voigt notation, with the strain and stress vectors in the
+order <span class="math notranslate nohighlight">\([\,xx, yy, zz, yz, xz, xy\,]\)</span> and engineering shear strains,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} =
+\begin{bmatrix}
+\lambda + 2\mu &amp; \lambda &amp; \lambda &amp; 0 &amp; 0 &amp; 0 \\
+\lambda &amp; \lambda + 2\mu &amp; \lambda &amp; 0 &amp; 0 &amp; 0 \\
+\lambda &amp; \lambda &amp; \lambda + 2\mu &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; \mu &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \mu &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; \mu
+\end{bmatrix},\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\lambda = E\nu / ((1+\nu)(1-2\nu))\)</span> and
+<span class="math notranslate nohighlight">\(\mu = E / (2(1+\nu))\)</span>. Thermal and hygroscopic expansion are handled by
+the base class, as described in
+<a class="reference internal" href="Isotropic.html#thermal-and-hygroscopic-expansion"><span class="std std-ref">Isotropic</span></a>.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The source (<code class="docutils literal notranslate"><span class="pre">src/material/elastic/IsotropicBoom.cpp</span></code>) is a line-by-line copy
+of <code class="docutils literal notranslate"><span class="pre">Isotropic</span></code>:</p>
+<ul class="simple">
+<li><p>the matrix <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is computed once, when the material is
+created;</p></li>
+<li><p>the stress is updated incrementally,
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \boldsymbol{\sigma}_n + \mathbf{D}\,\Delta\boldsymbol{\varepsilon}\)</span>, from the stress of the last
+converged step (the total-strain form
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}\)</span> is only
+used when the caller asks for it, which the elements do not);</p></li>
+<li><p>the tangent, the initial tangent and the unloading tangent are all
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span>.</p></li>
+</ul>
+<p>The material has no history variables and dissipates no energy. The results
+are identical to those of <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a> with the same <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Pois</span></code>.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>At the start of the analysis the material reports Young’s modulus and
+Poisson’s ratio, as <code class="docutils literal notranslate"><span class="pre">Isotropic</span></code> does, followed by a line <code class="docutils literal notranslate"><span class="pre">CTANG</span></code> with the
+6 × 6 matrix <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>. This is the only difference with
+<code class="docutils literal notranslate"><span class="pre">Isotropic</span></code>.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<p>The restrictions of <a class="reference internal" href="Isotropic.html#restrictions"><span class="std std-ref">Isotropic</span></a> apply:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code> is accepted between <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; <code class="docutils literal notranslate"><span class="pre">Emod</span> <span class="pre">=</span> <span class="pre">0</span></code> gives a zero
+stiffness.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code> is accepted between <code class="docutils literal notranslate"><span class="pre">-1</span></code> and <code class="docutils literal notranslate"><span class="pre">0.5</span></code>, including both bounds, but the
+material works for <span class="math notranslate nohighlight">\(-1 &lt; \nu &lt; 0.5\)</span>: at both bounds
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is infinite.</p></li>
+<li><p>In a 2D mesh the material runs in plane strain mode, in which the thermal
+and hygroscopic parameters are not used.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: the same material, without the stiffness matrix
+in the log.</p></li>
+<li><p><a class="reference internal" href="IsoFull.html"><span class="std std-doc">IsoFull</span></a>: the same stiffness, always computed from the total
+strain.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;IsotropicBoom&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Emod</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">-1</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code>; use <code class="docutils literal notranslate"><span class="pre">-1</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Pois</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units. The
+element parameters <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">density</span></code> and the thermal and hygroscopic keys
+of the base class are the same as for <code class="docutils literal notranslate"><span class="pre">Isotropic</span></code>; see
+<a class="reference internal" href="Isotropic.html#parameters"><span class="std std-ref">Isotropic</span></a>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">IsotropicBoom</span></code>. The block below is an
+illustration, based on the 3D model block of
+<a class="reference internal" href="#../../../../examples/module/repartition/repartition_cube3d_10.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/module/repartition/repartition_cube3d_10.pro</span></code></span></a>
+with the type of the material replaced:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;IsotropicBoom&quot;;
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+</pre></div>
+</div>
+<p>In a material point test with <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> and the load of
+<a class="reference internal" href="#../../../../examples/material/mattest/isotropic.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/mattest/isotropic.pro</span></code></span></a>
+(<code class="docutils literal notranslate"><span class="pre">Emod</span> <span class="pre">=</span> <span class="pre">210000.0</span></code>, <code class="docutils literal notranslate"><span class="pre">Pois</span> <span class="pre">=</span> <span class="pre">0.30</span></code>, <span class="math notranslate nohighlight">\(\varepsilon_{xx} = 0.001\)</span>), the
+material gives <code class="docutils literal notranslate"><span class="pre">S11</span></code> = 282.7 and <code class="docutils literal notranslate"><span class="pre">S22</span></code> = <code class="docutils literal notranslate"><span class="pre">S33</span></code> = 121.2, the same values as
+<code class="docutils literal notranslate"><span class="pre">Isotropic</span></code>.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: isotropic linear elasticity in 3D</p></li>
+<li><p><a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: small-strain continuum
+element</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+# IsotropicAbaqus
+
+`IsotropicAbaqus` is a linear elastic, isotropic material model for
+three-dimensional stress states whose stress update is done by a Fortran
+subroutine in the format of an Abaqus `UMAT`. It is the reference
+implementation of the [AbaqusMaterialModel](../external/AbaqusMaterialModel.md)
+interface: the C++ class reads `Emod` and `Pois`, passes them to the
+subroutine `UMAT02` (`src/material/abaqus/umat02.f`), and returns the stress
+and the tangent that the subroutine computes. The result is the same as that
+of [Isotropic](Isotropic.md) in a 3D mesh.
+
+The material has no history variables. It has six strain and stress
+components and can only be used in 3D meshes, for example with
+[SmallStrainCont](../../models/SmallStrainCont.md): in a 2D mesh the
+subroutine stops the program (see [Restrictions](#restrictions)).
+
+Use the material as a starting point for connecting an own `UMAT`, or to test
+the interface. For a linear elastic analysis, use [Isotropic](Isotropic.md).
+
+## Theory
+
+The constitutive relation is that of
+[Isotropic](Isotropic.md#constitutive-relation). The subroutine builds the
+stiffness from the bulk and shear moduli,
+
+```{math}
+3K = \frac{E}{1-2\nu},
+\qquad
+2\mu = \frac{E}{1+\nu},
+\qquad
+\lambda = \frac{3K - 2\mu}{3},
+```
+
+as {math}`D_{ij} = \lambda` for the normal components {math}`i \ne j`,
+{math}`D_{ii} = \lambda + 2\mu` for the normal components and
+{math}`D_{ii} = \mu` for the shear components. These are the same Lamé
+constants as in [Isotropic](Isotropic.md), and the same matrix
+{math}`\mathbf{D}`.
+
+The stress is updated incrementally,
+
+```{math}
+\boldsymbol{\sigma} = \boldsymbol{\sigma}_n + \mathbf{D}\,\Delta\boldsymbol{\varepsilon},
+```
+
+from the stress of the last converged step and the strain increment since
+that step. Because the three shear moduli are equal, the result does not
+depend on the order of the shear components.
+
+In a 3D model with a temperature or humidity degree of freedom, the base
+class subtracts the expansion strains {math}`\boldsymbol{\alpha}\Delta T` and
+{math}`\boldsymbol{\beta}\Delta h` from the strain increment before the
+subroutine is called, as for
+[Isotropic](Isotropic.md#thermal-and-hygroscopic-expansion); the temperature
+that is passed to the subroutine is not used by `UMAT02`.
+
+## Implementation
+
+### Stress update and tangent
+
+At every integration point the interface (see
+[AbaqusMaterialModel](../external/AbaqusMaterialModel.md)) sets the tangent to
+zero and calls `UMAT02` with the stress of the last converged step, the
+strain, the strain increment and the property vector
+{math}`[\,E, \nu\,]`. The subroutine
+
+- fills the tangent `DDSDDE` with {math}`\mathbf{D}`;
+- adds {math}`\mathbf{D}\,\Delta\boldsymbol{\varepsilon}` to the stress.
+
+The tangent is returned at every call, also when the element does not ask for
+it. The initial and unloading tangents are not set. The material has no
+history variables and dissipates no energy.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S12`, `S23`, `S13` |
+
+The labels of the last three components follow the order of Abaqus
+({math}`12, 23, 13`) and of the solid-like shell [SLS](../../models/SLS.md)
+({math}`12, 23, 31`). In the continuum elements, such as `SmallStrainCont`,
+the fourth to sixth components are {math}`yz`, {math}`xz` and {math}`xy`: the
+column `S12` then contains {math}`\sigma_{yz}`, `S23` contains
+{math}`\sigma_{xz}` and `S13` contains {math}`\sigma_{xy}`.
+
+At the start of the analysis the material reports Young's modulus and
+Poisson's ratio in the log.
+
+### Restrictions
+
+- **3D only.** The interface passes the number of spatial dimensions of the
+  mesh as the number of direct stress components `NDI`. `UMAT02` requires
+  `NDI = 3`. In a 2D mesh the material runs in plane strain mode, `NDI` is 2,
+  and the subroutine writes
+  `THIS UMAT MAY ONLY BE USED FOR ELEMENTS WITH THREE DIRECT STRESS COMPONENTS`
+  to the file `fort.7` in the working directory and stops the program with
+  `>>> UMAT called to abort execution`. The exit status of the program is
+  then zero, although the analysis did not run.
+- `Emod` is accepted between `0` and `1.0e20`; use `Emod` > `0`.
+- `Pois` is accepted between `0` and `0.5`, including both bounds (negative
+  values are rejected, unlike in `Isotropic`). At `Pois = 0.5` the factor
+  {math}`1-2\nu` is zero and the stiffness is infinite.
+- The stress labels of the shear components do not match the order of the
+  continuum elements (see
+  [Stress components and output](#stress-components-and-output)).
+
+### Alternatives
+
+- [Isotropic](Isotropic.md): the same stiffness, computed in C++; it also
+  works in 2D meshes (plane strain mode).
+- [PlaneStrainAbaqus](PlaneStrainAbaqus.md): another class that calls
+  `UMAT02`.
+- [AbaqusMaterialModel](../external/AbaqusMaterialModel.md): how to connect an
+  own Abaqus subroutine.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"IsotropicAbaqus"` |
+| `Emod` | Young's modulus {math}`E`; passed as `PROPS(1)`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20`; use `Emod` > `0` |
+| `Pois` | Poisson's ratio {math}`\nu`; passed as `PROPS(2)`. | Float | Required; `0` ≤ `Pois` ≤ `0.5`; use `Pois` < `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+element parameters `rho` and `density`, and the thermal and hygroscopic keys
+of the base class, are the same as for [Isotropic](Isotropic.md#parameters).
+
+## Examples
+
+No input file in `examples/` uses `IsotropicAbaqus`. The examples below are
+illustrations; they are not part of the repository.
+
+### Example 1: 3D continuum
+
+It is an illustration, based on the 3D model block of
+[`examples/module/repartition/repartition_cube3d_10.pro`](../../../../examples/module/repartition/repartition_cube3d_10.pro),
+with the type of the material replaced:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "IsotropicAbaqus";
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+```
+
+### Example 2: Material point test
+
+It is an illustration, based on
+[`examples/material/mattest/isotropic.pro`](../../../../examples/material/mattest/isotropic.pro),
+for `dawn-mattest`, with normal and shear strains:
+
+```text
+material = "Steel";
+
+Steel =
+{
+  type = "IsotropicAbaqus";
+
+  Emod = 210000.0;
+  Pois = 0.30;
+};
+
+load =
+{
+  strain1 = [ 0.001 , 0.0 , 0.0 , 0.001 , 0.002 , 0.003 ];
+  steps   = 2;
+};
+
+check = { tangent = true; };
+```
+
+The final stresses are 282.7, 121.2 and 121.2 in the normal components and
+80.77, 161.5 and 242.3 ({math}`\mu = 80769` times the shear strains) in the
+fourth to sixth components, the values of `Isotropic`, and the tangent check
+passes.
+
+## See also
+
+- [AbaqusMaterialModel](../external/AbaqusMaterialModel.md): interface for
+  Abaqus user subroutines
+- [Isotropic](Isotropic.md): isotropic linear elasticity in 3D
+- [PlaneStrainAbaqus](PlaneStrainAbaqus.md): plane strain variant of the
+  interface
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [Materials overview](../overview.md): available material models

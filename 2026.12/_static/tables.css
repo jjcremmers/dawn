@@ -1,0 +1,11 @@
+/* Keep parameter names readable and size the first column to its contents. */
+table {
+  table-layout: auto;
+}
+
+table thead th:first-child,
+table tbody td:first-child {
+  width: max-content; 
+  min-width: max-content;
+  white-space: nowrap;
+}

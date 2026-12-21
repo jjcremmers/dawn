@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. Installation &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="3. User Manual" href="../user-manual/index.html" />
+    <link rel="prev" title="1. Introduction" href="../introduction/introduction.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">2. Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#requirements">2.1. Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#installation-on-windows-with-wsl">2.2. Installation on Windows with WSL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#step-1-install-wsl-and-ubuntu-once-per-computer">2.2.1. Step 1 — Install WSL and Ubuntu (once per computer)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-2-get-dawn">2.2.2. Step 2 — Get Dawn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-3-check-the-executable">2.2.3. Step 3 — Check the executable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-4-add-dawn-to-your-path">2.2.4. Step 4 — Add Dawn to your PATH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#step-5-run-the-installation-example">2.2.5. Step 5 — Run the installation example</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#installation-on-native-linux">2.3. Installation on native Linux</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#updating">2.4. Updating</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#runtime-license-key">2.5. Runtime license key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#next-steps">2.6. Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#troubleshooting">2.7. Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">2. </span>Installation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/installation/installation.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="installation">
+<h1><span class="section-number">2. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
+<p>This manual accompanies the <strong>compiled release</strong> of Dawn: a ready-to-run,
+optimised executable (<code class="docutils literal notranslate"><span class="pre">dawn</span></code>) for 64-bit (x86-64) Linux. Everything Dawn
+needs is bundled except the standard C library that every Linux system already
+provides, so you do not need a compiler or any other software. On Windows,
+Dawn runs inside Ubuntu under WSL 2 (Windows Subsystem for Linux).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Building Dawn from source — for development, or to run it on a computer
+cluster — is covered in the Developer Manual, not here.</p>
+</div>
+<section id="requirements">
+<h2><span class="section-number">2.1. </span>Requirements<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>An x86-64 computer running either:</p>
+<ul>
+<li><p>Windows 10 (version 2004 or later) or Windows 11 with WSL 2 and Ubuntu
+24.04 or newer, or</p></li>
+<li><p>a native Linux distribution with a recent glibc (Ubuntu 24.04 or newer;
+the exact minimum is recorded in <code class="docutils literal notranslate"><span class="pre">BUILDINFO.txt</span></code>).</p></li>
+</ul>
+</li>
+<li><p>About 100 MB of free disk space.</p></li>
+</ul>
+</section>
+<section id="installation-on-windows-with-wsl">
+<h2><span class="section-number">2.2. </span>Installation on Windows with WSL<a class="headerlink" href="#installation-on-windows-with-wsl" title="Link to this heading"></a></h2>
+<section id="step-1-install-wsl-and-ubuntu-once-per-computer">
+<h3><span class="section-number">2.2.1. </span>Step 1 — Install WSL and Ubuntu (once per computer)<a class="headerlink" href="#step-1-install-wsl-and-ubuntu-once-per-computer" title="Link to this heading"></a></h3>
+<p>Open <strong>PowerShell as Administrator</strong> and run:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span> <span class="n">-d</span> <span class="n">Ubuntu</span><span class="p">-</span><span class="n">24</span><span class="p">.</span><span class="n">04</span>
+</pre></div>
+</div>
+<p>Restart the computer when asked, start <strong>Ubuntu</strong> from the Start menu, and
+choose a Linux user name and password. All the remaining commands are typed in
+the <strong>Ubuntu terminal</strong>, not in PowerShell.</p>
+</section>
+<section id="step-2-get-dawn">
+<h3><span class="section-number">2.2.2. </span>Step 2 — Get Dawn<a class="headerlink" href="#step-2-get-dawn" title="Link to this heading"></a></h3>
+<p>Put Dawn in your Linux home directory. Do not place it on the Windows drive
+(<code class="docutils literal notranslate"><span class="pre">/mnt/c/...</span></code>): files there are slow from WSL and can lose their executable
+permission.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~
+git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>latest<span class="w"> </span>https://github.com/jjcremmers/dawn.git<span class="w"> </span>~/dawn
+<span class="nb">cd</span><span class="w"> </span>~/dawn
+</pre></div>
+</div>
+</section>
+<section id="step-3-check-the-executable">
+<h3><span class="section-number">2.2.3. </span>Step 3 — Check the executable<a class="headerlink" href="#step-3-check-the-executable" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./bin/dawn<span class="w"> </span>--version
+</pre></div>
+</div>
+<p>This prints the Dawn version, build date and platform.</p>
+</section>
+<section id="step-4-add-dawn-to-your-path">
+<h3><span class="section-number">2.2.4. </span>Step 4 — Add Dawn to your PATH<a class="headerlink" href="#step-4-add-dawn-to-your-path" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export PATH=&quot;$HOME/dawn/bin:$PATH&quot;&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">source</span><span class="w"> </span>~/.bashrc
+dawn<span class="w"> </span>--version
+</pre></div>
+</div>
+<p>Keep <code class="docutils literal notranslate"><span class="pre">bin/</span></code> and <code class="docutils literal notranslate"><span class="pre">lib/</span></code> together: <code class="docutils literal notranslate"><span class="pre">dawn</span></code> loads its libraries from <code class="docutils literal notranslate"><span class="pre">../lib</span></code>.
+You can move the whole <code class="docutils literal notranslate"><span class="pre">dawn</span></code> directory, but do not move <code class="docutils literal notranslate"><span class="pre">dawn</span></code> on its
+own.</p>
+</section>
+<section id="step-5-run-the-installation-example">
+<h3><span class="section-number">2.2.5. </span>Step 5 — Run the installation example<a class="headerlink" href="#step-5-run-the-installation-example" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/dawn/examples/installation
+dawn<span class="w"> </span>test.pro
+</pre></div>
+</div>
+<p>The installation works if the run ends with:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Initialization phase completed successfully.
+Runtime phase completed successfully.
+Shutdown phase completed successfully.
+</pre></div>
+</div>
+</section>
+</section>
+<section id="installation-on-native-linux">
+<h2><span class="section-number">2.3. </span>Installation on native Linux<a class="headerlink" href="#installation-on-native-linux" title="Link to this heading"></a></h2>
+<p>Follow Steps 2 to 5 above in a terminal.</p>
+</section>
+<section id="updating">
+<h2><span class="section-number">2.4. </span>Updating<a class="headerlink" href="#updating" title="Link to this heading"></a></h2>
+<p>If you installed Dawn with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">clone</span></code>, update it to the newest release with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/dawn
+git<span class="w"> </span>fetch<span class="w"> </span>origin<span class="w"> </span>latest
+git<span class="w"> </span>reset<span class="w"> </span>--hard<span class="w"> </span>FETCH_HEAD
+</pre></div>
+</div>
+<p>Do not use <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code>: every release replaces the <code class="docutils literal notranslate"><span class="pre">latest</span></code> branch with a new
+history, so <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code> stops with an error. The commands above overwrite any
+changes you made to files that came with the release, such as the examples, so
+work on copies of them outside the <code class="docutils literal notranslate"><span class="pre">dawn</span></code> folder. Files of your own are kept.</p>
+<p>Since release 2026.12 the program is called <code class="docutils literal notranslate"><span class="pre">dawn</span></code>; earlier releases called it
+<code class="docutils literal notranslate"><span class="pre">dawn-opt</span></code>. Replace <code class="docutils literal notranslate"><span class="pre">dawn-opt</span></code> by <code class="docutils literal notranslate"><span class="pre">dawn</span></code> in your own scripts and job files.</p>
+</section>
+<section id="runtime-license-key">
+<h2><span class="section-number">2.5. </span>Runtime license key<a class="headerlink" href="#runtime-license-key" title="Link to this heading"></a></h2>
+<p>Dawn runs without a runtime license key, but is then limited to a small number
+of degrees of freedom. Full capacity requires a valid key; to discuss the terms
+for obtaining one, contact J.J.C.Remmers&#64;tue.nl. Keep a key private and never
+commit it to a repository or share it in an example archive.</p>
+</section>
+<section id="next-steps">
+<h2><span class="section-number">2.6. </span>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
+<p>Continue with the <a class="reference internal" href="../user-manual/quickstart.html"><span class="std std-doc">Quickstart</span></a> to set up and run
+your first analysis.</p>
+</section>
+<section id="troubleshooting">
+<h2><span class="section-number">2.7. </span>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Problem</p></th>
+<th class="head"><p>Solution</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Permission</span> <span class="pre">denied</span></code> when starting <code class="docutils literal notranslate"><span class="pre">dawn</span></code></p></td>
+<td><p>Run <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">~/dawn/bin/dawn</span></code>. This happens when files are copied through Windows; prefer <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">clone</span></code> inside WSL.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GLIBC_x.yy</span> <span class="pre">not</span> <span class="pre">found</span></code></p></td>
+<td><p>The Linux system is too old. Use Ubuntu 24.04 or newer.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code> stops with <code class="docutils literal notranslate"><span class="pre">refusing</span> <span class="pre">to</span> <span class="pre">merge</span> <span class="pre">unrelated</span> <span class="pre">histories</span></code> or <code class="docutils literal notranslate"><span class="pre">divergent</span> <span class="pre">branches</span></code></p></td>
+<td><p>Every release replaces the <code class="docutils literal notranslate"><span class="pre">latest</span></code> branch. Update with the commands under <a class="reference internal" href="#updating"><span class="xref myst">Updating</span></a> instead.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">error</span> <span class="pre">while</span> <span class="pre">loading</span> <span class="pre">shared</span> <span class="pre">libraries</span></code></p></td>
+<td><p>Keep <code class="docutils literal notranslate"><span class="pre">bin/</span></code> and <code class="docutils literal notranslate"><span class="pre">lib/</span></code> together in the same folder. Check with <code class="docutils literal notranslate"><span class="pre">ldd</span> <span class="pre">~/dawn/bin/dawn</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dawn:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code></p></td>
+<td><p>Step 4 was skipped or the terminal was not restarted. Run <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">~/.bashrc</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dawn-opt:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code> after an update</p></td>
+<td><p>Since release 2026.12 the program is called <code class="docutils literal notranslate"><span class="pre">dawn</span></code>. Use <code class="docutils literal notranslate"><span class="pre">dawn</span></code> instead of <code class="docutils literal notranslate"><span class="pre">dawn-opt</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Crashes or odd library errors in a conda or module environment</p></td>
+<td><p>Run with a clean library path: <code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">-u</span> <span class="pre">LD_LIBRARY_PATH</span> <span class="pre">dawn</span> <span class="pre">test.pro</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Very slow runs</p></td>
+<td><p>Keep the input files in the WSL file system (<code class="docutils literal notranslate"><span class="pre">~/...</span></code>), not under <code class="docutils literal notranslate"><span class="pre">/mnt/c</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../introduction/introduction.html" class="btn btn-neutral float-left" title="1. Introduction" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../user-manual/index.html" class="btn btn-neutral float-right" title="3. User Manual" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

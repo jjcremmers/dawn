@@ -1,0 +1,94 @@
+# BeamNonLin3D
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `BeamNonLin3D` model is a geometrically nonlinear 3D beam element
+formulation. This model is appropriate for problems involving large
+displacements and rotations of beam structures in three-dimensional
+space.
+
+## Overview
+
+**Model type:** `BeamNonLin3D`
+
+The model implements:
+
+- Geometrically nonlinear beam theory
+- 3D formulation
+- Displacement DOFs: `dx`, `dy`, `dz`
+- Rotation DOFs: `rx`, `ry`, `rz`
+- Suitable for large displacements and rotations
+
+The model computes:
+
+- Tangent stiffness matrix (including geometric stiffness)
+- Internal force vector
+- Mass matrix for dynamic analysis
+
+## Supported Elements
+
+- 2-node beam elements
+- 3-node beam elements
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"BeamNonLin3D"`
+
+**elements**  
+Element group to which this model applies
+
+**Section Properties**  
+Beam and section properties are provided directly in the model block
+
+### Section and Material Parameters
+
+The current implementation reads the section data directly from the model
+property block. The following keys are supported:
+
+- `Emod`: Young's modulus
+- `Gmod`: Shear modulus. If omitted, it is computed from `Emod` and `Pois`
+- `Pois`: Poisson ratio, used only when `Gmod` is not given
+- `Area`: Cross-sectional area
+- `I`: Same second moment of area for both local bending directions
+- `Iy` or `Iyy`: Second moment for the local `y` bending axis
+- `Ix` or `Izz`: Second moment for the local `z` bending axis
+- `J` or `Jxx`: Torsional constant
+- `Dens`, `rho`, or `density`: Material density for the consistent mass matrix
+
+### Element Orientation
+
+- A 2-node beam uses the optional `xaxis` vector to define the local beam frame.
+- If `xaxis` is omitted, the code now chooses a fallback reference axis automatically.
+- A 3-node beam uses the third node only to define the local `x` direction. That
+  third node does not carry displacement or rotation DOFs.
+
+## Examples
+
+### Example 1: Nonlinear 3D Beam Analysis
+
+``` none
+model =
+{
+  type = "BeamNonLin3D";
+  elements = "beams";
+
+  Emod = 210e9;
+  Gmod = 81e9;
+  Area = 0.01;        // Cross-sectional area
+  Iy   = 1e-6;        // Second moment about local y-axis
+  Ix   = 1e-6;        // Second moment about local z-axis
+  J    = 2e-6;        // Torsional constant
+  density = 7850.0;
+};
+```
+
+## See Also
+
+- `BeamNonLin2D`
+- `Rod`

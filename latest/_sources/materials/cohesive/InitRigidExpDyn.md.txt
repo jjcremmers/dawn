@@ -1,0 +1,273 @@
+# InitRigidExpDyn
+
+`InitRigidExpDyn` is an initially rigid, mixed-mode traction-separation law
+with exponential softening, for 2D interfaces. The interface has no elastic
+branch: it starts at the traction that acted on it when it was released,
+{math}`\mathbf{t}_0 = [\,t_{n0} \;\; t_{s0}\,]^{\mathrm{T}}`, and both
+traction components decay exponentially with the opening and the sliding.
+The decay rates follow from the initial traction and the fracture
+toughness. Unloading follows a secant to the origin, and a closing jump is
+resisted by a penalty stiffness.
+
+The material has history variables and computes an energy dissipation rate.
+It is meant for the 2D [Interface](../../models/Interface.md) element with
+`initiallyRigid = true`, which ties the faces until the traction reaches
+`Tultimate` and then passes the traction at that moment to the material
+(see [Initial traction and rigid stage](#initial-traction-and-rigid-stage)).
+The pure mode I and mode II versions are [IREDynM1](IREDynM1.md) and
+[IREDynM2](IREDynM2.md); for linear softening, see
+[CamachoOrtizM1](CamachoOrtizM1.md).
+
+```{warning}
+Several branches of the implementation do not behave as an exponential
+mixed-mode law: when the sliding jump or the initial shear traction is
+zero, the traction is not updated (it keeps the value of the last converged
+step); the tangent for a sliding opposite to the initial shear traction is
+not the derivative of the traction; and the material writes several lines
+to the output at every call. See [Restrictions](#restrictions).
+```
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`, with
+the normal opening {math}`\Delta_n` (positive when the faces move apart) and
+the sliding {math}`\Delta_s`. It returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`, a force per unit area,
+and the tangent
+{math}`\mathbf{D} = \partial\mathbf{t} / \partial\boldsymbol{\Delta}`.
+Loading and unloading are distinguished by the equivalent opening
+
+```{math}
+\varphi = \sqrt{\langle \Delta_n \rangle^2 + \Delta_s^2},
+```
+
+where {math}`\langle x \rangle = \max(x, 0)`, and its largest value reached
+so far, {math}`\kappa`.
+
+### Traction-separation law
+
+With the toughness {math}`G_c` (`Toughness`) define
+
+```{math}
+E = \exp\!\left( -\frac{t_{n0}\,\Delta_n + t_{s0}\,\Delta_s}{G_c} \right),
+\qquad
+\bar{E} = \exp\!\left( -\frac{t_{n0}\,\Delta_n + t_{s0}\,|\Delta_s|}{G_c}
+\right).
+```
+
+**Closed** ({math}`\varphi = 0`). The traction and the tangent are zero.
+This includes a closing jump without sliding: the penalty below is not
+applied in that case.
+
+**Loading** ({math}`\varphi \ge \kappa`; {math}`\kappa` is set to
+{math}`\varphi`). When the sliding has the sign of the initial shear
+traction ({math}`\Delta_s\,t_{s0} > 0`),
+
+```{math}
+\mathbf{t} = \mathbf{t}_0\, E,
+\qquad
+\mathbf{D} = -\frac{E}{G_c}\,\mathbf{t}_0\,\mathbf{t}_0^{\mathrm{T}} ,
+```
+
+which is the exact derivative. A tensile initial traction thus decays
+exponentially with the opening, and the work of separation for a path along
+{math}`\mathbf{t}_0` is {math}`G_c`. When the sliding is opposite to it
+({math}`\Delta_s\,t_{s0} < 0`),
+
+```{math}
+t_n = t_{n0}\,\bar{E},
+\qquad
+t_s = -t_{s0}\,\bar{E},
+\qquad
+\mathbf{D} = \frac{E}{G_c}
+\begin{bmatrix}
+-t_{n0}^2 & -t_{n0}\,t_{s0} \\
+t_{s0}\,t_{n0} & t_{s0}^2
+\end{bmatrix},
+```
+
+so that the shear traction acts in the direction of the sliding; the
+tangent uses {math}`E` instead of {math}`\bar{E}` and is not the derivative
+of this traction. When {math}`\Delta_s = 0` or {math}`t_{s0} = 0`, neither
+expression is evaluated: the traction keeps the value of the last converged
+step and the tangent the value of the previous call. In the exponent the
+signed {math}`\Delta_n` is used, so a closing jump increases the traction.
+
+**Unloading** ({math}`\varphi < \kappa`). The traction follows a secant to
+the origin, with the stiffnesses {math}`k_n = t_n/\Delta_n` and
+{math}`k_s = t_s/\Delta_s` stored at the last loading call:
+
+```{math}
+t_n = k_n\,\Delta_n,
+\qquad
+t_s = k_s\,\Delta_s,
+\qquad
+\mathbf{D} = \begin{bmatrix} k_n & 0 \\ 0 & k_s \end{bmatrix}.
+```
+
+**Contact.** When {math}`\varphi > 0` and {math}`\Delta_n < 0`, a penalty
+{math}`10^{8}\,\Delta_n` is added to {math}`t_n` and {math}`10^{8}` to
+{math}`D_{nn}`. The value is fixed in the code.
+
+### Dissipated energy and damage
+
+The dissipated energy is estimated as the work of separation along the
+exponential law minus the elastic energy recovered along the secant:
+
+```{math}
+G = -G_c\left[ \exp\!\left( -\frac{t_{n0}\langle\Delta_n\rangle}{G_c}
+\right) \exp\!\left( -\frac{t_{s0}\,\Delta_s}{G_c} \right) - 1 \right]
+- \tfrac12\,\boldsymbol{\Delta}^{\mathrm{T}}\mathbf{t} .
+```
+
+The dissipation rate is the increase of {math}`G` with respect to the value
+stored at the last update, {math}`g = G - G^{\text{old}}`, with
+
+```{math}
+\frac{\partial g}{\partial \boldsymbol{\Delta}} =
+\tfrac12\left( \mathbf{t} - \mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta}
+\right);
+```
+
+when {math}`g < 0`, both are zero. The damage {math}`G / G_c`, set to zero
+when negative, is output under the label `damage`. It is not limited to 1
+and can decrease.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total jump, the initial traction and the
+history; the increment is not used. The tangent is set only when the element
+requests it, which the interface elements always do. The history variables
+are
+
+| Index | Content |
+| --- | --- |
+| 0 | Largest equivalent opening {math}`\kappa` |
+| 1 | Sliding {math}`\Delta_s` at the last loading call |
+| 2 | Dissipated energy {math}`G` at the last update |
+| 3 | Secant stiffness {math}`k_n = t_n / \Delta_n` |
+| 4 | Secant stiffness {math}`k_s = t_s / \Delta_s` |
+| 5 | Opening {math}`\Delta_n` at the last loading call |
+
+The secant stiffnesses are divisions by the current jump components, which
+gives infinite values when a component is zero at the last loading call.
+`Tultimate` is required, but the material uses it only in two energies that
+are written to the output; it is the release traction of the interface
+element. The material writes the energies, the jump, the traction, the
+initial traction and the derivative of the dissipation to the output at
+every call with {math}`G \neq 0`, the traction in compression, and a message
+when the damage exceeds 0.99.
+
+### Initial traction and rigid stage
+
+The rigid stage is not part of the material. With `initiallyRigid = true`
+the [Interface](../../models/Interface.md) element:
+
+1. ties the two nodes of every node pair with constraints when the solver
+   first asks the model for its constraints, so that the jump is zero;
+2. at the end of every converged step, computes the traction on the
+   interface from the averaged nodal stresses of the bulk material;
+3. when the magnitude of this traction exceeds `Tultimate`, stores it as the
+   initial stress of the integration point at that node pair and removes
+   the constraint once all elements at the pair have been released.
+
+The base material class passes the stored initial stress to the material as
+{math}`\mathbf{t}_0` at every call. A point that has not been released is
+tied, so its jump and its traction are zero. See
+[Initially rigid interfaces](../../models/Interface.md#initially-rigid-interfaces)
+for the restrictions of this option (2D, 4-node elements, nodal stresses in
+the field database).
+
+The constraints are created when a solver issues the `getConstraints`
+action. The implicit solvers do this, for example `NonlinearSolver`,
+`RiksSolver` and `DissipationPathFollowSolver`. The explicit solver
+(`ExplicitSolver`, also declared as `VerletSolver`) does not: with it the
+faces are never tied and no initial traction is stored, so
+{math}`\mathbf{t}_0 = \mathbf{0}` at every point and the interface transfers
+no traction except the contact penalty. Although the name of the material
+refers to dynamics, it can in the current code only receive its initial
+traction in an analysis with an implicit solver.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` ({math}`G / G_c`) |
+
+At the start of the analysis the base class prints the number of sample
+points, the labels and the number of history variables (6); the material
+prints no parameters.
+
+### Restrictions
+
+- When no initial traction has been stored in the model (for example with
+  `ExplicitSolver`), {math}`\mathbf{t}_0 = \mathbf{0}` and the traction is
+  zero; see
+  [Initial traction and rigid stage](#initial-traction-and-rigid-stage).
+- When {math}`\Delta_s = 0` or {math}`t_{s0} = 0` the traction is not
+  updated on loading. A point released by a purely normal traction, or a
+  pure mode I opening, therefore keeps the traction of the previous step.
+- For a sliding opposite to {math}`t_{s0}` the tangent is not consistent,
+  which slows down Newton–Raphson iterations.
+- A released point with a compressive normal traction
+  ({math}`t_{n0} < 0`) gives a traction that grows exponentially with the
+  opening.
+- The material has two jump components and is intended for 2D interface
+  elements.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"InitRigidExpDyn"` |
+| `Toughness` | Fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Release traction of the interface element; not used for the traction. | Float | Required; code range `0` to `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+### Example 1: Initially rigid interface
+
+There is no input file in `examples/` that uses `InitRigidExpDyn`. The block
+below is an illustration, based on the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro),
+with the option `initiallyRigid` of the interface element:
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  initiallyRigid = true;
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "InitRigidExpDyn";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+  };
+};
+```
+
+## See also
+
+- [IREDynM1](IREDynM1.md) and [IREDynM2](IREDynM2.md): mode I and mode II
+  versions
+- [CamachoOrtizM1](CamachoOrtizM1.md) and
+  [ThoulessInitRigid](ThoulessInitRigid.md): other initially rigid laws
+- [Interface](../../models/Interface.md): interface element, with the
+  initially rigid option
+- [NonlinearSolver](../../modules/nonlinearsolver.md) and
+  [ExplicitSolver](../../modules/explicitsolver.md): solvers
+- [Materials overview](../overview.md): available material models

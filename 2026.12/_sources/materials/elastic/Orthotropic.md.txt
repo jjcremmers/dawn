@@ -1,0 +1,519 @@
+# Orthotropic
+
+`Orthotropic` is the linear elastic material model for materials with three
+mutually perpendicular planes of symmetry, such as a unidirectional
+fibre-reinforced ply, wood or a rolled sheet. The stiffness is defined by
+three Young's moduli, three Poisson's ratios and three shear moduli, given
+along the material axes 1, 2 and 3. A transversely isotropic material, with
+the same properties in all directions perpendicular to a fibre, is a special
+case with its own, shorter input.
+
+The material is three-dimensional, with six stress components. It is used with
+the small-strain continuum elements, in particular
+[SmallStrainCont](../../models/SmallStrainCont.md), and supplies the stress and
+the material tangent at every integration point. In a 2D mesh it runs in plane
+strain mode (see [Two-dimensional meshes](#two-dimensional-meshes)). The
+material has no history: the stress depends only on the strain, and loading
+and unloading follow the same path.
+
+For a material with the same properties in all directions, use
+[Isotropic](Isotropic.md). For damage in an orthotropic material in 2D, see
+[DamageOrtho2D](../damage/DamageOrtho2D.md).
+
+## Theory
+
+### Material axes and Voigt notation
+
+The material axes 1, 2 and 3 are the axes of orthotropy. Without a material
+orientation (see [Material orientation](#material-orientation)) they coincide
+with the global axes `x`, `y` and `z`. Strains and stresses are stored as
+vectors (Voigt notation), with the engineering shear strains
+{math}`\gamma_{ij} = 2\varepsilon_{ij}`, in the order
+
+```{math}
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{11} & \varepsilon_{22} & \varepsilon_{33} &
+\gamma_{23} & \gamma_{13} & \gamma_{12} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{11} & \sigma_{22} & \sigma_{33} &
+\sigma_{23} & \sigma_{13} & \sigma_{12} \end{bmatrix}^{\mathrm{T}}.
+```
+
+The strains are small; the material is used with a linear strain measure.
+
+### Constitutive relation
+
+Hooke's law for an orthotropic material is most easily written in compliance
+form, {math}`\boldsymbol{\varepsilon} = \mathbf{S}\,\boldsymbol{\sigma}`, with
+
+```{math}
+\mathbf{S} =
+\begin{bmatrix}
+\dfrac{1}{E_1} & -\dfrac{\nu_{12}}{E_1} & -\dfrac{\nu_{13}}{E_1} & 0 & 0 & 0 \\[1ex]
+-\dfrac{\nu_{12}}{E_1} & \dfrac{1}{E_2} & -\dfrac{\nu_{23}}{E_2} & 0 & 0 & 0 \\[1ex]
+-\dfrac{\nu_{13}}{E_1} & -\dfrac{\nu_{23}}{E_2} & \dfrac{1}{E_3} & 0 & 0 & 0 \\[1ex]
+0 & 0 & 0 & \dfrac{1}{G_{23}} & 0 & 0 \\[1ex]
+0 & 0 & 0 & 0 & \dfrac{1}{G_{13}} & 0 \\[1ex]
+0 & 0 & 0 & 0 & 0 & \dfrac{1}{G_{12}}
+\end{bmatrix}.
+```
+
+{math}`E_i` is Young's modulus in direction {math}`i` and {math}`G_{ij}` the
+shear modulus in the {math}`i`-{math}`j` plane. The Poisson's ratio
+{math}`\nu_{ij}` is the contraction in direction {math}`j` under a uniaxial
+stress in direction {math}`i`:
+{math}`\nu_{ij} = -\varepsilon_{jj}/\varepsilon_{ii}`. The input gives the
+three ratios {math}`\nu_{12}`, {math}`\nu_{23}` and {math}`\nu_{13}`, with the
+first index the direction of loading. The other three follow from the
+symmetry of {math}`\mathbf{S}`:
+
+```{math}
+\nu_{21} = \nu_{12}\,\frac{E_2}{E_1}, \qquad
+\nu_{32} = \nu_{23}\,\frac{E_3}{E_2}, \qquad
+\nu_{31} = \nu_{13}\,\frac{E_3}{E_1}.
+```
+
+The material computes the stiffness matrix
+{math}`\mathbf{D} = \mathbf{S}^{-1}` in closed form, so that
+{math}`\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon}`. With
+
+```{math}
+\Delta = 1 - \nu_{12}^2\,\frac{E_2}{E_1} - \nu_{23}^2\,\frac{E_3}{E_2}
+- \nu_{13}^2\,\frac{E_3}{E_1} - 2\,\nu_{12}\,\nu_{23}\,\nu_{13}\,\frac{E_3}{E_1}
+```
+
+the non-zero entries are
+
+```{math}
+\begin{aligned}
+D_{11} &= \frac{E_1}{\Delta}\left(1 - \nu_{23}^2\,\frac{E_3}{E_2}\right), &
+D_{12} &= \frac{E_2}{\Delta}\left(\nu_{12} + \nu_{13}\,\nu_{23}\,\frac{E_3}{E_2}\right), &
+D_{13} &= \frac{E_3}{\Delta}\left(\nu_{13} + \nu_{12}\,\nu_{23}\right), \\
+D_{22} &= \frac{E_2}{\Delta}\left(1 - \nu_{13}^2\,\frac{E_3}{E_1}\right), &
+D_{23} &= \frac{E_3}{\Delta}\left(\nu_{23} + \nu_{12}\,\nu_{13}\,\frac{E_2}{E_1}\right), &
+D_{33} &= \frac{E_3}{\Delta}\left(1 - \nu_{12}^2\,\frac{E_2}{E_1}\right), \\
+D_{44} &= G_{23}, & D_{55} &= G_{13}, & D_{66} &= G_{12},
+\end{aligned}
+```
+
+and {math}`D_{21} = D_{12}`, {math}`D_{31} = D_{13}`,
+{math}`D_{32} = D_{23}`. The normal stresses do not depend on the shear
+strains, and each shear stress depends only on its own shear strain.
+
+{math}`\mathbf{D}` is positive definite, and the material is stable, when
+all {math}`E_i` and {math}`G_{ij}` are positive,
+{math}`\nu_{ij}^2 < E_i / E_j` (that is, {math}`\nu_{ij}\,\nu_{ji} < 1`) for
+each pair, and {math}`\Delta > 0`.
+
+With {math}`E_1 = E_2 = E_3 = E`, all Poisson's ratios equal to {math}`\nu`
+and all shear moduli equal to {math}`E / (2(1+\nu))`, the relation reduces
+to that of [Isotropic](Isotropic.md).
+
+### Transversely isotropic material
+
+In the second form of the input (`E11`, `E22`, ...; see
+[Parameters](#parameters)), direction 1 is the fibre direction, and the
+material constants are completed with
+
+```{math}
+E_3 = E_2, \qquad \nu_{13} = \nu_{12}, \qquad G_{13} = G_{12}.
+```
+
+Directions 2 and 3 are then equivalent. The 2-3 plane is fully isotropic
+only when the shear modulus in that plane is the one of an isotropic
+material,
+
+```{math}
+G_{23} = \frac{E_2}{2\,(1+\nu_{23})} ;
+```
+
+the material does not enforce this: `G23` is used as given.
+
+### Material orientation
+
+When the material axes are rotated with respect to the global axes, the base
+class of all material models describes their directions with the unit vectors
+{math}`\mathbf{e}_1`, {math}`\mathbf{e}_2` and
+{math}`\mathbf{e}_3 = \mathbf{e}_1 \times \mathbf{e}_2` (in global
+components), collected in the rotation matrix
+{math}`\mathbf{R} = [\,\mathbf{e}_1 \;\; \mathbf{e}_2 \;\; \mathbf{e}_3\,]`.
+The strain is transformed to the material axes, the stress is computed there,
+and the stress and the tangent are transformed back:
+
+```{math}
+\boldsymbol{\varepsilon}' = \mathbf{R}^{\mathrm{T}}\boldsymbol{\varepsilon}\,\mathbf{R},
+\qquad
+\boldsymbol{\sigma}' = \mathbf{D} : \boldsymbol{\varepsilon}',
+\qquad
+\boldsymbol{\sigma} = \mathbf{R}\,\boldsymbol{\sigma}'\,\mathbf{R}^{\mathrm{T}},
+```
+
+where the primes denote components in the material axes. The vectors are set
+in the material block (see
+[Material orientation keys](#material-orientation-keys)):
+
+- `fibreDirection` gives {math}`\mathbf{e}_1`. It is normalised, and
+  {math}`\mathbf{e}_2` is the component of the global `y` axis perpendicular
+  to it; when {math}`|\mathbf{e}_1 \cdot \mathbf{e}_y| > 0.9`, the global `z`
+  axis is used instead of `y`.
+- `fibreAxis` puts direction 1 along a global axis: `"X"` (no rotation),
+  `"Y"` ({math}`\mathbf{e}_1 = \mathbf{e}_y`,
+  {math}`\mathbf{e}_2 = \mathbf{e}_z`) or `"Z"`
+  ({math}`\mathbf{e}_1 = \mathbf{e}_z`, {math}`\mathbf{e}_2 = \mathbf{e}_y`).
+- `O1` and `O2` give {math}`\mathbf{e}_1` and a second vector in the 1-2
+  plane. Both are normalised, and {math}`\mathbf{e}_2` is the component of
+  `O2` perpendicular to {math}`\mathbf{e}_1`.
+
+```{warning}
+In the current code the transformation is not carried out as written above
+for this material; see [Restrictions](#restrictions). Results are correct
+only when the material axes coincide with the global axes.
+```
+
+### Two-dimensional meshes
+
+In a 2D mesh, the material runs in plane strain mode. The in-plane strains
+{math}`\varepsilon_{11}`, {math}`\varepsilon_{22}` and {math}`\gamma_{12}`
+are extended with
+{math}`\varepsilon_{33} = \gamma_{23} = \gamma_{13} = 0`, the 3D relation is
+evaluated, and the in-plane part is returned to the element:
+
+```{math}
+\begin{bmatrix} \sigma_{11} \\ \sigma_{22} \\ \sigma_{12} \end{bmatrix} =
+\begin{bmatrix}
+D_{11} & D_{12} & 0 \\
+D_{12} & D_{22} & 0 \\
+0 & 0 & G_{12}
+\end{bmatrix}
+\begin{bmatrix} \varepsilon_{11} \\ \varepsilon_{22} \\ \gamma_{12} \end{bmatrix},
+\qquad
+\sigma_{33} = D_{13}\,\varepsilon_{11} + D_{23}\,\varepsilon_{22} .
+```
+
+Direction 3 is the out-of-plane direction. The out-of-plane stress
+{math}`\sigma_{33}` is computed and written to the output; it is not used by
+the element. There is no plane stress version of this material.
+
+### Thermal and hygroscopic expansion
+
+In the coupled elements
+[ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md) and
+[HygroSmallStrainCont](../../models/HygroSmallStrainCont.md) on a 3D mesh,
+the strain is reduced by an expansion strain before the stress is computed:
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\alpha}\, T - \boldsymbol{\beta}\, h \right),
+\qquad
+\frac{\partial \boldsymbol{\sigma}}{\partial T} = -\mathbf{D}\,\boldsymbol{\alpha},
+```
+
+where {math}`T` and {math}`h` are the temperature and humidity fields of the
+element; the material is stress-free at {math}`T = h = 0`. A single
+coefficient {math}`\alpha` gives the same expansion in all directions,
+{math}`\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; \alpha \;\; 0 \;\; 0
+\;\; 0\,]^{\mathrm{T}}`; three values
+{math}`[\,\alpha_1 \;\; \alpha_2 \;\; \alpha_3\,]` give an orthotropic
+expansion along the material axes. The expansion is subtracted from the
+strain in the material axes.
+
+In a 2D mesh (plane strain mode), the base class calls the stress update
+without the expansion strains, so the thermal and hygroscopic parameters have
+no effect on the stress.
+
+## Implementation
+
+### Stress update and tangent
+
+The matrix {math}`\mathbf{D}` is computed once, when the material is created.
+At every integration point the material returns
+
+- the stress, updated from the stress at the end of the previous step and the
+  strain increment,
+  {math}`\boldsymbol{\sigma} = \boldsymbol{\sigma}_{\mathrm{prev}}
+  + \mathbf{D}\,\Delta\boldsymbol{\varepsilon}`. A caller that asks for the
+  total strain to be used gets
+  {math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}`; the
+  continuum elements use the incremental form. Because {math}`\mathbf{D}` is
+  constant, both give the same stress;
+- the tangent
+  {math}`\partial\boldsymbol{\sigma}/\partial\boldsymbol{\varepsilon} =
+  \mathbf{D}`, when it is requested. The initial and unloading tangents are
+  not set.
+
+Because the tangent is constant, a linear analysis with this material
+converges in one iteration, and a `LinearModule` can be used. The material
+dissipates no energy. It reserves six history variables, but does not use
+them: they remain zero.
+
+### Stress components and output
+
+| Mesh | Strain and stress components | Stress output labels |
+| --- | --- | --- |
+| 3D | 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+| 2D | 3 (plane strain mode) | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+In both cases the material writes all six stress components; in 2D,
+`S23 = S13 = 0`. The stress output labels can be used in output modules, for
+example as the `type` of a `GnuplotModule` entry.
+
+At the start of the analysis the log shows the name and type of the material,
+the number of integration points, the stress components and the number of
+history parameters (6). The elastic constants are not reported. In a 2D mesh
+the log also reports `PlaneStrainMode activated`.
+
+### Restrictions
+
+- `Emod`, `Pois` and `Gmod` must have exactly three values each; the length
+  is not checked. When `Emod` is given, `Pois` and `Gmod` are read without a
+  default value, so they must be given as well. When both `Emod` and `E11` are
+  present, the `Emod` form is used and the `E11` form is ignored.
+- The Young's moduli and shear moduli are accepted from `0` to `1.0e20`, but
+  must be positive: a zero Young's modulus leads to a division by zero, and a
+  zero shear modulus gives no shear stiffness.
+- The Poisson's ratios are accepted from `0` to `0.5`, including both bounds.
+  This range excludes negative values and values above `0.5`, which are
+  admissible for some strongly anisotropic materials. It also admits
+  combinations that are not: for example `Emod = [10.0, 100.0, 100.0]` with
+  {math}`\nu_{12} = 0.5` violates {math}`\nu_{12}^2 < E_1/E_2`, and
+  {math}`\mathbf{D}` is not positive definite. Check the conditions in
+  [Constitutive relation](#constitutive-relation).
+- **Material orientation.** The rotation of the material axes does not give
+  correct results with this material:
+  - In a 3D mesh, the 6 × 6 transformation matrix that the base class builds
+    from {math}`\mathbf{R}` uses the order {math}`[\,13, 23\,]` for the
+    fourth and fifth shear components, while the strain and stress vectors
+    use {math}`[\,23, 13\,]`. In addition, the stress is transformed back
+    with the transpose of the strain transformation matrix, which is its
+    inverse only when the material axes are a permutation of the global axes.
+    As a result, with `fibreAxis = "Y"` or `"Z"` the normal stresses are
+    correct but the shear moduli act in the wrong planes (with
+    `fibreAxis = "Z"`, the stresses `S23`, `S13`, `S12` are
+    {math}`G_{23}\gamma_{yz}`, {math}`G_{12}\gamma_{xz}`,
+    {math}`G_{13}\gamma_{xy}` instead of {math}`G_{12}\gamma_{yz}`,
+    {math}`G_{13}\gamma_{xz}`, {math}`G_{23}\gamma_{xy}`), and for other
+    orientations the shear stresses are also wrong and the tangent is not
+    symmetric.
+  - In a 2D mesh, only `angle` is read, but this material has six components:
+    the base class builds the 6 × 6 transformation from the 3D orientation
+    vectors, which are not set from `angle`, and applies it to the three
+    in-plane strain components. `angle` cannot be used with this material.
+
+  Until this is corrected, align the mesh with the material axes and leave
+  out the orientation keys (or use `fibreAxis = "X"`, which sets no
+  rotation).
+- In a 2D mesh, thermal and hygroscopic expansion are not applied (see
+  [Thermal and hygroscopic expansion](#thermal-and-hygroscopic-expansion)).
+
+### Alternatives
+
+- [Isotropic](Isotropic.md): linear elasticity in 3D with one Young's
+  modulus and one Poisson's ratio.
+- [OrthotropicFull](OrthotropicFull.md): intended as the same stiffness
+  with the optional keys `E33` and `Pois13`, but it cannot be used in the
+  current version of Dawn (see its page).
+- [DamageOrtho2D](../damage/DamageOrtho2D.md): orthotropic damage in 2D.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model. The elastic constants are given in
+one of two forms. The first form gives all nine constants:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Orthotropic"` |
+| `Emod` | Young's moduli {math}`[\,E_1, E_2, E_3\,]`. | Array | Required for this form; three values, each > `0` and ≤ `1.0e20` |
+| `Pois` | Poisson's ratios {math}`[\,\nu_{12}, \nu_{23}, \nu_{13}\,]`. | Array | Required with `Emod`; three values, each `0` ≤ {math}`\nu` ≤ `0.5` (see [Restrictions](#restrictions)) |
+| `Gmod` | Shear moduli {math}`[\,G_{12}, G_{23}, G_{13}\,]`. | Array | Required with `Emod`; three values, each > `0` and ≤ `1.0e20` |
+
+Note that `Pois` and `Gmod` are both in the order 12, 23, 13, which differs
+from the order 23, 13, 12 of the shear stress components.
+
+The second form, used when `Emod` is not present, describes a transversely
+isotropic material with fibre direction 1
+(see [Transversely isotropic material](#transversely-isotropic-material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Orthotropic"` |
+| `E11` | Young's modulus {math}`E_1`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `E22` | Young's modulus {math}`E_2 = E_3`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `Pois12` | Poisson's ratio {math}`\nu_{12} = \nu_{13}`. | Float | Required; `0` ≤ `Pois12` ≤ `0.5` |
+| `Pois23` | Poisson's ratio {math}`\nu_{23}`. | Float | Required; `0` ≤ `Pois23` ≤ `0.5` |
+| `G12` | Shear modulus {math}`G_{12} = G_{13}`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `G23` | Shear modulus {math}`G_{23}`. | Float | Required; > `0` and ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Material orientation keys
+
+These keys are read by the base class of all material models. They describe
+the material axes (see [Material orientation](#material-orientation)), but do
+not give correct results with this material (see
+[Restrictions](#restrictions)).
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `fibreDirection` | Direction {math}`\mathbf{e}_1` in global components. | Array | Optional; 3D only; three values |
+| `fibreAxis` | Global axis of direction 1: `"X"`, `"Y"` or `"Z"` (or lower case). | String | Optional; 3D only; used when `fibreDirection` is absent; another value stops the run |
+| `O1` | Direction {math}`\mathbf{e}_1` in global components. | Array | Optional; 3D only; used when `fibreDirection` and `fibreAxis` are absent; three values |
+| `O2` | Second vector in the 1-2 plane. | Array | Required with `O1`; three values |
+| `angle` | Angle of direction 1 with the `x` axis, in degrees. | Float | Optional; 2D only; does not work with this material |
+
+### Parameters read by the element
+
+The following parameters are placed in the material block but are read by the
+element (see [SmallStrainCont](../../models/SmallStrainCont.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+| `density` | Mass density used for the total mass of the model. | Float | Optional; default `1.0` |
+
+### Coupled analyses
+
+For thermo-mechanical and hygro-mechanical analyses on a 3D mesh, the
+material block also contains the parameters of the coupled field. They are
+read by the material model and used by the coupled elements:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `thermalExpansion` | Thermal expansion coefficient {math}`\alpha`. | Float or array | Optional; one value, or up to six values copied to the first stress components, e.g. {math}`[\,\alpha_1, \alpha_2, \alpha_3\,]` (see [Thermal and hygroscopic expansion](#thermal-and-hygroscopic-expansion)) |
+| `thermalConductivity` | Thermal conductivity. | Float or array | Optional; one value, or one value per direction |
+| `heatCapacity` | Heat capacity per unit volume. | Float | Optional; takes precedence over `specificHeatCapacity` |
+| `specificHeatCapacity` | Heat capacity per unit mass; multiplied by `density`. | Float | Optional; requires `density` |
+| `hygroExpansion` | Hygroscopic expansion coefficient {math}`\beta`. | Float or array | Optional; one value, or six values |
+| `hygroConductivity` | Moisture conductivity. | Float or array | Optional; one value, or one value per direction |
+| `hygroCapacity` | Moisture capacity. | Float | Optional |
+
+In a purely mechanical analysis with `SmallStrainCont`, and in a 2D mesh,
+these parameters have no effect on the stress.
+
+### Failure criterion
+
+The key `failure`, read by the base class, adds a failure criterion to the
+material, for example [TsaiWu](../failure/TsaiWu.md); see the failure
+criteria in the [Materials overview](../overview.md). The criterion is
+evaluated after the stress update.
+
+## Examples
+
+No input file in `examples/` uses `Orthotropic`. The examples below are
+illustrations, written with the input syntax of the example files named in
+each of them; they are not part of the repository. All three describe the same
+carbon/epoxy ply in SI units, with the fibres along the `x` axis.
+
+### Example 1: 3D continuum with all nine constants
+
+It is an illustration, based on the 3D model block of
+[`examples/module/repartition/repartition_cube3d_10_b8.pro`](../../../../examples/module/repartition/repartition_cube3d_10_b8.pro),
+with the `Isotropic` material replaced by `Orthotropic`:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Ply";
+
+  Ply =
+  {
+    type = "Orthotropic";
+
+    Emod = [ 140.0e9 , 10.0e9 , 10.0e9 ];
+    Pois = [ 0.3 , 0.4 , 0.3 ];
+    Gmod = [ 5.0e9 , 3.6e9 , 5.0e9 ];
+  };
+};
+```
+
+The material is transversely isotropic: {math}`E_2 = E_3`,
+{math}`\nu_{13} = \nu_{12}` and {math}`G_{13} = G_{12}`, and
+{math}`G_{23} = 3.6\cdot 10^9` is close to
+{math}`E_2 / (2(1+\nu_{23})) = 3.57\cdot 10^9`.
+
+### Example 2: Transversely isotropic input with density
+
+It is an illustration, based on the same model block. The second form of the
+input gives the same stiffness as Example 1. The density `rho` is added for
+a dynamic analysis:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Ply";
+
+  Ply =
+  {
+    type   = "Orthotropic";
+
+    E11    = 140.0e9;
+    E22    = 10.0e9;
+    Pois12 = 0.3;
+    Pois23 = 0.4;
+    G12    = 5.0e9;
+    G23    = 3.6e9;
+
+    rho    = 1600.0;
+  };
+};
+```
+
+### Example 3: Material point test
+
+It is an illustration, based on
+[`examples/material/mattest/isotropic.pro`](../../../../examples/material/mattest/isotropic.pro),
+for `dawn-mattest` (in `bin/`), which loads a single material point. The ply
+of Example 1 is loaded in uniaxial strain along the fibres:
+
+```text
+material = "Ply";
+
+Ply =
+{
+  type = "Orthotropic";
+
+  Emod = [ 140.0e9 , 10.0e9 , 10.0e9 ];
+  Pois = [ 0.3 , 0.4 , 0.3 ];
+  Gmod = [ 5.0e9 , 3.6e9 , 5.0e9 ];
+};
+
+load =
+{
+  strain0 = [ 0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+  strain1 = [ 0.001 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+
+  endtime = 10.0;
+  dtime   = 1.0;
+};
+
+output =
+{
+  fileName = "mattest_orthotropic.out";
+  prefix   = "Ply";
+  interval = 1;
+};
+```
+
+At the end of the load, the output file gives
+`S11` = {math}`1.4307\cdot 10^8` ({math}`= D_{11} \cdot 0.001`) and
+`S22` = `S33` = {math}`5.109\cdot 10^6`
+({math}`= D_{12} \cdot 0.001 = D_{13} \cdot 0.001`), and
+zero shear stresses. The same values are obtained with the block of
+Example 2.
+
+## See also
+
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [Isotropic](Isotropic.md): isotropic linear elasticity in 3D
+- [PlaneStrain](PlaneStrain.md): isotropic linear elasticity in plane strain
+- [DamageOrtho2D](../damage/DamageOrtho2D.md): orthotropic damage in 2D
+- [TsaiWu](../failure/TsaiWu.md): failure criterion for orthotropic materials
+- [Materials overview](../overview.md): available material models

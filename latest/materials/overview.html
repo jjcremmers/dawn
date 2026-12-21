@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Materials &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="5.1.1. Isotropic" href="elastic/Isotropic.html" />
+    <link rel="prev" title="4.3.10. TestModule" href="../modules/testmodule.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">5. Materials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#constitutive-relations-for-continua">5.1. Constitutive Relations for Continua</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="elastic/Isotropic.html">5.1.1. Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="elastic/PlaneStrain.html">5.1.2. PlaneStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="elastic/PlaneStress.html">5.1.3. PlaneStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="elastic/Orthotropic.html">5.1.4. Orthotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="elastic/NeoHookean.html">5.1.5. NeoHookean</a></li>
+<li class="toctree-l3"><a class="reference internal" href="elastic/ThermoElastic.html">5.1.6. ThermoElastic</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#plasticity-models">5.2. Plasticity Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="plastic/IsotropicHardeningPlasticity.html">5.2.1. IsotropicHardeningPlasticity</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#damage-models">5.3. Damage Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="damage/DamageIsotropic.html">5.3.1. DamageIsotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="damage/DamageOrtho2D.html">5.3.2. DamageOrtho2D</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#cohesive-constitutive-relations">5.4. Cohesive Constitutive Relations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cohesive/XuNeedleman.html">5.4.1. XuNeedleman</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#failure-criteria">5.5. Failure Criteria</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="failure/MaximumStress.html">5.5.1. MaximumStress</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failure/MaximumStrain.html">5.5.2. MaximumStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failure/VonMisesFailure.html">5.5.3. VonMisesFailure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failure/TsaiWu.html">5.5.4. TsaiWu</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failure/TsaiWu.html#overview">5.5.5. Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failure/TsaiWu.html#parameters">5.5.6. Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failure/TsaiWu.html#examples">5.5.7. Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failure/TsaiWu.html#see-also">5.5.8. See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#contact-and-friction">5.6. Contact and Friction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="contact/CoulombFriction.html">5.6.1. CoulombFriction</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#viscoelastic-models">5.7. Viscoelastic Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="visco/ViscoElastic.html">5.7.1. ViscoElastic</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#phase-models">5.8. Phase Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="phase/overview.html">5.8.1. Phase Material Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="phase/ThermoMech3PhasesConsistent.html">5.8.2. ThermoMech3PhasesConsistent</a></li>
+<li class="toctree-l3"><a class="reference internal" href="phase/ThermoStandard3PhasesConsistent.html">5.8.3. ThermoStandard3PhasesConsistent</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5. </span>Materials</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/materials/overview.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="materials">
+<h1><span class="section-number">5. </span>Materials<a class="headerlink" href="#materials" title="Link to this heading"></a></h1>
+<p>Dawn provides material models for linear and nonlinear finite-element analyses. A material model defines how stresses, internal forces, and history variables respond to strains, temperature, displacement jumps, or contact motion. The documentation is organized into six categories: constitutive relations for continua, plasticity models, damage models, cohesive constitutive relations, failure criteria, and contact and friction models. Select a model that is compatible with the element formulation, kinematic assumptions, and units used in the input file. The sections below summarize the purpose and parameters of each category, together with assumptions and usage examples. For coupled analyses, check both the material and element documentation so that all required fields and state variables are defined consistently.</p>
+<p>Material models are selected in the input file by assigning a material type and its parameters to an element group. A minimal continuum example is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>body = {
+  type = &quot;SmallStrainCont&quot;;
+  material = {
+    type = &quot;Isotropic&quot;;
+    youngsModulus = 210000.;
+    poissonRatio  = 0.3;
+  };
+};
+</pre></div>
+</div>
+<p>The exact parameter names depend on the implementation. For example,
+<code class="docutils literal notranslate"><span class="pre">Isotropic</span></code> is appropriate for basic linear elasticity, while <code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code> and
+<code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code> apply the corresponding two-dimensional reductions. Check the
+relevant material documentation before using class parameters in an input file.</p>
+<section id="constitutive-relations-for-continua">
+<h2><span class="section-number">5.1. </span>Constitutive Relations for Continua<a class="headerlink" href="#constitutive-relations-for-continua" title="Link to this heading"></a></h2>
+<p>These materials describe the recoverable response of continuum elements before permanent deformation or degradation is introduced. The group includes isotropic, orthotropic, plane-stress, plane-strain, hyperelastic, thermoelastic, and viscoelastic classes. Use the simplest formulation that represents the physics of the problem: isotropic elasticity is often sufficient for homogeneous metals, while orthotropic models are appropriate for composites or direction-dependent media. Plane-stress and plane-strain variants impose different out-of-plane assumptions and should match the geometry and boundary conditions. The individual material pages explain additional parameters, admissible loading conditions, and internal evolution laws.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="elastic/Isotropic.html">5.1.1. Isotropic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="elastic/PlaneStrain.html">5.1.2. PlaneStrain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="elastic/PlaneStress.html">5.1.3. PlaneStress</a></li>
+<li class="toctree-l1"><a class="reference internal" href="elastic/Orthotropic.html">5.1.4. Orthotropic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="elastic/NeoHookean.html">5.1.5. NeoHookean</a></li>
+<li class="toctree-l1"><a class="reference internal" href="elastic/ThermoElastic.html">5.1.6. ThermoElastic</a></li>
+</ul>
+</div>
+</section>
+<section id="plasticity-models">
+<h2><span class="section-number">5.2. </span>Plasticity Models<a class="headerlink" href="#plasticity-models" title="Link to this heading"></a></h2>
+<p>Plasticity models represent irreversible deformation after a yield condition is reached. They are intended for analyses in which unloading does not return the material to its original configuration and where the stress response depends on loading history. The available formulation is isotropic hardening plasticity, with parameters controlling initial yield, hardening, and the evolution of internal variables. Carefully distinguish material parameters from numerical controls: the former define the constitutive law, while the latter belong to the solver or time-stepping configuration. Use consistent stress and strain units, provide a suitable initial state, and select an element formulation that supports the required return-mapping and history update operations.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="plastic/IsotropicHardeningPlasticity.html">5.2.1. IsotropicHardeningPlasticity</a></li>
+</ul>
+</div>
+</section>
+<section id="damage-models">
+<h2><span class="section-number">5.3. </span>Damage Models<a class="headerlink" href="#damage-models" title="Link to this heading"></a></h2>
+<p>Damage models describe the gradual loss of load-carrying capacity caused by microcracking, degradation, or other irreversible deterioration mechanisms. They are useful when a material should soften after a threshold rather than remain perfectly elastic or plastic. The isotropic damage formulation applies the same degradation in all directions, whereas the orthotropic formulation can represent direction-dependent damage in two-dimensional settings. Damage parameters commonly control initiation, evolution, residual stiffness, and sometimes regularization of the softening response. Because softening can produce mesh-sensitive results and convergence difficulties, users should consider element size, loading increments, and the available stabilization or fracture-energy interpretation when setting up a calculation.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="damage/DamageIsotropic.html">5.3.1. DamageIsotropic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="damage/DamageOrtho2D.html">5.3.2. DamageOrtho2D</a></li>
+</ul>
+</div>
+</section>
+<section id="cohesive-constitutive-relations">
+<h2><span class="section-number">5.4. </span>Cohesive Constitutive Relations<a class="headerlink" href="#cohesive-constitutive-relations" title="Link to this heading"></a></h2>
+<p>Cohesive constitutive relations model the behavior of an interface through the relative displacement, or opening, between adjacent faces and the tractions transferred across them. They can represent adhesive joints, delamination, debonding, and fracture-process zones. The Xu–Needleman class combines an initial traction response with damage and softening until complete separation, with parameters governing peak traction, characteristic separation, and fracture energy. Cohesive materials must be paired with a compatible interface or cohesive-zone element, and their normal and tangential directions must be defined consistently. Check the associated element page for the displacement-jump convention, mixed-mode behavior, and required input names before assigning the material.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cohesive/XuNeedleman.html">5.4.1. XuNeedleman</a></li>
+</ul>
+</div>
+</section>
+<section id="failure-criteria">
+<h2><span class="section-number">5.5. </span>Failure Criteria<a class="headerlink" href="#failure-criteria" title="Link to this heading"></a></h2>
+<p>Failure criteria evaluate whether a computed stress or strain state has reached a prescribed limit. Unlike a damage or plasticity model, a failure criterion may only identify the onset or mode of failure; it does not necessarily change the constitutive response unless it is coupled to another model or module. Maximum-stress and maximum-strain criteria provide direct component-wise checks, while von Mises failure is suited to pressure-insensitive ductile behavior. Tsai–Wu combines stress components for an anisotropic composite criterion. Interpret the results in the material coordinate system, use strengths with consistent signs and units, and verify whether the selected criterion is intended for screening, post-processing, or progressive failure simulation.</p>
+<p>A failure model is assigned in addition to a constitutive material. For example,
+an orthotropic laminate with a Tsai–Wu failure criterion can use:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>laminate = {
+  type = &quot;SmallStrainCont&quot;;
+  
+  material = {
+    type = &quot;Orthotropic&quot;;
+    E1 = 135000.;
+    E2 = 10000.;
+    E3 = 10000.;
+    nu12 = 0.3;
+    nu23 = 0.4;
+    nu13 = 0.3;
+    G12 = 5000.;
+    G23 = 3500.;
+    G13 = 5000.;
+
+    failure = &quot;TsaiWu&quot;;
+    F1t = 1500.;
+    F1c = 1200.;
+    F2t = 40.;
+    F2c = 150.;
+    Fs  = 60.;
+  };
+};
+</pre></div>
+</div>
+<p>Here <code class="docutils literal notranslate"><span class="pre">Orthotropic</span></code> supplies the constitutive stiffness, while <code class="docutils literal notranslate"><span class="pre">failure</span> <span class="pre">=</span> <span class="pre">&quot;TsaiWu&quot;</span></code> adds the failure criterion to that constitutive response. <code class="docutils literal notranslate"><span class="pre">E1</span></code>, <code class="docutils literal notranslate"><span class="pre">E2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">E3</span></code>, the Poisson ratios, and the shear moduli define the orthotropic material.
+<code class="docutils literal notranslate"><span class="pre">F1t</span></code>, <code class="docutils literal notranslate"><span class="pre">F1c</span></code>, <code class="docutils literal notranslate"><span class="pre">F2t</span></code>, <code class="docutils literal notranslate"><span class="pre">F2c</span></code>, and <code class="docutils literal notranslate"><span class="pre">Fs</span></code> define tensile, compressive, and shear
+strengths for the criterion. Replace the illustrative values with data in the
+unit system of the analysis. The material orientation must be aligned with the
+laminate directions. The criterion evaluates the computed stress state and
+reports a failure indicator; it does not replace the constitutive model.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="failure/MaximumStress.html">5.5.1. MaximumStress</a></li>
+<li class="toctree-l1"><a class="reference internal" href="failure/MaximumStrain.html">5.5.2. MaximumStrain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="failure/VonMisesFailure.html">5.5.3. VonMisesFailure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="failure/TsaiWu.html">5.5.4. TsaiWu</a></li>
+<li class="toctree-l1"><a class="reference internal" href="failure/TsaiWu.html#overview">5.5.5. Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="failure/TsaiWu.html#parameters">5.5.6. Parameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="failure/TsaiWu.html#examples">5.5.7. Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="failure/TsaiWu.html#see-also">5.5.8. See Also</a></li>
+</ul>
+</div>
+</section>
+<section id="contact-and-friction">
+<h2><span class="section-number">5.6. </span>Contact and Friction<a class="headerlink" href="#contact-and-friction" title="Link to this heading"></a></h2>
+<p>Contact and friction materials define the local response when bodies or surfaces interact. The Coulomb friction class relates tangential traction to normal contact pressure through a friction coefficient, while the contact formulation and contact element determine how normal penetration, constraint enforcement, and active contact regions are handled. Material parameters should be chosen together with the contact penalty or constraint settings; an appropriate friction coefficient alone cannot correct an unsuitable contact stiffness or surface definition. Check the contact-model documentation for sign conventions, admissible normal pressure, stick–slip behavior, and the treatment of separation. Contact results are especially sensitive to units, mesh resolution, and load-increment size.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contact/CoulombFriction.html">5.6.1. CoulombFriction</a></li>
+</ul>
+</div>
+</section>
+<section id="viscoelastic-models">
+<h2><span class="section-number">5.7. </span>Viscoelastic Models<a class="headerlink" href="#viscoelastic-models" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="visco/ViscoElastic.html">5.7.1. ViscoElastic</a></li>
+</ul>
+</div>
+</section>
+<section id="phase-models">
+<h2><span class="section-number">5.8. </span>Phase Models<a class="headerlink" href="#phase-models" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="phase/overview.html">5.8.1. Phase Material Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phase/ThermoMech3PhasesConsistent.html">5.8.2. ThermoMech3PhasesConsistent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="phase/ThermoStandard3PhasesConsistent.html">5.8.3. ThermoStandard3PhasesConsistent</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../modules/testmodule.html" class="btn btn-neutral float-left" title="4.3.10. TestModule" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="elastic/Isotropic.html" class="btn btn-neutral float-right" title="5.1.1. Isotropic" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

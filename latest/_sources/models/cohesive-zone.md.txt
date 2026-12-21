@@ -1,0 +1,9 @@
+# Cohesive-zone models
+
+Cohesive-zone models relate the displacement jump across an interface to the
+tractions transferred between its sides. Dawn includes small- and finite-strain
+cohesive formulations and several traction-separation materials.
+
+See [`SmallStrainCohZone`](SmallStrainCohZone.md),
+[`FiniteStrainCohZone`](FiniteStrainCohZone.md), and the cohesive
+materials in the [materials overview](../materials/overview.md).

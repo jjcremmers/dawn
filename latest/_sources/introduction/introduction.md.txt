@@ -1,0 +1,135 @@
+# Introduction
+
+Dawn is a general-purpose, open-source finite element code for computational
+solid mechanics, written in C++. It contains a large library of element
+formulations, material models and solution procedures, and is used for
+research in nonlinear mechanics: fracture and damage, interfaces and contact,
+phase-field models, multiscale analysis, additive manufacturing and coupled
+thermal and hygroscopic problems.
+
+The development of Dawn started in 2002. Since then it has grown with the
+research projects in which it was used: every new formulation was added as a
+model, material or module, while the core of the code remained the same. The
+result is a single code in which many formulations can be combined in one
+analysis, such as a continuum with interface elements, or a mechanical model
+with a thermal one.
+
+## Built on Jem and Jive
+
+Dawn is built on the Jem and Jive libraries, developed by Erik Jan Lingen at
+Dynaflow Research Group. These libraries provide the foundation on which all
+formulations in Dawn are implemented:
+
+- **Jem** is a general-purpose C++ library. It provides multi-dimensional
+  arrays and array expressions, numerical routines, input and output,
+  property files, utilities, and support for multi-threading and parallel
+  computing with MPI.
+- **Jive** is a toolkit for finite element programs, built on Jem. It
+  provides meshes (nodes, elements and their groups), degrees of freedom and
+  constraints, shape functions and integration schemes, sparse matrices and
+  linear solvers, and the framework in which a program is composed of
+  *models* and *modules*.
+
+Dawn follows this framework. A model describes the physics on a group of
+elements, such as a continuum, an interface or a contact formulation, and a
+material model supplies its constitutive behaviour. Modules perform the
+analysis: they solve the system of equations (linear, nonlinear, explicit,
+path-following) and write the results (VTK, HDF5, Gnuplot). An analysis is
+defined in an input file in the Jem property format (a `.pro` file) that
+selects the models, materials and modules and their parameters, together with
+a mesh file (a `.dat` file). Because Jive supports parallel computing, the
+same input file can be run on a laptop or on a computer cluster.
+
+The Jem and Jive libraries are not part of Dawn. They can be downloaded from
+the [Dynaflow Jive downloads page](https://software.dynaflow.com/jive-downloads/);
+see the [installation guide](../installation/installation.md) for the
+versions that are supported.
+
+## Goals and Scope
+
+Dawn aims to be a flexible platform for research in computational mechanics.
+New formulations can be added as models, materials or modules without
+changing the rest of the code, and they can then be combined with all
+existing ones. Its main features are:
+
+- **Models and elements:** continuum (small and finite strain,
+  axisymmetric), beam, shell and rod elements, interface and cohesive-zone
+  elements, contact, porous media, gradient-enhanced and phase-field models,
+  particle and discrete element methods, and coupled thermal and hygroscopic
+  formulations.
+- **Material models:** elasticity (isotropic, orthotropic, hyperelastic),
+  plasticity, damage, cohesive laws, failure criteria, thermal,
+  viscoelastic and friction models.
+- **Solution procedures:** linear and nonlinear static analysis, explicit
+  dynamics, arc-length and dissipation-based path-following methods, and
+  staggered solution schemes for coupled problems.
+- **Process modelling:** element activation and heat sources for the
+  simulation of additive manufacturing.
+- **Output:** VTK, HDF5, Gnuplot and other output writers for
+  post-processing.
+- **Parallel computing:** analyses on many processors with MPI, for example
+  on a Slurm cluster (see Running with Slurm).
+
+The code is open source and intended for educational and scientific purposes.
+
+## How to Cite
+
+If Dawn contributes to a publication, please cite it, and mention the version
+(see the file `VERSION` in the repository, or the release) to ensure that the
+results can be reproduced. When applicable, also mention the models,
+materials and modules used in the study.
+
+J.J.C. Remmers (2026). Dawn: a C++ finite element code.
+[https://github.com/jjcremmers/dawn](https://github.com/jjcremmers/dawn)
+
+<p>
+  <a href="#" onclick="var bib=document.getElementById('bibtex-cite-dawn'); bib.style.display=(bib.style.display==='block')?'none':'block'; return false;">
+    <img alt="BibTeX" src="https://img.shields.io/badge/BibTeX-Cite-red?logo=latex"/>
+  </a>
+  <div id="bibtex-cite-dawn" style="display:none; background:#f8f8f8; border:1px solid #ddd; border-radius:6px; padding:12px; margin:10px 0; font-family:monospace; font-size:0.95em; position:relative;">
+    <pre id="bibtex-text-dawn" style="margin:0; background:none; border:none; font-family:inherit; font-size:inherit; overflow-x:auto; white-space:pre;">
+      @misc{Dawn2026,
+        author       = {J.J.C. Remmers},
+        title        = {Dawn: a C++ finite element code},
+        year         = {2026},
+        version      = {2026.12},
+        howpublished = {\url{https://github.com/jjcremmers/dawn}},
+        note         = {Built on the Jem and Jive libraries.}
+      }
+    </pre>
+  </div>
+</p>
+
+## Quick start
+
+For a first analysis with Dawn and a description of the input file, see the
+[Quickstart](../user-manual/quickstart.md) guide. The `examples` directory of the
+repository contains complete input files for most models and modules.
+
+For installation on a laptop, a desktop or a cluster, and for
+platform-specific notes, refer to the
+[installation guide](../installation/installation.md).
+
+## License
+
+Dawn is released under the MIT License, enabling broad use for education and
+research. For full license details, see the
+[LICENSE](../../../LICENSE) file.
+
+Under the MIT License terms, you may use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the software, provided that you
+include the copyright notice and permission notice. The software is provided
+"as is" without warranty of any kind.
+
+### Important
+
+- The Jem and Jive libraries are not covered by the Dawn license. They are
+  distributed by Dynaflow Research Group under their own license terms;
+  consult these before you redistribute Dawn together with the libraries.
+  Other third-party packages used by Dawn are listed in the file
+  `THIRD_PARTY_NOTICES.md` in the repository.
+- If you obtain Dawn as part of a third-party distribution, fork, or bundled
+  project, the licensing of that distribution may differ; always consult that
+  project's license in addition to the original MIT-licensed Dawn sources.
+- Regardless of the surrounding project license, retain the file headers with
+  attribution and disclaimer text present at the top of each source file.

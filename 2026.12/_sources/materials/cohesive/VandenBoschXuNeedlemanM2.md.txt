@@ -1,0 +1,177 @@
+# VandenBoschXuNeedlemanM2
+
+`VandenBoschXuNeedlemanM2` is the pure mode II (sliding mode) version of
+[VandenBoschXuNeedleman](VandenBoschXuNeedleman.md) for 2D interfaces. The
+shear traction follows the exponential shear curve of the law and softens
+to zero; the normal direction is a linear penalty spring that keeps the two
+faces together and does not fail. When the sliding decreases, the shear
+traction returns along a secant to the origin.
+
+The material has history variables and computes a dissipation rate. It is
+used with the 2D interface elements
+[Interface](../../models/Interface.md),
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md).
+
+For the mixed-mode law, see
+[VandenBoschXuNeedleman](VandenBoschXuNeedleman.md); for the mode I
+version, [VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md).
+
+## Theory
+
+### Traction-separation law
+
+With the jump {math}`\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}`,
+the characteristic sliding
+
+```{math}
+\delta_t = \frac{G_c}{\sqrt{e/2}\; T_{\text{ult}}}
+```
+
+and {math}`y = \Delta_t/\delta_t`, the loading curve is
+
+```{math}
+T_n = k_n \Delta_n,
+\qquad
+T_t = \frac{2 G_c}{\delta_t} \, y \, e^{-y^2}
+= \sqrt{2e}\; T_{\text{ult}} \, y \, e^{-y^2},
+```
+
+with the tangent
+
+```{math}
+\mathbf{D} = \begin{bmatrix} k_n & 0 \\ 0 & D_{tt} \end{bmatrix},
+\qquad
+D_{tt} = \frac{2 G_c}{\delta_t^2} \left( 1 - 2y^2 \right) e^{-y^2} .
+```
+
+Here {math}`G_c` (`Toughness`) is the mode II toughness, the work of a
+complete shear separation, and {math}`T_{\text{ult}}` (`Tultimate`) the
+shear strength, reached at {math}`\Delta_t = \delta_t/\sqrt{2}`. Compared
+with the shear traction of
+[VandenBoschXuNeedleman](VandenBoschXuNeedleman.md#traction-separation-law),
+there is no ratio {math}`q` and no coupling with the normal opening. The
+normal stiffness {math}`k_n` is the parameter `Dummy`, with a default of
+{math}`10^9`.
+
+### Loading and unloading
+
+The material keeps the largest sliding magnitude {math}`|\Delta_t|_{\max}`
+of the converged steps. When {math}`|\Delta_t| \geq |\Delta_t|_{\max}`
+(loading) the law above is used and the secant stiffnesses
+{math}`K_n = T_n/\Delta_n` and {math}`K_t = T_t/\Delta_t` are stored. When
+{math}`|\Delta_t| < |\Delta_t|_{\max}` both components unload along the
+secant:
+
+```{math}
+T_n = K_n \Delta_n, \qquad T_t = K_t \Delta_t, \qquad
+\mathbf{D} = \mathrm{diag}(K_n, K_t) .
+```
+
+For {math}`\Delta_n < 0` a fixed penalty {math}`10^8\,\Delta_n` is added to
+{math}`T_n`, and {math}`10^8` to {math}`D_{nn}`, on top of {math}`k_n`.
+
+### Dissipated energy and damage
+
+The material evaluates
+
+```{math}
+G_{II} = G_c \left( 1 - e^{-y^2} \right)
+- \tfrac{1}{2} \, \Delta_t T_t ,
+```
+
+keeps its largest value and computes the dissipation rate
+{math}`g = \max(G_{II} - G_{II,\max}, 0)` with
+{math}`\partial g/\partial\boldsymbol{\Delta} = \tfrac{1}{2}(\mathbf{t} - \mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta})`
+when {math}`g > 0`. The
+damage is the largest value of {math}`|G_{II}|/G_c` reached so far; unlike
+in the other Van den Bosch variants, it is kept during unloading.
+
+## Implementation
+
+At every integration point the material uses the total jump and the
+history of the last converged step. The five history variables are
+{math}`|\Delta_t|_{\max}`, {math}`K_n`, {math}`K_t`, the damage and
+{math}`G_{II,\max}`. The tangent is the exact derivative of the traction.
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` |
+
+### Restrictions
+
+- The normal secant {math}`K_n = T_n/\Delta_n` is computed without a check
+  for {math}`\Delta_n = 0`. When the normal opening is exactly zero in the
+  last loading step, for example in a shear test with the normal
+  displacement fixed, {math}`K_n` is `nan`, and so is `Tn` as soon as the
+  sliding decreases. A `dawn-mattest` run with the jumps `[0.0, 0.02]` and
+  then `[0.0, 0.01]` shows this.
+- The normal direction does not fail; it is a penalty spring with
+  stiffness `Dummy`, which should be large compared to the stiffness of the
+  surrounding material.
+- `Dummy` is read without a range check.
+- Every time the damage exceeds 0.99, the material writes the line
+  `DAMAGE @ VandenBosch mode II:` with the damage to the log, for every
+  integration point and iteration.
+- `Toughness` and `Tultimate` are accepted from `0` to `1.0e20`; both must
+  be positive.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"VandenBoschXuNeedlemanM2"` |
+| `Toughness` | Mode II fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Shear strength {math}`T_{\text{ult}}`. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20`; use `Tultimate` > `0` |
+| `Dummy` | Normal stiffness {math}`k_n`. | Float | Optional; default `1.0e9`; no range check |
+
+All parameters are in consistent units.
+
+## Examples
+
+No input file in `examples/` uses `VandenBoschXuNeedlemanM2`.
+
+### Example 1: Material point test
+
+It is an illustration, written for this page in the format of
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro):
+
+```text
+material =
+{
+  type      = "VandenBoschXuNeedlemanM2";
+  Toughness = 0.1;
+  Tultimate = 1.0;
+};
+
+load =
+{
+  jump1 = [ 0.03 , 0.02  ];
+  jump2 = [ 0.01 , 0.005 ];
+  jump3 = [ -0.01, 0.0   ];
+  jump4 = [ 0.1  , 0.05  ];
+  steps = 4;
+};
+
+check = { tangent = true; };
+```
+
+With {math}`\delta_t = 0.0858`, the shear traction at
+{math}`\Delta_t = 0.02` is `Ts` = 0.515, and the normal traction
+{math}`10^9 \cdot 0.03 = 3\cdot10^7`. At {math}`\Delta_n = -0.01` the
+normal traction is {math}`-(10^9 + 10^8) \cdot 0.01 = -1.1\cdot10^7`. At
+{math}`\Delta_t = 0.05` the shear traction is still rising (0.968), because
+the peak is at {math}`\delta_t/\sqrt{2} = 0.0607`. The tangent check
+passes.
+
+In an analysis the material block is placed in an
+[Interface](../../models/Interface.md) model, as in
+[XuNeedleman](XuNeedleman.md#example-1-peel-test).
+
+## See also
+
+- [VandenBoschXuNeedleman](VandenBoschXuNeedleman.md): the mixed-mode law
+- [VandenBoschXuNeedlemanMixed](VandenBoschXuNeedlemanMixed.md): the law
+  with a mode switch
+- [Interface](../../models/Interface.md): zero-thickness interface element
+- [Materials overview](../overview.md): available material models

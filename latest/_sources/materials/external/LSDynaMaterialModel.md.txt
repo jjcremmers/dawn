@@ -1,0 +1,206 @@
+# LSDynaMaterialModel
+
+`LSDynaMaterialModel` is the base class of an interface for Fortran material
+subroutines in the format of LS-DYNA user materials (`umat41`, `umat42`,
+...). Such a subroutine receives the strain increment, the stress at the
+start of the increment and the history variables, and returns the updated
+stress and history. Unlike an Abaqus `UMAT`, it does not return a tangent:
+LS-DYNA user materials are written for explicit time integration.
+
+```{warning}
+The interface is not usable from an input file in the current code:
+
+- The type `"LSDynaMaterialModel"` can be selected, but its stress update is
+  empty, and it stops the analysis whenever the element asks for a tangent,
+  which the elements do by default.
+- The only class that calls an LS-DYNA subroutine, `IsotropicLSDyna`
+  (`src/material/elastic/IsotropicLSDyna.cpp`), is not registered as a
+  material type, so `type = "IsotropicLSDyna";` is rejected as an unknown
+  type.
+
+For a Fortran subroutine, use the Abaqus interface
+[AbaqusMaterialModel](AbaqusMaterialModel.md). The description below
+documents the code as it is written.
+```
+
+## Theory
+
+### LS-DYNA user materials
+
+An LS-DYNA user material is a subroutine with the argument list
+
+```text
+subroutine umatXX (cm, eps, sig, epsp, hsv, dt1, capa, etype, tt,
+                   temper, failel, crv, nnpcrv, cma, qmat, elsiz,
+                   idele, reject)
+```
+
+It updates the stress incrementally in the local system of the element,
+
+```{math}
+\boldsymbol{\sigma} = \boldsymbol{\sigma}_n
++ \Delta\boldsymbol{\sigma}(\Delta\boldsymbol{\varepsilon}, \mathbf{h}_n),
+```
+
+with the strain increment `eps`, the stress `sig` and the history variables
+`hsv`. The material constants are in `cm`. The components are ordered
+{math}`[\,xx, yy, zz, xy, yz, zx\,]`, with engineering shear strains (see
+the comments of `src/material/LSDyna/umat41.f`, the isotropic elastic sample
+subroutine of LSTC). There is no tangent: in an implicit analysis LS-DYNA
+uses a separate tangent routine.
+
+### Subroutines in the source
+
+The directory `src/material/LSDyna` contains two subroutines, which are
+compiled into the library `dawn_fortran`:
+
+- `umat40.f`: isotropic elasticity, with {math}`2\mu = |E|/(1+\nu)` and the
+  pressure {math}`p = -\bar{\varepsilon}\,|E|/(1-2\nu)`, where
+  {math}`\bar{\varepsilon} = -(\Delta\varepsilon_{xx} +
+  \Delta\varepsilon_{yy} + \Delta\varepsilon_{zz})/3`:
+
+  ```{math}
+  \Delta\sigma_{ii} = p + 2\mu\left(\Delta\varepsilon_{ii} + \bar{\varepsilon}\right),
+  \qquad
+  \Delta\sigma_{ij} = \mu\,\Delta\gamma_{ij} \quad (i \ne j),
+  ```
+
+  which is {math}`\Delta\boldsymbol{\sigma} = \mathbf{D}\Delta
+  \boldsymbol{\varepsilon}` of [Isotropic](../elastic/Isotropic.md). It is
+  called by `IsotropicLSDyna`.
+- `umat41.f`: the same model, the sample subroutine of LSTC. It is not called.
+
+The include files `nlqparm`, `bk06.inc` and `iounits.inc` provide the common
+blocks that the subroutines expect.
+
+## Implementation
+
+### Calling sequence
+
+At every integration point the base class of all materials takes the stress
+and the history variables of the last converged step from the storage of the
+point and calls the stress update of the interface. The interface
+
+1. stops the analysis when the element asks for a tangent: it prints
+   `ERROR. LS Dyna material models do not have a tangent.` and throws an
+   exception, which ends the program with an unknown exception;
+2. otherwise sets the tangent and the arrays of the interface to zero,
+   computes the coordinates of the point, and calls the function
+   `getStress( vars )` of the derived class.
+
+The elements ask for a tangent by default. The only element that switches it
+off is [FiniteStrainCont](../../models/FiniteStrainCont.md), when it
+computes its internal force vector (as in an explicit analysis); the switch
+stays off for later calls of the same model.
+
+With the type `"LSDynaMaterialModel"` itself, `getStress( vars )` is empty:
+the stress stays at its value of the last converged step (zero) and the
+tangent is zero.
+
+### Arguments in IsotropicLSDyna
+
+`IsotropicLSDyna` shows how a subroutine is meant to be called. It reads
+`Emod` and `Pois` into the property vector, sets six stress components and
+no history variables, and calls `umat40` with:
+
+| Argument | Value in Dawn |
+| --- | --- |
+| `cm` | Property vector {math}`[\,E, \nu\,]` |
+| `eps` | Strain increment since the last converged step, in the order of the element |
+| `sig` | Stress; on entry the stress of the last converged step |
+| `epsp` | A local variable, zero |
+| `hsv` | History variables of the point |
+| `dt1` | Time increment of the solver |
+| `capa` | 0.83 |
+| `etype` | The C string `"solid"`, passed as a pointer to a pointer (the subroutine declares a `character*5`) |
+| `tt` | Current time of the solver |
+| `temper` | Temperature of the current state |
+| `failel` | `false` |
+| `crv`, `cma` | Empty arrays |
+| `nnpcrv` | 2 |
+| `qmat` | 0 |
+| `elsiz` | Zero |
+| `idele` | Always 1 |
+| `reject` | `true` |
+
+The values of `failel` and `reject` on exit are ignored. The components of
+the element are passed without reordering: for the 3D continuum elements
+the shear components are {math}`[\,yz, xz, xy\,]`, while the subroutine
+expects {math}`[\,xy, yz, zx\,]` (the result of `umat40` does not depend on
+this order, because the three shear moduli are equal).
+
+### Stress components and output
+
+The type `"LSDynaMaterialModel"` has three stress components, with the labels
+`S11`, `S22`, `S12`, and two history variables. `IsotropicLSDyna` has six
+components with the labels `S11`, `S22`, `S33`, `S12`, `S23`, `S13`.
+
+### Restrictions
+
+- The interface stops the analysis when a tangent is requested (see
+  [Calling sequence](#calling-sequence)). An implicit analysis is therefore
+  not possible.
+- Classes derived from `LSDynaMaterialModel` are not material types. The
+  script `scripts/collectMaterialModels` that makes the list of material
+  types registers only classes declared with `MaterialModel` or
+  `dawn::material::AbaqusMaterialModel` as the base class; a class derived
+  from `LSDynaMaterialModel` cannot be selected in an input file unless that
+  list is extended.
+- In `IsotropicLSDyna`, the arrays `crv` and `cma` have no size, and the
+  element type is not passed as a Fortran character string.
+- The material name, the element number and the element size are not
+  available to the subroutine.
+
+### Alternatives
+
+- [AbaqusMaterialModel](AbaqusMaterialModel.md): the interface for Abaqus
+  `UMAT` subroutines, which can be registered and which returns a tangent.
+- [Isotropic](../elastic/Isotropic.md): the isotropic elastic model of
+  `umat40`, in C++.
+
+## Parameters
+
+The type `"LSDynaMaterialModel"` reads no keys of its own:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; `"LSDynaMaterialModel"` |
+
+`IsotropicLSDyna` reads `Emod` (`0` ≤ `Emod` ≤ `1.0e20`) and `Pois`
+(`0` ≤ `Pois` ≤ `0.5`), but it cannot be selected (see
+[Restrictions](#restrictions)). The keys of the base class of all materials
+(`thermalExpansion` and the other coupled keys, `failure`, the orientation
+keys) are also read; see [Isotropic](../elastic/Isotropic.md#parameters).
+
+## Examples
+
+No input file in `examples/` uses `LSDynaMaterialModel`. A material point
+test with `dawn-mattest` and the block below (an illustration, based on
+[`examples/material/mattest/isotropic.pro`](../../../../examples/material/mattest/isotropic.pro))
+stops at the first increment, because `dawn-mattest` asks for the tangent:
+
+```text
+material = "M";
+
+M =
+{
+  type = "LSDynaMaterialModel";
+};
+
+load =
+{
+  strain1 = [ 0.001 , 0.0 , 0.0 ];
+  steps   = 2;
+};
+```
+
+The log shows `ERROR. LS Dyna material models do not have a tangent.`,
+followed by `*** ERROR: dawn-mattest: unknown exception`.
+
+## See also
+
+- [AbaqusMaterialModel](AbaqusMaterialModel.md): interface for Abaqus user
+  subroutines
+- [FiniteStrainCont](../../models/FiniteStrainCont.md): finite-strain
+  continuum element
+- [Materials overview](../overview.md): available material models

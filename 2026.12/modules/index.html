@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4. Modules &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="4.1.1. LinearSolver Module" href="linearsolver.html" />
+    <link rel="prev" title="3.2. Setting up an analysis" href="../user-manual/analysis.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">4. Modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#solvers">4.1. Solvers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="linearsolver.html">4.1.1. LinearSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nonlinearsolver.html">4.1.2. NonlinearSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simplenonlinearsolver.html">4.1.3. SimpleNonlinearSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="explicitsolver.html">4.1.4. ExplicitSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rikssolver.html">4.1.5. RiksSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rammsolver.html">4.1.6. RammSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dissipationpathfollowsolver.html">4.1.7. DissipationPathFollowSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="staggeredsolver.html">4.1.8. StaggeredSolver Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="staggereddissipationsolver.html">4.1.9. StaggeredDissipationSolver Module</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#output-writers">4.2. Output writers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="stdoutputwriter.html">4.2.1. StdOutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vtkwriter.html">4.2.2. VTKWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="amvtkwriter.html">4.2.3. AMVTKWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hdf5writer.html">4.2.4. HDF5Writer Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="finitecellvtkwriter.html">4.2.5. FiniteCellVTKWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igavtkwriter.html">4.2.6. IGAVTKWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contourwriter.html">4.2.7. ContourWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnuplot.html">4.2.8. Gnuplot Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="datawriter.html">4.2.9. DataWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nutilswriter.html">4.2.10. NutilsWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="discreteelementhdf5writer.html">4.2.11. DiscreteElementHDF5Writer Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="discreteelementsvgwriter.html">4.2.12. DiscreteElementSVGWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="particlewritervtk.html">4.2.13. ParticleWriterVTK Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="particlewriterdat.html">4.2.14. ParticleWriterDat Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="particlepovraywriter.html">4.2.15. ParticlePovrayWriter Module</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#input-control-and-utility-modules">4.3. Input, control, and utility modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="init.html">4.3.1. Init Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html">4.3.2. Input Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="meshreadmodule.html">4.3.3. MeshReadModule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="meshprintmodule.html">4.3.4. MeshPrintModule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="emptymodule.html">4.3.5. EmptyModule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="restart.html">4.3.6. Restart Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reportmodule.html">4.3.7. ReportModule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="control.html">4.3.8. Control Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materialtest.html">4.3.9. MaterialTest Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="testmodule.html">4.3.10. TestModule</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">4. </span>Modules</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/modules/index.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="modules">
+<h1><span class="section-number">4. </span>Modules<a class="headerlink" href="#modules" title="Link to this heading"></a></h1>
+<p>Dawn modules assemble an analysis, advance its solution, and exchange model
+data with files or external tools. A module is selected through the input file
+and usually participates in a sequence of actions such as initialization,
+solving, reporting, and output. The pages in this chapter describe the
+available solver drivers, output writers, input and mesh utilities, and
+supporting control modules. Choose modules according to the analysis type and
+the fields that must be written, and check their ordering and required names in
+the input-file documentation.</p>
+<section id="solvers">
+<h2><span class="section-number">4.1. </span>Solvers<a class="headerlink" href="#solvers" title="Link to this heading"></a></h2>
+<p>Solver modules control how the discrete equations are advanced. Linear and
+nonlinear solvers handle different residual and tangent requirements, while
+explicit, Riks, Ramm, staggered, and dissipation-path solvers provide
+specialized solution strategies. Some solvers are drivers that coordinate
+other modules, and some require solver-specific convergence, load-control, or
+time-stepping data. Select one primary strategy for an analysis and configure
+its associated modules consistently. The individual pages explain the
+available controls, expected model setup, convergence behavior, and useful
+combinations with restart, reporting, or material-test functionality.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="linearsolver.html">4.1.1. LinearSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nonlinearsolver.html">4.1.2. NonlinearSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="simplenonlinearsolver.html">4.1.3. SimpleNonlinearSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="explicitsolver.html">4.1.4. ExplicitSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rikssolver.html">4.1.5. RiksSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rammsolver.html">4.1.6. RammSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dissipationpathfollowsolver.html">4.1.7. DissipationPathFollowSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="staggeredsolver.html">4.1.8. StaggeredSolver Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="staggereddissipationsolver.html">4.1.9. StaggeredDissipationSolver Module</a></li>
+</ul>
+</div>
+</section>
+<section id="output-writers">
+<h2><span class="section-number">4.2. </span>Output writers<a class="headerlink" href="#output-writers" title="Link to this heading"></a></h2>
+<p>Output writers transfer fields, geometry, histories, and diagnostics from a
+running analysis to files or visualization tools. Dawn supports standard text
+and data output, VTK and HDF5 formats, contour and particle output, Nutils
+files, Gnuplot data, and specialized finite-cell, IGA, and additive-
+manufacturing writers. Choose a writer based on the post-processing workflow
+and the fields required by the visualization or analysis tool. Output
+frequency, file naming, and selected variables should be configured together
+with the solver time or load increments. The writer pages document formats,
+configuration keys, and limitations of each output path.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="stdoutputwriter.html">4.2.1. StdOutputWriter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vtkwriter.html">4.2.2. VTKWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="amvtkwriter.html">4.2.3. AMVTKWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hdf5writer.html">4.2.4. HDF5Writer Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="finitecellvtkwriter.html">4.2.5. FiniteCellVTKWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="igavtkwriter.html">4.2.6. IGAVTKWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contourwriter.html">4.2.7. ContourWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gnuplot.html">4.2.8. Gnuplot Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="datawriter.html">4.2.9. DataWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nutilswriter.html">4.2.10. NutilsWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="discreteelementhdf5writer.html">4.2.11. DiscreteElementHDF5Writer Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="discreteelementsvgwriter.html">4.2.12. DiscreteElementSVGWriter Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="particlewritervtk.html">4.2.13. ParticleWriterVTK Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="particlewriterdat.html">4.2.14. ParticleWriterDat Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="particlepovraywriter.html">4.2.15. ParticlePovrayWriter Module</a></li>
+</ul>
+</div>
+</section>
+<section id="input-control-and-utility-modules">
+<h2><span class="section-number">4.3. </span>Input, control, and utility modules<a class="headerlink" href="#input-control-and-utility-modules" title="Link to this heading"></a></h2>
+<p>The remaining modules prepare the analysis, read meshes and input data,
+control actions, report progress, and support testing or restarting. They are
+not solution strategies or output formats, but they often connect the solver
+and writers into a complete workflow. Initialization and input modules should
+run before the solver, while restart and reporting modules must be configured
+to match the desired state-management and diagnostic behavior. Use the pages
+below to identify module names, action hooks, and ordering requirements before
+combining them in a production input file.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="init.html">4.3.1. Init Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="input.html">4.3.2. Input Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="meshreadmodule.html">4.3.3. MeshReadModule</a></li>
+<li class="toctree-l1"><a class="reference internal" href="meshprintmodule.html">4.3.4. MeshPrintModule</a></li>
+<li class="toctree-l1"><a class="reference internal" href="emptymodule.html">4.3.5. EmptyModule</a></li>
+<li class="toctree-l1"><a class="reference internal" href="restart.html">4.3.6. Restart Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reportmodule.html">4.3.7. ReportModule</a></li>
+<li class="toctree-l1"><a class="reference internal" href="control.html">4.3.8. Control Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="materialtest.html">4.3.9. MaterialTest Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testmodule.html">4.3.10. TestModule</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../user-manual/analysis.html" class="btn btn-neutral float-left" title="3.2. Setting up an analysis" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="linearsolver.html" class="btn btn-neutral float-right" title="4.1.1. LinearSolver Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

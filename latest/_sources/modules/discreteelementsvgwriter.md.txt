@@ -1,0 +1,28 @@
+---
+title: DiscreteElementSVGWriter Module
+---
+
+# DiscreteElementSVGWriter Module
+
+`DiscreteElementSVGWriter` writes simple SVG snapshots of discrete elements.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "DiscreteElementSVGWriter";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the SVG output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+
+## Notes
+
+- This module has no additional module-specific properties beyond the shared
+  output-writer scheduling settings.

@@ -1,0 +1,41 @@
+---
+title: ReportModule
+---
+
+# ReportModule
+
+`ReportModule` prints runtime and solver status information and can also report
+selected hot data values during the simulation.
+
+## Module Type
+
+Use one of the module types:
+
+```text
+type = "ReportModule";
+```
+
+or
+
+```text
+type = "Dawn_ReportModule";
+```
+
+## Parameters
+
+The active configuration is read from the global `report` block.
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | implementation-defined | positive integer | Reporting interval in solver steps. |
+| `output` | No | string | implementation-defined | valid file name or mode string | Output target for the report stream. |
+| `mpReport` | No | boolean | `false` | `true`, `false` | Enables per-rank reporting in parallel runs. |
+| `mpPrefixName` | No | string | not set | valid prefix | Prefix used for parallel report files. |
+| `hotData` | No | string array | not set | list of labels | Names of additional quantities to monitor. |
+| `<hot label>.node` | Conditionally | integer | none | valid node id/index | Node associated with a hot-data probe. |
+| `<hot label>.dof` | Conditionally | string | none | valid dof name | Degree of freedom associated with a hot-data probe. |
+
+## Notes
+
+- `hotData` activates nested blocks with probe definitions.
+- Like `RestartModule`, this module reads a fixed global block.

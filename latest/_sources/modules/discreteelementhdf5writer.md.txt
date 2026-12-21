@@ -1,0 +1,28 @@
+---
+title: DiscreteElementHDF5Writer Module
+---
+
+# DiscreteElementHDF5Writer Module
+
+`DiscreteElementHDF5Writer` writes discrete-element particle state to HDF5.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "DiscreteElementHDF5Writer";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the HDF5 output file. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+| `singleFile` | No | boolean | implementation-defined | `true`, `false` | Stores all frames in one HDF5 file when enabled. |
+
+## Notes
+
+- The particle data source is resolved internally from globdat and DEM helpers.

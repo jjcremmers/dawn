@@ -1,0 +1,263 @@
+# AxiSymmetricFiniteStrain
+
+`AxiSymmetricFiniteStrain` is a displacement-based continuum element for
+axisymmetric analyses with large displacements and large rotations. The
+geometry, the loading and the response are assumed to be rotationally
+symmetric about an axis, so that the problem is solved on a 2D cross-section.
+The element uses the Green–Lagrange strain and the second Piola–Kirchhoff
+stress in a total Lagrangian formulation, like
+[FiniteStrainCont](FiniteStrainCont.md); the stress and the material tangent
+are supplied by the material model.
+
+The mesh must be two-dimensional. The `x`-coordinate is the radial coordinate
+{math}`r` and the `y`-coordinate the axial coordinate {math}`z`; the axis of
+symmetry is the line {math}`x = 0`. Every node carries the radial
+displacement `dx` and the axial displacement `dy`.
+
+```{warning}
+In the current version the stiffness routine of this element calls shape
+gradient functions and uses shape data that are never initialised. An
+analysis with this model stops with an invalid memory reference at the first
+stiffness computation. The page documents the formulation as it is
+implemented; see [Element computations](#element-computations).
+```
+
+For axisymmetric problems with small deformations, use
+[SmallStrainAxiSym](SmallStrainAxiSym.md). For plane or 3D problems with
+large deformations, use [FiniteStrainCont](FiniteStrainCont.md).
+
+## Theory
+
+### Kinematics
+
+A point with reference coordinates {math}`(R, Z)` moves to
+{math}`(R + u_r, Z + u_z)`; the displacement in the circumferential
+direction is zero. In the cylindrical coordinates
+{math}`(r, z, \theta)`, the deformation gradient is
+
+```{math}
+\mathbf{F} =
+\begin{bmatrix}
+1 + \dfrac{\partial u_r}{\partial R} & \dfrac{\partial u_r}{\partial Z} & 0 \\[1ex]
+\dfrac{\partial u_z}{\partial R} & 1 + \dfrac{\partial u_z}{\partial Z} & 0 \\[1ex]
+0 & 0 & 1 + \dfrac{u_r}{R}
+\end{bmatrix},
+```
+
+where the hoop component {math}`F_{33} = 1 + u_r/R` describes the change of
+the circumference. The Green–Lagrange strain is
+{math}`\mathbf{E} = \tfrac{1}{2}(\mathbf{F}^{\mathrm{T}}\mathbf{F} -
+\mathbf{I})`. It is passed to the material as a full 3D strain vector
+{math}`[E_{rr}, E_{zz}, E_{\theta\theta}, 2E_{z\theta}, 2E_{r\theta},
+2E_{rz}]`, in which the components {math}`E_{z\theta}` and
+{math}`E_{r\theta}` are zero. The element uses four of the six components:
+
+```{math}
+\mathbf{E} =
+\begin{bmatrix} E_{rr} & E_{zz} & E_{\theta\theta} & 2E_{rz}
+\end{bmatrix}^{\mathrm{T}},
+\qquad
+\mathbf{S} =
+\begin{bmatrix} S_{rr} & S_{zz} & S_{\theta\theta} & S_{rz}
+\end{bmatrix}^{\mathrm{T}},
+```
+
+where {math}`\mathbf{S}` is the second Piola–Kirchhoff stress returned by the
+material.
+
+### Balance of momentum
+
+The weak form is that of [FiniteStrainCont](FiniteStrainCont.md), with the
+volume element of a ring, {math}`\mathrm{d}\Omega_0 = 2\pi R\,
+\mathrm{d}R\,\mathrm{d}Z`:
+
+```{math}
+\int_{A_0} \delta\mathbf{E}^{\mathrm{T}} \mathbf{S}\; 2\pi R
+\,\mathrm{d}A_0
++ \int_{A_0} \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\; 2\pi R \,\mathrm{d}A_0
+= \delta W_{\text{ext}} ,
+```
+
+where {math}`A_0` is the cross-section in the reference configuration. The
+integrals are taken over the full circumference (an angle of
+{math}`2\pi`), not per radian.
+
+### Discretisation
+
+The displacements {math}`u_r` and {math}`u_z` are interpolated from the
+nodal values with the shape functions {math}`\phi_i`, and the reference
+radius at an integration point is {math}`R = \sum_i \phi_i R_i`. The
+variation of the strain is
+{math}`\delta\mathbf{E} = \mathbf{B}_{\mathrm{NL}}\,\delta\mathbf{a}`, with
+the block of node {math}`i`
+
+```{math}
+\mathbf{B}_{\mathrm{NL},i} =
+\begin{bmatrix}
+F_{11}\,\phi_{i,R} & F_{21}\,\phi_{i,R} \\
+F_{12}\,\phi_{i,Z} & F_{22}\,\phi_{i,Z} \\
+F_{33}\,\phi_i / R & 0 \\
+F_{11}\,\phi_{i,Z} + F_{12}\,\phi_{i,R} &
+F_{21}\,\phi_{i,Z} + F_{22}\,\phi_{i,R}
+\end{bmatrix}.
+```
+
+The internal force vector, the tangent stiffness matrix and the mass matrix
+of an element are
+
+```{math}
+\mathbf{f}_{\text{int}} = \int_{A_{0,e}}
+\mathbf{B}_{\mathrm{NL}}^{\mathrm{T}} \mathbf{S}\; 2\pi R \,\mathrm{d}A_0,
+\qquad
+\mathbf{K} = \int_{A_{0,e}} \mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}
+\mathbf{D}\, \mathbf{B}_{\mathrm{NL}}\; 2\pi R \,\mathrm{d}A_0
++ \mathbf{K}_{\mathrm{geo}},
+```
+
+```{math}
+\mathbf{M} = \int_{A_{0,e}} \rho\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\; 2\pi R \,\mathrm{d}A_0 ,
+```
+
+where {math}`\mathbf{D}` is the material tangent reduced to the four
+components. The geometric stiffness contains, for the radial and the axial
+displacement of nodes {math}`i` and {math}`j`,
+
+```{math}
+k_{ij} = \int_{A_{0,e}} \left( S_{rr}\,\phi_{i,R}\,\phi_{j,R}
++ S_{zz}\,\phi_{i,Z}\,\phi_{j,Z}
++ S_{rz} \left( \phi_{i,R}\,\phi_{j,Z} + \phi_{i,Z}\,\phi_{j,R} \right)
+\right) 2\pi R \,\mathrm{d}A_0 ,
+```
+
+and, for the radial displacements only, the additional hoop term
+{math}`\int S_{\theta\theta}\,\phi_i\,\phi_j / R^2 \; 2\pi R
+\,\mathrm{d}A_0`. The system is solved with Newton–Raphson iterations, as
+for [FiniteStrainCont](FiniteStrainCont.md).
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Degrees of freedom per node | Components used by the element | Components passed to the material |
+| --- | --- | --- | --- |
+| 2D | `dx` (radial), `dy` (axial) | 4: {math}`rr`, {math}`zz`, {math}`\theta\theta`, {math}`rz` | 6 (3D) |
+
+A mesh of another dimension stops the run with the message
+`Rank must by 2`. Because the material receives a 3D strain vector, it must
+be a material for 3D stress states, such as
+[`Isotropic`](../materials/elastic/Isotropic.md); its stress output labels
+(`S11`, `S22`, `S33`, `S23`, `S13`, `S12`) then refer to the
+{math}`r`, {math}`z` and {math}`\theta` directions in this order.
+
+### Element shapes and integration
+
+| Mesh | Nodes | Shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | 3 |
+| 2D | 4 | Bilinear quadrilateral | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 7 |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) |
+| 2D | 9 | Biquadratic (Lagrange) quadrilateral | 9 (3 × 3) |
+
+Elements with another number of nodes are rejected when the analysis starts.
+Each shape uses the default Gauss rule of the Jive shape library. As for the
+other continuum elements, linear and quadratic shapes cannot be combined in
+one model. The integration points lie inside the elements, so nodes on the
+axis ({math}`x = 0`) are allowed; the mesh must not extend to negative
+{math}`x`.
+
+### Element computations
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material.
+- **Internal force.** At each integration point the element computes
+  {math}`\mathbf{F}` and {math}`\mathbf{E}` with the reference radius
+  {math}`R`, passes them to the material and integrates
+  {math}`\mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}\mathbf{S}` with the weight
+  {math}`2\pi R`. This routine is complete.
+- **Stiffness.** The stiffness routine computes the material and geometric
+  stiffness described above. Before it does so, it selects between a total
+  and an updated Lagrangian branch with a switch that is never set (there is
+  no input key for it), and both branches call shape gradient functions that
+  are never initialised; the updated branch also uses shape data that are
+  never created. The matrix computed in these branches would be overwritten
+  by {math}`\mathbf{B}_{\mathrm{NL}}`, but the calls themselves make the run
+  stop (see the warning at the top of the page).
+- **External force.** The element has no external force routine: a
+  `bodyforces` block is read but has no effect.
+- **Mass.** The consistent mass matrix uses the density `rho` of the material
+  and the weight {math}`2\pi R`; the lumped mass is its row sum.
+- **Dissipation and output.** The element computes no dissipation and has no
+  output routine of its own; stresses are available through the material.
+- **Thickness.** `Thickness` is read for every 2D model and would multiply
+  all element matrices and vectors. Do not specify it: the
+  {math}`2\pi R` weight already accounts for the full ring.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"AxiSymmetricFiniteStrain"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+
+The model has no parameters of its own; in particular, there is no
+`Lagrange` key as in [FiniteStrainCont](FiniteStrainCont.md).
+
+### Material
+
+The material block is placed inside the model block. It must describe a 3D
+stress state, for example [`Isotropic`](../materials/elastic/Isotropic.md).
+The element treats the returned stress as the second Piola–Kirchhoff stress;
+see the remarks on the material in [FiniteStrainCont](FiniteStrainCont.md).
+For the other parameters, see the [materials overview](../materials/overview.md).
+
+One material parameter is also read by the element itself:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density in the reference configuration. | Float | Required for dynamic analyses |
+
+## Examples
+
+No input file in the `examples` directory uses `AxiSymmetricFiniteStrain`.
+
+### Example 1: Model block
+
+The model block for an isotropic elastic material. It is an illustration;
+with the current implementation the analysis stops at the first stiffness
+computation (see the warning at the top of the page).
+
+```text
+model =
+{
+  type        = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type     = "AxiSymmetricFiniteStrain";
+    elements = "all";
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "Isotropic";
+      Emod = 1.0e6;
+      Pois = 0.25;
+    };
+  };
+};
+```
+
+## See also
+
+- [FiniteStrainCont](FiniteStrainCont.md): plane and 3D finite-strain
+  element
+- [SmallStrainAxiSym](SmallStrainAxiSym.md): axisymmetric small-strain
+  element
+- [Materials overview](../materials/overview.md): available material models

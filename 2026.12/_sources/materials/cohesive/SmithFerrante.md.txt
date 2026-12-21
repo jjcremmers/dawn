@@ -1,0 +1,172 @@
+# SmithFerrante
+
+`SmithFerrante` is an exponential cohesive law for 2D interfaces with a
+mode-dependent fracture toughness. It relates the normal opening and the
+sliding displacement of an interface to the tractions through a damaged
+linear relation: the stiffness depends on the mode mixity, and the damage
+grows exponentially with the largest equivalent opening reached so far. In
+pure mode I the loading curve has the exponential form
+{math}`T \propto \Delta\, e^{-\Delta/\lambda_c}`. The source code refers
+to the interface delamination model of Kolluri et al. (Advanced Engineering
+Materials, 2012).
+
+```{warning}
+In the current code this material cannot be used with any element. Its
+constructor does not declare the material as a cohesive model
+(`MATMODELTYPE` is not set), and the interface elements reject it when the
+analysis starts with the message *Your element is expecting a constitutive
+relation of the type .: Cohesive while your constitutive relation is of the
+type ........: Not specified.* `dawn-mattest` rejects it as well. The page
+documents the law as it is implemented.
+```
+
+For a mixed-mode exponential law that can be used, see
+[XuNeedleman](XuNeedleman.md) or
+[VandenBoschXuNeedleman](VandenBoschXuNeedleman.md).
+
+## Theory
+
+### Equivalent opening and mode mixity
+
+With the jump {math}`\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}`,
+the equivalent opening and the mode angle are
+
+```{math}
+\lambda = \sqrt{ \langle \Delta_n \rangle^2 + \beta^2 \Delta_t^2 },
+\qquad
+\psi = \arctan \left| \frac{\Delta_t}{\Delta_n} \right| ,
+```
+
+with {math}`\psi = \pi/2` for {math}`\Delta_n = 0`, so {math}`\psi = 0` in
+pure mode I and {math}`\psi = \pi/2` in pure mode II. {math}`\beta` weights
+the sliding. The material keeps the largest value
+{math}`\lambda_{\max}` of {math}`\lambda`, including the current one.
+
+### Traction-separation law
+
+With the mode I and mode II toughness {math}`G_n` and {math}`G_t` and the
+characteristic opening {math}`\lambda_c`, the code computes the stiffness
+and the damage
+
+```{math}
+K_0 = \frac{G_n}{\lambda_c^2}
+\left( \frac{G_t}{G_n} \right)^{2\psi/\pi},
+\qquad
+d = 1 - e^{-\lambda_{\max}/\lambda_c}
+\left( \frac{G_t}{G_n} \right)^{2\psi/\pi},
+```
+
+and the tractions
+
+```{math}
+T_n = K_0 \left( 1 - d \right) \Delta_n,
+\qquad
+T_t = K_0 \left( 1 - d \right) \beta^2 \Delta_t .
+```
+
+The product is
+{math}`K_0(1-d) = (G_n/\lambda_c^2)\,(G_t/G_n)^{4\psi/\pi}\,
+e^{-\lambda_{\max}/\lambda_c}`. In pure mode I this gives
+
+```{math}
+T_n = \frac{G_n}{\lambda_c^2} \, \Delta_n \, e^{-\lambda_{\max}/\lambda_c},
+```
+
+which on first loading has its peak {math}`G_n/(e\,\lambda_c)` at
+{math}`\Delta_n = \lambda_c` and dissipates {math}`G_n` in a complete
+separation; on unloading the traction returns linearly to the origin. In
+pure mode II the work of a complete separation is
+{math}`G_t^2/G_n` instead of {math}`G_t`, because the mode factor
+{math}`(G_t/G_n)^{2\psi/\pi}` appears both in {math}`K_0` and in
+{math}`1 - d`. For the same reason {math}`d` is not zero in an undamaged
+interface loaded in shear: at {math}`\lambda_{\max} = 0` it is
+{math}`1 - (G_t/G_n)^{2\psi/\pi}`, which is negative when
+{math}`G_t > G_n`.
+
+A negative normal opening does not count in {math}`\lambda`, but the
+damaged stiffness {math}`K_0(1-d)` also acts in compression.
+
+## Implementation
+
+### Traction update and tangent
+
+At every integration point the material updates {math}`\lambda_{\max}`,
+computes {math}`d` and the tractions, and assembles a tangent from the
+derivatives of the traction to {math}`d`, of {math}`d` to {math}`\lambda`
+and {math}`\psi`, and of {math}`\lambda` and {math}`\psi` to the jump. This
+tangent is not the derivative of the traction:
+
+- the dependence of {math}`K_0` on {math}`\psi` is left out;
+- the sign function used in the derivative of {math}`\psi` returns 0 for a
+  positive argument, so the {math}`\psi` terms vanish when
+  {math}`\Delta_t/\Delta_n > 0`;
+- for {math}`\Delta_n \le 0` the normal stiffness term is the undamaged
+  {math}`K_0`, and the damage term uses {math}`\langle\Delta_n\rangle`,
+  while the traction is {math}`K_0(1-d)\Delta_n`.
+
+The two history variables are {math}`d` and {math}`\lambda_{\max}`; the
+stored {math}`d` is not used, because it is recomputed. The material
+computes no dissipation rate. The limits {math}`0 \le d \le 1` in the code
+test another variable than {math}`d` and have no effect.
+
+### Traction components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` |
+
+The `damage` output is not the computed {math}`d`: the code writes a
+variable that the material does not set.
+
+### Restrictions
+
+- The material is not declared as a cohesive model and is rejected by every
+  element (see the warning at the top of the page).
+- `Toughness_n`, `Toughness_t` and `lambda_c` are accepted from `0` to
+  `1.0e20`; all three must be positive, because the law divides by
+  {math}`G_n` and {math}`\lambda_c` and takes the logarithm of
+  {math}`G_t/G_n`.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"SmithFerrante"` |
+| `Toughness_n` | Mode I toughness {math}`G_n`. | Float | Required; `0` ≤ `Toughness_n` ≤ `1.0e20`; use `Toughness_n` > `0` |
+| `Toughness_t` | Mode II toughness {math}`G_t`. | Float | Required; `0` ≤ `Toughness_t` ≤ `1.0e20`; use `Toughness_t` > `0` |
+| `lambda_c` | Characteristic opening {math}`\lambda_c`. | Float | Required; `0` ≤ `lambda_c` ≤ `1.0e20`; use `lambda_c` > `0` |
+| `beta` | Weight {math}`\beta` of the sliding. | Float | Optional; default `1.0`; `0` ≤ `beta` ≤ `1.0e20` |
+
+All parameters are in consistent units.
+
+## Examples
+
+No input file in `examples/` uses `SmithFerrante`. A material block in an
+interface model has the following form; it is an illustration, and the
+analysis stops at the start because of the missing model type:
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type        = "SmithFerrante";
+    Toughness_n = 0.1;
+    Toughness_t = 0.1;
+    lambda_c    = 0.03;
+  };
+};
+```
+
+## See also
+
+- [XuNeedleman](XuNeedleman.md): the exponential mixed-mode law of Xu and
+  Needleman
+- [Interface](../../models/Interface.md): zero-thickness interface element
+- [Materials overview](../overview.md): available material models

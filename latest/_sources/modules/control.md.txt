@@ -1,0 +1,48 @@
+---
+title: Control Module
+---
+
+# Control Module
+
+`ControlModule` pauses a simulation on configured triggers, exports selected
+data, and accepts control actions from a file, a controller process, or other
+external logic.
+
+## Module Type
+
+Use one of the module types:
+
+```text
+type = "ControlModule";
+```
+
+or
+
+```text
+type = "Control";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `actionMode` | No | string | implementation-defined | backend-dependent values | Selects how actions are received and applied. |
+| `controller.mode` | No | string | implementation-defined | controller-specific modes | Control backend mode. |
+| `controller.file` | Conditionally | string | none | valid file path | Controller file used by file-based control. |
+| `controller.actionFile` | Conditionally | string | none | valid file path | Alternative file path for action input. |
+| `controller.rules` | No | object | not set | rule blocks | Trigger-to-action mapping for scripted control. |
+| `triggers.mode` | No | string | implementation-defined | `steps`, `every_n_steps`, `time`, `every_time`, `event`, `on_event` | Trigger interpretation mode. |
+| `triggers.interval` | No | integer or real | implementation-defined | positive value | Step or time interval for automatic triggers. |
+| `triggers.layer_complete.enabled` | No | boolean | `false` | `true`, `false` | Enables event triggering on layer completion. |
+| `output.info` | No | string array | not set | `state`, `fields`, `mesh`, ... | Selects which data categories are exported on pause. |
+| `output.mode` | No | string | implementation-defined | backend-dependent values | Output format or sink mode. |
+| `output.dir` | No | string | not set | valid directory | Directory for control snapshots. |
+| `output.maxInlineValues` | No | integer | implementation-defined | positive integer | Maximum number of values written inline. |
+| `output.verbose` | No | boolean | `false` | `true`, `false` | Enables verbose control output. |
+| `output.fields` | No | string array | not set | list of field names | Field names to include in exported state. |
+
+## Notes
+
+- This module supports both a dedicated module block and a top-level fallback
+  configuration style.
+- Use it when a simulation needs external pause/resume or inspection hooks.

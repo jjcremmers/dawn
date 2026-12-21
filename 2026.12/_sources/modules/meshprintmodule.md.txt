@@ -1,0 +1,28 @@
+---
+title: MeshPrintModule
+---
+
+# MeshPrintModule
+
+`MeshPrintModule` writes the current mesh, item groups, and optional connector
+data to a file for inspection.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "MeshPrintModule";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `file` | No | string | not set | valid file path | Output file used for the mesh dump. |
+
+## Notes
+
+- If `file` is not set, the module reports that no output file was specified
+  and returns without writing.
+- The module is intended as a one-shot utility stage.

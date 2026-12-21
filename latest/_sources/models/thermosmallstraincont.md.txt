@@ -1,0 +1,484 @@
+# ThermoSmallStrainCont
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `ThermoSmallStrainCont` model is a coupled thermo-mechanical finite
+element model for 2D and 3D small strain analysis with thermal effects.
+This element formulation combines mechanical displacement behavior with
+heat conduction, accounting for thermal expansion/contraction and
+temperature-dependent material properties.
+
+The model solves the coupled system of mechanical equilibrium and heat
+conduction equations simultaneously, making it suitable for problems
+involving thermal loading, thermal stresses, and thermo-mechanical
+coupling effects.
+
+## Overview
+
+**Model type:** `ThermoSmallStrainCont`
+
+The model implements:
+
+- **Coupled thermo-mechanical formulation**: Simultaneous solution of
+  mechanical and thermal fields
+- **Small strain formulation**: Infinitesimal strain theory with linear
+  strain-displacement relations for mechanics
+- **Heat conduction**: Transient or steady-state heat transfer with
+  temperature-dependent properties
+- **2D formulation**: Plane stress or plane strain analysis
+  (displacement DOFs: `dx`, `dy`; thermal DOF: `temp`)
+- **3D formulation**: Full 3D analysis (displacement DOFs: `dx`, `dy`,
+  `dz`; thermal DOF: `temp`)
+- **Thermal expansion**: Coupling from temperature changes to mechanical
+  strains
+- **Thermo-mechanical coupling**: Material stress influences energy
+  dissipation in the thermal field
+
+The model computes:
+
+- Coupled tangent stiffness matrix (mechanical, thermal, and coupling
+  terms)
+- Mechanical internal force vector
+- Thermal flux vector
+- Heat capacity matrix for transient analysis
+- Temperature-dependent material properties
+
+The formulation uses a staggered or monolithic approach with
+theta-method time integration for the thermal field.
+
+## Supported Elements
+
+### 2D Elements
+
+- 3-node triangular elements
+- 4-node quadrilateral elements
+- 6-node triangular elements
+- 8-node quadrilateral elements
+- 9-node quadrilateral elements
+
+### 3D Elements
+
+- 4-node tetrahedral elements
+- 6-node wedge elements
+- 8-node hexahedral elements
+- 10-node tetrahedral elements
+- 18-node wedge elements
+- 20-node hexahedral elements
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"ThermoSmallStrainCont"`
+
+**elements**  
+Element group to which this model applies (e.g., `"all"`, `"domain1"`)
+
+**Material Definition**  
+A material block defining both mechanical and thermal constitutive
+behavior. The material must be specified with a name and include a
+`type` parameter supporting thermo-mechanical coupling.
+
+Material parameters typically include:
+
+**Mechanical properties:**
+
+- `Emod`: Young's modulus
+- `Pois`: Poisson's ratio
+- `alpha`: Coefficient of thermal expansion
+- `rho` or `density`: Material density
+
+**Thermal properties:**
+
+- `conductivity` or `k`: Thermal conductivity (can be a scalar or
+  tensor)
+- `heatCapacity` or `cp`: Specific heat capacity
+- `density`: Required for transient heat transfer
+
+### Optional Parameters
+
+No additional optional parameters are typically required beyond the
+material definition, though material models may support
+temperature-dependent properties.
+
+## Examples
+
+### Example 1: Thermal Stress Analysis
+
+A structure subjected to thermal loading:
+
+    model =
+    {
+      type = "Multi";
+      models = ["thermomech"];
+
+      thermomech =
+      {
+        type = "ThermoSmallStrainCont";
+        elements = "all";
+
+        Material = "Steel";
+
+        Steel =
+        {
+          type = "ThermoElastic";
+          Emod = 2.1e5;
+          Pois = 0.3;
+          alpha = 1.2e-5;
+          rho = 7850.0;
+          conductivity = 50.0;
+          heatCapacity = 460.0;
+          density = 7850.0;
+        };
+      };
+    };
+
+### Example 2: Transient Heat Transfer with Thermal Expansion
+
+Transient coupled thermo-mechanical analysis:
+
+    model =
+    {
+      type = "Multi";
+      models = ["thermomech"];
+
+      thermomech =
+      {
+        type = "ThermoSmallStrainCont";
+        elements = "all";
+
+        Material = "Aluminum";
+
+        Aluminum =
+        {
+          type = "ThermoElastic";
+          Emod = 7.0e4;
+          Pois = 0.33;
+          alpha = 2.3e-5;
+          rho = 2700.0;
+          conductivity = 237.0;
+          heatCapacity = 900.0;
+          density = 2700.0;
+        };
+      };
+    };
+
+    modules = ["trans"];
+
+    trans =
+    {
+      type = "TransientModule";
+
+      deltaTime = 0.01;
+      maxTime = 10.0;
+      theta = 0.5;  // Crank-Nicolson
+
+      constrainer =
+      {
+        type = "Point";
+      };
+
+      solver =
+      {
+        type = "Skyline";
+      };
+    };
+
+### Example 3: 3D Thermal Stress Analysis
+
+A 3D component with thermal gradients:
+
+    model =
+    {
+      type = "Multi";
+      models = ["thermomech"];
+
+      thermomech =
+      {
+        type = "ThermoSmallStrainCont";
+        elements = "all";
+
+        Material = "Concrete";
+
+        Concrete =
+        {
+          type = "ThermoElastic";
+          Emod = 3.0e4;
+          Pois = 0.2;
+          alpha = 1.0e-5;
+          rho = 2400.0;
+          conductivity = 1.5;
+          heatCapacity = 880.0;
+          density = 2400.0;
+        };
+      };
+    };
+
+### Example 4: Steady-State Thermal Analysis
+
+For steady-state problems (no heat capacity term):
+
+    model =
+    {
+      type = "Multi";
+      models = ["thermomech"];
+
+      thermomech =
+      {
+        type = "ThermoSmallStrainCont";
+        elements = "all";
+
+        Material = "Titanium";
+
+        Titanium =
+        {
+          type = "ThermoElastic";
+          Emod = 1.1e5;
+          Pois = 0.34;
+          alpha = 8.6e-6;
+          rho = 4500.0;
+          conductivity = 7.0;
+          heatCapacity = 520.0;
+          density = 4500.0;
+        };
+      };
+    };
+
+    modules = ["solv"];
+
+    solv =
+    {
+      type = "NonlinearModule";
+
+      constrainer =
+      {
+        type = "Point";
+      };
+
+      solver =
+      {
+        type = "Skyline";
+      };
+
+      maxIter = 20;
+      tolerance = 1.0e-5;
+    };
+
+### Example 5: Multiple Thermal Zones
+
+Different materials in different zones:
+
+    model =
+    {
+      type = "Multi";
+      models = ["zone1", "zone2"];
+
+      zone1 =
+      {
+        type = "ThermoSmallStrainCont";
+        elements = "material1";
+
+        Material = "Steel";
+
+        Steel =
+        {
+          type = "ThermoElastic";
+          Emod = 2.1e5;
+          Pois = 0.3;
+          alpha = 1.2e-5;
+          rho = 7850.0;
+          conductivity = 50.0;
+          heatCapacity = 460.0;
+          density = 7850.0;
+        };
+      };
+
+      zone2 =
+      {
+        type = "ThermoSmallStrainCont";
+        elements = "material2";
+
+        Material = "Insulation";
+
+        Insulation =
+        {
+          type = "ThermoElastic";
+          Emod = 1.0e2;
+          Pois = 0.4;
+          alpha = 5.0e-5;
+          rho = 200.0;
+          conductivity = 0.05;
+          heatCapacity = 1000.0;
+          density = 200.0;
+        };
+      };
+    };
+
+## Solver Requirements
+
+The `ThermoSmallStrainCont` model requires a transient or nonlinear
+solver to handle the coupled thermo-mechanical system:
+
+### Transient Solver (for time-dependent thermal problems)
+
+    modules = ["trans"];
+
+    trans =
+    {
+      type = "TransientModule";
+
+      constrainer =
+      {
+        type = "Point";
+        mode = "Filter";
+      };
+
+      solver =
+      {
+        type = "Skyline";
+      };
+
+      deltaTime = 0.1;
+      maxTime = 100.0;
+      theta = 0.5;  // 0.5 for Crank-Nicolson, 1.0 for backward Euler
+
+      loadCases = ["thermal"];
+
+      thermal =
+      {
+        prescribedState = "temp1";
+      };
+    };
+
+### Nonlinear Solver (for steady-state or coupled problems)
+
+    modules = ["solv"];
+
+    solv =
+    {
+      type = "NonlinearModule";
+
+      constrainer =
+      {
+        type = "Point";
+        mode = "Filter";
+      };
+
+      solver =
+      {
+        type = "Skyline";
+        lenient = true;
+      };
+
+      maxIter = 20;
+      tolerance = 1.0e-4;
+
+      loadCases = ["loading"];
+
+      loading =
+      {
+        prescribedState = "combined";
+      };
+    };
+
+## Theory Background
+
+### Governing Equations
+
+The `ThermoSmallStrainCont` model solves two coupled equations:
+
+**Mechanical equilibrium:**
+
+$$\nabla \cdot \boldsymbol{\sigma} + \mathbf{b} = 0$$
+
+where the stress includes thermal effects:
+
+$$\boldsymbol{\sigma} = \mathbf{C} : (\boldsymbol{\varepsilon} - \alpha \Delta T \mathbf{I})$$
+
+**Heat conduction equation:**
+
+$$\rho c_p \frac{\partial T}{\partial t} = \nabla \cdot (\mathbf{k} \nabla T) + Q$$
+
+### Thermal Strain
+
+The total mechanical strain is decomposed as:
+
+$$\boldsymbol{\varepsilon}_\text{total} = \boldsymbol{\varepsilon}_\text{mechanical} + \boldsymbol{\varepsilon}_\text{thermal}$$
+
+where the thermal strain is:
+
+$$\boldsymbol{\varepsilon}_\text{thermal} = \alpha \Delta T \mathbf{I}$$
+
+### Time Integration
+
+The thermal field uses the theta-method for time integration:
+
+- $\theta = 0.5$: Crank-Nicolson (second-order accurate, unconditionally
+  stable)
+- $\theta = 1.0$: Backward Euler (first-order accurate, unconditionally
+  stable)
+- $\theta < 0.5$: Forward biased (conditionally stable)
+
+### Coupling Matrix
+
+The coupled system matrix has the structure:
+
+$$\begin{aligned}
+\begin{bmatrix}
+\mathbf{K}_{uu} & \mathbf{K}_{uT} \\
+\mathbf{0} & \mathbf{K}_{TT}
+\end{bmatrix}
+\begin{bmatrix}
+\mathbf{u} \\
+\mathbf{T}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mathbf{f}_u \\
+\mathbf{f}_T
+\end{bmatrix}
+\end{aligned}$$
+
+where $\mathbf{K}_{uT}$ represents the thermo-mechanical coupling
+(temperature affects stress).
+
+## Features
+
+- Fully coupled thermo-mechanical formulation
+- Automatic detection of 2D or 3D analysis
+- Transient and steady-state heat transfer
+- Thermal expansion/contraction effects
+- Temperature-dependent material properties (if supported by material
+  model)
+- Theta-method time integration for stability control
+- Energy dissipation tracking
+- Integration with Dawn's material model framework
+- Efficient sparse matrix assembly
+
+## Applicability
+
+The `ThermoSmallStrainCont` model is appropriate for:
+
+- Thermal stress analysis in structures
+- Heat transfer problems with structural deformation
+- Manufacturing processes with thermal effects
+- Electronic packaging thermal management
+- Aerospace thermal-structural analysis
+- Any problem where temperature changes cause significant mechanical
+  effects
+
+The model assumes small strains. For large deformation thermo-mechanical
+problems, a finite strain formulation would be required (currently not
+implemented).
+
+## See Also
+
+- SmallStrainCont - Small strain continuum model (mechanical only)
+- FiniteStrainCont - Finite strain continuum model (mechanical only)
+- Material Models Documentation
+- Transient and Nonlinear Solver Documentation
+- Thermal Boundary Conditions

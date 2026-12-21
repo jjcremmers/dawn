@@ -1,0 +1,311 @@
+# HygroNeumann
+
+`HygroNeumann` applies a prescribed moisture flux on a boundary. It is a
+boundary element without material or stiffness: it only contributes to the
+external vector of the humidity degrees of freedom. It is combined in a
+`Multi` model with a model that carries `humidity` degrees of freedom, such
+as [HygroCont](HygroCont.md) or
+[HygroSmallStrainCont](HygroSmallStrainCont.md).
+
+The elements of a `HygroNeumann` model are boundary elements that are part
+of the mesh: 2- or 3-node line elements on the edge of a 2D mesh, or
+triangular and quadrilateral faces on the surface of a 3D mesh. They share
+their nodes with the bulk elements, and every node carries the humidity
+`humidity`.
+
+The model is registered under three names: `HygroNeumann`,
+`DistributedHygro` and `HygroFlux`. They are identical.
+
+The flux is multiplied by the load factor of a load case. Without
+`loadCase` this factor is zero and the model has no effect; see
+[Parameters](#parameters).
+
+## Theory
+
+### Boundary flux
+
+The weak form of the balance of moisture (see [HygroCont](HygroCont.md))
+contains the boundary term
+
+```{math}
+\int_{\Gamma_j} \delta h\, \bar{\jmath} \,\mathrm{d}\Gamma ,
+```
+
+where {math}`\bar{\jmath}` is the moisture flux into the body through the
+boundary part {math}`\Gamma_j`. `HygroNeumann` evaluates this term for a flux
+that is constant on {math}`\Gamma_j`:
+
+```{math}
+\bar{\jmath}(t) = \lambda(t)\, q ,
+```
+
+with the input value {math}`q` and the load factor {math}`\lambda` of the
+load case named by `loadCase`. A positive {math}`q` adds moisture to the
+body, a negative {math}`q` removes it (for example by evaporation), and
+{math}`q = 0` describes an insulated boundary, which is also the natural
+boundary condition of the bulk element when no flux is applied.
+
+### Discretisation
+
+On a boundary element, the humidity is interpolated with the shape functions
+{math}`\phi_i` of the boundary shape, {math}`h = \mathbf{N}\mathbf{a}`. The
+element external vector is
+
+```{math}
+\mathbf{f}_{\text{ext}} = \lambda\, q \int_{\Gamma_e} \mathbf{N}^{\mathrm{T}}
+\,\mathrm{d}\Gamma
+= \lambda\, q \sum_{p} \mathbf{N}^{\mathrm{T}}(\boldsymbol{\xi}_p)\, w_p ,
+```
+
+where {math}`w_p` are the integration weights of the boundary element,
+including its length (2D) or area (3D). The vector is added to the external
+vector of the analysis, which the bulk element balances with its residual
+(see [HygroCont](HygroCont.md#discretisation)). The element adds no matrix.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Boundary elements | Degrees of freedom per node |
+| --- | --- | --- |
+| 2D | Lines | `humidity` |
+| 3D | Triangles and quadrilaterals | `humidity` |
+
+The model adds the degree of freedom `humidity` to the nodes of its elements
+itself. One-dimensional meshes are not supported.
+
+### Element shapes and integration
+
+The boundary shape follows from the number of nodes of the first element of
+the element group, and is integrated with the default Gauss rule of the Jive
+boundary shapes:
+
+| Mesh | Nodes | Shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 2 | Linear line | 2 |
+| 2D | 3 | Quadratic line | 3 |
+| 3D | 3 | Linear triangle | 3 |
+| 3D | 4 | Bilinear quadrilateral | 4 (2 × 2) |
+| 3D | 6 | Quadratic triangle | 7 |
+| 3D | 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) |
+
+Any other combination stops the analysis with the message "Wrong number of
+nodes / rank for a surface hygro element". The shape of the first element is
+used for all elements of the group, so all elements must have the same
+number of nodes. Use one model per element type otherwise.
+
+The boundary elements must be defined in the mesh file and collected in an
+element group. The element group of the bulk model must not contain them,
+because the bulk elements reject elements with these node counts (see
+[HygroCont](HygroCont.md#element-shapes-and-integration)).
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **External flux.** At each integration point, {math}`q\,\phi_i\,w_p` is
+  added to the external vector of node {math}`i`. The assembled vector is
+  multiplied by the load factor {math}`\lambda` of the load case.
+- **No matrix, no internal vector.** The flux does not depend on the
+  humidity, so the element contributes nothing to the tangent matrix or the
+  residual.
+- **Thickness.** The flux is not multiplied by `Thickness`, also not when the
+  key is given in the `HygroNeumann` block. In a 2D analysis the flux is
+  therefore per unit thickness, while the bulk element is multiplied by its
+  own `Thickness`; keep the default thickness of 1 in the bulk model when the
+  two are combined.
+- **Axisymmetry.** The flux is integrated along the boundary line without the
+  factor {math}`2\pi r` of [HygroAxiSym](HygroAxiSym.md), so the model does
+  not give a consistent flux for axisymmetric analyses.
+- **Output.** The elements are marked as surface elements, so the VTK writer
+  writes them as line or surface cells. At the start of the analysis, the
+  model prints the number of elements and the value of {math}`q`.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; `"HygroNeumann"`, `"DistributedHygro"` or `"HygroFlux"` |
+| `elements` | Element group of the boundary elements. | String | Required in practice; the default `"all"` includes the bulk elements |
+| `hygroFlux` | Flux {math}`q` into the body per unit length (2D) or area (3D). | Float | Required, or one of the two alternatives below |
+| `qhygro` | Alternative name for the flux. | Float | Only read when `hygroFlux` is missing |
+| `flux` | Alternative name for the flux. | Float | Only read when `hygroFlux` and `qhygro` are missing; then required |
+| `loadCase` | Name of the load case whose load factor {math}`\lambda` multiplies the flux. | String | Optional, but without it {math}`\lambda = 0` |
+
+The flux is read from `hygroFlux`; if that key is missing, from `qhygro`;
+and if that is missing as well, from `flux`. When none of the three is
+given, the analysis stops.
+
+The modules `LinearModule` and `NonlinearModule` define the load case
+`"mainLoad"` (unless other load cases are defined), whose load factor is the
+module parameter `lambda`, a function of the time `t` with default `"t"`.
+With `loadCase = "mainLoad";` the flux follows the same load factor as the
+prescribed humidities. Without `loadCase`, the load factor is zero, the flux
+is not applied and the result is that of an insulated boundary. (Path-following
+modules, which request the external vector at a unit load factor, are an
+exception.)
+
+## Examples
+
+### Example 1: Evaporation from the top edge in 2D
+
+A 2D [HygroCont](HygroCont.md) model on four quadrilaterals with a flux on
+the two line elements of the top edge, from
+[`examples/model/continuum/hygro/hygro_evaporation.pro`](../../../examples/model/continuum/hygro/hygro_evaporation.pro):
+
+```text
+model =
+{
+  type   = "Multi";
+  models = [ "bulk" , "flux" ];
+
+  bulk =
+  {
+    type      = "HygroCont";
+    elements  = "BulkElems";
+    transient = true;
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "HygroStandard";
+      hygroCapacity     = 0.7;
+      hygroConductivity = 0.020;
+    };
+  };
+
+  flux =
+  {
+    type = "HygroNeumann";
+    elements = "TopSurface";
+    hygroFlux = -0.01;
+  };
+};
+```
+
+The mesh file
+[`examples/model/continuum/hygro/hygro_surface_flux2D.dat`](../../../examples/model/continuum/hygro/hygro_surface_flux2D.dat)
+defines the line elements and the element groups:
+
+```text
+<Elements>
+ 1  1 2 5 4 ;
+ 2  2 3 6 5 ;
+ 3  4 5 8 7 ;
+ 4  5 6 9 8 ;
+ 5  7 8 ;
+ 6  8 9 ;
+</Elements>
+
+<ElementGroup name = "BulkElems">
+
+  { 1 , 2 , 3 , 4 }
+
+</ElementGroup>
+
+<ElementGroup name = "TopSurface">
+
+  { 5 , 6 }
+
+</ElementGroup>
+```
+
+This `flux` block has no `loadCase`, so the flux is not applied: the files
+[`hygro_applied_moisture.pro`](../../../examples/model/continuum/hygro/hygro_applied_moisture.pro)
+(`hygroFlux = 0.01`) and
+[`hygro_perfect_insulation.pro`](../../../examples/model/continuum/hygro/hygro_perfect_insulation.pro)
+(`hygroFlux = 0.0`) in the same directory give the same results as this
+file. To apply the flux, add the load case, as in Example 2.
+
+### Example 2: Flux with a load case
+
+The `flux` block of Example 1 with the load case of the solution module. It
+is an illustration; it is not taken from an input file.
+
+```text
+flux =
+{
+  type      = "HygroNeumann";
+  elements  = "TopSurface";
+  hygroFlux = -0.01;
+  loadCase  = "mainLoad";
+};
+```
+
+With `lambda = "t/25"` in the `NonlinearModule` of the example, the flux
+increases linearly from zero to {math}`-0.01` at {math}`t = 25`, together
+with the prescribed humidities.
+
+### Example 3: Surface fluxes in 3D
+
+Three `HygroNeumann` models on 4-node quadrilateral faces of a 3D mesh,
+combined with a [HygroSmallStrainCont](HygroSmallStrainCont.md) model, from
+[`examples/model/continuum/hygrosmallstrain/hygrosmallstrain3D.pro`](../../../examples/model/continuum/hygrosmallstrain/hygrosmallstrain3D.pro):
+
+```text
+model =
+{
+  type   = "Multi";
+  models = [ "bulk" , "evap" , "moisture" , "insulated" ];
+
+  bulk =
+  {
+    type      = "HygroSmallStrainCont";
+    elements  = "BulkElems";
+    transient = true;
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "Isotropic";
+
+      Emod = 1000.0;
+      Pois = 0.3;
+
+      hygroExpansion    = 1.0e-3;
+      hygroCapacity     = 0.7;
+      hygroConductivity = 0.020;
+    };
+  };
+
+  evap =
+  {
+    type = "HygroNeumann";
+    elements = "EvaporationSurface";
+    hygroFlux = -0.01;
+  };
+
+  moisture =
+  {
+    type = "HygroNeumann";
+    elements = "MoistureSurface";
+    hygroFlux = 0.01;
+  };
+
+  insulated =
+  {
+    type = "HygroNeumann";
+    elements = "InsulatedSurface";
+    hygroFlux = 0.0;
+  };
+};
+```
+
+As in Example 1, the blocks have no `loadCase`, so none of the fluxes is
+applied. Add `loadCase = "mainLoad";` to each block to apply them.
+
+### Additional examples
+
+The 2D version of Example 3 is
+`examples/model/continuum/hygrosmallstrain/hygrosmallstrain2D.pro`.
+
+## See also
+
+- [HygroCont](HygroCont.md): moisture transport element
+- [HygroSmallStrainCont](HygroSmallStrainCont.md): coupled
+  hygro-mechanical small-strain element
+- [HygroAxiSym](HygroAxiSym.md): axisymmetric moisture transport element

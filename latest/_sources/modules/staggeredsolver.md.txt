@@ -1,0 +1,36 @@
+---
+title: StaggeredSolver Module
+---
+
+# StaggeredSolver Module
+
+`StaggeredModule` solves coupled multi-field problems by alternating between
+two sub-solvers acting on different degree-of-freedom sets.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "StaggeredSolver";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `method` | Yes | string array | none | predefined or custom two-item list | Defines the two staggered solve blocks. |
+| `nonLinear` | No | boolean | implementation-defined | `true`, `false` | Selects nonlinear staggered sub-solves. |
+| `linear` | No | boolean | implementation-defined | `true`, `false` | Selects linear staggered sub-solves. |
+| `printConstraints` | No | boolean | `false` | `true`, `false` | Prints the active dof partitioning. |
+| `<method block>.mode` | Conditionally | string | none | solver-mode values | Mode for a custom staggered sub-block. |
+| `<method block>.dofTypes` | Conditionally | string array | none | valid dof names | Degrees of freedom assigned to a custom sub-block. |
+| `deltat` | No | real | implementation-defined | positive real | Time increment. |
+| `endTime` | No | real | implementation-defined | positive real | Final simulation time. |
+| `maxIter` | No | integer | implementation-defined | positive integer | Maximum staggered iterations. |
+
+## Notes
+
+- `method` can be a predefined pair such as thermo-mechanical or a custom
+  two-block split.
+- For a custom split, each named block needs its own `mode` and `dofTypes`.

@@ -1,0 +1,402 @@
+# SmallStrainCont
+
+The `SmallStrainCont` model is a displacement-based finite element model for 2D and 3D small strain analysis in continuum mechanics. This element formulation uses the small strain assumption (infinitesimal strain theory), making it suitable for problems involving small displacements and small rotations where geometric nonlinearity can be neglected.
+
+The model automatically adapts to 1D, 2D, or 3D analysis based on the problem dimension and can be combined with various material models including elastic, plastic, viscoelastic, and damage constitutive laws.
+
+## Overview
+
+**Model type:** `SmallStrainCont`
+
+The model implements:
+
+- **Small strain formulation**: Infinitesimal strain theory with linear strain-displacement relations
+- **1D formulation**: Bar/truss elements with axial displacement (displacement DOF: `dx`)
+- **2D formulation**: Plane stress or plane strain analysis with triangular or quadrilateral elements (displacement DOFs: `dx`, `dy`)
+- **3D formulation**: Full 3D analysis with tetrahedral or hexahedral elements (displacement DOFs: `dx`, `dy`, `dz`)
+- **Material nonlinearity**: Compatible with elastic, plastic, viscoplastic, damage, and other nonlinear constitutive models
+- **Optional reduced integration**: Selective reduced integration available for specific element types to avoid volumetric locking
+
+The model computes:
+- Tangent stiffness matrix (material contribution only)
+- Internal force vector
+- External force vector (including body forces)
+- Mass matrix for dynamic analysis
+- Dissipation rate for energy tracking
+
+The formulation uses Cauchy (engineering) strain measures with appropriate strain-displacement matrices for each element dimension.
+
+## Supported Elements
+
+### 1D Elements
+- 2-node line elements
+- 3-node line elements
+
+### 2D Elements
+- 3-node triangular elements
+- 4-node quadrilateral elements
+- 6-node triangular elements
+- 8-node quadrilateral elements
+- 9-node quadrilateral elements
+
+### 3D Elements
+- 4-node tetrahedral elements
+- 6-node wedge elements
+- 8-node hexahedral elements
+- 10-node tetrahedral elements
+- 18-node wedge elements
+- 20-node hexahedral elements
+
+## Parameters
+
+### Mandatory Parameters
+
+**`type`**  
+Must be set to `"SmallStrainCont"`
+
+**`elements`**  
+Element group to which this model applies (e.g., `"all"`, `"domain1"`)
+
+**Material Definition**  
+A material block defining the constitutive behavior. The material must be specified with a name and include a `type` parameter.
+
+Common material types include:
+- `"PlaneStress"`: For 2D plane stress analysis
+- `"PlaneStrain"`: For 2D plane strain analysis
+- `"Isotropic"`: For 3D isotropic elasticity
+- `"PlasticMaterial"`: For elastoplastic behavior
+- `"Damage"`: For damage mechanics
+- Other small strain material models
+
+Material parameters typically include:
+- `Emod`: Young's modulus
+- `Pois`: Poisson's ratio
+- `rho` or `density`: Material density (for dynamic analysis and body forces)
+- Additional parameters depending on the material type
+
+### Optional Parameters
+
+No additional optional parameters are typically required beyond the material definition.
+
+## Examples
+
+### Example 1: 2D Linear Elastic Analysis
+
+A simple 2D plane stress analysis:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "SmallStrainCont";
+    elements = "all";
+    
+    Material = "Steel";
+    
+    Steel =
+    {
+      type = "PlaneStress";
+      Emod = 2.1e5;
+      Pois = 0.3;
+      rho  = 7850.0;
+    };
+  };
+};
+```
+
+### Example 2: 3D Elastic Analysis
+
+A 3D structure under small strain conditions:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "SmallStrainCont";
+    elements = "structure";
+    
+    Material = "Aluminum";
+    
+    Aluminum =
+    {
+      type = "Isotropic";
+      Emod = 7.0e4;
+      Pois = 0.33;
+      rho  = 2700.0;
+    };
+  };
+};
+```
+
+### Example 3: Nonlinear Material with Small Strains
+
+Using an elastoplastic material model:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "SmallStrainCont";
+    elements = "all";
+    
+    Material = "PlasticSteel";
+    
+    PlasticSteel =
+    {
+      type = "J2Plasticity";
+      Emod = 2.1e5;
+      Pois = 0.3;
+      yieldStress = 250.0;
+      hardening = 1000.0;
+      rho  = 7850.0;
+    };
+  };
+};
+```
+
+### Example 4: Dynamic Analysis with Small Strains
+
+The model can be used for dynamic analysis:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "SmallStrainCont";
+    elements = "all";
+    
+    Material = "Concrete";
+    
+    Concrete =
+    {
+      type = "PlaneStrain";
+      Emod = 3.0e4;
+      Pois = 0.2;
+      rho  = 2400.0;
+    };
+  };
+};
+
+modules = ["expl"];
+
+expl =
+{
+  type = "ExplicitModule";
+  
+  constrainer =
+  {
+    type = "Point";
+  };
+  
+  // Dynamic analysis parameters
+};
+```
+
+### Example 5: Multiple Materials
+
+Using multiple material zones:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mech1", "mech2"];
+  
+  mech1 =
+  {
+    type = "SmallStrainCont";
+    elements = "zone1";
+    
+    Material = "Material1";
+    
+    Material1 =
+    {
+      type = "PlaneStress";
+      Emod = 2.1e5;
+      Pois = 0.3;
+      rho  = 7850.0;
+    };
+  };
+  
+  mech2 =
+  {
+    type = "SmallStrainCont";
+    elements = "zone2";
+    
+    Material = "Material2";
+    
+    Material2 =
+    {
+      type = "PlaneStress";
+      Emod = 1.0e5;
+      Pois = 0.35;
+      rho  = 2700.0;
+    };
+  };
+};
+```
+
+## Solver Requirements
+
+The `SmallStrainCont` model can be used with both linear and nonlinear solvers:
+
+### Linear Solver (for linear elastic materials)
+
+```
+modules = ["solv"];
+
+solv =
+{
+  type = "LinearModule";
+  
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+  
+  solver =
+  {
+    type = "Skyline";
+  };
+  
+  loadCases = ["loading"];
+  
+  loading =
+  {
+    prescribedState = "load1";
+  };
+};
+```
+
+### Nonlinear Solver (for nonlinear materials)
+
+```
+modules = ["solv"];
+
+solv =
+{
+  type = "NonlinearModule";
+  
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+  
+  solver =
+  {
+    type = "Skyline";
+    lenient = true;
+  };
+  
+  maxIter = 20;
+  tolerance = 1.0e-4;
+  
+  loadCases = ["loading"];
+  
+  loading =
+  {
+    prescribedState = "load1";
+  };
+};
+```
+
+### Explicit Dynamic Solver
+
+```
+modules = ["expl"];
+
+expl =
+{
+  type = "ExplicitModule";
+  
+  constrainer =
+  {
+    type = "Point";
+  };
+  
+  maxSteps = 10000;
+  maxTime = 1.0;
+};
+```
+
+## Theory Background
+
+### Strain Measures
+
+The `SmallStrainCont` model uses the infinitesimal (Cauchy) strain tensor:
+
+$$
+\varepsilon_{ij} = \frac{1}{2}\left(\frac{\partial u_i}{\partial x_j} + \frac{\partial u_j}{\partial x_i}\right)
+$$
+
+For 1D:
+$$
+\varepsilon = \begin{bmatrix} \varepsilon_{xx} \end{bmatrix}
+$$
+
+For 2D (plane stress/strain):
+$$
+\varepsilon = \begin{bmatrix} \varepsilon_{xx} \\ \varepsilon_{yy} \\ \gamma_{xy} \end{bmatrix}
+$$
+
+For 3D:
+$$
+\varepsilon = \begin{bmatrix} \varepsilon_{xx} \\ \varepsilon_{yy} \\ \varepsilon_{zz} \\ \gamma_{xy} \\ \gamma_{yz} \\ \gamma_{xz} \end{bmatrix}
+$$
+
+### Stress Measures
+
+The model works with Cauchy (engineering) stresses, which are the natural stress measures for small strain analysis.
+
+### Applicability
+
+The small strain formulation is valid when:
+- Displacements are small compared to characteristic dimensions
+- Rotations are small (typically < 5-10 degrees)
+- Strains are small (typically < 1%)
+
+For problems with large displacements or rotations, use the `FiniteStrainCont` model instead.
+
+## Features
+
+- Automatic detection of element dimension (1D, 2D, or 3D)
+- Support for mixed element types within a single model
+- Body force integration with density-based loading
+- Mass matrix computation for dynamic analysis
+- Dissipation rate calculation for energy tracking
+- Integration with Dawn's material model framework
+- Efficient sparse matrix assembly
+- Optional reduced integration for selective element types
+- Finite cell integration support for immersed boundary methods
+
+## Performance Considerations
+
+- For 4-node or fewer 2D elements, reduced integration can be optionally enabled to improve performance and avoid locking
+- The model efficiently assembles sparse matrices using element-by-element contributions
+- Mass lumping is not performed; consistent mass matrices are used
+
+## See Also
+
+- FiniteStrainCont - Finite strain continuum model for large deformations
+- ThermoSmallStrainCont - Coupled thermo-mechanical small strain model
+- Material Models Documentation
+- Linear and Nonlinear Solver Documentation
+- Element Types and Shape Functions

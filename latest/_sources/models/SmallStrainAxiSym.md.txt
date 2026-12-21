@@ -1,0 +1,67 @@
+# SmallStrainAxiSym
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `SmallStrainAxiSym` model is a finite element model for axisymmetric
+small strain analysis. This formulation is appropriate for rotationally
+symmetric problems where deformations remain small.
+
+## Overview
+
+**Model type:** `SmallStrainAxiSym`
+
+The model implements:
+
+- Axisymmetric small strain kinematics
+- Infinitesimal deformation theory
+- Displacement DOFs: `dx` (radial), `dy` (axial)
+- Linear and nonlinear material models
+
+## Supported Elements
+
+(To be documented)
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"SmallStrainAxiSym"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block defining the constitutive behavior
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Basic Axisymmetric Small Strain Analysis
+
+``` none
+model =
+{
+  type = "SmallStrainAxiSym";
+  elements = "all";
+
+  material =
+  {
+    type = "Isotropic";
+    Emod = 210e9;
+    Pois = 0.3;
+    rho = 7850.0;
+  };
+};
+```
+
+## See Also
+
+- `SmallStrainCont`
+- `AxiSymmetricFiniteStrain`

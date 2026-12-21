@@ -1,0 +1,231 @@
+# AM Canonical Input Schema
+
+This is the single supported naming for AM input keys and values.
+
+Use these names as-is in `.pro` files.
+
+## Top-Level AM Model Keys
+
+Inside `model`:
+
+- `type = "AMThermoSmallStrainCont"` (or another AM model type)
+- `AMType = "FFF" | "BedBased"`
+- `birthModel = { ... }`
+- `processStrategy = { ... }`
+- `thermalBoundaryConditions = { ... }`
+
+## `birthModel`
+
+- `stressFreeReference = true|false`
+- `temperatureConstraint = true|false` (default `true`)
+- `stiffnessRamp = { minScale, durationFactor, minDuration }`
+
+`stressFreeReference` is AM birth logic. When enabled, thermo-mechanical AM models store explicit material init data (`stressFreeBirth`, birth strain, birth temperature, and birth time). Incremental materials consume the birth strain once at activation; total materials subtract it every stress evaluation. Non-AM simulations do not trigger this logic unless the explicit init flag is present.
+
+Birth temperature at shared nodes (known limitation): at activation, the birth temperature (BedBased: `bedTemperature`, FFF: `birthTemperature`) is set on all nodes of the new elements, including the nodes they share with elements that are already active (BedBased: the top nodes of the previous layer). With `temperatureConstraint = true` these nodes are held at the birth temperature for the whole birth step, with `false` they are set to it once. This is negligible as long as the underlying layer has cooled down close to the bed temperature. If it is still hot at the birth (short dwell, little heat loss), the underlying layer loses a large part of its heat in the birth step, and the step after the birth can fail to converge. Possible extension: set the birth temperature only on new nodes and keep the temperature of nodes that already belong to active elements.
+
+Example:
+
+```pro
+birthModel =
+{
+  stressFreeReference = true;
+  temperatureConstraint = true;
+  stiffnessRamp =
+  {
+    minScale       = 1e-3;
+    durationFactor = 0.3;
+    minDuration    = 0.1;
+  };
+};
+```
+
+## `processStrategy` (Shared)
+
+- `type = "gcode"` or `"pixel"` (pixel where supported)
+- `file = "..."` (G-code file path; optional in injected FFF mode)
+- `mode = "file" | "injected"`
+- `units = "mm"` (optional convenience)
+- `length`, `width`
+- `elementSize`
+- `layerThickness`
+- `elementHeight` or `nelementHeight`
+- `source = { ... }`
+
+BedBased only:
+
+- `initialLayers = n` (default 1): layers built at t = 0 (with `baseConvCoefficient` as well).
+- `substrateLayers = n` (default 0): the first n layers get material 1, i.e. the second
+  entry of `Material` (e.g. a dense plate or previously built material with
+  `initialPhase = "solid"`); all other layers material 0. Requires two materials.
+
+Material key of `ThermoStandard3PhasesConsistent` and `ThermoMech3PhasesConsistent`:
+`initialPhase = "powder" | "solid"` (default `powder`). With `solid` the material starts
+fully solid, and the default `referenceDensity` is the solid density at 293.15 K.
+
+## `baseRelease` (optional, thermo-mechanical AM models)
+
+Options of the baseplate release, which is triggered by the ControlModule action
+`"baseplate": "release"` (e.g. in an NDJSON action file). In a thermal model
+(no displacements) only `depowder` and `cutOff` apply, e.g. to keep only the
+part active at the end:
+
+- `referencePoint = { x, y, z }`: point of the part for the support after the release.
+  It must lie in an active element without powder (powder mass fraction < 0.5),
+  otherwise the run stops with an error. Default: the part node next to the centroid
+  of the part.
+- `depowder = true|false` (default `false`): remove the elements that are still powder
+  (mean nodal powder mass fraction >= 0.5) at the release.
+- `cutOff = true|false` (default `false`): remove the substrate (material 1,
+  `substrateLayers`) at the release. Without it only the bottom of the plate is released.
+
+At the release the base constraints are removed, and the rigid-body motion is fixed by
+a statically determinate 3-2-1 support at part nodes, each component at its current
+value: A (reference point) all components; B (farthest part node from A) the components
+across the main direction of AB; C (farthest from the line AB) the main component of the
+normal of the plane ABC. Nodes of removed elements that are no longer attached to an
+active element keep their current values, and surface elements whose face is no longer
+on an active element are removed. A checkpoint written after the release stores the
+3-2-1 support; on resume the constraints of the release are rebuilt.
+
+```pro
+baseRelease =
+{
+  referencePoint = { x = 0.3; y = 0.15; z = 0.08; };
+  depowder = true;
+  cutOff   = false;
+};
+```
+
+## `processStrategy.source` (Shared)
+
+- `type` (canonical for all AM types)
+- `shape` (FFF-only alias for `type`)
+- `mode`
+- `birthTemperature` (FFF temperature mode)
+- `power` (BedBased power mode; `M106`/`M101` `S` values use a fixed 0..255 range)
+- shape keys: `radius`, `width`, `length`
+- `birth = { type, samples, threshold }`
+- `powerIntegration = { type, points }`
+
+## Canonical Enum Values
+
+### FFF
+
+- `processStrategy.type = "gcode"`
+- `processStrategy.mode = "file" | "injected"`
+- `source.mode = "temperature"`
+- `source.shape` may be used instead of `source.type`
+- `source.type = "capsule" | "cylindrical" | "rect" | "spherical"`
+- `source.birth.type = "continuous" | "discrete"`
+- `source.powerIntegration.type = "off" | "substep" | "gauss" | "endpoint"`
+  - note: currently ignored in FFF temperature mode.
+
+### BedBased
+
+- `processStrategy.type = "gcode"`
+- `source.mode = "power"`
+- `source.type = "spherical" | "gaussian" | "cylindrical" | "gaussianPixel"`
+- `source.birth.type = "continuous" | "discrete"`
+- `source.powerIntegration.type = "off" | "substep" | "gauss" | "endpoint"`
+
+## Compatibility Rules (BedBased)
+
+- `birth.type = "continuous"` requires `powerIntegration.type = "substep" | "gauss"`.
+- `birth.type = "discrete"` requires `powerIntegration.type = "endpoint" | "off"`.
+
+## Minimal FFF Example
+
+```pro
+model =
+{
+  type   = "AMThermoSmallStrainCont";
+  AMType = "FFF";
+
+  birthModel =
+  {
+    stressFreeReference = true;
+    stiffnessRamp =
+    {
+      minScale       = 1e-3;
+      durationFactor = 0.3;
+      minDuration    = 0.1;
+    };
+  };
+
+  processStrategy =
+  {
+    type = "gcode";
+    mode = "injected";
+    units = "mm";
+    length = 20.0;
+    width  = 20.0;
+    elementSize = 0.2;
+    layerThickness = 0.2;
+    elementHeight = 0.05;
+
+    source =
+    {
+      shape = "capsule";
+      mode = "temperature";
+      birthTemperature = 503.15;
+      radius = 0.4;
+      birth =
+      {
+        type = "continuous";
+        samples = 3;
+        threshold = 0.15;
+      };
+      powerIntegration =
+      {
+        type = "off";
+        points = 1;
+      };
+    };
+  };
+};
+```
+
+## Minimal BedBased Example
+
+```pro
+model =
+{
+  type   = "AMThermoSmallStrainCont";
+  AMType = "BedBased";
+
+  processStrategy =
+  {
+    type = "gcode";
+    mode = "injected";
+    units = "mm";
+    length = 10.0;
+    width  = 10.0;
+    elementSize = 0.2;
+    layerThickness = 0.5;
+    elementHeight = 0.1;
+
+    source =
+    {
+      type = "spherical";
+      mode = "power";
+      power = 10000.0;
+      width = 0.8;
+      birth =
+      {
+        type = "continuous";
+      };
+      powerIntegration =
+      {
+        type = "substep";
+        points = 1;
+      };
+    };
+  };
+};
+```
+
+## Notes
+
+- Legacy aliases/synonyms are intentionally not documented.
+- If an old key is rejected, migrate to the keys on this page.

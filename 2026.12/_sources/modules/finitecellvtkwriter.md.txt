@@ -1,0 +1,29 @@
+---
+title: FiniteCellVTKWriter Module
+---
+
+# FiniteCellVTKWriter Module
+
+`FiniteCellVTKWriter` writes finite-cell post-processed mesh and field data to
+VTK.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "FiniteCellVTKWriter";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the VTK output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+| `elementGroup` | No | string | not set | valid element-group name | Restricts output to a specific post-processing group. |
+
+## Notes
+
+- The module uses postprocessed finite-cell data provided through globdat.

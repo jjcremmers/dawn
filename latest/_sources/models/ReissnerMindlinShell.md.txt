@@ -1,0 +1,218 @@
+# ReissnerMindlinShell
+
+The `ReissnerMindlinShell` model implements a 4-node shell element with
+transverse shear deformation and rotational degrees of freedom. It is
+intended for thin to moderately thick plates and shells embedded in a
+3D geometry description.
+
+## Overview
+
+**Model type:** `ReissnerMindlinShell`
+
+The model uses:
+
+- 4-node quadrilateral shell elements
+- 6 nodal DOFs per node:
+  - `dx`, `dy`, `dz`
+  - `rx`, `ry`, `rz`
+- a layered shell section definition through the thickness
+- membrane, bending, and transverse shear stiffness
+- a drilling stabilization term on `rz`
+
+The formulation computes:
+
+- internal force vector
+- tangent stiffness matrix
+- consistent mass matrix
+- body-force contribution when body loads are active
+- top and bottom surface stress output for post-processing
+
+## Supported Elements
+
+- 4-node quadrilateral shell elements in a 3D node set
+
+The shell mid-surface geometry must be defined with 3D nodal coordinates,
+even for flat plates. The element builds its shell basis from the 3D
+surface geometry, so flat plates may be embedded in planes other than the
+global `x-y` plane.
+
+## Required Input
+
+### Mandatory model properties
+
+| Argument | Description |
+| --- | --- |
+| `type` | Must be set to `"ReissnerMindlinShell"`. |
+| `elements` | Element group to which the shell model applies. |
+| `thickness` | Shell thickness for a single-layer section. Required for a single-layer definition. |
+| `material` | Name of the material block used for a single-layer section. Required for a single-layer definition. |
+
+### Single-layer material definition
+
+For a single-layer shell, define the material block directly in the model:
+
+```text
+shell =
+{
+  type     = "ReissnerMindlinShell";
+  elements = "Plate";
+
+  thickness = 0.05;
+  material  = "Mat";
+  theta     = 0.0;
+
+  Mat =
+  {
+    E   = 1.0e5;
+    nu  = 0.3;
+    rho = 1.0;
+  };
+};
+```
+
+Supported material parameter sets are:
+
+- isotropic:
+  - `E`
+  - `nu`
+  - optional `rho`
+- orthotropic in shell material axes:
+  - `E1`, `E2`
+  - `nu12`
+  - `G12`
+  - optional `G13`, `G23`
+  - optional `rho`
+
+## Optional Input
+
+| Argument | Description |
+| --- | --- |
+| `theta` | Material orientation angle in degrees for the single-layer case. |
+| `layers` | Array of layer names for a layered shell section. When this is used, `thickness` and `material` are defined per layer instead of at the shell level. |
+| `tangentPerturbation` | Finite-difference perturbation size used for the numerical element tangent. |
+| `drillingScale` | Penalty-like stabilization factor for the drilling rotation. |
+| `shearCorrection` | Transverse shear correction factor. Default is `5/6`. |
+| `reducedShearIntegration` | Boolean flag that enables reduced integration for the transverse shear terms. Default is `true`. |
+
+## Layered Section Input
+
+Instead of a single `thickness` and `material`, a layered shell can be
+defined with `layers`:
+
+```text
+shell =
+{
+  type     = "ReissnerMindlinShell";
+  elements = "Plate";
+
+  layers = [ "layer1", "layer2" ];
+
+  layer1 =
+  {
+    thickness = 0.01;
+    material  = "Mat0";
+    theta     = 0.0;
+  };
+
+  layer2 =
+  {
+    thickness = 0.01;
+    material  = "Mat90";
+    theta     = 90.0;
+  };
+
+  Mat0 =
+  {
+    E1   = 1.5e5;
+    E2   = 1.0e4;
+    nu12 = 0.25;
+    G12  = 5.0e3;
+    G13  = 5.0e3;
+    G23  = 3.0e3;
+    rho  = 1.0;
+  };
+
+  Mat90 =
+  {
+    E1   = 1.5e5;
+    E2   = 1.0e4;
+    nu12 = 0.25;
+    G12  = 5.0e3;
+    G13  = 5.0e3;
+    G23  = 3.0e3;
+    rho  = 1.0;
+  };
+};
+```
+
+## Boundary Conditions and Loading
+
+The element supports standard nodal constraints and nodal point loads.
+
+Typical shell supports use:
+
+- translations: `dx`, `dy`, `dz`
+- rotations: `rx`, `ry`, `rz`
+
+Point loads can be applied through a `PointLoad` model with a `NodeTable`,
+for example:
+
+```text
+<NodeTable name = "load1">
+
+  <Section columns = "dz">
+    tip  -1.0e-2;
+  </Section>
+
+</NodeTable>
+```
+
+For a plate embedded in another global plane, the load component should be
+chosen in the physical transverse direction of that plate. For example, for
+a plate lying in the global `x-z` plane, the transverse direction is `dy`.
+
+## Post-Processing Output
+
+The shell writes the following post-processing fields:
+
+- `S11_top`
+- `S22_top`
+- `S12_top`
+- `S13_top`
+- `S23_top`
+- `S11_bot`
+- `S22_bot`
+- `S12_bot`
+- `S13_bot`
+- `S23_bot`
+
+These correspond to the generalized stress result evaluated at the top and
+bottom shell surfaces, at `z = +t/2` and `z = -t/2` relative to the shell
+mid-surface.
+
+## Example
+
+The repository contains a clamped plate example with a tip point force:
+
+- `examples/model/shell/reissner_clamped_plate_tipload.pro`
+- `examples/model/shell/reissner_clamped_plate_tipload.dat`
+
+The repository also contains a rotated cantilever plate example:
+
+- `examples/model/shell/reissner_clamped_plate_sideways.pro`
+- `examples/model/shell/reissner_clamped_plate_sideways.dat`
+
+## Current Status and Limitations
+
+- only 4-node quadrilateral shell elements are supported
+- the geometry must be defined in 3D
+- the current implementation is suitable for linear static use
+- the nonlinear response is still under active verification and should be
+  treated with caution for production use
+
+## See Also
+
+- `SLS`
+- `ThermoSLS`
+- `HygroSLS`
+- `BeamNonLin3D`

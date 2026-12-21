@@ -1,0 +1,81 @@
+# ThermoSmallStrainCont
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `ThermoSmallStrainCont` model is a coupled thermo-mechanical finite
+element model for small strain analysis. This formulation is appropriate
+for problems involving thermal expansion and heat transfer coupled with
+mechanical deformation.
+
+## Overview
+
+**Model type:** `ThermoSmallStrainCont`
+
+The model implements:
+
+- Coupled thermo-mechanical analysis
+- Small strain kinematics
+- 2D/3D formulations
+- Displacement DOFs: `dx`, `dy` (and `dz` for 3D)
+- Temperature DOF: `temp`
+
+The model computes:
+
+- Mechanical stiffness matrix
+- Thermal stiffness matrix
+- Thermo-mechanical coupling terms
+- Internal and external force vectors
+- Heat flux
+
+## Supported Elements
+
+(To be documented)
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"ThermoSmallStrainCont"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block with thermal and mechanical properties
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Coupled Thermo-Mechanical Analysis
+
+``` none
+model =
+{
+  type = "ThermoSmallStrainCont";
+  elements = "all";
+
+  material =
+  {
+    type = "ThermoElastic";
+    Emod = 210e9;
+    Pois = 0.3;
+    rho = 7850.0;
+    alpha = 12e-6;  // Thermal expansion coefficient
+    kappa = 50.0;    // Thermal conductivity
+    Cp = 450.0;      // Specific heat capacity
+  };
+};
+```
+
+## See Also
+
+- `SmallStrainCont`
+- `ThermoCont`
+- `ThermoHygroSmallStrainCont`

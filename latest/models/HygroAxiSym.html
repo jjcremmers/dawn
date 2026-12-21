@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.1.11. HygroAxiSym &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.1.12. HygroCont" href="HygroCont.html" />
+    <link rel="prev" title="6.1.10. GradientCont" href="GradientCont.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="AMHygroCont.html">6.1.1. AMHygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoCont.html">6.1.5. AMThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AxiSymmetricFiniteStrain.html">6.1.6. AxiSymmetricFiniteStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ElectroMechanic.html">6.1.7. ElectroMechanic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainCont.html">6.1.8. FiniteStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainPorous.html">6.1.9. FiniteStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GradientCont.html">6.1.10. GradientCont</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.1.11. HygroAxiSym</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="HygroCont.html">6.1.12. HygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroNeumann.html">6.1.13. HygroNeumann</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroSmallStrainCont.html">6.1.14. HygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainAxiSym.html">6.1.15. SmallStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainCont.html">6.1.16. SmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainPorous.html">6.1.17. SmallStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoCont.html">6.1.18. ThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoHygroSmallStrainCont.html">6.1.19. ThermoHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoSmallStrainCont.html">6.1.20. ThermoSmallStrainCont</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.1.11. </span>HygroAxiSym</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/HygroAxiSym.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="hygroaxisym">
+<h1><span class="section-number">6.1.11. </span>HygroAxiSym<a class="headerlink" href="#hygroaxisym" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">HygroAxiSym</span></code> is the axisymmetric moisture transport element of Dawn. It
+solves for a scalar humidity field in a body of revolution, using a 2D mesh of
+the meridional cross-section, in steady-state or transient analyses. The
+formulation is that of <a class="reference internal" href="HygroCont.html"><span class="std std-doc">HygroCont</span></a>, with every integral taken
+over the full body of revolution. The moisture conductivity and capacity are
+supplied by the material model attached to the element, normally
+<code class="docutils literal notranslate"><span class="pre">HygroStandard</span></code>.</p>
+<p>The mesh must be two-dimensional. The first coordinate is the radius
+<span class="math notranslate nohighlight">\(r\)</span> and the second the axial coordinate <span class="math notranslate nohighlight">\(z\)</span>; the axis of symmetry
+is the line <span class="math notranslate nohighlight">\(r = 0\)</span>. Every node carries one degree of freedom, the
+humidity <code class="docutils literal notranslate"><span class="pre">humidity</span></code>, which is prescribed as node constraints on <code class="docutils literal notranslate"><span class="pre">humidity</span></code>.</p>
+<p>For plane and 3D problems, use <a class="reference internal" href="HygroCont.html"><span class="std std-doc">HygroCont</span></a>. For coupled
+hygro-mechanical problems, use
+<a class="reference internal" href="HygroSmallStrainCont.html"><span class="std std-doc">HygroSmallStrainCont</span></a>; the mechanical axisymmetric
+element is <a class="reference internal" href="SmallStrainAxiSym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="humidity-field-and-moisture-flux">
+<h3>Humidity field and moisture flux<a class="headerlink" href="#humidity-field-and-moisture-flux" title="Link to this heading"></a></h3>
+<p>The humidity <span class="math notranslate nohighlight">\(h(r,z,t)\)</span> does not depend on the circumferential
+coordinate, and there is no circumferential moisture flux. The moisture flux
+in the meridional plane is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{j} = -\mathbf{D}\,\nabla h ,
+\qquad
+\nabla h = \begin{bmatrix} h_{,r} &amp; h_{,z} \end{bmatrix}^{\mathrm{T}},\]</div>
+<p>with the 2 × 2 moisture conductivity matrix <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>; for the
+<code class="docutils literal notranslate"><span class="pre">HygroStandard</span></code> material <span class="math notranslate nohighlight">\(\mathbf{D} = D\,\mathbf{I}\)</span>.</p>
+</section>
+<section id="balance-of-moisture">
+<h3>Balance of moisture<a class="headerlink" href="#balance-of-moisture" title="Link to this heading"></a></h3>
+<p>The balance of moisture, <span class="math notranslate nohighlight">\(c_h\,\dot{h} + \nabla \cdot \mathbf{j} = 0\)</span>,
+with the moisture capacity <span class="math notranslate nohighlight">\(c_h\)</span>, is the same as for
+<a class="reference internal" href="HygroCont.html"><span class="std std-doc">HygroCont</span></a>. In the weak form, a volume element of the body of
+revolution is <span class="math notranslate nohighlight">\(\mathrm{d}\Omega = 2\pi r\,\mathrm{d}A\)</span>, where
+<span class="math notranslate nohighlight">\(\mathrm{d}A = \mathrm{d}r\,\mathrm{d}z\)</span> is an area element of the
+cross-section <span class="math notranslate nohighlight">\(A\)</span>. For all admissible variations <span class="math notranslate nohighlight">\(\delta h\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\int_A \delta h\, c_h\,\dot{h}\; 2\pi r \,\mathrm{d}A
++ \int_A (\nabla\delta h)^{\mathrm{T}}\, \mathbf{D}\, \nabla h
+\; 2\pi r \,\mathrm{d}A
+=
+\int_{\Gamma_j} \delta h\, \bar{\jmath}\; 2\pi r \,\mathrm{d}s ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\bar{\jmath}\)</span> is the inward moisture flux on the part
+<span class="math notranslate nohighlight">\(\Gamma_j\)</span> of the boundary of the cross-section. The integrals are
+taken over the full circumference (<span class="math notranslate nohighlight">\(2\pi\)</span> radians). In a steady-state
+analysis the capacity term vanishes.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>Within an element, the humidity is interpolated from the nodal humidities
+<span class="math notranslate nohighlight">\(\mathbf{a}\)</span> with the shape functions <span class="math notranslate nohighlight">\(\phi_i\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}h = \mathbf{N}\mathbf{a},
+\qquad
+\nabla h = \mathbf{B}\mathbf{a},
+\qquad
+\mathbf{B} =
+\begin{bmatrix}
+\phi_{1,r} &amp; \phi_{2,r} &amp; \cdots \\
+\phi_{1,z} &amp; \phi_{2,z} &amp; \cdots
+\end{bmatrix},
+\qquad
+r = \sum_i \phi_i\, r_i .\end{split}\]</div>
+<p>The conductivity and capacity matrices of an element are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K} = \int_{A_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \; 2\pi r \,\mathrm{d}A,
+\qquad
+\mathbf{C} = \int_{A_e} c_h\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\; 2\pi r \,\mathrm{d}A .\]</div>
+<p>The time integration, the residual and the tangent matrix are those of
+<a class="reference internal" href="HygroCont.html#discretisation"><span class="std std-ref">HygroCont</span></a>:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{r} =
+\Big( \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K} \Big)\mathbf{a}
+- \Big( \tfrac{1}{\Delta t}\mathbf{C} - (1-\theta)\,\mathbf{K} \Big)
+\mathbf{a}_n,
+\qquad
+\mathbf{S} = \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\theta = 1\)</span> (backward Euler) in a transient analysis and
+<span class="math notranslate nohighlight">\(\mathbf{C} = \mathbf{0}\)</span> in a steady-state one. All integrals are
+evaluated with Gauss quadrature, with the radius <span class="math notranslate nohighlight">\(r\)</span> evaluated at each
+integration point.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Degrees of freedom per node</p></th>
+<th class="head"><p>Gradient components</p></th>
+<th class="head"><p>Conductivity matrix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">humidity</span></code></p></td>
+<td><p>2 (<span class="math notranslate nohighlight">\(r\)</span>, <span class="math notranslate nohighlight">\(z\)</span>)</p></td>
+<td><p>2 × 2</p></td>
+</tr>
+</tbody>
+</table>
+<p>The element check stops the analysis at the start when the mesh is not
+two-dimensional. Nodes must have <span class="math notranslate nohighlight">\(r \geq 0\)</span>; a negative radius gives
+negative integration weights.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The element shape follows from the number of nodes per element. Each shape is
+integrated with the default Gauss rule of the Jive shape library:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Integration points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p>Linear triangle</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p>Bilinear quadrilateral</p></td>
+<td><p>4 (2 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>6</p></td>
+<td><p>Quadratic triangle</p></td>
+<td><p>7</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>8</p></td>
+<td><p>Quadratic (serendipity) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>9</p></td>
+<td><p>Biquadratic (Lagrange) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Elements with any other number of nodes stop the analysis at the start with a
+message. The node numbering of each element follows the conventions of the
+Jive shape library.</p>
+<p>The shape family (linear or quadratic) is selected from the first element of
+the element group. Linear shapes can be mixed within one model, and so can
+quadratic shapes, but linear and quadratic elements cannot be combined in a
+single <code class="docutils literal notranslate"><span class="pre">HygroAxiSym</span></code> model.</p>
+<p>For the linear elements (3 and 4 nodes) only, the integration rule can be
+changed with <code class="docutils literal notranslate"><span class="pre">IntegrationScheme</span></code> in the model block:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">IntegrationScheme</span></code></p></th>
+<th class="head"><p>Integration points (triangle and quadrilateral)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;reducedGauss&quot;</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;increasedGauss&quot;</span></code></p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;superGauss&quot;</span></code></p></td>
+<td><p>16 (4 × 4)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The triangle rules are collapsed quadrilateral rules. Any other value stops
+the analysis with an error. The key has no effect on the quadratic shapes.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<p>For every element, the model performs the following operations:</p>
+<ul class="simple">
+<li><p><strong>Material state.</strong> Every integration point is registered as a sample
+point of the material, with its coordinates and the weight
+<span class="math notranslate nohighlight">\(2\pi r\,w\)</span>. At each point, the humidity and its increment in the
+current step are passed to the material, which returns the conductivity
+matrix and the capacity <span class="math notranslate nohighlight">\(c_h\)</span>. Only the in-plane 2 × 2 part of the
+conductivity matrix is used.</p></li>
+<li><p><strong>Conductivity, capacity and residual.</strong> These are integrated into
+<span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and, in a transient analysis, the consistent capacity
+matrix <span class="math notranslate nohighlight">\(\mathbf{C}\)</span>, with the weight <span class="math notranslate nohighlight">\(2\pi r\,w\)</span>, and combined
+into the tangent matrix and the residual.</p></li>
+<li><p><strong>External moisture input.</strong> The element has no external vector and no
+source term: body forces (<code class="docutils literal notranslate"><span class="pre">bodyforces</span></code>) are ignored. Note that
+<a class="reference internal" href="HygroNeumann.html"><span class="std std-doc">HygroNeumann</span></a> integrates its flux along the boundary line
+without the factor <span class="math notranslate nohighlight">\(2\pi r\)</span>, so it does not apply the flux of the
+weak form above to this element.</p></li>
+<li><p><strong>Mass.</strong> The element has no mass matrix.</p></li>
+<li><p><strong>Output.</strong> The element produces no element output. The nodal humidity is
+written by the output modules as part of the state.</p></li>
+<li><p><strong>Thickness.</strong> The mesh is two-dimensional, so a <code class="docutils literal notranslate"><span class="pre">Thickness</span></code> given in the
+model block multiplies the matrix and the residual, like for a plane
+element. Do not specify it: the factor <span class="math notranslate nohighlight">\(2\pi r\)</span> already accounts for
+the circumference.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The model is defined by a block with the following parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;HygroAxiSym&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group to which the model applies.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Material</span></code></p></td>
+<td><p>Name of the material block.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>material block</em></p></td>
+<td><p>Block with the name given by <code class="docutils literal notranslate"><span class="pre">Material</span></code>, containing the material <code class="docutils literal notranslate"><span class="pre">type</span></code> and its parameters.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">transient</span></code></p></td>
+<td><p>Include the capacity term (transient analysis).</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code></p></td>
+<td><p>Time integration parameter <span class="math notranslate nohighlight">\(\theta\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>; only read when <code class="docutils literal notranslate"><span class="pre">transient</span> <span class="pre">=</span> <span class="pre">false</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">IntegrationScheme</span></code></p></td>
+<td><p>Integration rule for linear elements (see <a class="reference internal" href="#element-shapes-and-integration"><span class="xref myst">Element shapes and integration</span></a>).</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default: full integration</p></td>
+</tr>
+</tbody>
+</table>
+<p>As for <a class="reference internal" href="HygroCont.html#parameters"><span class="std std-ref">HygroCont</span></a>, <code class="docutils literal notranslate"><span class="pre">theta</span></code> is only read when
+<code class="docutils literal notranslate"><span class="pre">transient</span> <span class="pre">=</span> <span class="pre">false</span></code>, so transient analyses always use <span class="math notranslate nohighlight">\(\theta = 1\)</span>;
+leave it at its default. A transient analysis needs a solution module that
+uses the residual and a time step, such as <code class="docutils literal notranslate"><span class="pre">NonlinearModule</span></code> with <code class="docutils literal notranslate"><span class="pre">deltat</span></code>
+and <code class="docutils literal notranslate"><span class="pre">endTime</span></code>; <code class="docutils literal notranslate"><span class="pre">LinearModule</span></code> is only suitable for steady-state analyses.</p>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The material block is placed inside the model block. The material
+<code class="docutils literal notranslate"><span class="pre">HygroStandard</span></code> is intended for this element; its parameters are:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;HygroStandard&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hygroConductivity</span></code></p></td>
+<td><p>Isotropic moisture conductivity <span class="math notranslate nohighlight">\(D\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; between 0 and 1.0e20</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hygroCapacity</span></code></p></td>
+<td><p>Moisture capacity <span class="math notranslate nohighlight">\(c_h\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; between 0 and 1.0e20</p></td>
+</tr>
+</tbody>
+</table>
+<p>See the <a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a> for the other
+material models.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-transient-diffusion-in-a-cylinder">
+<h3>Example 1: Transient diffusion in a cylinder<a class="headerlink" href="#example-1-transient-diffusion-in-a-cylinder" title="Link to this heading"></a></h3>
+<p>There is no input file with <code class="docutils literal notranslate"><span class="pre">HygroAxiSym</span></code> in the <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory. This
+example is an illustration; it is not taken from an input file. The model
+block is that of the 2D example of <a class="reference internal" href="HygroCont.html"><span class="std std-doc">HygroCont</span></a> with a
+different type. The mesh describes the cross-section <span class="math notranslate nohighlight">\(r \geq 0\)</span> of the
+cylinder, and the humidity is prescribed as node constraints in the mesh
+file.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type  = &quot;Matrix&quot;;
+  matrix.type = &quot;Sparse&quot;;
+  matrix.symmetric = true;
+
+  model =
+  {
+    type      = &quot;HygroAxiSym&quot;;
+    elements  = &quot;all&quot;;
+    transient = true;
+
+    Material = &quot;Mat&quot;;
+
+    Mat =
+    {
+      type = &quot;HygroStandard&quot;;
+      hygroCapacity     = 0.7;
+      hygroConductivity = 0.02;
+    };
+  };
+};
+
+solv =
+{
+  type = &quot;NonlinearModule&quot;;
+
+  solver =
+  {
+    type = &quot;LU&quot;;
+  };
+
+  lambda    = &quot;1.0&quot;;
+  fixedStep = true;
+  deltat    = 1.0;
+  endTime   = 25.0;
+};
+</pre></div>
+</div>
+<p>The load factor <code class="docutils literal notranslate"><span class="pre">lambda</span></code> scales the prescribed humidities. Its default is
+<code class="docutils literal notranslate"><span class="pre">&quot;t&quot;</span></code>, which would multiply them by the time; <code class="docutils literal notranslate"><span class="pre">&quot;1.0&quot;</span></code> keeps them constant.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="HygroCont.html"><span class="std std-doc">HygroCont</span></a>: moisture transport element for plane and 3D
+problems</p></li>
+<li><p><a class="reference internal" href="HygroNeumann.html"><span class="std std-doc">HygroNeumann</span></a>: prescribed moisture flux on a boundary</p></li>
+<li><p><a class="reference internal" href="HygroSmallStrainCont.html"><span class="std std-doc">HygroSmallStrainCont</span></a>: coupled
+hygro-mechanical small-strain element</p></li>
+<li><p><a class="reference internal" href="SmallStrainAxiSym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>: axisymmetric small-strain
+element</p></li>
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="GradientCont.html" class="btn btn-neutral float-left" title="6.1.10. GradientCont" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="HygroCont.html" class="btn btn-neutral float-right" title="6.1.12. HygroCont" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

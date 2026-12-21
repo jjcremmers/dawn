@@ -1,0 +1,34 @@
+---
+title: RammSolver Module
+---
+
+# RammSolver Module
+
+`RammModule` performs arc-length path-following using the Ramm formulation.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "RammSolver";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mainLoad` | Yes | object | none | valid load block | Primary path-follow load definition. |
+| `mainLoad.lambda` | Yes | real | none | real value | Starting load scale. |
+| `mainLoad.maxdLambda` | No | real | implementation-defined | positive real | Maximum load increment. |
+| `mainLoad.maxLambda` | No | real | implementation-defined | real value | Maximum load factor. |
+| `pertLoad` | No | object | not set | valid load block | Optional perturbation load definition. |
+| `optIter` | No | integer | implementation-defined | non-negative integer | Target iteration count. |
+| `maxIter` | No | integer | implementation-defined | positive integer | Maximum iterations per step. |
+| `maxTau` | No | real | implementation-defined | positive real | Maximum arc-length parameter. |
+| `fullNewton` | No | boolean | implementation-defined | `true`, `false` | Enables full Newton updates. |
+
+## Notes
+
+- This module uses the same shared path-follow infrastructure as
+  `RiksSolver`, but with a different update rule.

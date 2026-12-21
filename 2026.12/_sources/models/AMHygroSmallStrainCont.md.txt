@@ -1,0 +1,84 @@
+# AMHygroSmallStrainCont
+
+> [!WARNING]
+> **Additive Manufacturing Module** - This element is part of the Dawn-AM add-on.
+
+The `AMHygroSmallStrainCont` model is the additive-manufacturing variant
+of `HygroSmallStrainCont`. It combines small-strain mechanics, humidity
+transport, hygroscopic expansion, and AM activation logic.
+
+## Overview
+
+**Model type:** `AMHygroSmallStrainCont`
+
+The model provides:
+
+- small-strain mechanics
+- transient moisture transport
+- hygroscopic stress coupling
+- AM element activation support
+- optional surface humidity exchange
+
+Degrees of freedom:
+
+- 2D: `dx`, `dy`, `humidity`
+- 3D: `dx`, `dy`, `dz`, `humidity`
+
+It assembles:
+
+- the mechanical stiffness matrix
+- the humidity conductivity and capacity matrices
+- the displacement-humidity coupling block
+- optional Robin-type surface exchange terms
+
+## Supported Elements
+
+The implementation accepts:
+
+- 2D elements with 3, 4, 6, 8 or 9 nodes
+- 3D elements with 4, 6, 8, 10, 18 or 20 nodes
+
+## Required Input
+
+- `type = "AMHygroSmallStrainCont"`
+- `elements = "<group>"`
+- `transient = true`
+- AM process settings required by `AMModel`
+- `Material = "<materialName>"`
+
+The material must provide both elastic and hygro properties, typically:
+
+- `Emod`
+- `Pois`
+- `hygroExpansion`
+- `hygroCapacity`
+- `hygroConductivity`
+
+## Hygro Boundary Conditions
+
+Optional surface exchange is configured with:
+
+```none
+hygroBoundaryConditions =
+{
+  convCoefficient = 10.0;
+  humidity        = 0.2;
+};
+```
+
+Accepted names:
+
+- exchange coefficient: `convCoefficient`, `hygroCoefficient`,
+  `exchangeCoefficient`
+- ambient humidity: `humidity`, `externalHumidity`, `ambientHumidity`
+
+## Notes
+
+- The 2D and 3D formulations now both support surface exchange setup.
+- If `hygroBoundaryConditions` is omitted, no surface exchange term is added.
+
+## See Also
+
+- `AMHygroCont`
+- `HygroSmallStrainCont`
+- `AMThermoSmallStrainCont`

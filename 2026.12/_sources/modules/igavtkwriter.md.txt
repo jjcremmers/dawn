@@ -1,0 +1,30 @@
+---
+title: IGAVTKWriter Module
+---
+
+# IGAVTKWriter Module
+
+`IGAVTKWriter` writes isogeometric-analysis output to VTK and can generate bulk,
+surface, and wireframe representations.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "IGAVTKWriter";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the VTK output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+| `wireFrame` | No | boolean | implementation-defined | `true`, `false` | Writes wireframe output. |
+| `surface` | No | boolean | implementation-defined | `true`, `false` | Writes surface output. |
+
+## Notes
+
+- The module internally creates multiple VTK outputs with derived file names.

@@ -1,0 +1,307 @@
+# FiniteStrainCohZone
+
+`FiniteStrainCohZone` is a cohesive-zone model for two-dimensional analyses
+in which the bulk material undergoes large displacements and rotations. Like
+[SmallStrainCohZone](SmallStrainCohZone.md), it takes an ordinary continuum
+mesh, inserts zero-thickness cohesive elements between neighbouring
+continuum elements, and computes both the continuum (bulk) elements and the
+cohesive elements. The difference is the bulk formulation: the bulk elements
+use a total Lagrangian formulation with Green–Lagrange strains and second
+Piola–Kirchhoff stresses. The cohesive elements are the same as in
+`SmallStrainCohZone`; their local frame is computed from the undeformed
+mesh.
+
+The model works on a 2D mesh; every node carries the displacements `dx` and
+`dy`. The input is the same as for `SmallStrainCohZone`: the bulk and
+cohesive materials are defined in a `MaterialModels` block, the bulk
+elements are assigned to them through regions, and the mesh is converted
+into a cohesive mesh at the start of the analysis.
+
+For interface elements that are part of the input mesh, combined with a
+separate continuum model, use [Interface](Interface.md). For a finite-strain
+continuum without cohesive elements, use
+[FiniteStrainCont](FiniteStrainCont.md).
+
+## Theory
+
+### Kinematics
+
+The bulk deformation is described with respect to the undeformed (reference)
+configuration with coordinates {math}`\mathbf{X}`. The deformation gradient
+and the Green–Lagrange strain are
+
+```{math}
+\mathbf{F} = \mathbf{I} + \frac{\partial \mathbf{u}}{\partial \mathbf{X}},
+\qquad
+\mathbf{E} = \tfrac{1}{2}\left( \mathbf{F}^{\mathrm{T}}\mathbf{F} -
+\mathbf{I} \right),
+```
+
+stored as the vector
+{math}`[\,E_{xx} \;\; E_{yy} \;\; 2E_{xy}\,]^{\mathrm{T}}`. The bulk material
+returns the work-conjugate second Piola–Kirchhoff stress
+{math}`\mathbf{S} = [\,S_{xx} \;\; S_{yy} \;\; S_{xy}\,]^{\mathrm{T}}` and
+the tangent {math}`\mathbf{D} = \partial\mathbf{S}/\partial\mathbf{E}`.
+
+The cohesive elements use the displacement jump
+{math}`\boldsymbol{\Delta} = \mathbf{u}^{+} - \mathbf{u}^{-}` between the
+second and the first face, transformed into a normal and a tangential
+component exactly as in
+[SmallStrainCohZone](SmallStrainCohZone.md#kinematics). The normal of the
+first face is computed from the undeformed coordinates and does not rotate
+with the deformation. The cohesive part of the model is therefore a
+small-displacement formulation: it is only accurate as long as the rotation
+of the interface remains small.
+
+### Balance of momentum
+
+In the reference configuration {math}`\Omega_0`, with cohesive surfaces
+{math}`\Gamma_c`, the weak form of the balance of momentum states that, for
+all admissible variations {math}`\delta\mathbf{u}`,
+
+```{math}
+\int_{\Omega_0} \delta\mathbf{E}^{\mathrm{T}} \mathbf{S}
+\,\mathrm{d}\Omega_0
++ \int_{\Gamma_c} \delta\boldsymbol{\Delta}_{\text{loc}}^{\mathrm{T}}
+\mathbf{t}_{\text{loc}} \,\mathrm{d}\Gamma
++ \int_{\Omega_0} \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\,\mathrm{d}\Omega_0
+=
+\delta W_{\text{ext}} ,
+```
+
+where {math}`\mathbf{t}_{\text{loc}}` is the traction returned by the
+cohesive material and {math}`\delta W_{\text{ext}}` the virtual work of the
+loads, which are applied by the analysis, not by this model.
+
+### Discretisation
+
+With the nodal displacements {math}`\mathbf{a}`, the variation of the
+Green–Lagrange strain in a bulk element is
+{math}`\delta\mathbf{E} = \mathbf{B}_L(\mathbf{a})\,\delta\mathbf{a}`. For
+node {math}`i` with shape function {math}`\phi_i`,
+
+```{math}
+\mathbf{B}_{L,i} =
+\begin{bmatrix}
+F_{11}\phi_{i,X} & F_{21}\phi_{i,X} \\
+F_{12}\phi_{i,Y} & F_{22}\phi_{i,Y} \\
+F_{11}\phi_{i,Y} + F_{12}\phi_{i,X} & F_{21}\phi_{i,Y} + F_{22}\phi_{i,X}
+\end{bmatrix}.
+```
+
+The bulk internal force vector and tangent stiffness matrix are
+
+```{math}
+\mathbf{f}_{\text{int}}^{\text{bulk}} = \int_{\Omega_e}
+\mathbf{B}_L^{\mathrm{T}} \mathbf{S} \,\mathrm{d}\Omega_0,
+\qquad
+\mathbf{K}^{\text{bulk}} = \int_{\Omega_e} \mathbf{B}_L^{\mathrm{T}}
+\mathbf{D}\, \mathbf{B}_L \,\mathrm{d}\Omega_0
++ \mathbf{K}_{\sigma},
+```
+
+with the geometric stiffness, block {math}`(i,j)` of which is
+
+```{math}
+\mathbf{K}_{\sigma,ij} = \int_{\Omega_e}
+\left( \nabla_0\phi_i^{\mathrm{T}}\, \mathbf{S}\, \nabla_0\phi_j \right)
+\mathbf{I} \,\mathrm{d}\Omega_0 ,
+```
+
+where {math}`\mathbf{S}` is written as a 2 × 2 matrix. The cohesive element
+vectors and matrices and the consistent mass matrix are the same as in
+[SmallStrainCohZone](SmallStrainCohZone.md#discretisation); the cohesive
+stiffness has no geometric contribution. The assembled nonlinear system is
+solved with Newton–Raphson iterations by the analysis module. The bulk
+integrals are evaluated with Gauss quadrature, the cohesive integrals with
+Newton–Cotes rules whose points lie at the nodes of the face. All integrals
+are taken per unit thickness.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Degrees of freedom per node | Bulk strain and stress components | Cohesive jump and traction components |
+| --- | --- | --- | --- |
+| 2D | `dx`, `dy` | 3: xx, yy, xy | 2: normal, tangential |
+
+The model adds `dx` and `dy` to every node of the mesh. The stress output
+labels are defined by the materials. Only 2D meshes are supported: the
+model defines `dx`, `dy` and three strain components, also when the mesh
+conversion would accept a 3D mesh.
+
+### Element shapes and integration
+
+The element shapes, the integration rules, the node layout of the cohesive
+elements and their normal are the same as in
+[SmallStrainCohZone](SmallStrainCohZone.md#element-shapes-and-integration):
+
+| Bulk nodes | Bulk shape | Bulk integration points | Cohesive element nodes | Cohesive integration points |
+| --- | --- | --- | --- | --- |
+| 3 | Linear triangle | 3 | 4 | 2 (Newton–Cotes, at the nodes) |
+| 4 | Bilinear quadrilateral | 4 (2 × 2) | 4 | 2 (Newton–Cotes, at the nodes) |
+| 6 | Quadratic triangle | 7 | 6 | 3 (Newton–Cotes, at the nodes) |
+| 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) | 6 | 3 (Newton–Cotes, at the nodes) |
+| 9 | Biquadratic (Lagrange) quadrilateral | 9 (3 × 3) | 6 | 3 (Newton–Cotes, at the nodes) |
+
+All bulk elements must have the same number of nodes. The shape functions,
+their gradients and the integration weights of all elements are evaluated
+in the undeformed mesh.
+
+### Mesh conversion
+
+The mesh is converted into a cohesive mesh, with interface elements between
+regions and initially rigid interfaces inside regions whose bulk material
+has a `Cohesive` block, exactly as described for
+[SmallStrainCohZone](SmallStrainCohZone.md#mesh-conversion). As there, the
+criterion that would open initially rigid interfaces during the analysis is
+not called in the current code, so these interfaces stay closed.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point of a bulk element is
+  registered as a sample point of its bulk material, and every integration
+  point of a cohesive element as a sample point of its cohesive material.
+- **Bulk stiffness and internal force.** At each integration point the
+  deformation gradient, the Green–Lagrange strain and its increment are
+  computed and passed to the bulk material, which returns
+  {math}`\mathbf{S}` and {math}`\mathbf{D}`; these are integrated into the
+  material and geometric stiffness and the internal force vector. The
+  material is called for the current integration point of bulk element 0
+  for every bulk element (the code does not select the element in the bulk
+  material manager). In effect, all bulk elements use the material of the
+  first bulk element, and history-dependent bulk materials share the
+  history of that element. Use a single, history-independent bulk material,
+  such as an elastic one, unless this is corrected.
+- **Cohesive stiffness and internal force.** As in `SmallStrainCohZone`:
+  the local jump and its increment are passed to the cohesive material,
+  which returns the traction and the tangent.
+- **External force.** The model contributes no external forces; loads and
+  prescribed displacements are applied through the input data file and the
+  load definitions of the analysis.
+- **Mass.** The bulk elements have a consistent mass matrix, computed with
+  the density `rho` of the first bulk material. The cohesive elements have
+  no mass, and there is no lumped mass, so explicit time integration is not
+  supported.
+- **Dissipation.** For bulk materials that provide an energy dissipation
+  rate, the bulk elements integrate it and its derivative when the solver
+  requests them with the stiffness matrix. The cohesive elements do not.
+- **Output.** As in `SmallStrainCohZone`: the materials store their output
+  in the global nodal field database, and the node groups `output`,
+  `output2` and `crack` give the variables `var.disp`, `var.forc`,
+  `var.avgdisp`, `var.avgforc` and the file `crackstate.dat`.
+- **Thickness.** `Thickness` has no effect; all quantities are per unit
+  thickness.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"FiniteStrainCohZone"` |
+| `MaterialModels` | Bulk and cohesive materials. | Block | Required |
+| `Regions` | Names of the region blocks. | Array of strings | Required |
+| *region block* | One block per name in `Regions`, with `elements` and `material`. | Block | Required |
+| `Interfaces` | Interfaces between regions. | Block | Optional; default no interfaces between regions |
+| `remesh` | Convert the mesh again when the converted mesh file exists. | Boolean | Optional; when it is missing and the file exists, the program asks on the terminal |
+
+The nested blocks and the requirements on the mesh and the input files
+(element groups `Internal` and `Boundary`, `input.file`, placement of the
+model one level below the top-level model) are the same as for
+`SmallStrainCohZone`; see
+[Mesh and input files](SmallStrainCohZone.md#mesh-and-input-files),
+[Material models](SmallStrainCohZone.md#material-models),
+[Regions](SmallStrainCohZone.md#regions) and
+[Interfaces](SmallStrainCohZone.md#interfaces).
+
+### Material
+
+The bulk material in `<name>.Continuum` must provide a second
+Piola–Kirchhoff stress for a Green–Lagrange strain. With an elastic material
+such as `PlaneStrain`, the linear relation between {math}`\mathbf{S}` and
+{math}`\mathbf{E}` gives a Saint Venant–Kirchhoff material. The cohesive
+materials are the same as for `SmallStrainCohZone`, for example
+[`XuNeedleman`](../materials/cohesive/XuNeedleman.md); see the
+[materials overview](../materials/overview.md).
+
+## Examples
+
+### Example 1: Fibre in a matrix
+
+The patch test of
+[SmallStrainCohZone](SmallStrainCohZone.md#example-1-fibre-in-a-matrix),
+with finite-strain bulk elements. It is an illustration based on
+[`examples/model/cohzone/patchtest/cohsurftest.pro`](../../../examples/model/cohzone/patchtest/cohsurftest.pro),
+in which the model `type` is changed, `remesh` is set and the unused
+`kinematics` entry is removed; no input file in the `examples` directory
+uses `FiniteStrainCohZone`. The materials are taken from
+[`examples/model/cohzone/patchtest/materials.dat`](../../../examples/model/cohzone/patchtest/materials.dat),
+where the fibre and the matrix are elastic.
+
+```text
+model =
+{
+  type  = "Matrix";
+
+  model =
+  {
+    type = "FiniteStrainCohZone";
+
+    remesh = false;
+
+    MaterialModels =
+    {
+      Bulk      =  ["Epoxy","Fibre"];
+      Interface =  ["Adhesive"] ;
+
+      include   "materials.dat";
+    };
+
+    Regions =  ["fibrereg","epoxyreg"] ;
+
+    fibrereg =
+    {
+      elements = "Group_16";
+      material = "Fibre";
+    };
+
+    epoxyreg =
+    {
+      elements = "Group_17";
+      material = "Epoxy";
+    };
+
+    Interfaces =
+    {
+      default = "Adhesive";
+    };
+  };
+};
+```
+
+With two bulk materials, the limitation described under
+[Element computations](#element-computations) applies: all bulk elements
+are computed with the material of the first bulk element. A nonlinear
+solution module, such as the `NonlinearModule` of the patch test, is needed
+for the geometric nonlinearity.
+
+### Additional examples
+
+There are no input files in the `examples` directory that use
+`FiniteStrainCohZone`. See the example of
+[SmallStrainCohZone](SmallStrainCohZone.md#examples) for the complete input.
+
+## See also
+
+- [SmallStrainCohZone](SmallStrainCohZone.md): the same cohesive-zone model
+  with small-strain bulk elements, and the full description of the input
+- [FiniteStrainCont](FiniteStrainCont.md): finite-strain continuum element
+- [Interface](Interface.md): interface elements that are part of the input
+  mesh
+- [XuNeedleman](../materials/cohesive/XuNeedleman.md): the standard cohesive
+  material
+- [Materials overview](../materials/overview.md): available material models

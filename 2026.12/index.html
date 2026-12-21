@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dawn Documentation &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="_static/jquery.js?v=8dae8fb0"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="1. Introduction" href="introduction/introduction.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="#" class="icon icon-home">
+    Dawn
+      <img src="_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Dawn Documentation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dawn-documentation">
+<h1>Dawn Documentation<a class="headerlink" href="#dawn-documentation" title="Link to this heading"></a></h1>
+<p>Version: <strong>2026.12</strong> · <a class="reference external" href="https://jorisremmers.com/dawn/versions/">all versions</a></p>
+<p>Dawn is a finite and discrete element program for research and education in
+computational mechanics. It contains a wide range of element formulations,
+material models and solvers, for problems from linear elasticity to fracture,
+contact and additive manufacturing.</p>
+<p>This manual accompanies the <strong>compiled release of Dawn 2026.12</strong>: a
+ready-to-run executable for 64-bit (x86-64) Linux, and for Windows 10 and 11
+through WSL 2. Everything it needs is included, so you do not need a compiler or
+any other software. The release may be used under the terms of the
+<a class="reference external" href="https://github.com/jjcremmers/dawn/blob/latest/LICENSE_RELEASE.md">license statement</a>.</p>
+<p>Dawn is built on the Jem/Jive libraries developed by Erik Jan Lingen
+(<a class="reference external" href="https://software.dynaflow.com/jive-downloads/">Dynaflow</a>). They are part of
+the release; you do not need to install them.</p>
+<section id="how-to-download">
+<h2>How to download<a class="headerlink" href="#how-to-download" title="Link to this heading"></a></h2>
+<p>The newest release is on the <code class="docutils literal notranslate"><span class="pre">latest</span></code> branch:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>latest<span class="w"> </span>https://github.com/jjcremmers/dawn.git<span class="w"> </span>~/dawn
+</pre></div>
+</div>
+<p>Every major release also stays available under its version number
+(<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">clone</span> <span class="pre">-b</span> <span class="pre">&lt;version&gt;</span> <span class="pre">…</span></code>). All versions and their manuals are listed at <a class="reference external" href="https://jorisremmers.com/dawn/versions/">https://jorisremmers.com/dawn/versions/</a>.</p>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<p>Follow the <a class="reference internal" href="installation/installation.html"><span class="std std-doc">installation guide</span></a>. It covers
+Windows with WSL 2 and native Linux, and takes a few minutes. Without a runtime
+license key, Dawn runs models up to a limited number of degrees of freedom; the
+installation guide explains how to obtain a key for full-size analyses.</p>
+</section>
+<section id="getting-started">
+<h2>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Install Dawn following the <a class="reference internal" href="installation/installation.html"><span class="std std-doc">installation guide</span></a>.</p></li>
+<li><p>Follow the <a class="reference internal" href="user-manual/quickstart.html"><span class="std std-doc">Quickstart</span></a> to set up and run your
+first analysis.</p></li>
+<li><p>Continue with the <a class="reference internal" href="user-manual/index.html"><span class="std std-doc">User Manual</span></a> and the
+<a class="reference internal" href="tutorial/index.html"><span class="std std-doc">tutorials</span></a>.</p></li>
+</ol>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="introduction/introduction.html">1. Introduction</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="introduction/introduction.html#built-on-jem-and-jive">1.1. Built on Jem and Jive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/introduction.html#goals-and-scope">1.2. Goals and Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/introduction.html#how-to-cite">1.3. How to Cite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/introduction.html#quick-start">1.4. Quick start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="introduction/introduction.html#license">1.5. License</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="introduction/introduction.html#important">1.5.1. Important</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="installation/installation.html">2. Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installation/installation.html#requirements">2.1. Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation/installation.html#installation-on-windows-with-wsl">2.2. Installation on Windows with WSL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="installation/installation.html#step-1-install-wsl-and-ubuntu-once-per-computer">2.2.1. Step 1 — Install WSL and Ubuntu (once per computer)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="installation/installation.html#step-2-get-dawn">2.2.2. Step 2 — Get Dawn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="installation/installation.html#step-3-check-the-executable">2.2.3. Step 3 — Check the executable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="installation/installation.html#step-4-add-dawn-to-your-path">2.2.4. Step 4 — Add Dawn to your PATH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="installation/installation.html#step-5-run-the-installation-example">2.2.5. Step 5 — Run the installation example</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="installation/installation.html#installation-on-native-linux">2.3. Installation on native Linux</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation/installation.html#updating">2.4. Updating</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation/installation.html#runtime-license-key">2.5. Runtime license key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation/installation.html#next-steps">2.6. Next steps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation/installation.html#troubleshooting">2.7. Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="user-manual/index.html">3. User Manual</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="user-manual/quickstart.html">3.1. Quickstart</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/quickstart.html#running-the-analysis">3.1.1. Running the analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/quickstart.html#the-problem">3.1.2. The problem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/quickstart.html#the-mesh-file">3.1.3. The mesh file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/quickstart.html#the-input-file">3.1.4. The input file</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/quickstart.html#the-model">The model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/quickstart.html#the-modules">The modules</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/quickstart.html#next-steps">3.1.5. Next steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="user-manual/analysis.html">3.2. Setting up an analysis</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/analysis.html#running-dawn">3.2.1. Running Dawn</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#parallel-runs">Parallel runs</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/analysis.html#the-input-file">3.2.2. The input file</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#syntax">Syntax</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#structure">Structure</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/analysis.html#the-mesh-file">3.2.3. The mesh file</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#nodes-and-elements">Nodes and elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#groups">Groups</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#constraints">Constraints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#node-tables">Node tables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#other-mesh-formats">Other mesh formats</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/analysis.html#the-model">3.2.4. The model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#the-matrix-model">The matrix model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#element-models-and-materials">Element models and materials</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#combining-models">Combining models</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/analysis.html#loads-and-load-cases">3.2.5. Loads and load cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/analysis.html#the-modules">3.2.6. The modules</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#the-module-chain">The module chain</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#solvers">Solvers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="user-manual/analysis.html#output">Output</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="user-manual/analysis.html#preparing-a-new-analysis">3.2.7. Preparing a new analysis</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="modules/index.html">4. Modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules/index.html#solvers">4.1. Solvers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="modules/linearsolver.html">4.1.1. LinearSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/linearsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/linearsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/linearsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/nonlinearsolver.html">4.1.2. NonlinearSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/nonlinearsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/nonlinearsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/nonlinearsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/simplenonlinearsolver.html">4.1.3. SimpleNonlinearSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/simplenonlinearsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/simplenonlinearsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/simplenonlinearsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/explicitsolver.html">4.1.4. ExplicitSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/explicitsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/explicitsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/explicitsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/rikssolver.html">4.1.5. RiksSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/rikssolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/rikssolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/rikssolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/rammsolver.html">4.1.6. RammSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/rammsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/rammsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/rammsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/dissipationpathfollowsolver.html">4.1.7. DissipationPathFollowSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/dissipationpathfollowsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/dissipationpathfollowsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/dissipationpathfollowsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/staggeredsolver.html">4.1.8. StaggeredSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/staggeredsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/staggeredsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/staggeredsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/staggereddissipationsolver.html">4.1.9. StaggeredDissipationSolver Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/staggereddissipationsolver.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/staggereddissipationsolver.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/staggereddissipationsolver.html#notes">Notes</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="modules/index.html#output-writers">4.2. Output writers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="modules/stdoutputwriter.html">4.2.1. StdOutputWriter</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/stdoutputwriter.html#purpose">Purpose</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/stdoutputwriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/stdoutputwriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/vtkwriter.html">4.2.2. VTKWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/vtkwriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/vtkwriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/vtkwriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/amvtkwriter.html">4.2.3. AMVTKWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/amvtkwriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/amvtkwriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/amvtkwriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/hdf5writer.html">4.2.4. HDF5Writer Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#typical-usage">Typical Usage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#parameter-notes">Parameter Notes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="modules/hdf5writer.html#prefix"><code class="docutils literal notranslate"><span class="pre">prefix</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="modules/hdf5writer.html#deltat-and-interval"><code class="docutils literal notranslate"><span class="pre">deltat</span></code> and <code class="docutils literal notranslate"><span class="pre">interval</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="modules/hdf5writer.html#singlefile"><code class="docutils literal notranslate"><span class="pre">singleFile</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="modules/hdf5writer.html#constantmesh"><code class="docutils literal notranslate"><span class="pre">constantMesh</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="modules/hdf5writer.html#store"><code class="docutils literal notranslate"><span class="pre">store</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#output-structure">Output Structure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#parallel-runs">Parallel Runs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#notes-and-limitations">Notes and Limitations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/hdf5writer.html#recommended-settings">Recommended Settings</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/finitecellvtkwriter.html">4.2.5. FiniteCellVTKWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/finitecellvtkwriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/finitecellvtkwriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/finitecellvtkwriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/igavtkwriter.html">4.2.6. IGAVTKWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/igavtkwriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/igavtkwriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/igavtkwriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/contourwriter.html">4.2.7. ContourWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/contourwriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/contourwriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/contourwriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/gnuplot.html">4.2.8. Gnuplot Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/gnuplot.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/gnuplot.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/gnuplot.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/datawriter.html">4.2.9. DataWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/datawriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/datawriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/datawriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/nutilswriter.html">4.2.10. NutilsWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/nutilswriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/nutilswriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/nutilswriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/discreteelementhdf5writer.html">4.2.11. DiscreteElementHDF5Writer Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/discreteelementhdf5writer.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/discreteelementhdf5writer.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/discreteelementhdf5writer.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/discreteelementsvgwriter.html">4.2.12. DiscreteElementSVGWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/discreteelementsvgwriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/discreteelementsvgwriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/discreteelementsvgwriter.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/particlewritervtk.html">4.2.13. ParticleWriterVTK Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlewritervtk.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlewritervtk.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlewritervtk.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/particlewriterdat.html">4.2.14. ParticleWriterDat Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlewriterdat.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlewriterdat.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlewriterdat.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/particlepovraywriter.html">4.2.15. ParticlePovrayWriter Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlepovraywriter.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlepovraywriter.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/particlepovraywriter.html#notes">Notes</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="modules/index.html#input-control-and-utility-modules">4.3. Input, control, and utility modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="modules/init.html">4.3.1. Init Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/init.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/init.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/init.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/input.html">4.3.2. Input Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/input.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/input.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/input.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/meshreadmodule.html">4.3.3. MeshReadModule</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/meshreadmodule.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/meshreadmodule.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/meshreadmodule.html#example">Example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/meshreadmodule.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/meshprintmodule.html">4.3.4. MeshPrintModule</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/meshprintmodule.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/meshprintmodule.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/meshprintmodule.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/emptymodule.html">4.3.5. EmptyModule</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/emptymodule.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/emptymodule.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/emptymodule.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/restart.html">4.3.6. Restart Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/restart.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/restart.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/restart.html#example">Example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/restart.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/reportmodule.html">4.3.7. ReportModule</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/reportmodule.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/reportmodule.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/reportmodule.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/control.html">4.3.8. Control Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/control.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/control.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/control.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/materialtest.html">4.3.9. MaterialTest Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/materialtest.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/materialtest.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/materialtest.html#example">Example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/materialtest.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="modules/testmodule.html">4.3.10. TestModule</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="modules/testmodule.html#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/testmodule.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/testmodule.html#notes">Notes</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="materials/overview.html">5. Materials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#constitutive-relations-for-continua">5.1. Constitutive Relations for Continua</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/elastic/Isotropic.html">5.1.1. Isotropic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Isotropic.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#strain-and-stress-components">Strain and stress components</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#thermal-and-hygroscopic-expansion">Thermal and hygroscopic expansion</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Isotropic.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#plane-strain-mode">Plane strain mode</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#alternatives">Alternatives</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Isotropic.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#coupled-analyses">Coupled analyses</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#failure-criterion">Failure criterion</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Isotropic.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#example-1-linear-elasticity-in-3d">Example 1: Linear elasticity in 3D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#example-2-material-point-test">Example 2: Material point test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#example-3-hygro-mechanical-analysis">Example 3: Hygro-mechanical analysis</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#example-4-thermo-mechanical-additive-manufacturing">Example 4: Thermo-mechanical additive manufacturing</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#example-5-2d-mesh-in-plane-strain-mode">Example 5: 2D mesh in plane strain mode</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Isotropic.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Isotropic.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/elastic/PlaneStrain.html">5.1.2. PlaneStrain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStrain.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#plane-strain-assumption">Plane strain assumption</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#out-of-plane-stress">Out-of-plane stress</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#thermal-and-hygroscopic-expansion">Thermal and hygroscopic expansion</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStrain.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#plane-strain-with-other-materials">Plane strain with other materials</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStrain.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#coupled-analyses">Coupled analyses</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStrain.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#example-1-linear-elasticity">Example 1: Linear elasticity</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#example-2-explicit-dynamics">Example 2: Explicit dynamics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#example-3-hygro-mechanical-analysis">Example 3: Hygro-mechanical analysis</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStrain.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStrain.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/elastic/PlaneStress.html">5.1.3. PlaneStress</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStress.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#plane-stress-assumption">Plane stress assumption</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#out-of-plane-strain">Out-of-plane strain</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#thermal-and-hygroscopic-expansion">Thermal and hygroscopic expansion</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStress.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#plane-stress-with-other-materials">Plane stress with other materials</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStress.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#coupled-analyses">Coupled analyses</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#stochastic-parameters">Stochastic parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStress.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#example-1-linear-elasticity">Example 1: Linear elasticity</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#example-2-patch-test">Example 2: Patch test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#example-3-thermo-mechanical-analysis">Example 3: Thermo-mechanical analysis</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/PlaneStress.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/PlaneStress.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/elastic/Orthotropic.html">5.1.4. Orthotropic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Orthotropic.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#material-axes-and-voigt-notation">Material axes and Voigt notation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#transversely-isotropic-material">Transversely isotropic material</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#material-orientation">Material orientation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#two-dimensional-meshes">Two-dimensional meshes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#thermal-and-hygroscopic-expansion">Thermal and hygroscopic expansion</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Orthotropic.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#alternatives">Alternatives</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Orthotropic.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#material-orientation-keys">Material orientation keys</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#coupled-analyses">Coupled analyses</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#failure-criterion">Failure criterion</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Orthotropic.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#example-1-3d-continuum-with-all-nine-constants">Example 1: 3D continuum with all nine constants</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#example-2-transversely-isotropic-input-with-density">Example 2: Transversely isotropic input with density</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/Orthotropic.html#example-3-material-point-test">Example 3: Material point test</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/Orthotropic.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/elastic/NeoHookean.html">5.1.5. NeoHookean</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/NeoHookean.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#strain-energy-and-stress">Strain energy and stress</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#tangent">Tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#small-strain-limit">Small-strain limit</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/NeoHookean.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#use-with-finitestraincont">Use with FiniteStrainCont</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#alternatives">Alternatives</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/NeoHookean.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/NeoHookean.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/NeoHookean.html#example-1-3d-block-with-large-deformation">Example 1: 3D block with large deformation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/NeoHookean.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/elastic/ThermoElastic.html">5.1.6. ThermoElastic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/ThermoElastic.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#strain-decomposition">Strain decomposition</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#constitutive-relation">Constitutive relation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#heat-conduction">Heat conduction</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#reference-temperature">Reference temperature</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/ThermoElastic.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#element-birth-in-additive-manufacturing">Element birth in additive manufacturing</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#alternatives">Alternatives</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/ThermoElastic.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#parameters-without-effect">Parameters without effect</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/ThermoElastic.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#example-1-material-point-test">Example 1: Material point test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#example-2-metal-additive-manufacturing">Example 2: Metal additive manufacturing</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#example-3-polymer-extrusion-with-birth-settings">Example 3: Polymer extrusion with birth settings</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/elastic/ThermoElastic.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/elastic/ThermoElastic.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#plasticity-models">5.2. Plasticity Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/plastic/IsotropicHardeningPlasticity.html">5.2.1. IsotropicHardeningPlasticity</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/plastic/IsotropicHardeningPlasticity.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/plastic/IsotropicHardeningPlasticity.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/plastic/IsotropicHardeningPlasticity.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/plastic/IsotropicHardeningPlasticity.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/plastic/IsotropicHardeningPlasticity.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/plastic/IsotropicHardeningPlasticity.html#see-also">See Also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#damage-models">5.3. Damage Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/damage/DamageIsotropic.html">5.3.1. DamageIsotropic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageIsotropic.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageIsotropic.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageIsotropic.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageIsotropic.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageIsotropic.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageIsotropic.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/damage/DamageOrtho2D.html">5.3.2. DamageOrtho2D</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#elastic-properties">Elastic Properties</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#strength-properties">Strength Properties</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#fracture-energy-parameters">Fracture Energy Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#model-behavior">Model Behavior</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#damage-modes">Damage Modes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#damage-evolution">Damage Evolution</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#material-degradation">Material Degradation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#see-also">See Also</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/damage/DamageOrtho2D.html#references">References</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#cohesive-constitutive-relations">5.4. Cohesive Constitutive Relations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/cohesive/XuNeedleman.html">5.4.1. XuNeedleman</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#displacement-jump-and-traction">Displacement jump and traction</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#potential">Potential</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#traction-separation-law">Traction-separation law</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#loading-and-unloading">Loading and unloading</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#compression">Compression</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#dissipated-energy">Dissipated energy</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#damage">Damage</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#traction-update-and-tangent">Traction update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#traction-components-and-output">Traction components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#alternatives">Alternatives</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#example-1-peel-test">Example 1: Peel test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#example-2-material-point-test">Example 2: Material point test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#example-3-cohesive-zone-model">Example 3: Cohesive-zone model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#example-4-dissipation-based-path-following">Example 4: Dissipation-based path following</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/cohesive/XuNeedleman.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#failure-criteria">5.5. Failure Criteria</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/MaximumStress.html">5.5.1. MaximumStress</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStress.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStress.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/failure/MaximumStress.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/failure/MaximumStress.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStress.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStress.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/MaximumStrain.html">5.5.2. MaximumStrain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStrain.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStrain.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/failure/MaximumStrain.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/failure/MaximumStrain.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStrain.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/MaximumStrain.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/VonMisesFailure.html">5.5.3. VonMisesFailure</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/VonMisesFailure.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/VonMisesFailure.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/failure/VonMisesFailure.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/failure/VonMisesFailure.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/VonMisesFailure.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/VonMisesFailure.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/TsaiWu.html">5.5.4. TsaiWu</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/TsaiWu.html#overview">5.5.5. Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/TsaiWu.html#parameters">5.5.6. Parameters</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/TsaiWu.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/failure/TsaiWu.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/TsaiWu.html#examples">5.5.7. Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials/failure/TsaiWu.html#see-also">5.5.8. See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#contact-and-friction">5.6. Contact and Friction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/contact/CoulombFriction.html">5.6.1. CoulombFriction</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/contact/CoulombFriction.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/contact/CoulombFriction.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/contact/CoulombFriction.html#contact-law">Contact law</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/contact/CoulombFriction.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/contact/CoulombFriction.html#stress-update-and-tangent">Stress update and tangent</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/contact/CoulombFriction.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/contact/CoulombFriction.html#restrictions">Restrictions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/contact/CoulombFriction.html#alternatives">Alternatives</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/contact/CoulombFriction.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/contact/CoulombFriction.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/contact/CoulombFriction.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#viscoelastic-models">5.7. Viscoelastic Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/visco/ViscoElastic.html">5.7.1. ViscoElastic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/visco/ViscoElastic.html#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/visco/ViscoElastic.html#input-parameters">Input Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/visco/ViscoElastic.html#additional-parameters">Additional parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/visco/ViscoElastic.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/visco/ViscoElastic.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="materials/overview.html#phase-models">5.8. Phase Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="materials/phase/overview.html">5.8.1. Phase Material Models</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/overview.html#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/overview.html#input-parameters">Input Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/overview.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/overview.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html">5.8.2. ThermoMech3PhasesConsistent</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#the-three-phases-and-the-melt-fraction">The three phases and the melt fraction</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#homogenisation">Homogenisation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#constitutive-response-of-each-phase">Constitutive response of each phase</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#latent-heat-and-transformation-strain">Latent heat and transformation strain</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#mechanical-dissipation-and-thermo-mechanical-coupling">Mechanical dissipation and thermo-mechanical coupling</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#stress-update-and-history">Stress update and history</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#stress-components-and-output">Stress components and output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#per-phase-properties">Per-phase properties</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#surface-properties">Surface properties</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#parameters-read-by-the-element">Parameters read by the element</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#example-1-ti6al4v-in-laser-powder-bed-fusion">Example 1: Ti6Al4V in laser powder bed fusion</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoMech3PhasesConsistent.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html">5.8.3. ThermoStandard3PhasesConsistent</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#the-three-phases-and-the-melt-fraction">The three phases and the melt fraction</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#homogenised-thermal-properties-and-latent-heat">Homogenised thermal properties and latent heat</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#surface-properties">Surface properties</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#what-the-material-returns">What the material returns</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#output">Output</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#restrictions">Restrictions</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#per-phase-properties">Per-phase properties</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#id1">Surface properties</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#example-1-ti6al4v-thermal-model">Example 1: Ti6Al4V thermal model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="materials/phase/ThermoStandard3PhasesConsistent.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="models/overview.html">6. Models and Elements</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="models/overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="models/AMHygroCont.html">6.1.1. AMHygroCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#required-input">Required Input</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#hygro-boundary-conditions">Hygro Boundary Conditions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#notes">Notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#required-input">Required Input</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#hygro-boundary-conditions">Hygro Boundary Conditions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#notes">Notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrain.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrain.html#supported-elements">Supported Elements</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrain.html#d-elements">2D Elements</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrain.html#id1">3D Elements</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrain.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrain.html#mandatory-parameters">Mandatory Parameters</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="models/AMThermoSmallStrain.html#type"><code class="docutils literal notranslate"><span class="pre">type</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#process-strategy-bed-based">Process strategy (bed-based)</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#heat-source">Heat source</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#thermal-boundary-conditions">Thermal boundary conditions</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#evaporation">Evaporation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#example-1-single-melt-line-ti6al4v-lpbf">Example 1: single melt line (Ti6Al4V, LPBF)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMThermoCont.html">6.1.5. AMThermoCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#example-1-single-melt-line-ti6al4v-thermal">Example 1: single melt line (Ti6Al4V, thermal)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html">6.1.6. AxiSymmetricFiniteStrain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#balance-of-momentum">Balance of momentum</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#example-1-model-block">Example 1: Model block</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AxiSymmetricFiniteStrain.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/ElectroMechanic.html">6.1.7. ElectroMechanic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/ElectroMechanic.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/ElectroMechanic.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/ElectroMechanic.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ElectroMechanic.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ElectroMechanic.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ElectroMechanic.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ElectroMechanic.html#example-1-piezoelectric-analysis">Example 1: Piezoelectric Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ElectroMechanic.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/FiniteStrainCont.html">6.1.8. FiniteStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCont.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#balance-of-momentum">Balance of momentum</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#discretisation">Discretisation</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="models/FiniteStrainCont.html#updated-lagrangian-option">Updated Lagrangian option</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#material">Material</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#body-forces">Body forces</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#example-1-2d-cantilever-with-large-deflection">Example 1: 2D cantilever with large deflection</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#example-2-3d-model">Example 2: 3D model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCont.html#example-3-thickness-and-gravity">Example 3: Thickness and gravity</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCont.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/FiniteStrainPorous.html">6.1.9. FiniteStrainPorous</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainPorous.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#kinematics-and-effective-stress">Kinematics and effective stress</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainPorous.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainPorous.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainPorous.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainPorous.html#example-1-model-block">Example 1: Model block</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainPorous.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/GradientCont.html">6.1.10. GradientCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradientCont.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/GradientCont.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradientCont.html#example-1-gradient-enhanced-analysis">Example 1: Gradient-Enhanced Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/HygroAxiSym.html">6.1.11. HygroAxiSym</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroAxiSym.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#humidity-field-and-moisture-flux">Humidity field and moisture flux</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#balance-of-moisture">Balance of moisture</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroAxiSym.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroAxiSym.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroAxiSym.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroAxiSym.html#example-1-transient-diffusion-in-a-cylinder">Example 1: Transient diffusion in a cylinder</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroAxiSym.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/HygroCont.html">6.1.12. HygroCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroCont.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#humidity-field-and-moisture-flux">Humidity field and moisture flux</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#balance-of-moisture">Balance of moisture</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#example-1-transient-diffusion-in-2d">Example 1: Transient diffusion in 2D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#example-2-transient-diffusion-in-3d">Example 2: Transient diffusion in 3D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#example-3-steady-state-patch-test">Example 3: Steady-state patch test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#example-4-boundary-flux">Example 4: Boundary flux</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroCont.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroCont.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/HygroNeumann.html">6.1.13. HygroNeumann</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroNeumann.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#boundary-flux">Boundary flux</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroNeumann.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroNeumann.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroNeumann.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#example-1-evaporation-from-the-top-edge-in-2d">Example 1: Evaporation from the top edge in 2D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#example-2-flux-with-a-load-case">Example 2: Flux with a load case</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#example-3-surface-fluxes-in-3d">Example 3: Surface fluxes in 3D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroNeumann.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroNeumann.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/HygroSmallStrainCont.html">6.1.14. HygroSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroSmallStrainCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroSmallStrainCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroSmallStrainCont.html#required-input">Required Input</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroSmallStrainCont.html#model-block">Model Block</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/HygroSmallStrainCont.html#material-block">Material Block</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroSmallStrainCont.html#boundary-conditions">Boundary Conditions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroSmallStrainCont.html#example">Example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroSmallStrainCont.html#notes">Notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/HygroSmallStrainCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/SmallStrainAxiSym.html">6.1.15. SmallStrainAxiSym</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainAxiSym.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainAxiSym.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainAxiSym.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainAxiSym.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainAxiSym.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainAxiSym.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainAxiSym.html#example-1-basic-axisymmetric-small-strain-analysis">Example 1: Basic Axisymmetric Small Strain Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainAxiSym.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/SmallStrainCont.html">6.1.16. SmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCont.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#balance-of-momentum">Balance of momentum</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#material">Material</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#body-forces">Body forces</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#example-1-2d-plane-stress">Example 1: 2D plane stress</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#example-2-3d-linear-elasticity">Example 2: 3D linear elasticity</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#example-3-plasticity">Example 3: Plasticity</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#example-4-explicit-dynamics">Example 4: Explicit dynamics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#example-5-two-materials-thickness-and-gravity">Example 5: Two materials, thickness and gravity</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCont.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCont.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/SmallStrainPorous.html">6.1.17. SmallStrainPorous</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainPorous.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#kinematics-and-effective-stress">Kinematics and effective stress</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainPorous.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainPorous.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainPorous.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainPorous.html#example-1-2d-consolidation-column">Example 1: 2D consolidation column</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainPorous.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/ThermoCont.html">6.1.18. ThermoCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoCont.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#temperature-field-and-heat-flux">Temperature field and heat flux</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#balance-of-energy">Balance of energy</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#example-1-steady-state-conduction-in-2d">Example 1: Steady-state conduction in 2D</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#example-2-transient-heat-conduction">Example 2: Transient heat conduction</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#example-3-anisotropic-conductivity-in-an-rve">Example 3: Anisotropic conductivity in an RVE</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#example-4-temperature-dependent-properties-and-thickness">Example 4: Temperature-dependent properties and thickness</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoCont.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoCont.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html">6.1.19. ThermoHygroSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#example-1-fully-coupled-analysis">Example 1: Fully Coupled Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoHygroSmallStrainCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/ThermoSmallStrainCont.html">6.1.20. ThermoSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoSmallStrainCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoSmallStrainCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoSmallStrainCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoSmallStrainCont.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoSmallStrainCont.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoSmallStrainCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ThermoSmallStrainCont.html#example-1-coupled-thermo-mechanical-analysis">Example 1: Coupled Thermo-Mechanical Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ThermoSmallStrainCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="models/overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="models/BeamNonLin2D.html">6.2.1. BeamNonLin2D</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin2D.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin2D.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin2D.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/BeamNonLin2D.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/BeamNonLin2D.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin2D.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/BeamNonLin2D.html#example-1-nonlinear-2d-beam-analysis">Example 1: Nonlinear 2D Beam Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin2D.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/BeamNonLin3D.html">6.2.2. BeamNonLin3D</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin3D.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin3D.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin3D.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/BeamNonLin3D.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/BeamNonLin3D.html#section-and-material-parameters">Section and Material Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/BeamNonLin3D.html#element-orientation">Element Orientation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin3D.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/BeamNonLin3D.html#example-1-nonlinear-3d-beam-analysis">Example 1: Nonlinear 3D Beam Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/BeamNonLin3D.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/Connector.html">6.2.3. Connector</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/Connector.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/Connector.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/Connector.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Connector.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Connector.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Connector.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Connector.html#example-1-spring-connector">Example 1: Spring Connector</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Connector.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/Rod.html">6.2.4. Rod</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/Rod.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/Rod.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/Rod.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Rod.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Rod.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Rod.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Rod.html#example-1-basic-rod-truss-analysis">Example 1: Basic Rod/Truss Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Rod.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/SLS.html">6.2.5. SLS</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/SLS.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#balance-of-momentum">Balance of momentum</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SLS.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SLS.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#material">Material</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#layers">Layers</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#body-forces">Body forces</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#thermal-load">Thermal load</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SLS.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#example-1-8-node-elements-with-condensation">Example 1: 8-node elements with condensation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#example-2-16-node-elements">Example 2: 16-node elements</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#example-3-internal-parameters-in-the-global-system">Example 3: Internal parameters in the global system</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#example-4-sandwich-shell-with-three-layers">Example 4: Sandwich shell with three layers</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SLS.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SLS.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/SPH.html">6.2.6. SPH</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/SPH.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SPH.html#particle-discretisation">Particle discretisation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SPH.html#equations-of-motion">Equations of motion</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SPH.html#contact-forces">Contact forces</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SPH.html#neighbour-search">Neighbour search</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SPH.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SPH.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SPH.html#particle-computations">Particle computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SPH.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SPH.html#cells">Cells</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SPH.html#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/SPH.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="models/overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="models/FiniteStrainCohZone.html">6.3.1. FiniteStrainCohZone</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCohZone.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#balance-of-momentum">Balance of momentum</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCohZone.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#mesh-conversion">Mesh conversion</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCohZone.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCohZone.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#example-1-fibre-in-a-matrix">Example 1: Fibre in a matrix</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/FiniteStrainCohZone.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/FiniteStrainCohZone.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/Interface.html">6.3.2. Interface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/Interface.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#traction-separation-law">Traction-separation law</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Interface.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#element-computations">Element computations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#initially-rigid-interfaces">Initially rigid interfaces</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Interface.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Interface.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#example-1-peel-test">Example 1: Peel test</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#example-2-dissipation-based-path-following">Example 2: Dissipation-based path following</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#example-3-3d-interface">Example 3: 3D interface</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/Interface.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/Interface.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/SmallStrainCohZone.html">6.3.3. SmallStrainCohZone</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCohZone.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#balance-of-momentum">Balance of momentum</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCohZone.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#mesh-conversion">Mesh conversion</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCohZone.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#mesh-and-input-files">Mesh and input files</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#material-models">Material models</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#regions">Regions</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#interfaces">Interfaces</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCohZone.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#example-1-fibre-in-a-matrix">Example 1: Fibre in a matrix</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#example-2-interface-options">Example 2: Interface options</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/SmallStrainCohZone.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/SmallStrainCohZone.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="models/overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="models/ContactPenalty.html">6.4.1. ContactPenalty</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/ContactPenalty.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#contact-kinematics">Contact kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#penalty-formulation">Penalty formulation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ContactPenalty.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#rigid-objects">Rigid objects</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#motion-of-the-rigid-object">Motion of the rigid object</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ContactPenalty.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#rigid-object">Rigid object</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ContactPenalty.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#example-1-indentation-by-a-rigid-disc">Example 1: Indentation by a rigid disc</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/ContactPenalty.html#example-2-rigid-floor">Example 2: Rigid floor</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/ContactPenalty.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="models/overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="models/GradSLS.html">6.5.1. GradSLS</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/GradSLS.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradSLS.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradSLS.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#material">Material</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradSLS.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#example-1-gradient-damage-in-a-shell-of-16-node-elements">Example 1: Gradient damage in a shell of 16-node elements</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/GradSLS.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradSLS.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/GradientCont.html">6.1.10. GradientCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradientCont.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/GradientCont.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/GradientCont.html#example-1-gradient-enhanced-analysis">Example 1: Gradient-Enhanced Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/GradientCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/PhaseFieldSmallStrain.html">6.5.2. PhaseFieldSmallStrain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#mandatory-parameters">Mandatory Parameters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#optional-parameters">Optional Parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#example-1-phase-field-fracture-analysis">Example 1: Phase-Field Fracture Analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/PhaseFieldSmallStrain.html#see-also">See Also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="models/overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="models/AMHygroCont.html">6.1.1. AMHygroCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#required-input">Required Input</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#hygro-boundary-conditions">Hygro Boundary Conditions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#notes">Notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#supported-elements">Supported Elements</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#required-input">Required Input</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#hygro-boundary-conditions">Hygro Boundary Conditions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#notes">Notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMHygroSmallStrainCont.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrain.html#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrain.html#supported-elements">Supported Elements</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrain.html#d-elements">2D Elements</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrain.html#id1">3D Elements</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrain.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrain.html#mandatory-parameters">Mandatory Parameters</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="models/AMThermoSmallStrain.html#type"><code class="docutils literal notranslate"><span class="pre">type</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#theory">Theory</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#kinematics">Kinematics</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#governing-equations">Governing equations</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#discretisation">Discretisation</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#parameters">Parameters</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#process-strategy-bed-based">Process strategy (bed-based)</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#heat-source">Heat source</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#thermal-boundary-conditions">Thermal boundary conditions</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#evaporation">Evaporation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#example-1-single-melt-line-ti6al4v-lpbf">Example 1: single melt line (Ti6Al4V, LPBF)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoSmallStrainCont.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="models/AMThermoCont.html">6.1.5. AMThermoCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#implementation">Implementation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#dimensions-and-degrees-of-freedom">Dimensions and degrees of freedom</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#element-shapes-and-integration">Element shapes and integration</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#element-computations">Element computations</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#examples">Examples</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#example-1-single-melt-line-ti6al4v-thermal">Example 1: single melt line (Ti6Al4V, thermal)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="models/AMThermoCont.html#additional-examples">Additional examples</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="models/AMThermoCont.html#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="models/overview.html#supporting-model-families">6.7. Supporting model families</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="models/continuum.html">6.7.1. Continuum models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models/contact.html">6.7.2. Contact models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models/cohesive-zone.html">6.7.3. Cohesive-zone models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models/constraints.html">6.7.4. Constraint models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models/representative-volume-element.html">6.7.5. Representative volume elements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models/additive-manufacturing.html">6.7.6. Additive-manufacturing models</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial/index.html">7. Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/additive-manufacturing.html">7.1. Additive manufacturing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html">7.2. Laser powder bed fusion</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-paper">7.2.1. The paper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-two-examples">7.2.2. The two examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#units">7.2.3. Units</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-physical-model-mapped-to-dawn">7.2.4. The physical model, mapped to Dawn</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#a-field-of-three-phases">A field of three phases</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#temperature-dependent-properties-and-latent-heat">Temperature-dependent properties and latent heat</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#evaporation">Evaporation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-moving-laser">The moving laser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#growing-the-part-the-bed-based-strategy">Growing the part: the bed-based strategy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-constitutive-response-of-each-phase">The constitutive response of each phase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-coupled-problem-and-how-it-is-solved">The coupled problem and how it is solved</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#example-1-the-single-melt-line-case-a00">7.2.5. Example 1: the single melt line (case A00)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-model-block">The model block</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-thermal-variant">The thermal variant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-solver">The solver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#running-it">Running it</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-output">The output</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#reproducing-the-metrics-of-the-paper">Reproducing the metrics of the paper</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#example-2-three-layers-from-g-code">7.2.6. Example 2: three layers from G-code</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#the-scan-path">The scan path</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#id1">Running it</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#g-code-file-or-ndjson-actions">G-code file or NDJSON actions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#making-the-ndjson-file-from-the-g-code">Making the NDJSON file from the G-code</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tutorial/laser-powder-bed-fusion.html#where-to-go-next">7.2.7. Where to go next</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/cohesive-zone.html">7.3. Cohesive zone simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial/discrete-dislocations.html">7.4. Discrete dislocation plasticity</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="indices-and-tables">
+<h2>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>:ref:<code class="docutils literal notranslate"><span class="pre">genindex</span></code></p></li>
+<li><p>:ref:<code class="docutils literal notranslate"><span class="pre">modindex</span></code></p></li>
+<li><p>:ref:<code class="docutils literal notranslate"><span class="pre">search</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="introduction/introduction.html" class="btn btn-neutral float-right" title="1. Introduction" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

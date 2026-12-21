@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.5.1. GradSLS &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.5.2. PhaseFieldSmallStrain" href="PhaseFieldSmallStrain.html" />
+    <link rel="prev" title="6.4.1. ContactPenalty" href="ContactPenalty.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.5.1. GradSLS</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="GradientCont.html">6.1.10. GradientCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PhaseFieldSmallStrain.html">6.5.2. PhaseFieldSmallStrain</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.5.1. </span>GradSLS</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/GradSLS.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="gradsls">
+<h1><span class="section-number">6.5.1. </span>GradSLS<a class="headerlink" href="#gradsls" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">GradSLS</span></code> is the solid-like shell element of <a class="reference internal" href="SLS.html"><span class="std std-doc">SLS</span></a> extended with a
+gradient-enhanced (implicit nonlocal) damage formulation. Next to the
+displacements, the element interpolates a nonlocal equivalent strain field
+that drives the damage in the material. The gradient term of this field
+regularises the damage, so that the damaged zone does not shrink to a single
+row of elements when the mesh is refined.</p>
+<p>The mesh must be three-dimensional and built from solid-like shell elements
+with a bottom and a top face, as for <a class="reference internal" href="SLS.html"><span class="std std-doc">SLS</span></a>. Every node carries the
+displacements <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> and <code class="docutils literal notranslate"><span class="pre">dz</span></code>. The corner nodes of the element carry the
+nonlocal equivalent strain <code class="docutils literal notranslate"><span class="pre">e</span></code>. Every element has four internal
+thickness-stretch parameters <code class="docutils literal notranslate"><span class="pre">wa</span></code>, <code class="docutils literal notranslate"><span class="pre">wb</span></code>, <code class="docutils literal notranslate"><span class="pre">wc</span></code> and <code class="docutils literal notranslate"><span class="pre">wd</span></code>. The material must
+support the gradient formulation; in 3D this is
+<a class="reference internal" href="../materials/damage/DamageIsotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DamageIsotropic</span></code></span></a>.</p>
+<p>The kinematics, the layers and the material frame are the same as in
+<a class="reference internal" href="SLS.html"><span class="std std-doc">SLS</span></a>; this page describes the differences. For gradient-enhanced
+damage in ordinary continuum elements, see
+<a class="reference internal" href="GradientCont.html"><span class="std std-doc">GradientCont</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The displacement field, the Green–Lagrange strain <span class="math notranslate nohighlight">\(\mathbf{E}\)</span> in the
+local material frame and the internal thickness-stretch parameters are those
+of <a class="reference internal" href="SLS.html#kinematics"><span class="std std-ref">SLS</span></a>: the element is geometrically nonlinear and the
+strain is evaluated to first order in the thickness coordinate
+<span class="math notranslate nohighlight">\(\zeta\)</span>.</p>
+<p>The additional field is the nonlocal equivalent strain
+<span class="math notranslate nohighlight">\(\bar{e}(\xi,\eta,\zeta)\)</span>. It is interpolated from eight nodal values,
+four on the corners of the bottom face (<span class="math notranslate nohighlight">\(\bar{e}^{b}_k\)</span>) and four on
+the corners of the top face (<span class="math notranslate nohighlight">\(\bar{e}^{t}_k\)</span>), bilinearly in the plane
+and linearly through the thickness:</p>
+<div class="math notranslate nohighlight">
+\[\bar{e} = \mathbf{N}_e\,\bar{\mathbf{e}}
+= \sum_{k=1}^{4} \phi_k(\xi,\eta)\left[ \tfrac{1}{2}(1-\zeta)\,
+\bar{e}^{b}_k + \tfrac{1}{2}(1+\zeta)\,\bar{e}^{t}_k \right],\]</div>
+<p>where <span class="math notranslate nohighlight">\(\phi_k\)</span> are the bilinear functions of the four corners. Its
+gradient is taken with respect to the natural coordinates of the element,</p>
+<div class="math notranslate nohighlight">
+\[\hat{\nabla}\bar{e} = \mathbf{B}_e\,\bar{\mathbf{e}}
+= \begin{bmatrix}
+\partial\bar{e}/\partial\xi &amp; \partial\bar{e}/\partial\eta &amp;
+\partial\bar{e}/\partial\zeta \end{bmatrix}^{\mathrm{T}} ,\]</div>
+<p>not with respect to the physical coordinates.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>The balance of momentum and its weak form are those of
+<a class="reference internal" href="SLS.html#balance-of-momentum"><span class="std std-ref">SLS</span></a>, without body forces. The stress follows
+from the damage model of the material,</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{S} = (1-\omega)\,\mathbf{C}_0\,\mathbf{E},
+\qquad
+\omega = \omega(\kappa),
+\qquad
+\kappa = \max_{\text{history}} \bar{e},\]</div>
+<p>with the elastic stiffness <span class="math notranslate nohighlight">\(\mathbf{C}_0\)</span>, the damage variable
+<span class="math notranslate nohighlight">\(\omega\)</span> and the history variable <span class="math notranslate nohighlight">\(\kappa\)</span>. The nonlocal
+equivalent strain satisfies a Helmholtz-type equation,</p>
+<div class="math notranslate nohighlight">
+\[\bar{e} - c\,\hat{\nabla}^2 \bar{e} = \eta(\mathbf{E}),\]</div>
+<p>where <span class="math notranslate nohighlight">\(\eta\)</span> is the local equivalent strain computed by the material
+and <span class="math notranslate nohighlight">\(c\)</span> the gradient parameter. With the natural boundary condition
+<span class="math notranslate nohighlight">\(\hat{\nabla}\bar{e}\cdot\mathbf{n} = 0\)</span>, its weak form is</p>
+<div class="math notranslate nohighlight">
+\[\int_{V_0} \left( \delta\bar{e}\,\bar{e} +
+c\,\hat{\nabla}\delta\bar{e}\cdot\hat{\nabla}\bar{e} \right) \mathrm{d}V
+= \int_{V_0} \delta\bar{e}\;\eta \,\mathrm{d}V .\]</div>
+<p>The gradient parameter is fixed at <span class="math notranslate nohighlight">\(c = 1\)</span> in the code. Because the
+gradient is taken in natural coordinates, the regularisation acts over a
+fixed fraction of an element, not over a fixed physical length.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The element unknowns are the nodal displacements <span class="math notranslate nohighlight">\(\mathbf{a}_u\)</span>, the
+nodal values <span class="math notranslate nohighlight">\(\bar{\mathbf{e}}\)</span> and the internal parameters
+<span class="math notranslate nohighlight">\(\mathbf{a}_w\)</span>. With <span class="math notranslate nohighlight">\(\mathbf{B}\)</span> the strain matrix of
+<a class="reference internal" href="SLS.html#discretisation"><span class="std std-ref">SLS</span></a> (for <span class="math notranslate nohighlight">\(\mathbf{a}_u\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{a}_w\)</span>), the element vectors are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{u} = \int_{V_e} \mathbf{B}^{\mathrm{T}} \mathbf{S} \,\mathrm{d}V,
+\qquad
+\mathbf{f}_{e} = \mathbf{K}_{ee}\,\bar{\mathbf{e}} -
+\int_{V_e} \mathbf{N}_e^{\mathrm{T}}\,\eta \,\mathrm{d}V,\]</div>
+<p>and the blocks of the tangent stiffness matrix are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_{uu} = \int_{V_e} \mathbf{B}^{\mathrm{T}} \mathbf{C}\,\mathbf{B}
+\,\mathrm{d}V + \mathbf{K}_{\sigma},
+\qquad
+\mathbf{K}_{ee} = \int_{V_e} \left( \mathbf{N}_e^{\mathrm{T}}\mathbf{N}_e +
+c\,\mathbf{B}_e^{\mathrm{T}}\mathbf{B}_e \right) \mathrm{d}V,\]</div>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_{ue} = -\int_{V_e} \mathbf{B}^{\mathrm{T}}\,
+\mathbf{C}_0\mathbf{E}\;\frac{\partial\omega}{\partial\kappa}\;
+\mathbf{N}_e \,\mathrm{d}V,
+\qquad
+\mathbf{K}_{eu} = -\int_{V_e} \mathbf{N}_e^{\mathrm{T}}
+\left(\frac{\partial\eta}{\partial\mathbf{E}}\right)^{\mathrm{T}}
+\mathbf{B} \,\mathrm{d}V,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{C} = (1-\omega)\,\mathbf{C}_0\)</span> is the secant tangent of
+the material and <span class="math notranslate nohighlight">\(\mathbf{K}_{\sigma}\)</span> the geometric stiffness.
+<span class="math notranslate nohighlight">\(\partial\omega/\partial\kappa\)</span> is nonzero only while the damage
+grows. The blocks for <span class="math notranslate nohighlight">\(\mathbf{a}_u\)</span> include the internal parameters
+<span class="math notranslate nohighlight">\(\mathbf{a}_w\)</span>. The tangent matrix is not symmetric. The coupled
+system is solved monolithically with Newton–Raphson iterations.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<p>The mesh must be three-dimensional.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Degrees of freedom</p></th>
+<th class="head"><p>Where</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code></p></td>
+<td><p>Every node</p></td>
+<td><p>Displacements</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">e</span></code></p></td>
+<td><p>Corner nodes of the bottom and top faces</p></td>
+<td><p>Nonlocal equivalent strain; for 8-node elements all nodes, for 16-node elements nodes 1, 3, 5, 7, 9, 11, 13 and 15</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wa</span></code>, <code class="docutils literal notranslate"><span class="pre">wb</span></code>, <code class="docutils literal notranslate"><span class="pre">wc</span></code>, <code class="docutils literal notranslate"><span class="pre">wd</span></code></p></td>
+<td><p>Every element</p></td>
+<td><p>Internal thickness-stretch parameters</p></td>
+</tr>
+</tbody>
+</table>
+<p>The material receives six strain and stress components in the local
+material frame, in the same order as for <a class="reference internal" href="SLS.html#material"><span class="std std-ref">SLS</span></a>.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The element shapes, node numbering and integration rules are those of
+<a class="reference internal" href="SLS.html#element-shapes-and-integration"><span class="std std-ref">SLS</span></a>: 8-node elements (bilinear
+faces) or 16-node elements (serendipity faces), one type per model, with
+2 × 2 in-plane points and 2 points through the thickness of every layer.
+The 8-node element uses assumed natural strains for the transverse shear.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<p>For every element, the model performs the following operations:</p>
+<ul class="simple">
+<li><p><strong>Material state.</strong> Every integration point is registered as a sample
+point of the material of its layer. The model requests the gradient
+version of the material: at each point it passes the strain and the
+interpolated nonlocal equivalent strain <span class="math notranslate nohighlight">\(\bar{e}\)</span>, and the material
+returns the stress, the tangents, the local equivalent strain
+<span class="math notranslate nohighlight">\(\eta\)</span>, <span class="math notranslate nohighlight">\(\partial\eta/\partial\mathbf{E}\)</span> and
+<span class="math notranslate nohighlight">\(\partial\omega/\partial\kappa\)</span>.</p></li>
+<li><p><strong>Stiffness and internal force.</strong> The blocks of the previous section are
+integrated and assembled into one element matrix and vector, together
+with the geometric stiffness.</p></li>
+<li><p><strong>Internal force alone.</strong> When a solution module requests the internal
+force vector without the stiffness matrix (for example modified
+Newton–Raphson iterations with <code class="docutils literal notranslate"><span class="pre">fullNewton</span> <span class="pre">=</span> <span class="pre">false</span></code>, or a linear module),
+a separate routine is used. It does not reproduce the gradient terms of
+<span class="math notranslate nohighlight">\(\mathbf{f}_e\)</span> and prints a separator line for every integration
+point. Use full Newton–Raphson iterations (the default).</p></li>
+<li><p><strong>External force.</strong> None: <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code> and <code class="docutils literal notranslate"><span class="pre">thermalLoad</span></code> have no effect on
+this element.</p></li>
+<li><p><strong>Mass.</strong> The element uses the mass matrix code of <a class="reference internal" href="SLS.html"><span class="std std-doc">SLS</span></a>: a
+consistent mass for the displacements, with fixed matrix positions that do
+not match the <code class="docutils literal notranslate"><span class="pre">e</span></code> and <code class="docutils literal notranslate"><span class="pre">wa</span></code>–<code class="docutils literal notranslate"><span class="pre">wd</span></code> degrees of freedom of this element. The
+element is not suitable for dynamic analyses.</p></li>
+<li><p><strong>Output.</strong> As for <a class="reference internal" href="SLS.html#element-computations"><span class="std std-ref">SLS</span></a>, the stresses and
+the additional output of the material (for <code class="docutils literal notranslate"><span class="pre">DamageIsotropic</span></code>, the damage
+variable) are averaged at the nodes of the bottom and top faces. The
+nodal values of <code class="docutils literal notranslate"><span class="pre">e</span></code> are part of the state vector.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The model is defined by a block with the following parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;GradSLS&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group to which the model applies.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Material</span></code></p></td>
+<td><p>Name of the material block.</p></td>
+<td><p>String</p></td>
+<td><p>Required, also when <code class="docutils literal notranslate"><span class="pre">layers</span></code> is given</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>material block</em></p></td>
+<td><p>Block with the name given by <code class="docutils literal notranslate"><span class="pre">Material</span></code>, containing the material <code class="docutils literal notranslate"><span class="pre">type</span></code> and its parameters.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">condensation</span></code></p></td>
+<td><p>Condense the internal parameters at element level.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> is not supported (see below)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">orientation</span></code></p></td>
+<td><p>Angle of material axis 1, in degrees.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; between −90 and 90; only used without <code class="docutils literal notranslate"><span class="pre">layers</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code></p></td>
+<td><p>Names of the layers, from the bottom face to the top face.</p></td>
+<td><p>String array</p></td>
+<td><p>Optional; default one layer</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>layer blocks</em></p></td>
+<td><p>One block per name in <code class="docutils literal notranslate"><span class="pre">layers</span></code>, with <code class="docutils literal notranslate"><span class="pre">material</span></code>, <code class="docutils literal notranslate"><span class="pre">thickness</span></code> and <code class="docutils literal notranslate"><span class="pre">orientation</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required for every layer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thickShape</span></code></p></td>
+<td><p>Through-thickness integration rule; read from <code class="docutils literal notranslate"><span class="pre">thickShape.zetaShape.ischeme</span></code>, which must have two points.</p></td>
+<td><p>Block</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;Gauss2&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AspectRatioCutOff</span></code></p></td>
+<td><p>Read, but has no effect on the computation.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional</p></td>
+</tr>
+</tbody>
+</table>
+<p>The parameters <code class="docutils literal notranslate"><span class="pre">orientation</span></code>, <code class="docutils literal notranslate"><span class="pre">layers</span></code>, the layer blocks and <code class="docutils literal notranslate"><span class="pre">thickShape</span></code> are
+described on the <a class="reference internal" href="SLS.html#layers"><span class="std std-ref">SLS</span></a> page.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">condensation</span> <span class="pre">=</span> <span class="pre">true</span></code>, the element still has the <code class="docutils literal notranslate"><span class="pre">e</span></code> degrees of
+freedom, but the condensation routine assumes that only the displacements
+remain; the element vectors then have the wrong size. Keep the default
+<code class="docutils literal notranslate"><span class="pre">false</span></code>, as the example below does explicitly.</p>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The material block is placed inside the model block. In 3D, the only material
+that uses the nonlocal equivalent strain is
+<a class="reference internal" href="../materials/damage/DamageIsotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">DamageIsotropic</span></code></span></a>: it computes the damage
+from <span class="math notranslate nohighlight">\(\kappa = \max \bar{e}\)</span> and returns <span class="math notranslate nohighlight">\(\eta\)</span> from its
+equivalent strain definition. See the material page for its parameters;
+the example below uses <code class="docutils literal notranslate"><span class="pre">Emod</span></code>, <code class="docutils literal notranslate"><span class="pre">Pois</span></code>, <code class="docutils literal notranslate"><span class="pre">Sult</span></code> and <code class="docutils literal notranslate"><span class="pre">Toughness</span></code>. Other
+materials ignore
+<span class="math notranslate nohighlight">\(\bar{e}\)</span>; the <code class="docutils literal notranslate"><span class="pre">e</span></code> field then has no effect on the stresses.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-gradient-damage-in-a-shell-of-16-node-elements">
+<h3>Example 1: Gradient damage in a shell of 16-node elements<a class="headerlink" href="#example-1-gradient-damage-in-a-shell-of-16-node-elements" title="Link to this heading"></a></h3>
+<p>A damage analysis with 16-node elements and the <code class="docutils literal notranslate"><span class="pre">DamageIsotropic</span></code> material,
+from
+<a class="reference internal" href="#../../../examples/model/sls/gradslsdamage.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/sls/gradslsdamage.pro</span></code></span></a>.
+The model is part of a <code class="docutils literal notranslate"><span class="pre">Multi</span></code> model with a <code class="docutils literal notranslate"><span class="pre">PointLoad</span></code> model. The
+<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> module prescribes the displacements of the node table
+<code class="docutils literal notranslate"><span class="pre">load1</span></code> (<code class="docutils literal notranslate"><span class="pre">prescribedState</span></code>) with full Newton–Raphson iterations:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>cont =
+{
+  type     = &quot;GradSLS&quot;;
+  elements = &quot;all&quot;;
+  condensation = false;
+
+  Material = &quot;Aluminium&quot;;
+
+  Aluminium =
+  {
+    type = &quot;DamageIsotropic&quot;;
+    Emod = 2.0e4;
+    Pois = 0.2;
+    Toughness   = 0.0125;
+    Sult = 2.0;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p>No other input file in the <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory uses <code class="docutils literal notranslate"><span class="pre">GradSLS</span></code>.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="SLS.html"><span class="std std-doc">SLS</span></a>: solid-like shell element without gradient enhancement</p></li>
+<li><p><a class="reference internal" href="GradientCont.html"><span class="std std-doc">GradientCont</span></a>: gradient-enhanced continuum element</p></li>
+<li><p><a class="reference internal" href="../materials/damage/DamageIsotropic.html"><span class="std std-doc">DamageIsotropic</span></a>: isotropic damage
+material with gradient support</p></li>
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ContactPenalty.html" class="btn btn-neutral float-left" title="6.4.1. ContactPenalty" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="PhaseFieldSmallStrain.html" class="btn btn-neutral float-right" title="6.5.2. PhaseFieldSmallStrain" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

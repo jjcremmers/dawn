@@ -1,0 +1,145 @@
+# IsotropicBoom
+
+`IsotropicBoom` is a copy of the linear elastic, isotropic 3D material
+[Isotropic](Isotropic.md). It computes the same stress and tangent from the
+same two parameters, `Emod` and `Pois`, and is used with the same elements.
+The only difference is the log at the start of the analysis: `IsotropicBoom`
+also prints the full 6 × 6 stiffness matrix. Use [Isotropic](Isotropic.md)
+for new input files; this page lists what the two materials share and the one
+difference.
+
+The material has no history variables. It works with six strain and stress
+components and is used with the 3D continuum elements, in particular
+[SmallStrainCont](../../models/SmallStrainCont.md). In a 2D mesh it runs in
+plane strain mode, as described for
+[Isotropic](Isotropic.md#plane-strain-mode).
+
+## Theory
+
+The theory is that of [Isotropic](Isotropic.md#theory): Hooke's law for an
+isotropic material in Voigt notation, with the strain and stress vectors in the
+order {math}`[\,xx, yy, zz, yz, xz, xy\,]` and engineering shear strains,
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} =
+\begin{bmatrix}
+\lambda + 2\mu & \lambda & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda + 2\mu & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda & \lambda + 2\mu & 0 & 0 & 0 \\
+0 & 0 & 0 & \mu & 0 & 0 \\
+0 & 0 & 0 & 0 & \mu & 0 \\
+0 & 0 & 0 & 0 & 0 & \mu
+\end{bmatrix},
+```
+
+with {math}`\lambda = E\nu / ((1+\nu)(1-2\nu))` and
+{math}`\mu = E / (2(1+\nu))`. Thermal and hygroscopic expansion are handled by
+the base class, as described in
+[Isotropic](Isotropic.md#thermal-and-hygroscopic-expansion).
+
+## Implementation
+
+### Stress update and tangent
+
+The source (`src/material/elastic/IsotropicBoom.cpp`) is a line-by-line copy
+of `Isotropic`:
+
+- the matrix {math}`\mathbf{D}` is computed once, when the material is
+  created;
+- the stress is updated incrementally,
+  {math}`\boldsymbol{\sigma} = \boldsymbol{\sigma}_n +
+  \mathbf{D}\,\Delta\boldsymbol{\varepsilon}`, from the stress of the last
+  converged step (the total-strain form
+  {math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}` is only
+  used when the caller asks for it, which the elements do not);
+- the tangent, the initial tangent and the unloading tangent are all
+  {math}`\mathbf{D}`.
+
+The material has no history variables and dissipates no energy. The results
+are identical to those of [Isotropic](Isotropic.md) with the same `Emod` and
+`Pois`.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+At the start of the analysis the material reports Young's modulus and
+Poisson's ratio, as `Isotropic` does, followed by a line `CTANG` with the
+6 × 6 matrix {math}`\mathbf{D}`. This is the only difference with
+`Isotropic`.
+
+### Restrictions
+
+The restrictions of [Isotropic](Isotropic.md#restrictions) apply:
+
+- `Emod` is accepted between `0` and `1.0e20`; `Emod = 0` gives a zero
+  stiffness.
+- `Pois` is accepted between `-1` and `0.5`, including both bounds, but the
+  material works for {math}`-1 < \nu < 0.5`: at both bounds
+  {math}`\mathbf{D}` is infinite.
+- In a 2D mesh the material runs in plane strain mode, in which the thermal
+  and hygroscopic parameters are not used.
+
+### Alternatives
+
+- [Isotropic](Isotropic.md): the same material, without the stiffness matrix
+  in the log.
+- [IsoFull](IsoFull.md): the same stiffness, always computed from the total
+  strain.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"IsotropicBoom"` |
+| `Emod` | Young's modulus {math}`E`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20`; use `Emod` > `0` |
+| `Pois` | Poisson's ratio {math}`\nu`. | Float | Required; `-1` ≤ `Pois` ≤ `0.5`; use `-1` < `Pois` < `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+element parameters `rho` and `density` and the thermal and hygroscopic keys
+of the base class are the same as for `Isotropic`; see
+[Isotropic](Isotropic.md#parameters).
+
+## Examples
+
+No input file in `examples/` uses `IsotropicBoom`. The block below is an
+illustration, based on the 3D model block of
+[`examples/module/repartition/repartition_cube3d_10.pro`](../../../../examples/module/repartition/repartition_cube3d_10.pro)
+with the type of the material replaced:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "IsotropicBoom";
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+```
+
+In a material point test with `dawn-mattest` and the load of
+[`examples/material/mattest/isotropic.pro`](../../../../examples/material/mattest/isotropic.pro)
+(`Emod = 210000.0`, `Pois = 0.30`, {math}`\varepsilon_{xx} = 0.001`), the
+material gives `S11` = 282.7 and `S22` = `S33` = 121.2, the same values as
+`Isotropic`.
+
+## See also
+
+- [Isotropic](Isotropic.md): isotropic linear elasticity in 3D
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [Materials overview](../overview.md): available material models

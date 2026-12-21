@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.2.4. HDF5Writer Module &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="4.2.5. FiniteCellVTKWriter Module" href="finitecellvtkwriter.html" />
+    <link rel="prev" title="4.2.3. AMVTKWriter Module" href="amvtkwriter.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">4. Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#solvers">4.1. Solvers</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#output-writers">4.2. Output writers</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="stdoutputwriter.html">4.2.1. StdOutputWriter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vtkwriter.html">4.2.2. VTKWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="amvtkwriter.html">4.2.3. AMVTKWriter Module</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">4.2.4. HDF5Writer Module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-type">Module Type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#typical-usage">Typical Usage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameter-notes">Parameter Notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#output-structure">Output Structure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parallel-runs">Parallel Runs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#notes-and-limitations">Notes and Limitations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#recommended-settings">Recommended Settings</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="finitecellvtkwriter.html">4.2.5. FiniteCellVTKWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igavtkwriter.html">4.2.6. IGAVTKWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contourwriter.html">4.2.7. ContourWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnuplot.html">4.2.8. Gnuplot Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="datawriter.html">4.2.9. DataWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nutilswriter.html">4.2.10. NutilsWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="discreteelementhdf5writer.html">4.2.11. DiscreteElementHDF5Writer Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="discreteelementsvgwriter.html">4.2.12. DiscreteElementSVGWriter Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="particlewritervtk.html">4.2.13. ParticleWriterVTK Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="particlewriterdat.html">4.2.14. ParticleWriterDat Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="particlepovraywriter.html">4.2.15. ParticlePovrayWriter Module</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#input-control-and-utility-modules">4.3. Input, control, and utility modules</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html"><span class="section-number">4. </span>Modules</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">4.2.4. </span>HDF5Writer Module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/modules/hdf5writer.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="hdf5writer-module">
+<h1><span class="section-number">4.2.4. </span>HDF5Writer Module<a class="headerlink" href="#hdf5writer-module" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">HDF5Writer</span></code> module writes simulation results to HDF5 files with the
+extension <code class="docutils literal notranslate"><span class="pre">.h5</span></code>. It is intended for post-processing, data exchange, and
+workflows where a compact binary result file is preferred over text-based
+output.</p>
+<p>The module writes:</p>
+<ul class="simple">
+<li><p>node coordinates and node IDs;</p></li>
+<li><p>element connectivity, offsets, and element IDs;</p></li>
+<li><p>node and element group membership;</p></li>
+<li><p>displacement results;</p></li>
+<li><p>additional nodal fields when available, such as temperature, pressure,
+rotations, phase field, voltage, and humidity;</p></li>
+<li><p>macroscopic field data provided by the simulation.</p></li>
+</ul>
+<section id="module-type">
+<h2>Module Type<a class="headerlink" href="#module-type" title="Link to this heading"></a></h2>
+<p>Use the module type:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>type = &quot;HDF5Writer&quot;;
+</pre></div>
+</div>
+</section>
+<section id="typical-usage">
+<h2>Typical Usage<a class="headerlink" href="#typical-usage" title="Link to this heading"></a></h2>
+<p>Add the writer to the module chain and define it like any other output module:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>modules = [ &quot;solver&quot; , &quot;h5&quot; ];
+
+h5 =
+{
+  type = &quot;HDF5Writer&quot;;
+  prefix = &quot;results/run&quot;;
+  interval = 10;
+  singleFile = true;
+  constantMesh = true;
+  store = &quot;all&quot;;
+};
+</pre></div>
+</div>
+<p>In this example, the module writes output every 10 solver steps. Because
+<code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">true</span></code>, all output cycles are stored in one HDF5 file.</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The table below lists all user-facing parameters relevant for this module,
+including the standard output-writer settings inherited from the base class.
+No additional user-configurable parameters are read by the current
+implementation.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Required</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed values</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>string</p></td>
+<td><p>none</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;HDF5Writer&quot;</span></code></p></td>
+<td><p>Selects this module implementation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;None&quot;</span></code></p></td>
+<td><p>any valid file prefix</p></td>
+<td><p>Base name of the output file or file series.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">interval</span></code></p></td>
+<td><p>No</p></td>
+<td><p>integer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>positive integer</p></td>
+<td><p>Writes output every <code class="docutils literal notranslate"><span class="pre">interval</span></code> solver steps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deltat</span></code></p></td>
+<td><p>No</p></td>
+<td><p>real</p></td>
+<td><p>not set</p></td>
+<td><p>positive real</p></td>
+<td><p>Writes output on a time interval instead of using <code class="docutils literal notranslate"><span class="pre">interval</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">singleFile</span></code></p></td>
+<td><p>No</p></td>
+<td><p>boolean</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>Writes all cycles to one <code class="docutils literal notranslate"><span class="pre">.h5</span></code> file when enabled; otherwise writes one file per cycle.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">constantMesh</span></code></p></td>
+<td><p>No</p></td>
+<td><p>boolean</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>Writes mesh data only once when the mesh does not change during the run.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">store</span></code></p></td>
+<td><p>No</p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;stateOnly&quot;</span></code></p></td>
+<td><p>Controls whether all available nodal fields are written or only the state-based output.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="parameter-notes">
+<h2>Parameter Notes<a class="headerlink" href="#parameter-notes" title="Link to this heading"></a></h2>
+<section id="prefix">
+<h3><code class="docutils literal notranslate"><span class="pre">prefix</span></code><a class="headerlink" href="#prefix" title="Link to this heading"></a></h3>
+<p>Example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>prefix = &quot;output/job1&quot;;
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">true</span></code>, this produces a file such as <code class="docutils literal notranslate"><span class="pre">output/job1.h5</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">false</span></code>, it produces files such as <code class="docutils literal notranslate"><span class="pre">output/job1_0.h5</span></code>,
+<code class="docutils literal notranslate"><span class="pre">output/job1_1.h5</span></code>, and so on.</p>
+</section>
+<section id="deltat-and-interval">
+<h3><code class="docutils literal notranslate"><span class="pre">deltat</span></code> and <code class="docutils literal notranslate"><span class="pre">interval</span></code><a class="headerlink" href="#deltat-and-interval" title="Link to this heading"></a></h3>
+<p>If <code class="docutils literal notranslate"><span class="pre">deltat</span></code> is provided, the standard output-writer base class switches to
+time-based output scheduling. Otherwise, output is controlled by <code class="docutils literal notranslate"><span class="pre">interval</span></code>.</p>
+<p>Example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>deltat = 0.1;
+</pre></div>
+</div>
+</section>
+<section id="singlefile">
+<h3><code class="docutils literal notranslate"><span class="pre">singleFile</span></code><a class="headerlink" href="#singlefile" title="Link to this heading"></a></h3>
+<p>If <code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">true</span></code>, the module creates one file and stores each output step
+in a separate group such as <code class="docutils literal notranslate"><span class="pre">cycle1</span></code>, <code class="docutils literal notranslate"><span class="pre">cycle2</span></code>, and so on.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">false</span></code>, the module writes one HDF5 file per output cycle.</p>
+</section>
+<section id="constantmesh">
+<h3><code class="docutils literal notranslate"><span class="pre">constantMesh</span></code><a class="headerlink" href="#constantmesh" title="Link to this heading"></a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">constantMesh</span> <span class="pre">=</span> <span class="pre">true</span></code> when the mesh topology and coordinates do not change
+during the analysis. This reduces file size.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">constantMesh</span> <span class="pre">=</span> <span class="pre">false</span></code> when the mesh changes during the simulation and each
+cycle must contain its own mesh description.</p>
+</section>
+<section id="store">
+<h3><code class="docutils literal notranslate"><span class="pre">store</span></code><a class="headerlink" href="#store" title="Link to this heading"></a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">store</span> <span class="pre">=</span> <span class="pre">&quot;all&quot;</span></code> to write the displacement field together with additional
+nodal fields available through the global field database.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">store</span> <span class="pre">=</span> <span class="pre">&quot;stateOnly&quot;</span></code> to write only the state-based nodal output handled
+by the writer itself.</p>
+</section>
+</section>
+<section id="output-structure">
+<h2>Output Structure<a class="headerlink" href="#output-structure" title="Link to this heading"></a></h2>
+<p>The generated HDF5 file stores data in groups. The exact structure depends on
+whether <code class="docutils literal notranslate"><span class="pre">singleFile</span></code> and <code class="docutils literal notranslate"><span class="pre">constantMesh</span></code> are enabled, but a typical file looks
+like this:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>root
+|- version
+|- cycleCount
+|- elements
+|  |- offsets
+|  |- connectivity
+|  |- elementIDs
+|  |- familyIDs
+|  `- elementGroups
+|- nodes
+|  |- coordinates
+|  |- nodeIDs
+|  `- nodeGroups
+`- cycle1
+   |- cycle
+   |- nodeData
+   |  |- displacements
+   |  |- temperature
+   |  `- ...
+   `- ...
+</pre></div>
+</div>
+<p>When <code class="docutils literal notranslate"><span class="pre">constantMesh</span> <span class="pre">=</span> <span class="pre">true</span></code>, the <code class="docutils literal notranslate"><span class="pre">nodes</span></code> and <code class="docutils literal notranslate"><span class="pre">elements</span></code> groups are written once
+at the root level. When <code class="docutils literal notranslate"><span class="pre">constantMesh</span> <span class="pre">=</span> <span class="pre">false</span></code>, they are written inside each
+cycle group.</p>
+</section>
+<section id="parallel-runs">
+<h2>Parallel Runs<a class="headerlink" href="#parallel-runs" title="Link to this heading"></a></h2>
+<p>For parallel calculations with <code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">true</span></code> (<code class="docutils literal notranslate"><span class="pre">dawn</span> <span class="pre">-np</span> <span class="pre">4</span></code>, or with
+<code class="docutils literal notranslate"><span class="pre">mpirun</span></code>), the writer appends the rank of the process to the file name. This
+avoids multiple processes writing to the same file; together the files hold
+the whole mesh. See <a class="reference internal" href="../user-manual/analysis.html#parallel-runs"><span class="std std-ref">Parallel runs</span></a>.</p>
+<p>Typical file names look like:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>results_p0.h5
+results_p1.h5
+results_p2.h5
+</pre></div>
+</div>
+</section>
+<section id="notes-and-limitations">
+<h2>Notes and Limitations<a class="headerlink" href="#notes-and-limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The writer exports nodal state and nodal field data; element field export is
+currently not enabled in this module.</p></li>
+<li><p>Group names <code class="docutils literal notranslate"><span class="pre">all</span></code> and <code class="docutils literal notranslate"><span class="pre">none</span></code> are not written as explicit node or element
+groups.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">store</span></code> is set to any value other than <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;stateOnly&quot;</span></code>, the
+module raises an input error.</p></li>
+</ul>
+</section>
+<section id="recommended-settings">
+<h2>Recommended Settings<a class="headerlink" href="#recommended-settings" title="Link to this heading"></a></h2>
+<p>For most standard analyses, the following setup is a reasonable default:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>h5 =
+{
+  type = &quot;HDF5Writer&quot;;
+  prefix = &quot;results&quot;;
+  interval = 1;
+  singleFile = true;
+  constantMesh = true;
+  store = &quot;all&quot;;
+};
+</pre></div>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">constantMesh</span> <span class="pre">=</span> <span class="pre">false</span></code> only when the mesh changes during the run, and use
+<code class="docutils literal notranslate"><span class="pre">singleFile</span> <span class="pre">=</span> <span class="pre">false</span></code> when a separate file per output step fits your
+post-processing workflow better.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="amvtkwriter.html" class="btn btn-neutral float-left" title="4.2.3. AMVTKWriter Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="finitecellvtkwriter.html" class="btn btn-neutral float-right" title="4.2.5. FiniteCellVTKWriter Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

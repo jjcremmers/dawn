@@ -1,0 +1,76 @@
+```{eval-rst}
+============================
+IsotropicHardeningPlasticity
+============================
+
+.. warning::
+   **Under construction** - This documentation is currently being developed and may be incomplete.
+
+The ``IsotropicHardeningPlasticity`` material model implements elasto-plastic
+behavior with isotropic hardening based on the J2 plasticity theory (von Mises
+yield criterion).
+
+--------
+Overview
+--------
+
+Material type: ``IsotropicHardeningPlasticity``
+
+Supports:
+
+- J2 (von Mises) plasticity
+- Isotropic hardening
+- Rate-independent plasticity
+- Compatible with small strain continuum elements
+
+----------
+Parameters
+----------
+
+Mandatory Parameters
+~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+   :width: 100%
+
+   * - Parameter
+     - Description
+   * - ``type``
+     - Must be set to ``"IsotropicHardeningPlasticity"``
+   * - ``Emod``
+     - Young's modulus (units: Pa)
+   * - ``Pois``
+     - Poisson's ratio
+   * - ``sigma_y``
+     - Initial yield stress (units: Pa)
+
+Optional Parameters
+~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+   :width: 100%
+
+   * - Parameter
+     - Description
+   * - ``H``
+     - Hardening modulus (units: Pa)
+   * - ``rho``
+     - Mass density (units: kg/m³)
+
+--------
+Examples
+--------
+
+(To be documented)
+
+--------
+See Also
+--------
+
+- :doc:`../../models/SmallStrainCont`
+- :doc:`../elastic/Isotropic`
+```

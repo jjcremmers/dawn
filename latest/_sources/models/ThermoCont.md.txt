@@ -1,0 +1,459 @@
+# ThermoCont
+
+`ThermoCont` is the heat conduction element of Dawn. It solves for the
+temperature field only, without mechanical degrees of freedom, in steady-state
+or transient analyses. The conductivity and the heat capacity are supplied by
+the material model attached to the element, for example `ThermoStandard`.
+
+The element adapts to the dimension of the mesh: every node of a 2D or 3D mesh
+carries one degree of freedom, the temperature `temp`. Temperatures are
+prescribed as node constraints on `temp`.
+
+The element contains a built-in moving heat source that cannot be switched
+off. It acts in every analysis solved with a module that uses the residual,
+such as `NonlinearModule`; see
+[Element computations](#element-computations) before using the element.
+
+For coupled thermo-mechanical problems, use
+[ThermoSmallStrainCont](ThermoSmallStrainCont.md), and for the transport of
+moisture instead of heat, use [HygroCont](HygroCont.md). Dawn also contains
+an axisymmetric heat conduction model, `ThermoAxiSym`, and the thermal
+boundary models `Convection` and `ConvectionRadiation`; these do not have a
+page in this manual yet.
+
+## Theory
+
+### Temperature field and heat flux
+
+The unknown is the scalar temperature field {math}`T(\mathbf{x},t)`. The heat
+flux follows from Fourier's law,
+
+```{math}
+\mathbf{q} = -\mathbf{k}\,\nabla T ,
+```
+
+where {math}`\mathbf{k}` is the conductivity matrix: {math}`k\mathbf{I}` for
+an isotropic material, or a diagonal matrix for an orthotropic one. In 2D, the
+gradient has the components {math}`[\,T_{,x} \;\; T_{,y}\,]^{\mathrm{T}}` and
+{math}`\mathbf{k}` is a 2 × 2 matrix; in 3D they are
+{math}`[\,T_{,x} \;\; T_{,y} \;\; T_{,z}\,]^{\mathrm{T}}` and a 3 × 3 matrix.
+In 2D, the heat flux normal to the plane is zero.
+
+### Balance of energy
+
+The balance of energy in the body {math}`\Omega` with boundary
+{math}`\Gamma` reads
+
+```{math}
+c\,\dot{T} + \nabla \cdot \mathbf{q} = Q
+\quad \text{in } \Omega,
+```
+
+with the heat capacity per unit volume {math}`c = \rho\,c_p` (density times
+specific heat capacity) and the heat source {math}`Q` per unit volume. The
+temperature is prescribed on {math}`\Gamma_T` and the outward normal heat flux
+{math}`\bar{q}` on {math}`\Gamma_q`. The weak form states that, for all
+admissible variations {math}`\delta T`,
+
+```{math}
+\int_\Omega \delta T\, c\,\dot{T} \,\mathrm{d}\Omega
++ \int_\Omega (\nabla\delta T)^{\mathrm{T}}\, \mathbf{k}\, \nabla T
+\,\mathrm{d}\Omega
+=
+\int_\Omega \delta T\, Q \,\mathrm{d}\Omega
+- \int_{\Gamma_q} \delta T\, \bar{q} \,\mathrm{d}\Gamma .
+```
+
+In a steady-state analysis the capacity term vanishes.
+
+### Discretisation
+
+Within an element, the temperature is interpolated from the nodal
+temperatures {math}`\mathbf{a}` with the shape functions {math}`\phi_i`:
+
+```{math}
+T = \mathbf{N}\mathbf{a},
+\qquad
+\nabla T = \mathbf{B}\mathbf{a},
+\qquad
+\mathbf{N} = [\,\phi_1 \;\; \phi_2 \;\; \cdots\,],
+\qquad
+\mathbf{B} =
+\begin{bmatrix}
+\phi_{1,x} & \phi_{2,x} & \cdots \\
+\phi_{1,y} & \phi_{2,y} & \cdots \\
+\phi_{1,z} & \phi_{2,z} & \cdots
+\end{bmatrix},
+```
+
+where the last row of {math}`\mathbf{B}` is absent in 2D. Substitution in the
+weak form gives, per element, the conductivity matrix, the capacity matrix
+and the source vector:
+
+```{math}
+\mathbf{K} = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{k}\,
+\mathbf{B} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{C} = \int_{\Omega_e} c\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\,\mathrm{d}\Omega,
+\qquad
+\mathbf{f}_Q = \int_{\Omega_e} \mathbf{N}^{\mathrm{T}} Q
+\,\mathrm{d}\Omega .
+```
+
+The semi-discrete system {math}`\mathbf{C}\dot{\mathbf{a}} +
+\mathbf{K}\mathbf{a} = \mathbf{f}_Q + \mathbf{f}_{\text{ext}}` is integrated
+in time with the generalised trapezoidal rule. With
+{math}`\mathbf{a}_n` the temperatures at the start of the time step
+{math}`\Delta t` and {math}`\mathbf{a}` those at its end, the element
+contributes the residual and the tangent matrix
+
+```{math}
+\mathbf{r} =
+\Big( \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K} \Big)\mathbf{a}
+- \Big( \tfrac{1}{\Delta t}\mathbf{C} - (1-\theta)\,\mathbf{K} \Big)
+\mathbf{a}_n
+- \mathbf{f}_Q,
+\qquad
+\mathbf{S} = \tfrac{1}{\Delta t}\mathbf{C} + \theta\,\mathbf{K} .
+```
+
+In a transient analysis {math}`\theta = 1` (backward Euler); see
+[Parameters](#parameters) for the restriction on `theta`. In a steady-state
+analysis {math}`\mathbf{C} = \mathbf{0}`. The analysis module solves
+{math}`\mathbf{r} = \mathbf{f}_{\text{ext}}` with Newton–Raphson iterations
+using {math}`\mathbf{S}`. For constant material properties the problem is
+linear and one iteration suffices. For temperature-dependent properties,
+{math}`\mathbf{K}` and {math}`\mathbf{C}` are evaluated at the current
+temperature, but their derivatives with respect to the temperature are not
+included in {math}`\mathbf{S}`, so convergence is slower than quadratic.
+
+All integrals are evaluated with Gauss quadrature. In 2D the integrals are
+taken per unit thickness, unless a thickness is specified (see
+[Parameters](#parameters)).
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The dimension of the element is the dimension of the mesh; there is no input
+parameter for it.
+
+| Mesh | Degrees of freedom per node | Gradient components | Conductivity matrix |
+| --- | --- | --- | --- |
+| 2D | `temp` | 2 | 2 × 2 |
+| 3D | `temp` | 3 | 3 × 3 |
+
+The element check also accepts 1D meshes (2- and 3-node line elements), but
+the built-in heat source reads the second coordinate of each integration
+point, which does not exist in 1D. One-dimensional analyses are therefore not
+supported.
+
+### Element shapes and integration
+
+The element shape follows from the number of nodes per element. Each shape is
+integrated with the default Gauss rule of the Jive shape library (full
+integration):
+
+| Mesh | Nodes | Shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | 3 |
+| 2D | 4 | Bilinear quadrilateral | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 7 |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) |
+| 2D | 9 | Biquadratic (Lagrange) quadrilateral | 9 (3 × 3) |
+| 3D | 4 | Linear tetrahedron | 4 |
+| 3D | 6 | Linear wedge | 6 (3 × 2) |
+| 3D | 8 | Trilinear hexahedron | 8 (2 × 2 × 2) |
+| 3D | 10 | Quadratic tetrahedron | 11 |
+| 3D | 18 | Biquadratic wedge | 21 (7 × 3) |
+| 3D | 20 | Quadratic (serendipity) hexahedron | 27 (3 × 3 × 3) |
+
+Elements with any other number of nodes stop the analysis at the start with a
+message. The node numbering of each element follows the conventions of the
+Jive shape library.
+
+The shape family (linear or quadratic) is selected from the first element of
+the element group. Linear shapes can be mixed within one model (for example
+3- and 4-node elements in 2D), and so can quadratic shapes, but linear and
+quadratic elements cannot be combined in a single `ThermoCont` model. Use two
+models on separate element groups in that case.
+
+For the linear 2D elements (3 and 4 nodes) only, the integration rule can be
+changed with `IntegrationScheme` in the model block:
+
+| `IntegrationScheme` | Integration points (triangle and quadrilateral) |
+| --- | --- |
+| `"reducedGauss"` | 1 |
+| `"increasedGauss"` | 9 (3 × 3) |
+| `"superGauss"` | 16 (4 × 4) |
+
+The triangle rules are collapsed quadrilateral rules. Any other value stops
+the analysis with an error. The key has no effect on the other shapes.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material. At each point, the temperature
+  {math}`\mathbf{N}\mathbf{a}` and its increment in the current step are
+  passed to the material, which returns the conductivity matrix
+  {math}`\mathbf{k}` and the heat capacity {math}`c`.
+- **Conductivity, capacity and residual.** These are integrated into
+  {math}`\mathbf{K}` and, in a transient analysis, the consistent capacity
+  matrix {math}`\mathbf{C}`, and combined into the tangent matrix and the
+  residual given in [Discretisation](#discretisation).
+- **Built-in heat source.** The element always adds a heat source
+  {math}`Q` to the residual, defined in the code as
+
+  ```{math}
+  Q(\mathbf{x},t) =
+  \begin{cases}
+  250.8\, \exp\!\Big( -8\big[ (x - 0.1\,t)^2 + (y - 0.1\,t)^2 \big] \Big)
+  & t < 5, \\
+  0 & t \geq 5,
+  \end{cases}
+  ```
+
+  a Gaussian source that moves along the line {math}`x = y` and is uniform in
+  the {math}`z`-direction. There is no input parameter for it. The source
+  acts in every analysis whose solution module uses the residual, such as
+  `NonlinearModule`; a steady-state analysis with `LinearModule` solves
+  {math}`\mathbf{S}\mathbf{a} = \mathbf{f}_{\text{ext}}` and does not see it.
+  In [Example 2](#example-2-transient-heat-conduction) the source raises the
+  temperature far above the prescribed boundary values.
+- **External heat input.** The element has no external vector: body forces
+  (`bodyforces`) are ignored, and boundary heat fluxes must come from other
+  models or load definitions.
+- **Mass.** The element has no mass matrix. The density `density` of the
+  material is only used to add {math}`\int \rho \,\mathrm{d}\Omega` (without
+  thickness) to the total mass of the model, which is used by the `RVE`
+  model.
+- **Output.** The element produces no element output (no heat fluxes). The
+  nodal temperature `temp` is written by the output modules as part of the
+  state, for example as a `GnuplotModule` entry with `type = "state"` and
+  `component = "temp"`.
+- **Thickness.** In 2D, the matrix and the residual are multiplied by
+  `Thickness` when it is given; in 1D they are multiplied by `Area`.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"ThermoCont"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+| `transient` | Include the capacity term (transient analysis). | Boolean | Optional; default `true` |
+| `theta` | Time integration parameter {math}`\theta`. | Float | Optional; default `1.0`; only read when `transient = false` |
+| `IntegrationScheme` | Integration rule for linear 2D elements (see [Element shapes and integration](#element-shapes-and-integration)). | String | Optional; default: full integration |
+| `Thickness` | Out-of-plane thickness. | Float | Optional; 2D only; default `1.0` |
+
+`theta` is only read when `transient = false`, where there is no capacity
+term. Transient analyses therefore always use {math}`\theta = 1`. In a
+steady-state analysis, a value other than 1 gives the residual
+{math}`\theta\mathbf{K}\mathbf{a} + (1-\theta)\mathbf{K}\mathbf{a}_n` and
+the matrix {math}`\theta\mathbf{K}`; leave it at its default.
+
+A transient analysis needs a solution module that uses the residual and a
+time step, such as `NonlinearModule` with `deltat` and `endTime` (see
+[Example 2](#example-2-transient-heat-conduction)). `LinearModule` solves
+{math}`\mathbf{S}\mathbf{a} = \mathbf{f}_{\text{ext}}` and drops the term
+with {math}`\mathbf{a}_n`, so it is only suitable for steady-state analyses.
+
+### Material
+
+The material block is placed inside the model block and must contain a
+material `type` that supplies a conductivity and a heat capacity. The element
+itself reads one material parameter:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `density` | Mass density {math}`\rho`. | Float | Required (a constant, between 0 and 1.0e20); used for the total mass of the model |
+
+The material `ThermoStandard` is intended for this element. It has no page in
+this manual yet; its parameters are:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; `"ThermoStandard"` |
+| `thermalConductivity` | Isotropic conductivity {math}`k`. | Float | Required, or `thermalConductivityFunc` |
+| `specificHeatCapacity` | Specific heat capacity {math}`c_p`. | Float | Required, or `specificHeatCapacityFunc` |
+| `density` | Density {math}`\rho`. | Float | Required (also by the element) |
+| `thermalConductivityFunc`, `specificHeatCapacityFunc`, `densityFunc` | The same properties as functions of the temperature `temp`, for example `"0.02 + 1.0e-5*temp"`. | String | Optional; replace the constant value |
+
+`ThermoStandard` uses {math}`c = \rho\,c_p`. The functions are evaluated at
+{math}`\max(T, 273)`, so temperatures are assumed to be in kelvin. A
+conductivity, specific heat capacity or density that is not positive stops
+the analysis.
+
+Other material models that accept the general thermal parameters
+`thermalConductivity` (one value, or one value per direction),
+`specificHeatCapacity` with `density`, or `heatCapacity`, can also be used;
+[Example 3](#example-3-anisotropic-conductivity-in-an-rve) uses
+`TransverseIsotropic`. See the [materials overview](../materials/overview.md)
+and the page of each material.
+
+## Examples
+
+### Example 1: Steady-state conduction in 2D
+
+A steady-state analysis on four 4-node quadrilaterals, with the temperature
+prescribed on the left and right edges, from
+[`examples/model/continuum/temp/thermal_test01.pro`](../../../examples/model/continuum/temp/thermal_test01.pro).
+It is solved with `LinearModule`, so the built-in heat source has no effect
+and the temperature varies linearly between the edges:
+
+```text
+model =
+{
+  type     = "ThermoCont";
+  elements = "all";
+
+  transient = false;
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "ThermoStandard";
+    specificHeatCapacity = 0.7;
+    thermalConductivity  = 0.020;
+    density              = 0.5;
+  };
+};
+```
+
+In the input file, this block is the `model` block inside a `Matrix` model.
+The temperatures are prescribed in the mesh file:
+
+```text
+<NodeConstraints>
+
+  temp[left]  =  100.0;
+  temp[right] =  20.0;
+
+</NodeConstraints>
+```
+
+### Example 2: Transient heat conduction
+
+The same mesh and material, now transient (the default) and solved with
+`NonlinearModule` in 200 steps of 0.1, from
+[`examples/model/continuum/temp/thermal_test02.pro`](../../../examples/model/continuum/temp/thermal_test02.pro):
+
+```text
+solv =
+{
+  type = "NonlinearModule";
+
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+
+  matrix.type = "Sparse";
+
+  solver =
+  {
+    type = "LU";
+  };
+
+  lambda = "1.0";
+
+  fixedStep = true;
+  deltat    = 0.1;
+  endTime   = 20.0;
+};
+```
+
+The model block is that of Example 1 without `transient = false`. Because
+the module uses the residual, the built-in heat source acts until
+{math}`t = 5`: in the reference output the temperature at node 2 rises to
+about 650 before it decays to the steady-state value of 60.
+
+### Example 3: Anisotropic conductivity in an RVE
+
+A 3D steady-state model combined with an `RVE` model to compute the effective
+conductivity of a unit cell, from
+[`examples/model/rve/uniform/cond_uniform3D.pro`](../../../examples/model/rve/uniform/cond_uniform3D.pro).
+The material is a mechanical material with general thermal parameters; the
+conductivity has one value per direction:
+
+```text
+fibre =
+{
+  type     = "ThermoCont";
+  elements = "all";
+
+  transient = false;
+
+  Material = "fibre_mat";
+
+  fibre_mat =
+  {
+    type = "TransverseIsotropic";
+
+    E1                    = 100.0e9;
+    E2                    = 10.0e9;
+    nu12                  = 0.2;
+    G12                   = 150.0e9;
+
+    thermalExpansion      = [-1.0e-6,5.0e-6,5.0e-6];
+    thermalConductivity   = [ 100.0 , 20.0 , 20.0 ];
+    specificHeatCapacity  = 700.0;
+    density               = 2000.0;
+  };
+};
+```
+
+The comments of the original file have been removed. The companion file
+[`examples/model/rve/uniform/capac_uniform3D.pro`](../../../examples/model/rve/uniform/capac_uniform3D.pro)
+uses a transient model to compute the effective heat capacity.
+
+### Example 4: Temperature-dependent properties and thickness
+
+A 2D model with a thickness and a conductivity that increases with the
+temperature. It is an illustration; it is not taken from an input file.
+
+```text
+model =
+{
+  type      = "ThermoCont";
+  elements  = "all";
+  Thickness = 0.005;
+
+  Material = "Steel";
+
+  Steel =
+  {
+    type = "ThermoStandard";
+    thermalConductivityFunc = "14.0 + 0.015*temp";
+    specificHeatCapacity    = 500.0;
+    density                 = 7900.0;
+  };
+};
+```
+
+The model is transient (the default); when it is solved with
+`NonlinearModule`, the built-in heat source acts as well.
+
+### Additional examples
+
+`ThermoCont` is also used in
+`examples/module/control/file/thermal/Control_checkpoint.pro`, a transient
+analysis driven by a `ControlModule` with checkpoints.
+
+## See also
+
+- [Materials overview](../materials/overview.md): available material models
+- [ThermoSmallStrainCont](ThermoSmallStrainCont.md): coupled
+  thermo-mechanical small-strain element
+- [ThermoHygroSmallStrainCont](ThermoHygroSmallStrainCont.md): coupled
+  thermo-hygro-mechanical small-strain element
+- [HygroCont](HygroCont.md): moisture transport element with the same
+  formulation

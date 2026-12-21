@@ -1,0 +1,35 @@
+# MaximumStrain
+
+> Under construction — content may be incomplete.
+
+The `MaximumStrain` material implements a failure criterion based on maximum principal strain.
+
+## Overview
+
+- Material type: `MaximumStrain`
+- Supports: maximum strain failure detection
+- Compatible with continuum elements
+
+## Parameters
+
+### Mandatory Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `type` | Must be set to `"MaximumStrain"` |
+| `eps_max` | Maximum allowable strain (dimensionless) |
+
+### Optional Parameters
+
+To be documented.
+
+## Examples
+
+To be documented.
+
+## See Also
+
+```{eval-rst}
+- :doc:`MaximumStress`
+- :doc:`VonMisesFailure`
+```

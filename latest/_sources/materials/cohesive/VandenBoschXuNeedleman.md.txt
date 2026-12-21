@@ -1,0 +1,224 @@
+# VandenBoschXuNeedleman
+
+`VandenBoschXuNeedleman` is the modified exponential cohesive law of Van den
+Bosch, Schreurs and Geers for two-dimensional interfaces. Like
+[XuNeedleman](XuNeedleman.md), it relates the normal opening and the sliding
+displacement of an interface to a normal and a shear traction that rise to
+a peak and decay exponentially. The two laws differ in the coupling of the
+normal and the shear response: here the shear traction vanishes for a large
+normal opening and the normal traction for a large sliding displacement.
+The law is not derived from a potential.
+
+The material has history variables: unloading follows a secant to the
+origin. It is used with the 2D interface elements
+[Interface](../../models/Interface.md),
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md).
+
+The pure mode I and mode II versions are
+[VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md) and
+[VandenBoschXuNeedlemanM2](VandenBoschXuNeedlemanM2.md);
+[VandenBoschXuNeedlemanMixed](VandenBoschXuNeedlemanMixed.md) selects the
+mode with a parameter and has separate normal and shear strengths.
+
+## Theory
+
+### Traction-separation law
+
+The jump and the traction have a normal and a shear component,
+{math}`\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}` and
+{math}`\mathbf{t} = [T_n, T_t]^{\mathrm{T}}` (see
+[XuNeedleman](XuNeedleman.md#displacement-jump-and-traction)). With the
+characteristic openings
+
+```{math}
+\delta_n = \frac{G_c}{e\, T_{\text{ult}}},
+\qquad
+\delta_t = \frac{q\, G_c}{\sqrt{e/2}\; T_{\text{ult}}},
+```
+
+and {math}`x = \Delta_n/\delta_n`, {math}`y = \Delta_t/\delta_t`, the
+tractions are
+
+```{math}
+T_n = \frac{G_c}{\delta_n} \, x \, e^{-x} \, e^{-y^2}
+= e\, T_{\text{ult}} \, x \, e^{-x} \, e^{-y^2},
+```
+
+```{math}
+T_t = \frac{2 q\, G_c}{\delta_t} \, y \left( 1 + x \right) e^{-x} \, e^{-y^2}
+= \sqrt{2e}\; T_{\text{ult}} \, y \left( 1 + x \right) e^{-x} \, e^{-y^2} .
+```
+
+{math}`G_c` is the mode I toughness (`Toughness`) and {math}`q` the ratio
+of the mode II and the mode I toughness. In pure tension the normal
+traction reaches its peak {math}`T_{\text{ult}}` at
+{math}`\Delta_n = \delta_n` and the work of a complete separation is
+{math}`G_c`; in pure shear the shear traction reaches its peak
+{math}`T_{\text{ult}}` at {math}`\Delta_t = \delta_t/\sqrt{2}` and the work
+is {math}`q\,G_c`. The same strength {math}`T_{\text{ult}}` is used for both
+modes.
+
+The tangent is
+
+```{math}
+\mathbf{D} =
+\begin{bmatrix}
+\dfrac{G_c}{\delta_n^2} \left( 1 - x \right) e^{-x} e^{-y^2} &
+-\dfrac{2\,\Delta_t}{\delta_t^2} \, T_n \\[2ex]
+-\dfrac{2 q\, G_c}{\delta_t} \, y \, \dfrac{x}{\delta_n} \, e^{-x} e^{-y^2} &
+\dfrac{2 q\, G_c}{\delta_t^2} \left( 1 + x \right)
+\left( 1 - 2 y^2 \right) e^{-x} e^{-y^2}
+\end{bmatrix},
+```
+
+Because the law has no potential, {math}`\mathbf{D}` is not symmetric.
+
+### Loading and unloading
+
+The material keeps the largest value of the equivalent opening
+
+```{math}
+\lambda = \sqrt{ \langle \Delta_n \rangle^2 + \Delta_t^2 }
+```
+
+reached in the converged steps, {math}`\lambda_{\max}`; unlike
+[XuNeedleman](XuNeedleman.md#loading-and-unloading), {math}`q` does not
+appear. When {math}`\lambda \geq \lambda_{\max}` (loading) the traction
+follows the law above, and the secant stiffnesses
+{math}`K_n = T_n/\Delta_n` and {math}`K_t = T_t/\Delta_t` are stored (the
+initial stiffnesses {math}`G_c/\delta_n^2` and
+{math}`2qG_c/\delta_t^2` for a zero component). When
+{math}`\lambda < \lambda_{\max}` the traction returns linearly to the origin:
+
+```{math}
+T_n = K_n \Delta_n, \qquad T_t = K_t \Delta_t, \qquad
+\mathbf{D} = \mathrm{diag}(K_n, K_t) .
+```
+
+For {math}`\Delta_n < 0` a penalty stiffness {math}`k_p` (`Dummy`) is added
+to {math}`T_n` and {math}`D_{nn}`, as in
+[XuNeedleman](XuNeedleman.md#compression).
+
+### Dissipated energy and damage
+
+The material evaluates
+
+```{math}
+G = G_c \left[ 1 - \left( 1 + x \right) e^{-x} e^{-y^2} \right]
+- \tfrac{1}{2} \, \boldsymbol{\Delta}^{\mathrm{T}} \mathbf{t},
+```
+
+the work minus the recoverable energy for the potential of the
+Xu–Needleman law with {math}`q = 1`. It keeps the largest value
+{math}`G_{\max}` and computes the dissipation rate
+{math}`g = \max(G - G_{\max}, 0)` with
+{math}`\partial g/\partial\boldsymbol{\Delta} = \tfrac{1}{2}(\mathbf{t} - \mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta})`
+when {math}`g > 0`. The
+damage is {math}`d = G/G_c`, limited to {math}`d \ge 0`.
+
+Both {math}`d` and the output `Dissip` are evaluated from the current
+{math}`G`, not from {math}`G_{\max}`: they decrease during unloading, and
+`Dissip` can be negative in compression. For {math}`q \neq 1`, {math}`G`
+does not match the work of the shear traction, which tends to
+{math}`q\,G_c` in pure shear.
+
+## Implementation
+
+### Traction update and tangent
+
+At every integration point the material uses the total jump and the
+history of the last converged step and returns the traction, the tangent
+and the dissipation rate. The four history variables are
+{math}`\lambda_{\max}`, {math}`K_n`, {math}`K_t` and {math}`G_{\max}`. The
+tangent of the loading branch is the exact derivative of the traction and
+is not symmetric, so the solver must not assume a symmetric matrix (for
+example with `matrix.symmetric = true` in a `Matrix` model).
+
+The code approximates {math}`e` by `2.71828183` and {math}`\sqrt{e/2}` by
+`1.16580058`.
+
+### Traction components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage`, `Dissip` |
+
+`damage` is {math}`d = G/G_c` and `Dissip` the current value of
+{math}`G` (see [Dissipated energy and damage](#dissipated-energy-and-damage)).
+
+### Restrictions
+
+- `Toughness` and `Tultimate` are accepted from `0` to `1.0e20` and `q` from
+  `0` to `1.0e20`; all three must be positive.
+- The code reads `Tultimate` twice, for the normal and for the shear
+  strength: there is a single strength. For different strengths, use
+  [VandenBoschXuNeedlemanMixed](VandenBoschXuNeedlemanMixed.md).
+- The key `History` is read but has no effect: the material always unloads
+  along the secant.
+- The damage is not limited to 1 and is not kept during unloading.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"VandenBoschXuNeedleman"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Strength {math}`T_{\text{ult}}`, in tension and in shear. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20`; use `Tultimate` > `0` |
+| `q` | Ratio {math}`q` of the mode II and the mode I toughness. | Float | Optional; default `1.0`; `0` ≤ `q` ≤ `1.0e20`; use `q` > `0` |
+| `Dummy` | Penalty stiffness {math}`k_p` added for a negative normal opening. | Float | Optional; default `0.0`; `0` ≤ `Dummy` ≤ `1.0e20` |
+| `History` | Read, but not used. | Boolean | Optional; no effect |
+
+All parameters are in consistent units.
+
+## Examples
+
+No input file in `examples/` uses `VandenBoschXuNeedleman`.
+
+### Example 1: Material point test
+
+It is an illustration, written for this page in the format of
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro):
+the interface is opened in a mixed direction, unloaded, pressed together
+and opened to failure.
+
+```text
+material =
+{
+  type      = "VandenBoschXuNeedleman";
+  Toughness = 0.1;
+  Tultimate = 1.0;
+  q         = 0.5;
+  Dummy     = 100.0;
+};
+
+load =
+{
+  jump1 = [ 0.03 , 0.02  ];
+  jump2 = [ 0.01 , 0.005 ];
+  jump3 = [ -0.01, 0.0   ];
+  jump4 = [ 0.1  , 0.05  ];
+  steps = 4;
+};
+
+check = { tangent = true; };
+```
+
+At {math}`\boldsymbol{\Delta} = (0.03, 0.02)` the tractions are
+`Tn` = 0.789 and `Ts` = 0.703, and {math}`G` = 0.0165. During the
+unloading to {math}`(0.01, 0.005)` the tractions follow the secants, and
+`Dissip` drops to 0.0026. At {math}`\Delta_n = -0.01` the normal traction
+is {math}`K_n\Delta_n + k_p\Delta_n = -1.263`. The tangent check passes.
+
+In an analysis the material block is placed in an
+[Interface](../../models/Interface.md) model, as in
+[XuNeedleman](XuNeedleman.md#example-1-peel-test).
+
+## See also
+
+- [Interface](../../models/Interface.md): zero-thickness interface element
+- [XuNeedleman](XuNeedleman.md): the original law of Xu and Needleman
+- [VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md),
+  [VandenBoschXuNeedlemanM2](VandenBoschXuNeedlemanM2.md) and
+  [VandenBoschXuNeedlemanMixed](VandenBoschXuNeedlemanMixed.md): variants
+- [Materials overview](../overview.md): available material models

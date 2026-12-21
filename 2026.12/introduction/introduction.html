@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Introduction &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="2. Installation" href="../installation/installation.html" />
+    <link rel="prev" title="Dawn Documentation" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">1. Introduction</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#built-on-jem-and-jive">1.1. Built on Jem and Jive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#goals-and-scope">1.2. Goals and Scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-to-cite">1.3. How to Cite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#quick-start">1.4. Quick start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#license">1.5. License</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#important">1.5.1. Important</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">1. </span>Introduction</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/introduction/introduction.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="introduction">
+<h1><span class="section-number">1. </span>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h1>
+<p>Dawn is a general-purpose, open-source finite element code for computational
+solid mechanics, written in C++. It contains a large library of element
+formulations, material models and solution procedures, and is used for
+research in nonlinear mechanics: fracture and damage, interfaces and contact,
+phase-field models, multiscale analysis, additive manufacturing and coupled
+thermal and hygroscopic problems.</p>
+<p>The development of Dawn started in 2002. Since then it has grown with the
+research projects in which it was used: every new formulation was added as a
+model, material or module, while the core of the code remained the same. The
+result is a single code in which many formulations can be combined in one
+analysis, such as a continuum with interface elements, or a mechanical model
+with a thermal one.</p>
+<section id="built-on-jem-and-jive">
+<h2><span class="section-number">1.1. </span>Built on Jem and Jive<a class="headerlink" href="#built-on-jem-and-jive" title="Link to this heading"></a></h2>
+<p>Dawn is built on the Jem and Jive libraries, developed by Erik Jan Lingen at
+Dynaflow Research Group. These libraries provide the foundation on which all
+formulations in Dawn are implemented:</p>
+<ul class="simple">
+<li><p><strong>Jem</strong> is a general-purpose C++ library. It provides multi-dimensional
+arrays and array expressions, numerical routines, input and output,
+property files, utilities, and support for multi-threading and parallel
+computing with MPI.</p></li>
+<li><p><strong>Jive</strong> is a toolkit for finite element programs, built on Jem. It
+provides meshes (nodes, elements and their groups), degrees of freedom and
+constraints, shape functions and integration schemes, sparse matrices and
+linear solvers, and the framework in which a program is composed of
+<em>models</em> and <em>modules</em>.</p></li>
+</ul>
+<p>Dawn follows this framework. A model describes the physics on a group of
+elements, such as a continuum, an interface or a contact formulation, and a
+material model supplies its constitutive behaviour. Modules perform the
+analysis: they solve the system of equations (linear, nonlinear, explicit,
+path-following) and write the results (VTK, HDF5, Gnuplot). An analysis is
+defined in an input file in the Jem property format (a <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file) that
+selects the models, materials and modules and their parameters, together with
+a mesh file (a <code class="docutils literal notranslate"><span class="pre">.dat</span></code> file). Because Jive supports parallel computing, the
+same input file can be run on a laptop or on a computer cluster.</p>
+<p>The Jem and Jive libraries are not part of Dawn. They can be downloaded from
+the <a class="reference external" href="https://software.dynaflow.com/jive-downloads/">Dynaflow Jive downloads page</a>;
+see the <a class="reference internal" href="../installation/installation.html"><span class="std std-doc">installation guide</span></a> for the
+versions that are supported.</p>
+</section>
+<section id="goals-and-scope">
+<h2><span class="section-number">1.2. </span>Goals and Scope<a class="headerlink" href="#goals-and-scope" title="Link to this heading"></a></h2>
+<p>Dawn aims to be a flexible platform for research in computational mechanics.
+New formulations can be added as models, materials or modules without
+changing the rest of the code, and they can then be combined with all
+existing ones. Its main features are:</p>
+<ul class="simple">
+<li><p><strong>Models and elements:</strong> continuum (small and finite strain,
+axisymmetric), beam, shell and rod elements, interface and cohesive-zone
+elements, contact, porous media, gradient-enhanced and phase-field models,
+particle and discrete element methods, and coupled thermal and hygroscopic
+formulations.</p></li>
+<li><p><strong>Material models:</strong> elasticity (isotropic, orthotropic, hyperelastic),
+plasticity, damage, cohesive laws, failure criteria, thermal,
+viscoelastic and friction models.</p></li>
+<li><p><strong>Solution procedures:</strong> linear and nonlinear static analysis, explicit
+dynamics, arc-length and dissipation-based path-following methods, and
+staggered solution schemes for coupled problems.</p></li>
+<li><p><strong>Process modelling:</strong> element activation and heat sources for the
+simulation of additive manufacturing.</p></li>
+<li><p><strong>Output:</strong> VTK, HDF5, Gnuplot and other output writers for
+post-processing.</p></li>
+<li><p><strong>Parallel computing:</strong> analyses on many processors with MPI, for example
+on a Slurm cluster (see Running with Slurm).</p></li>
+</ul>
+<p>The code is open source and intended for educational and scientific purposes.</p>
+</section>
+<section id="how-to-cite">
+<h2><span class="section-number">1.3. </span>How to Cite<a class="headerlink" href="#how-to-cite" title="Link to this heading"></a></h2>
+<p>If Dawn contributes to a publication, please cite it, and mention the version
+(see the file <code class="docutils literal notranslate"><span class="pre">VERSION</span></code> in the repository, or the release) to ensure that the
+results can be reproduced. When applicable, also mention the models,
+materials and modules used in the study.</p>
+<p>J.J.C. Remmers (2026). Dawn: a C++ finite element code.
+<a class="reference external" href="https://github.com/jjcremmers/dawn">https://github.com/jjcremmers/dawn</a></p>
+<p>
+  <a href="#" onclick="var bib=document.getElementById('bibtex-cite-dawn'); bib.style.display=(bib.style.display==='block')?'none':'block'; return false;">
+    <img alt="BibTeX" src="https://img.shields.io/badge/BibTeX-Cite-red?logo=latex"/>
+  </a>
+  <div id="bibtex-cite-dawn" style="display:none; background:#f8f8f8; border:1px solid #ddd; border-radius:6px; padding:12px; margin:10px 0; font-family:monospace; font-size:0.95em; position:relative;">
+    <pre id="bibtex-text-dawn" style="margin:0; background:none; border:none; font-family:inherit; font-size:inherit; overflow-x:auto; white-space:pre;">
+      @misc{Dawn2026,
+        author       = {J.J.C. Remmers},
+        title        = {Dawn: a C++ finite element code},
+        year         = {2026},
+        version      = {2026.12},
+        howpublished = {\url{https://github.com/jjcremmers/dawn}},
+        note         = {Built on the Jem and Jive libraries.}
+      }
+    </pre>
+  </div>
+</p>
+</section>
+<section id="quick-start">
+<h2><span class="section-number">1.4. </span>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<p>For a first analysis with Dawn and a description of the input file, see the
+<a class="reference internal" href="../user-manual/quickstart.html"><span class="std std-doc">Quickstart</span></a> guide. The <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory of the
+repository contains complete input files for most models and modules.</p>
+<p>For installation on a laptop, a desktop or a cluster, and for
+platform-specific notes, refer to the
+<a class="reference internal" href="../installation/installation.html"><span class="std std-doc">installation guide</span></a>.</p>
+</section>
+<section id="license">
+<h2><span class="section-number">1.5. </span>License<a class="headerlink" href="#license" title="Link to this heading"></a></h2>
+<p>Dawn is released under the MIT License, enabling broad use for education and
+research. For full license details, see the
+<a class="reference internal" href="#../../../LICENSE"><span class="xref myst">LICENSE</span></a> file.</p>
+<p>Under the MIT License terms, you may use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the software, provided that you
+include the copyright notice and permission notice. The software is provided
+“as is” without warranty of any kind.</p>
+<section id="important">
+<h3><span class="section-number">1.5.1. </span>Important<a class="headerlink" href="#important" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The Jem and Jive libraries are not covered by the Dawn license. They are
+distributed by Dynaflow Research Group under their own license terms;
+consult these before you redistribute Dawn together with the libraries.
+Other third-party packages used by Dawn are listed in the file
+<code class="docutils literal notranslate"><span class="pre">THIRD_PARTY_NOTICES.md</span></code> in the repository.</p></li>
+<li><p>If you obtain Dawn as part of a third-party distribution, fork, or bundled
+project, the licensing of that distribution may differ; always consult that
+project’s license in addition to the original MIT-licensed Dawn sources.</p></li>
+<li><p>Regardless of the surrounding project license, retain the file headers with
+attribution and disclaimer text present at the top of each source file.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../index.html" class="btn btn-neutral float-left" title="Dawn Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../installation/installation.html" class="btn btn-neutral float-right" title="2. Installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+# HybridPlaneStress
+
+`HybridPlaneStress` is a linear elastic, isotropic material model for
+two-dimensional analyses under the assumption of plane stress. Its source,
+`src/material/user/HybridPlaneStress.cpp`, is a copy of the source of
+[PlaneStress](PlaneStress.md): apart from the class name, the two files are
+identical, so the two materials read the same keys and give the same stress,
+tangent and output. The name does not refer to a hybrid element formulation;
+the material can be used with every element that accepts `PlaneStress`.
+
+The material has no history variables. It is used with the 2D small-strain
+continuum elements, in particular
+[SmallStrainCont](../../models/SmallStrainCont.md). The thickness of the
+plate is the `Thickness` parameter of the element, not a material parameter.
+
+Use [PlaneStress](PlaneStress.md) for new input files. For plane strain, use
+[PlaneStrain](PlaneStrain.md); for 3D meshes, [Isotropic](Isotropic.md).
+
+## Theory
+
+The theory is that of [PlaneStress](PlaneStress.md#theory). With
+{math}`\sigma_{zz} = \sigma_{xz} = \sigma_{yz} = 0`, the in-plane stresses
+follow from the in-plane strains
+{math}`\boldsymbol{\varepsilon} = [\,\varepsilon_{xx}, \varepsilon_{yy},
+\gamma_{xy}\,]^{\mathrm{T}}` as
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} = \frac{E}{1-\nu^2}
+\begin{bmatrix}
+1 & \nu & 0 \\
+\nu & 1 & 0 \\
+0 & 0 & \tfrac{1}{2}(1-\nu)
+\end{bmatrix},
+```
+
+where the shear term equals {math}`\mu = E/(2(1+\nu))`. The out-of-plane
+strain {math}`\varepsilon_{zz} = -\nu(\sigma_{xx} + \sigma_{yy})/E` is not
+computed (see [PlaneStress](PlaneStress.md#out-of-plane-strain)). In the
+coupled elements the base class subtracts the expansion strains
+{math}`\boldsymbol{\alpha}T + \boldsymbol{\beta}h`, with
+{math}`\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; 0\,]^{\mathrm{T}}`,
+before the stress is computed; the material is stress-free at
+{math}`T = h = 0` (see
+[PlaneStress](PlaneStress.md#thermal-and-hygroscopic-expansion)).
+
+## Implementation
+
+### Stress update and tangent
+
+As in [PlaneStress](PlaneStress.md#stress-update-and-tangent), at every
+integration point the material
+
+- reads `Emod` and `Pois` from its stored parameters and builds
+  {math}`\mathbf{D}`;
+- returns the stress {math}`\boldsymbol{\sigma} =
+  \mathbf{D}\boldsymbol{\varepsilon}` from the total strain;
+- returns the tangent {math}`\mathbf{D}` when the element asks for it. The
+  initial and unloading tangents are not set, so the material should not be
+  combined with elements that use them, such as
+  [GradientCont](../../models/GradientCont.md).
+
+The material has no history variables and dissipates no energy. It also has
+the function for parameter sensitivities of `PlaneStress`; no element or
+module calls it.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 3 | `S11`, `S22`, `S12` |
+
+At the start of the analysis the material reports Young's modulus and
+Poisson's ratio in the log.
+
+### Restrictions
+
+- The material is intended for 2D meshes.
+- `Emod` is accepted between `0` and `1.0e20`; `Emod = 0` gives a zero
+  stiffness matrix.
+- `Pois` is accepted between `0` and `0.5`, including both bounds. Negative
+  values are rejected. `Pois = 0.5` gives a finite stiffness in plane stress.
+- The stochastic keys `Emod.meanValue`, `Pois.meanValue`, `Emod.realization`
+  and `Pois.realization` are looked up as in `PlaneStress`, but they cannot be
+  used from an input file: a key with a dot turns `Emod` (or `Pois`) into a
+  nested block, while the material also requires `Emod` and `Pois` to be
+  numbers, and the analysis stops with a type mismatch. See
+  [PlaneStress](PlaneStress.md#stochastic-parameters).
+
+### Alternatives
+
+- [PlaneStress](PlaneStress.md): the same material.
+- [Ortho2D](Ortho2D.md): orthotropic linear elasticity in plane stress.
+- [PlaneStrain](PlaneStrain.md): isotropic linear elasticity in plane strain.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"HybridPlaneStress"` |
+| `Emod` | Young's modulus {math}`E`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20` |
+| `Pois` | Poisson's ratio {math}`\nu`. | Float | Required; `0` ≤ `Pois` ≤ `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+element parameters `rho` and `density`, and the thermal and hygroscopic keys
+of the base class, are the same as for `PlaneStress`; see
+[PlaneStress](PlaneStress.md#parameters).
+
+## Examples
+
+No input file in `examples/` uses `HybridPlaneStress`. The block below is an
+illustration, based on the installation test
+[`examples/installation/test.pro`](../../../../examples/installation/test.pro)
+with the type of the material replaced:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "HybridPlaneStress";
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+```
+
+A material point test with `dawn-mattest` and the constant strain
+{math}`\varepsilon_{xx} = \varepsilon_{yy} = \gamma_{xy} = 10^{-3}` of the
+MacNeal–Harder patch test gives `S11` = `S22` = 1333.3 and `S12` = 400.0, the
+values of `PlaneStress` (see
+[PlaneStress](PlaneStress.md#example-2-patch-test)).
+
+## See also
+
+- [PlaneStress](PlaneStress.md): linear elasticity in plane stress
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [PlaneStrain](PlaneStrain.md): linear elasticity in plane strain
+- [Materials overview](../overview.md): available material models

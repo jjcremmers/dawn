@@ -1,0 +1,481 @@
+# FiniteStrainCont
+
+`FiniteStrainCont` is the displacement-based continuum element of Dawn for
+two- and three-dimensional analyses with large displacements and large
+rotations (geometric nonlinearity). It is the finite-strain counterpart of
+[SmallStrainCont](SmallStrainCont.md). The element measures the deformation
+with the Green–Lagrange strain and works with the second Piola–Kirchhoff
+stress, in a total Lagrangian formulation by default. The stress and the
+material tangent are supplied by the material model attached to the element.
+
+The element adapts to the dimension of the mesh. In a 2D mesh every node
+carries the displacements `dx` and `dy`; in a 3D mesh every node carries
+`dx`, `dy` and `dz`.
+
+For small deformations, use [SmallStrainCont](SmallStrainCont.md), which is
+cheaper and linear in the displacements. For axisymmetric problems with large
+deformations, see [AxiSymmetricFiniteStrain](AxiSymmetricFiniteStrain.md),
+and for fluid-saturated porous media with large deformations, see
+[FiniteStrainPorous](FiniteStrainPorous.md).
+
+## Theory
+
+### Kinematics
+
+A material point with position {math}`\mathbf{X}` in the reference
+(undeformed) configuration moves to {math}`\mathbf{x} = \mathbf{X} +
+\mathbf{u}`. The deformation gradient and the Green–Lagrange strain tensor
+are
+
+```{math}
+\mathbf{F} = \mathbf{I} + \frac{\partial\mathbf{u}}{\partial\mathbf{X}},
+\qquad
+\mathbf{E} = \tfrac{1}{2}\left( \mathbf{F}^{\mathrm{T}}\mathbf{F} -
+\mathbf{I} \right).
+```
+
+All derivatives are taken with respect to the reference coordinates. The
+strain is stored as a vector (Voigt notation) with engineering shear
+components {math}`2E_{ij}`, in the same order as in
+[SmallStrainCont](SmallStrainCont.md):
+
+```{math}
+\text{2D:}\quad
+\mathbf{E} =
+\begin{bmatrix} E_{xx} & E_{yy} & 2E_{xy} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\text{3D:}\quad
+\mathbf{E} =
+\begin{bmatrix} E_{xx} & E_{yy} & E_{zz} & 2E_{yz} & 2E_{xz} & 2E_{xy}
+\end{bmatrix}^{\mathrm{T}}.
+```
+
+The work-conjugate stress is the second Piola–Kirchhoff stress
+{math}`\mathbf{S}`, stored in the same order. The material receives
+{math}`\mathbf{E}`, the strain increment
+{math}`\Delta\mathbf{E} = \mathbf{E}(\mathbf{u}) - \mathbf{E}(\mathbf{u}_n)`
+with respect to the last converged state {math}`\mathbf{u}_n`, and
+{math}`\mathbf{F}`; it returns {math}`\mathbf{S}` and the tangent
+{math}`\mathbf{D} = \partial\mathbf{S}/\partial\mathbf{E}`. With the
+elastic materials `PlaneStrain`, `PlaneStress` and `Isotropic`, which compute
+the stress as {math}`\mathbf{S} = \mathbf{D}\mathbf{E}`, this gives the
+Saint Venant–Kirchhoff model.
+
+In 2D, {math}`\mathbf{F}` is a 2 × 2 matrix. The out-of-plane condition
+(plane stress or plane strain) is part of the material model, not of the
+element.
+
+### Balance of momentum
+
+In the total Lagrangian form, all quantities refer to the reference
+configuration {math}`\Omega_0`. The weak form of the balance of momentum
+states that, for all admissible variations {math}`\delta\mathbf{u}`,
+
+```{math}
+\int_{\Omega_0} \delta\mathbf{E}^{\mathrm{T}} \mathbf{S}
+\,\mathrm{d}\Omega_0
++ \int_{\Omega_0} \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\,\mathrm{d}\Omega_0
+=
+\int_{\Omega_0} \delta\mathbf{u}^{\mathrm{T}} \mathbf{b}
+\,\mathrm{d}\Omega_0
++ \int_{\Gamma_{0,t}} \delta\mathbf{u}^{\mathrm{T}} \bar{\mathbf{t}}_0
+\,\mathrm{d}\Gamma_0 ,
+```
+
+with {math}`\rho` the density, {math}`\mathbf{b}` the body force per unit
+reference volume and {math}`\bar{\mathbf{t}}_0` the traction per unit
+reference area. For static and quasi-static analyses the inertia term
+vanishes.
+
+### Discretisation
+
+The displacements are interpolated from the nodal displacements
+{math}`\mathbf{a}` with the shape functions {math}`\phi_i`, as in
+[SmallStrainCont](SmallStrainCont.md). The variation of the strain is
+{math}`\delta\mathbf{E} = \mathbf{B}_{\mathrm{NL}}\,\delta\mathbf{a}`, where
+the nonlinear strain-displacement matrix depends on the current deformation
+gradient. With {math}`\phi_{i,X} = \partial\phi_i/\partial X`, the block of
+node {math}`i` in 2D is
+
+```{math}
+\mathbf{B}_{\mathrm{NL},i}^{\text{2D}} =
+\begin{bmatrix}
+F_{11}\,\phi_{i,X} & F_{21}\,\phi_{i,X} \\
+F_{12}\,\phi_{i,Y} & F_{22}\,\phi_{i,Y} \\
+F_{11}\,\phi_{i,Y} + F_{12}\,\phi_{i,X} &
+F_{21}\,\phi_{i,Y} + F_{22}\,\phi_{i,X}
+\end{bmatrix}.
+```
+
+In 3D, the row of the component {math}`E_{kl}` and the column of the
+displacement {math}`u_j` contain
+{math}`F_{jk}\,\phi_{i,l}` for the normal components ({math}`k = l`) and
+{math}`F_{jk}\,\phi_{i,l} + F_{jl}\,\phi_{i,k}` for the shear components.
+Substitution in the weak form gives, per element, the internal force vector
+and the tangent stiffness matrix
+
+```{math}
+\mathbf{f}_{\text{int}} = \int_{\Omega_{0,e}}
+\mathbf{B}_{\mathrm{NL}}^{\mathrm{T}} \mathbf{S} \,\mathrm{d}\Omega_0,
+\qquad
+\mathbf{K} = \int_{\Omega_{0,e}} \mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}
+\mathbf{D}\, \mathbf{B}_{\mathrm{NL}} \,\mathrm{d}\Omega_0
++ \mathbf{K}_{\mathrm{geo}} .
+```
+
+The geometric (initial stress) stiffness couples the same displacement
+components of nodes {math}`i` and {math}`j`:
+
+```{math}
+\mathbf{K}_{\mathrm{geo},ij} = \int_{\Omega_{0,e}}
+\left( \nabla_0\phi_i \right)^{\mathrm{T}} \mathbf{S}\,
+\nabla_0\phi_j \,\mathrm{d}\Omega_0 \; \mathbf{I},
+```
+
+where {math}`\mathbf{S}` is the stress written as a tensor and
+{math}`\mathbf{I}` the identity of the dimension of the mesh. The external
+force vector due to body forces and the mass matrix are
+
+```{math}
+\mathbf{f}_{\text{ext}} = \int_{\Omega_{0,e}} \mathbf{N}^{\mathrm{T}}
+\mathbf{b} \,\mathrm{d}\Omega_0,
+\qquad
+\mathbf{M} = \int_{\Omega_{0,e}} \rho\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\,\mathrm{d}\Omega_0 .
+```
+
+The assembled system
+
+```{math}
+\mathbf{M}\ddot{\mathbf{a}} + \mathbf{f}_{\text{int}}(\mathbf{a}) =
+\mathbf{f}_{\text{ext}}
+```
+
+is nonlinear in {math}`\mathbf{a}`, also for an elastic material. It is
+solved with Newton–Raphson iterations using {math}`\mathbf{K}`, for example
+with a `NonlinearSolver` module. All integrals are evaluated with Gauss
+quadrature in the reference configuration.
+
+#### Updated Lagrangian option
+
+With `Lagrange = "updated"`, the element evaluates the shape function
+gradients and integration weights in the configuration
+{math}`\mathbf{x}_n = \mathbf{X} + \mathbf{u}_n` of the last converged step,
+and uses the linear strain-displacement matrix {math}`\mathbf{B}` of
+[SmallStrainCont](SmallStrainCont.md), computed in that configuration,
+instead of {math}`\mathbf{B}_{\mathrm{NL}}`. The geometric stiffness uses the
+same gradients. The strain passed to the material is still the Green–Lagrange
+strain with respect to the reference configuration, and the stress is used as
+returned by the material; there is no transformation between stress or strain
+measures.
+
+```{warning}
+The updated option is therefore not equivalent to the total Lagrangian
+formulation and gives different results for the same problem. Newton–Raphson
+convergence is also slower than quadratic. Use the default `total` unless
+you have checked the updated option for your application.
+```
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The dimension of the element is the dimension of the mesh; there is no input
+parameter for it.
+
+| Mesh | Degrees of freedom per node | Strain and stress components | Stress output labels |
+| --- | --- | --- | --- |
+| 2D | `dx`, `dy` | 3 | `S11`, `S22`, `S12` |
+| 3D | `dx`, `dy`, `dz` | 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+The stress output labels are those of the material (the labels above are
+used by `PlaneStress`, `PlaneStrain` and `Isotropic`). The output values are
+the stresses stored by the material, that is, the second Piola–Kirchhoff
+stress, not the Cauchy stress. One-dimensional meshes are not supported:
+the element has no 1D formulation.
+
+### Element shapes and integration
+
+The element shape follows from the number of nodes per element. Each shape is
+integrated with the default Gauss rule of the Jive shape library (full
+integration):
+
+| Mesh | Nodes | Shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | 3 |
+| 2D | 4 | Bilinear quadrilateral | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 7 |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) |
+| 2D | 9 | Biquadratic (Lagrange) quadrilateral | 9 (3 × 3) |
+| 3D | 4 | Linear tetrahedron | 4 |
+| 3D | 6 | Linear wedge | 6 (3 × 2) |
+| 3D | 8 | Trilinear hexahedron | 8 (2 × 2 × 2) |
+| 3D | 10 | Quadratic tetrahedron | 11 |
+| 3D | 18 | Biquadratic wedge | 21 (7 × 3) |
+| 3D | 20 | Quadratic (serendipity) hexahedron | 27 (3 × 3 × 3) |
+
+The node counts are checked when the model is created; an element with any
+other number of nodes stops the run with a message such as
+`2D example, element should have 3, 4, 6, 8 or 9 nodes`. The node numbering
+of each element follows the conventions of the Jive shape library.
+
+The shape family (linear or quadratic) is selected from the first element of
+the element group. Linear shapes can be mixed within one model, and so can
+quadratic shapes, but linear and quadratic elements cannot be combined in a
+single `FiniteStrainCont` model. There is no reduced or selective
+integration; fully integrated linear elements lock for nearly incompressible
+materials.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material, which stores its history variables per point.
+- **Stiffness and internal force.** At each integration point the element
+  computes {math}`\mathbf{F}`, {math}`\mathbf{E}` and
+  {math}`\Delta\mathbf{E}` from the nodal displacements and passes them to
+  the material, which returns {math}`\mathbf{S}` and {math}`\mathbf{D}`.
+  These are integrated into {math}`\mathbf{f}_{\text{int}}` and into
+  {math}`\mathbf{K}`, including the geometric stiffness. In 3D, the
+  conversion of the stress vector to a tensor for the geometric stiffness
+  places the three shear stresses in permuted positions (for example
+  {math}`S_{yz}` at the {math}`xy` position). This affects only the
+  convergence rate of the Newton–Raphson iterations, not the internal force
+  or the converged solution.
+- **External force.** The element contributes body forces only, when
+  `bodyforces` is specified, integrated over the reference configuration.
+  Nodal loads and boundary tractions are applied through the load definitions
+  of the analysis, not by this element.
+- **Mass.** The mass matrix is the consistent mass matrix, computed with the
+  density `rho` of the material in the reference configuration. Explicit
+  time integration uses a lumped mass, obtained as the row sums of the
+  consistent matrix. Only the `dx` and `dy` entries are filled: in 3D the
+  mass matrix has no entries for `dz`, so 3D dynamic analyses are not
+  possible with this element.
+- **Dissipation.** For materials that provide an energy dissipation rate,
+  the element integrates it and its derivative with respect to the
+  displacements (through the deformation gradient), always in the total
+  Lagrangian form. This is used by the dissipation-based path-following
+  solver (`DissipationPathFollowModule`).
+- **Output.** Displacements are available as nodal values and stresses
+  through the material (see
+  [Dimensions and degrees of freedom](#dimensions-and-degrees-of-freedom)).
+  The element has no output routine of its own for the finite-cell
+  post-processing.
+- **Thickness.** In 2D, stiffness, forces and mass are multiplied by
+  `Thickness` when it is given.
+
+Thermal expansion (`thermalLoad`) is not taken into account by this element.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"FiniteStrainCont"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+| `Lagrange` | Formulation: `"total"` or `"updated"` (also `"Total"`, `"Updated"`); see [Updated Lagrangian option](#updated-lagrangian-option). Any other value stops the run. | String | Optional; default `"total"` |
+| `Thickness` | Out-of-plane thickness. | Float | Optional; 2D only; default `1.0` |
+| `bodyforces` | Body force definition (see below). | Block | Optional; default no body forces |
+
+### Material
+
+The material block is placed inside the model block and must contain a
+material `type`. The material must match the dimension of the mesh, for
+example [`PlaneStrain`](../materials/elastic/PlaneStrain.md) or
+[`PlaneStress`](../materials/elastic/PlaneStress.md) in 2D and
+[`Isotropic`](../materials/elastic/Isotropic.md) in 3D. See the
+[materials overview](../materials/overview.md) and the page of each material
+for its parameters.
+
+The element treats the stress returned by the material as the second
+Piola–Kirchhoff stress and the tangent as
+{math}`\partial\mathbf{S}/\partial\mathbf{E}`; it does not convert other
+stress measures. A material that returns, for example, a Cauchy stress
+computed from {math}`\mathbf{F}` (such as
+[`NeoHookean`](../materials/elastic/NeoHookean.md), which also requires a 3D
+mesh) is not consistent with this formulation.
+
+One material parameter is also read by the element itself:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density in the reference configuration. | Float | Required for dynamic analyses and whenever `bodyforces` is given |
+
+### Body forces
+
+The optional `bodyforces` block defines a body force in one of three forms:
+
+| Form | Parameters | Body force per unit reference volume |
+| --- | --- | --- |
+| Gravity | `type = "gravity";` and optionally `g` (default `9.81`) | {math}`-\rho g` in the last coordinate direction: `y` in 2D, `z` in 3D |
+| Centrifugal | `type = "centrifugal";` and `omega`, the angular velocity (required) | {math}`\rho\,\omega^2 r`, directed away from the `z`-axis through the origin |
+| General | no `type`; `b`, a vector with one component per direction (required) | `b`, independent of the density |
+
+The body force is evaluated at the reference position of each integration
+point and does not follow the deformation. The element reads `rho` from the
+material block for all three forms, so `rho` must be present whenever
+`bodyforces` is given.
+
+```text
+bodyforces =
+{
+  type = "gravity";
+  g    = 9.81;
+};
+```
+
+## Examples
+
+No input file in the `examples` directory uses `FiniteStrainCont` yet. The
+examples below are illustrations; the solver settings follow
+[`examples/material/plastic/isokinhard50.pro`](../../../examples/material/plastic/isokinhard50.pro).
+
+### Example 1: 2D cantilever with large deflection
+
+A plane-strain cantilever whose tip is moved by a prescribed displacement
+that is large compared to its height. It is an illustration; the mesh file
+`beam.dat` must define the elements, the clamped nodes and a node table
+`load1` with the tip displacement.
+
+```text
+input =
+{
+  file = "beam.dat";
+};
+
+model =
+{
+  type        = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type     = "FiniteStrainCont";
+    elements = "all";
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "PlaneStrain";
+      Emod = 1.0e6;
+      Pois = 0.25;
+    };
+  };
+};
+
+modules = [ "solv" ];
+
+solv =
+{
+  type = "NonlinearSolver";
+
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+
+  matrix.type = "Sparse";
+
+  solver =
+  {
+    type = "LU";
+  };
+
+  loadCases = [ "case1" ];
+
+  case1 =
+  {
+    prescribedState = "load1";
+  };
+
+  fixedStep = true;
+  endTime   = 4.0;
+
+  method    = "Total";
+  precision = 1.0e-8;
+  maxIter   = 20;
+};
+```
+
+Because the strains depend nonlinearly on the displacements, the analysis
+needs a nonlinear solution module even for an elastic material; a
+`LinearModule` would solve only the linearised problem.
+
+### Example 2: 3D model
+
+A 3D isotropic material, with the default total Lagrangian formulation
+selected explicitly. It is an illustration; the solver block is the same as
+in Example 1.
+
+```text
+model =
+{
+  type        = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type     = "FiniteStrainCont";
+    elements = "all";
+    Lagrange = "total";
+
+    Material = "Mat";
+
+    Mat =
+    {
+      type = "Isotropic";
+      Emod = 1.0e6;
+      Pois = 0.25;
+    };
+  };
+};
+```
+
+### Example 3: Thickness and gravity
+
+A 2D model with a thickness and gravity. The density `rho` is required for
+the body force. It is an illustration.
+
+```text
+model =
+{
+  type      = "FiniteStrainCont";
+  elements  = "all";
+  Thickness = 0.1;
+
+  bodyforces =
+  {
+    type = "gravity";
+  };
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "PlaneStrain";
+    Emod = 1.0e6;
+    Pois = 0.25;
+    rho  = 100.0;
+  };
+};
+```
+
+## See also
+
+- [Materials overview](../materials/overview.md): available material models
+- [SmallStrainCont](SmallStrainCont.md): continuum element for small
+  deformations
+- [AxiSymmetricFiniteStrain](AxiSymmetricFiniteStrain.md): axisymmetric
+  finite-strain element
+- [FiniteStrainPorous](FiniteStrainPorous.md): finite-strain element for
+  fluid-saturated porous media
+- [FiniteStrainCohZone](FiniteStrainCohZone.md): cohesive zone element for
+  finite deformations

@@ -1,0 +1,205 @@
+# BilinMode1
+
+`BilinMode1` is a bilinear cohesive law for pure mode I (opening) fracture.
+The normal traction increases linearly with the normal opening, with a
+penalty stiffness, up to the tensile strength, and then decreases linearly
+to zero; the area under the curve is the fracture toughness. A damaged
+interface unloads along a secant to the origin. The sliding component
+carries no traction. The material has one history variable, the largest
+opening beyond the onset opening.
+
+The law is intended for the 2D interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md). The variant
+[Bilin3DContact](Bilin3DContact.md) adds an elastic shear response, a stiff
+contact in compression and a third component.
+[BilinearM1](BilinearM1.md) is a bilinear mode I law without history.
+
+```{warning}
+In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (`MATMODELTYPE`), and the
+interface and cohesive-zone elements, which request a cohesive material,
+stop at the start with the message `Your element is expecting a constitutive
+relation of the type .: Cohesive while your constitutive relation is of the
+type ........: Not specified.` `dawn-mattest` rejects the material for the
+same reason. This page describes the law as it is implemented.
+```
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`, with
+the normal opening {math}`\Delta_n` (positive when the faces move apart) and
+the sliding {math}`\Delta_s`. It returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`, a force per unit area.
+
+### Traction-separation law
+
+With the penalty stiffness {math}`K` (parameter `Dummy`), the tensile
+strength {math}`T_u` (`Tultimate`) and the toughness {math}`G_c`
+(`Toughness`), the opening at the peak and the opening at complete
+separation are
+
+```{math}
+\delta_0 = \frac{T_u}{K},
+\qquad
+\delta_f = \frac{2\, G_c}{T_u},
+```
+
+so that the area of the triangle under the curve,
+{math}`\tfrac12 T_u \delta_f`, equals {math}`G_c`. The history variable is
+the largest value reached of {math}`\kappa = \Delta_n - \delta_0`, starting
+at {math}`\kappa_{\max} = 0`. On the loading path the normal traction is
+
+```{math}
+t_n =
+\begin{cases}
+K\, \Delta_n & \Delta_n < \delta_0 \\[2pt]
+T_u \dfrac{\delta_f - \Delta_n}{\delta_f - \delta_0}
+  & \delta_0 \le \Delta_n \le \delta_f \\[6pt]
+0 & \Delta_n > \delta_f
+\end{cases}
+```
+
+Once softening has started ({math}`\kappa_{\max} > 0`), an opening below the
+maximum ({math}`\kappa < \kappa_{\max}`) unloads along the secant to the
+origin:
+
+```{math}
+t_n = \frac{t_m}{\delta_m}\, \Delta_n,
+\qquad
+\delta_m = \min\!\left( \kappa_{\max} + \delta_0,\; \delta_f \right),
+\qquad
+t_m = T_u \frac{\delta_f - \delta_m}{\delta_f - \delta_0},
+```
+
+where {math}`(\delta_m, t_m)` is the point of the softening branch at the
+largest opening (limited to {math}`\delta_f`). The sliding traction is zero:
+{math}`t_s = 0`.
+
+### Compression
+
+The law has no separate contact formulation. For a closing jump
+({math}`\Delta_n < 0`) the same expressions apply: an undamaged interface
+resists with the penalty stiffness {math}`K`, a damaged one with the reduced
+secant stiffness {math}`t_m / \delta_m`, and a fully separated one
+({math}`\delta_m = \delta_f`, {math}`t_m = 0`) not at all, so that the faces
+can penetrate each other.
+
+### Tangent
+
+The tangent has one non-zero entry, {math}`D_{nn}`: {math}`K` on the initial
+branch, {math}`-T_u / (\delta_f - \delta_0)` on the softening branch,
+{math}`0` beyond {math}`\delta_f`, and the secant {math}`t_m / \delta_m`
+during unloading. The softening tangent is negative, and the shear entries
+are zero.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total normal jump; the increment and the
+sliding jump are not used. At every evaluation the material
+
+1. computes {math}`\kappa = \Delta_n - \delta_0`; when {math}`\kappa` is
+   larger than or equal to the stored {math}`\kappa_{\max}`, the point is
+   loading and {math}`\kappa` is stored;
+2. on loading with {math}`\Delta_n \le \delta_f`, returns the softening
+   branch; beyond {math}`\delta_f` the traction and the tangent are zero;
+3. otherwise returns the secant relation, which for an undamaged point
+   ({math}`\kappa_{\max} = 0`, {math}`\delta_m = \delta_0`,
+   {math}`t_m = T_u`) is the initial branch {math}`t_n = K \Delta_n`.
+
+The material has one history variable, {math}`\kappa_{\max}`. It does not
+compute an energy dissipation rate.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels |
+| --- | --- |
+| 2 | `Tn`, `Ts1` |
+
+There is no additional output. At the start of the analysis the base class
+prints the number of sample points, the traction labels and the number of
+history variables (1); the material prints no parameters.
+
+### Restrictions
+
+- `Dummy` and `Tultimate` must be positive, although the code accepts zero
+  (both are divisors).
+- The law needs {math}`\delta_f > \delta_0`, that is
+  {math}`K > T_u^2 / (2 G_c)`. With a smaller stiffness the interface
+  carries no tensile traction at all: the secant relation of an undamaged
+  point gives zero, and so does the loading branch beyond
+  {math}`\delta_0 > \delta_f`.
+- The sliding jump carries no traction and adds no stiffness, so the law
+  should only be used where the interface is loaded in pure mode I.
+- A fully separated interface offers no resistance against penetration (see
+  [Compression](#compression)).
+- The law has two components and is meant for 2D interfaces.
+
+### Alternatives
+
+- [Bilin3DContact](Bilin3DContact.md): the same normal law with elastic
+  shear, a stiff contact in compression and three components.
+- [BilinearM1](BilinearM1.md): bilinear mode I law without history (the
+  softening branch is followed back on unloading), with a stiff contact.
+- [TuronMixedMode2D](TuronMixedMode2D.md): bilinear mixed-mode law with
+  damage.
+- [XuNeedleman](XuNeedleman.md): an exponential cohesive law that can be used
+  with the interface elements.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name
+given by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"BilinMode1"` |
+| `Toughness` | Fracture toughness {math}`G_c` (energy per unit area). | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20` |
+| `Tultimate` | Tensile strength {math}`T_u`. | Float | Required; `0` < `Tultimate` ≤ `1.0e20` |
+| `Dummy` | Penalty stiffness {math}`K` (traction per unit opening). | Float | Required; {math}`T_u^2/(2G_c)` < `Dummy` ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `BilinMode1`. The following block is an
+illustration, written in the syntax of the interface model of the 2D peel
+test
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro);
+because of the warning at the top of this page, an analysis with it stops at
+the start in the current code:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "BilinMode1";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+    Dummy     = 1.0e3;
+  };
+};
+```
+
+With these values {math}`\delta_0 = 10^{-3}` and {math}`\delta_f = 0.2`.
+
+## See also
+
+- [Interface](../../models/Interface.md): interface elements with a cohesive
+  material
+- [Bilin3DContact](Bilin3DContact.md), [BilinearM1](BilinearM1.md) and
+  [BilinearM2](BilinearM2.md): other bilinear laws
+- [Materials overview](../overview.md): available material models

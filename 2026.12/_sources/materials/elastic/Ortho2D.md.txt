@@ -1,0 +1,249 @@
+# Ortho2D
+
+`Ortho2D` is the linear elastic, orthotropic material model for
+two-dimensional analyses under the assumption of plane stress. It describes a
+thin orthotropic sheet loaded in its plane, such as a unidirectional
+fibre-reinforced ply, a wooden panel or a rolled sheet, with two Young's
+moduli, one Poisson's ratio and one shear modulus in the material axes 1
+and 2.
+
+The material has no history variables: the stress depends only on the
+current strain. It is used with the 2D small-strain continuum elements, in
+particular [SmallStrainCont](../../models/SmallStrainCont.md); the thickness
+of the sheet is the `Thickness` parameter of the element.
+
+For the isotropic case, use [PlaneStress](PlaneStress.md). For orthotropy in
+3D (or in plane strain), use [Orthotropic](Orthotropic.md). For damage in an
+orthotropic ply in 2D, see [DamageOrtho2D](../damage/DamageOrtho2D.md).
+
+## Theory
+
+### Plane stress and material axes
+
+The material axes 1 and 2 lie in the `x`-`y` plane; without an orientation
+(see [Material orientation](#material-orientation)) they coincide with `x`
+and `y`. As in [PlaneStress](PlaneStress.md#plane-stress-assumption), the
+out-of-plane stresses are zero, and the strains and stresses are stored as
+{math}`\boldsymbol{\varepsilon} = [\,\varepsilon_{11}, \varepsilon_{22},
+\gamma_{12}\,]^{\mathrm{T}}` and {math}`\boldsymbol{\sigma} =
+[\,\sigma_{11}, \sigma_{22}, \sigma_{12}\,]^{\mathrm{T}}`, with the
+engineering shear strain {math}`\gamma_{12} = 2\varepsilon_{12}`.
+
+### Constitutive relation
+
+With {math}`\sigma_{33} = 0`, Hooke's law for an orthotropic material reads,
+in compliance form,
+
+```{math}
+\boldsymbol{\varepsilon} =
+\begin{bmatrix}
+\dfrac{1}{E_1} & -\dfrac{\nu_{12}}{E_1} & 0 \\[1ex]
+-\dfrac{\nu_{12}}{E_1} & \dfrac{1}{E_2} & 0 \\[1ex]
+0 & 0 & \dfrac{1}{G_{12}}
+\end{bmatrix}
+\boldsymbol{\sigma},
+```
+
+where {math}`\nu_{12}` is the contraction in direction 2 under a uniaxial
+stress in direction 1. The second Poisson's ratio follows from symmetry,
+{math}`\nu_{21} = \nu_{12}\,E_2/E_1`. The material uses the inverse,
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} = \frac{1}{1 - \nu_{12}\nu_{21}}
+\begin{bmatrix}
+E_1 & \nu_{12} E_2 & 0 \\
+\nu_{12} E_2 & E_2 & 0 \\
+0 & 0 & (1 - \nu_{12}\nu_{21})\,G_{12}
+\end{bmatrix}.
+```
+
+{math}`\mathbf{D}` is positive definite when {math}`E_1`, {math}`E_2` and
+{math}`G_{12}` are positive and {math}`\nu_{12}\nu_{21} < 1`, that is
+{math}`\nu_{12}^2 < E_1/E_2`. With {math}`E_1 = E_2 = E`,
+{math}`\nu_{12} = \nu` and {math}`G_{12} = E/(2(1+\nu))` the relation reduces
+to that of [PlaneStress](PlaneStress.md#constitutive-relation).
+
+### Material orientation
+
+In a 2D mesh the base class reads the key `angle`, the angle in degrees
+between material direction 1 and the global `x` axis. The strain is rotated
+to the material axes, the stress is computed there, and the stress and the
+tangent are rotated back to the global axes.
+
+```{warning}
+The back rotation of the base class uses the transpose of the strain
+rotation matrix instead of its inverse. The two agree only for angles that
+are multiples of 90°. For other angles the stress and the tangent are
+wrong; even an isotropic material then gives orientation-dependent results.
+Use `angle` only with multiples of 90° (for example `angle = 90.0;` to swap
+the axes), and align the mesh with the material axes otherwise. See also the
+restrictions of [Orthotropic](Orthotropic.md#restrictions).
+```
+
+### Thermal and hygroscopic expansion
+
+In the coupled elements the base class subtracts the expansion strains
+before the stress is computed,
+{math}`\boldsymbol{\sigma} = \mathbf{D}(\boldsymbol{\varepsilon} -
+\boldsymbol{\alpha}T - \boldsymbol{\beta}h)`. One coefficient gives
+{math}`\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; 0\,]^{\mathrm{T}}`;
+two values {math}`[\,\alpha_1, \alpha_2\,]` give an orthotropic expansion.
+Because the material uses the total strain, it is stress-free at
+{math}`T = h = 0`. As in plane stress the out-of-plane expansion is free, so
+the rule is exact.
+
+## Implementation
+
+### Stress update and tangent
+
+The matrix {math}`\mathbf{D}` is computed once, when the material is created.
+At every integration point the material returns
+
+- the stress {math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}`,
+  computed from the total strain;
+- the tangent {math}`\mathbf{D}`, when the element asks for it. The initial
+  and unloading tangents are not set.
+
+The material sets the damage variable of the integration point to zero. It
+has no history variables and dissipates no energy. Because the tangent is
+constant, a linear analysis converges in one iteration.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 3 | `S11`, `S22`, `S12` |
+
+With an `angle`, the output is in the global axes. At the start of the
+analysis the material prints `Orthotropic plane-stress material`, followed by
+{math}`E_1`, {math}`E_2`, {math}`\nu_{12}` and {math}`G_{12}`.
+
+### Restrictions
+
+- The material is intended for 2D meshes. In a 3D mesh, use
+  [Orthotropic](Orthotropic.md).
+- `E1`, `E2` and `G` are accepted from `0` to `1.0e20`, but must be positive:
+  `E1 = 0` divides by zero, and a zero `E2` or `G` gives no stiffness in that
+  direction.
+- `nu12` is accepted from `0` to `0.5`, including both bounds. This excludes
+  negative values and values above `0.5`, which are admissible for some
+  orthotropic materials, and it admits combinations that violate
+  {math}`\nu_{12}^2 < E_1/E_2` when {math}`E_2 > 4E_1`; check this condition.
+- `angle` gives correct results only for multiples of 90° (see
+  [Material orientation](#material-orientation)).
+
+### Alternatives
+
+- [PlaneStress](PlaneStress.md): isotropic linear elasticity in plane stress.
+- [Orthotropic](Orthotropic.md): orthotropic linear elasticity in 3D, and in
+  plane strain in a 2D mesh.
+- [DamageOrtho2D](../damage/DamageOrtho2D.md): orthotropic damage in 2D.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Ortho2D"` |
+| `E1` | Young's modulus {math}`E_1` in material direction 1. | Float | Required; > `0` and ≤ `1.0e20` |
+| `E2` | Young's modulus {math}`E_2` in material direction 2. | Float | Required; > `0` and ≤ `1.0e20` |
+| `nu12` | Poisson's ratio {math}`\nu_{12}`. | Float | Required; `0` ≤ `nu12` ≤ `0.5`, and {math}`\nu_{12}^2 < E_1/E_2` |
+| `G` | In-plane shear modulus {math}`G_{12}`. | Float | Required; > `0` and ≤ `1.0e20` |
+| `angle` | Angle of material direction 1 with the `x` axis, in degrees (read by the base class). | Float | Optional; 2D only; only multiples of 90° give correct results |
+
+All parameters are in consistent units: Dawn does not convert units. Note
+that the shear modulus is `G`, not `G12`.
+
+### Parameters read by the element
+
+The following parameters are placed in the material block but are read by the
+element (see [SmallStrainCont](../../models/SmallStrainCont.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+| `density` | Mass density used for the total mass of the model. | Float | Optional; default `1.0` |
+
+### Coupled analyses
+
+The thermal and hygroscopic keys of the base class (`thermalExpansion`,
+`thermalConductivity`, `heatCapacity`, `specificHeatCapacity`,
+`hygroExpansion`, `hygroConductivity`, `hygroCapacity`) are read as for
+[PlaneStress](PlaneStress.md#coupled-analyses). With an `angle`, the
+conductivity is rotated with the material axes. These keys only have an
+effect in a model with a temperature or humidity degree of freedom.
+
+## Examples
+
+No input file in `examples/` uses `Ortho2D`. The examples below are
+illustrations; they are not part of the repository.
+
+### Example 1: Orthotropic ply in plane stress
+
+It is an illustration, based on the 2D model block of
+[`examples/installation/test.pro`](../../../../examples/installation/test.pro),
+with the `PlaneStress` material replaced by a carbon/epoxy ply in SI units,
+with the fibres along the `x` axis:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Ply";
+
+  Ply =
+  {
+    type = "Ortho2D";
+    E1   = 140.0e9;
+    E2   = 10.0e9;
+    nu12 = 0.3;
+    G    = 5.0e9;
+  };
+};
+```
+
+### Example 2: Material point test
+
+It is an illustration, based on
+[`examples/material/mattest/isotropic.pro`](../../../../examples/material/mattest/isotropic.pro),
+for `dawn-mattest`, with the ply of Example 1 and a strain
+{math}`\varepsilon_{11} = 0.001`, {math}`\gamma_{12} = 0.002`:
+
+```text
+material = "Ply";
+
+Ply =
+{
+  type = "Ortho2D";
+  E1   = 140.0e9;
+  E2   = 10.0e9;
+  nu12 = 0.3;
+  G    = 5.0e9;
+};
+
+load =
+{
+  strain1 = [ 0.001 , 0.0 , 0.002 ];
+  steps   = 1;
+};
+```
+
+The result is `S11` = {math}`1.409\cdot 10^{8}`
+({math}`= E_1/(1-\nu_{12}\nu_{21}) \cdot 0.001`), `S22` =
+{math}`3.019\cdot 10^{6}` ({math}`= \nu_{12}E_2/(1-\nu_{12}\nu_{21}) \cdot
+0.001`) and `S12` = {math}`1.0\cdot 10^{7}` ({math}`= G_{12} \cdot 0.002`).
+
+## See also
+
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [PlaneStress](PlaneStress.md): isotropic linear elasticity in plane stress
+- [Orthotropic](Orthotropic.md): orthotropic linear elasticity in 3D
+- [DamageOrtho2D](../damage/DamageOrtho2D.md): orthotropic damage in 2D
+- [Materials overview](../overview.md): available material models

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XuNeedleman1D &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">XuNeedleman1D</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/XuNeedleman1D.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="xuneedleman1d">
+<h1>XuNeedleman1D<a class="headerlink" href="#xuneedleman1d" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">XuNeedleman1D</span></code> is a one-component version of the exponential cohesive law
+of Xu and Needleman: a single opening is related to a single traction by the
+pure mode I curve of <a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>. It has no shear
+component, no unloading branch and no penalty for compression, and it
+computes a dissipation rate for path-following solvers.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code this material cannot be used with any element. Its
+constructor does not declare the material as a cohesive or a continuum
+model (<code class="docutils literal notranslate"><span class="pre">MATMODELTYPE</span></code> is not set), and every element rejects it when the
+analysis starts with the message <em>Your element is expecting a constitutive
+relation of the type … while your constitutive relation is of the type
+……..: Not specified.</em> <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> rejects it as well. The page
+documents the law as it is implemented.</p>
+</div>
+<p>For a mode I law in a 2D interface, see
+<a class="reference internal" href="VandenBoschXuNeedlemanM1.html"><span class="std std-doc">VandenBoschXuNeedlemanM1</span></a> or
+<a class="reference internal" href="XuNeedlemanM1.html"><span class="std std-doc">XuNeedlemanM1</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>With the opening <span class="math notranslate nohighlight">\(\Delta\)</span> and the characteristic opening
+<span class="math notranslate nohighlight">\(\delta_n = G_c/(e\,T_{\text{ult}})\)</span>, the traction and the tangent are</p>
+<div class="math notranslate nohighlight">
+\[T = \frac{G_c}{\delta_n^2} \, \Delta \, e^{-\Delta/\delta_n},
+\qquad
+\frac{\mathrm{d}T}{\mathrm{d}\Delta} = \frac{G_c}{\delta_n^2}
+\left( 1 - \frac{\Delta}{\delta_n} \right) e^{-\Delta/\delta_n},\]</div>
+<p>for every value of <span class="math notranslate nohighlight">\(\Delta\)</span>. The peak <span class="math notranslate nohighlight">\(T_{\text{ult}}\)</span> is
+reached at <span class="math notranslate nohighlight">\(\Delta = \delta_n\)</span>, and the work of a complete separation
+is <span class="math notranslate nohighlight">\(G_c\)</span>. The law is nonlinear elastic: the traction depends only on
+the current opening, also when it decreases. For a negative opening the
+compressive traction grows exponentially.</p>
+</section>
+<section id="dissipation-rate">
+<h3>Dissipation rate<a class="headerlink" href="#dissipation-rate" title="Link to this heading"></a></h3>
+<p>With the traction <span class="math notranslate nohighlight">\(T_0\)</span> and the opening <span class="math notranslate nohighlight">\(\Delta_0\)</span> of the last
+converged step, the material computes</p>
+<div class="math notranslate nohighlight">
+\[g = \tfrac{1}{2} \left[ T_0 \left( \Delta - \Delta_0 \right)
+- \Delta_0 \left( T - T_0 \right) \right],
+\qquad
+\frac{\partial g}{\partial \Delta} = \tfrac{1}{2} \left( T_0
+- \Delta_0 \, \frac{\mathrm{d}T}{\mathrm{d}\Delta} \right).\]</div>
+<p><span class="math notranslate nohighlight">\(g\)</span> is not limited to positive values.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<p>The traction and the tangent follow from the total opening. The two history
+variables are the traction and the opening of the last converged step,
+which are only used for the dissipation rate. The damage output is always
+zero.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Components</p></th>
+<th class="head"><p>Traction output label</p></th>
+<th class="head"><p>Additional output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code> and <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> are accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; both must be
+positive.</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;XuNeedleman1D&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code></p></td>
+<td><p>Fracture toughness <span class="math notranslate nohighlight">\(G_c\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Toughness</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Toughness</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tultimate</span></code></p></td>
+<td><p>Strength <span class="math notranslate nohighlight">\(T_{\text{ult}}\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> &gt; <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">XuNeedleman1D</span></code>. A material block has
+the following form; it is an illustration, and the analysis stops at the
+start because of the missing model type:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Spring =
+{
+  type      = &quot;XuNeedleman1D&quot;;
+  Toughness = 0.1;
+  Tultimate = 1.0;
+};
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>: the mixed-mode law</p></li>
+<li><p><a class="reference internal" href="XuNeedlemanM1.html"><span class="std std-doc">XuNeedlemanM1</span></a>: a mode I law for 2D interfaces</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,145 @@
+# IREDynM1
+
+`IREDynM1` is the mode I (opening) version of the initially rigid law with
+exponential softening, [InitRigidExpDyn](InitRigidExpDyn.md). The normal
+traction starts at the normal traction that acted on the interface when it
+was released and decays exponentially with the opening; the area under the
+curve equals the fracture toughness. Unloading follows a secant to the
+origin, a closing jump is resisted by a penalty stiffness, and the sliding
+component carries no traction.
+
+The material has history variables and computes an energy dissipation rate.
+It is meant for the 2D [Interface](../../models/Interface.md) element with
+`initiallyRigid = true`, which provides the rigid stage and the initial
+traction; this works only with the implicit solvers (see
+[Initial traction and rigid stage](InitRigidExpDyn.md#initial-traction-and-rigid-stage)).
+For linear softening in mode I, see [CamachoOrtizM1](CamachoOrtizM1.md); for
+mode II, see [IREDynM2](IREDynM2.md).
+
+## Theory
+
+### Difference with InitRigidExpDyn
+
+The jump, the traction and the initial traction
+{math}`\mathbf{t}_0 = [\,t_{n0} \;\; t_{s0}\,]^{\mathrm{T}}` are those of
+[InitRigidExpDyn](InitRigidExpDyn.md#kinematics). `IREDynM1` differs in the
+following points:
+
+- only {math}`t_{n0}` is used, and only the normal direction carries
+  traction ({math}`t_s = 0`);
+- loading and unloading are decided by the normal opening
+  {math}`\Delta_n` instead of the equivalent opening, with
+  {math}`\kappa` the largest normal opening;
+- the traction does not depend on the sliding, so a pure mode I opening is
+  handled correctly;
+- the damage never decreases.
+
+### Traction-separation law
+
+With the toughness {math}`G_c` (`Toughness`) and
+{math}`c = t_{n0} / G_c`:
+
+- at {math}`\Delta_n = 0` the traction is zero; the tangent is zero
+  before the first opening and the secant stiffness below afterwards;
+- on loading ({math}`\Delta_n > 0` and {math}`\Delta_n \ge \kappa`;
+  {math}`\kappa` is set to {math}`\Delta_n`):
+
+  ```{math}
+  t_n = t_{n0}\, e^{-c\,\Delta_n},
+  \qquad
+  D_{nn} = -c\, t_{n0}\, e^{-c\,\Delta_n} ;
+  ```
+
+- on unloading ({math}`0 \le \Delta_n < \kappa`), along the secant:
+
+  ```{math}
+  t_n = t_{n0}\, e^{-c\,\kappa}\, \frac{\Delta_n}{\kappa},
+  \qquad
+  D_{nn} = \frac{t_{n0}\, e^{-c\,\kappa}}{\kappa} ;
+  ```
+
+- in compression ({math}`\Delta_n < 0`): {math}`t_n = 10^{8}\,\Delta_n`,
+  {math}`D_{nn} = 10^{8}` (fixed in the code).
+
+The area under the loading curve is
+{math}`\int_0^\infty t_{n0}\, e^{-c\Delta_n}\,\mathrm{d}\Delta_n = G_c`.
+
+### Dissipated energy and damage
+
+For {math}`\Delta_n > 0` the dissipated energy is the work of separation
+minus the elastic energy recovered along the secant,
+
+```{math}
+G_I = G_c\left( 1 - e^{-c\,\Delta_n} \right) - \tfrac12\,\Delta_n\, t_n ,
+```
+
+and {math}`G_I = 0` otherwise. On loading the dissipation rate is
+{math}`g = G_I - G_I^{\text{old}}` with
+{math}`\partial g / \partial\boldsymbol{\Delta} = \tfrac12 (\mathbf{t} -
+\mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta})`; on unloading, in compression
+and when {math}`g < 0`, both are zero, and the derivative is also set to
+zero when one of its components is negative. The damage
+{math}`G_I / G_c`, output under the label `damage`, is the largest value
+reached so far.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total opening, the largest opening and the
+initial traction; the increment is not used. The tangent is set only when
+the element requests it. The history variables are 0: the largest opening
+{math}`\kappa`; 1: the damage; 2: {math}`G_I` at the last update.
+`Tultimate` is required but not used by the material; it is the release
+traction of the interface element. The material writes the derivative of the
+dissipation to the output at every loading call with {math}`G_I \neq 0`, and
+a message when the damage reaches 0.99.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` ({math}`G_I / G_c`) |
+
+`Ts` is always zero. At the start of the analysis the base class prints the
+number of sample points, the labels and the number of history variables
+(3); the material prints no parameters.
+
+### Restrictions
+
+- Without a stored initial traction ({math}`t_{n0} = 0`, for example with
+  `ExplicitSolver`) the traction is zero.
+- A point released with {math}`t_{n0} < 0` (a compressive traction whose
+  magnitude, together with the shear traction, exceeded `Tultimate`) has
+  {math}`c < 0`, and its traction grows exponentially with the opening.
+- In the unloading and compression branches only {math}`D_{nn}` is set;
+  the other entries keep the values left by the previous call of the
+  material.
+- The material has two jump components and is intended for 2D interface
+  elements.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"IREDynM1"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Release traction of the interface element; not used by the material. | Float | Required; code range `0` to `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+There is no input file in `examples/` that uses `IREDynM1`. The model block
+has the same form as the illustration on the
+[InitRigidExpDyn](InitRigidExpDyn.md#examples) page, with
+`type = "IREDynM1";` in the material block.
+
+## See also
+
+- [InitRigidExpDyn](InitRigidExpDyn.md): mixed-mode version
+- [IREDynM2](IREDynM2.md): mode II version
+- [CamachoOrtizM1](CamachoOrtizM1.md): mode I law with linear softening
+- [Interface](../../models/Interface.md): interface element, with the
+  initially rigid option
+- [Materials overview](../overview.md): available material models

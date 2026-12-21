@@ -1,0 +1,486 @@
+# DAWN Control Module - User Guide
+
+## Overview
+
+The Control Module enables Python-controlled interactive simulation in DAWN. Simulations pause at configurable points, send data to Python, receive actions, and continue execution.
+
+**Key Features:** Event-based triggers | State/mesh/G-code outputs | Gym-style API | G-code injection for AM | Thread-safe design
+
+**Use Cases:** Reinforcement learning | AM process control | Interactive path planning | Custom control algorithms
+
+Model reference for AM thermal continua:
+- `doc/user/md/elements/AMThermoCont.md`
+- `doc/user/md/elements/AMThermoSmallStrainCont.md`
+- `doc/user/md/am_input_schema.md`
+
+---
+
+## Installation
+
+### 1. Install pybind11
+
+```bash
+# Option A: pip (recommended)
+pip install pybind11
+
+# Option B: System package
+sudo apt-get install pybind11-dev  # Ubuntu/Debian
+brew install pybind11              # macOS
+```
+
+### 2. Set Environment Variables
+
+Add to `~/.bashrc`:
+
+```bash
+export JIVEDIR=/path/to/jive
+export JEMDIR=/path/to/jem  # optional if sibling to JIVEDIR
+export PYTHONPATH=$DAWN_ROOT/src/python:$DAWN_ROOT/lib:$PYTHONPATH
+```
+
+Then: `source ~/.bashrc`
+
+### 3. Build DAWN
+
+```bash
+cd $DAWN_ROOT
+mkdir -p build && cd build
+cmake .. -DJIVEDIR=$JIVEDIR -DAWN_ENABLE_HDF5=ON -DCMAKE_BUILD_TYPE=Release
+make -j$(nproc)
+```
+
+### 4. Verify
+
+```bash
+ls lib/dawn_control*.so                                    # Check library exists
+python3 -c "from dawn_control import dawn; print('OK!')"  # Test import
+```
+
+---
+
+## Quick Start
+
+### Minimal Example
+
+```python
+from dawn_control import dawn
+
+# Initialize
+env = dawn.control("config.pro", seed=0)
+outputs = env.reset()
+
+# Control loop
+commands = ["G1 Z0.5 F150", "G1 X2.5 Y2.5", "M106 S255", "G1 X7.5 Y2.5 F100", "M107"]
+
+for cmd in commands:
+    result = env.step({"type": "gcode", "commands": [cmd]})
+    snapshot = result["snapshot"]
+
+    # Access outputs
+    outputs = snapshot.get("outputs", {})
+    position = outputs.get("gcode", {}).get("position", [0,0,0])
+    active = snapshot.get("mesh", {}).get("activeCount", 0)
+    print(f"Pos: {position}, Active: {active}")
+
+    if done:
+        break
+
+env.close()
+```
+
+**Working examples:** See [examples/module/control/file/](../../../examples/module/control/file) and [examples/module/control/python/](../../../examples/module/control/python)
+
+---
+
+## Configuration
+
+### Minimal .pro File
+
+```
+modules = ["control", "solv", "vtk"];
+
+control = {
+  type = "ControlModule";
+
+  output = {
+    info = ["state", "mesh", "gcode"];  // What to output
+    mode = "inline";                     // How to output
+  };
+
+  triggers = {
+    mode = "event";                      // When to pause
+  };
+};
+
+model = {
+  type = "AMThermoSmallStrainCont";
+  AMType = "BedBased";
+  processStrategy = {
+    type = "gcode";     // REQUIRED for injection
+    mode = "injected";
+    units = "mm";
+    length = 10.0;
+    width = 10.0;
+    elementSize = 0.2;
+    layerThickness = 0.5;
+    source = {
+      type = "spherical";
+      mode = "power";
+      power = 10000.0;
+      width = 0.8;
+      birth = { type = "continuous"; };
+      powerIntegration = { type = "substep"; points = 1; };
+    };
+  };
+};
+```
+
+### Output Configuration
+
+| Option | Description | Values |
+|--------|-------------|--------|
+| `info` | Data types to output | `["state", "mesh", "gcode", "fields"]` |
+| `mode` | Output method | `inline` (in JSON) / `file` (to disk) / `both` / `none` |
+| `maxInlineValues` | Truncate large arrays | `128` (default) / `0` (no limit) |
+| `fields` | Custom fields (optional) | `["stress_xx", "temperature", "damage"]` |
+
+### Trigger Configuration
+
+| Mode | Description | Config |
+|------|-------------|--------|
+| **event** | Model-controlled (recommended) | `triggers = { mode = "event"; };` |
+| **steps** | Every N steps | `triggers = { mode = "steps"; interval = 10.0; };` |
+| **time** | Every N seconds | `triggers = { mode = "time"; interval = 0.5; };` |
+
+**Event mode extras:**
+```
+triggers = {
+  mode = "event";
+  layer_complete = { enabled = true; };             // Pause on layer completion
+};
+```
+
+### Controller Modes
+
+- **`auto`** (default): Python control via `env.step(action)`
+- **`manual`**: Interactive terminal mode (run `dawn input.pro`)
+- **`rules`**: Configuration-driven control (see example below)
+- **`file`**: Read one JSON action per line from a file (NDJSON)
+
+### File Mode Example
+
+```
+control = {
+  type = "ControlModule";
+  controller = {
+    mode = "file";
+    file = "actions.ndjson";
+  };
+  triggers = { mode = "steps"; interval = 1.0; };
+};
+```
+
+Example `actions.ndjson`:
+```
+{"type": "gcode", "commands": ["G1 X1 Y1 F100"], "deltat": 0.05}
+{"type": "gcode", "commands": ["M106 S255"]}
+{"terminate": true}
+```
+`{"terminate": true}` or end-of-file will terminate the simulation.
+Use canonical `deltat` for absolute timestep control, and `maxDeltat` for the upper
+limit of the time step from that action on (replaces `solv.maxDeltat` until an
+action changes it; a value <= 0 returns to `solv.maxDeltat`), e.g. small steps
+while the source is on and larger ones in a dwell:
+```
+{"type": "gcode", "commands": ["M101", "G4 S0.00032", "M103"], "deltat": 8e-5, "maxDeltat": 8e-5}
+{"type": "gcode", "commands": ["G4 S0.002"], "deltat": 4e-4, "maxDeltat": 4e-4}
+```
+
+### Rules Mode Example
+
+```
+control = {
+  type = "ControlModule";
+
+  triggers = { mode = "steps"; interval = 1.0; };
+
+  controller = {
+    mode = "rules";
+
+    rules = {                        // rule0, rule1, ...: names start with a letter
+      rule0 = {
+        stepModulo = 5;              // every 5 steps
+        action = {
+          deltat = 0.05;             // set DELTA_TIME
+          gcode = ["M106 S255"];     // inject commands
+        };
+      };
+      rule1 = {
+        timeAtLeast = 2.0;           // when time >= 2.0
+        action = {
+          update = { density = 1200; }; // whitelisted updates
+        };
+      };
+    };
+  };
+};
+```
+
+The rules are checked in the order rule0, rule1, ...; at each pause the first
+rule whose conditions hold is applied (from Python the keys `0`, `1`, ... work too).
+
+---
+
+## Python API
+
+### control class
+
+```python
+from dawn_control import dawn
+
+env = dawn.control(pro_file, seed=None, verbose=False)
+```
+
+#### Methods
+
+**`reset()`** - Start simulation, returns initial outputs
+```python
+outputs = env.reset()  # dict with keys: "state", "mesh", "gcode", "fields"
+```
+
+**`step(action)`** - Send action, advance to next pause
+```python
+outputs, terminated = env.step(action)
+```
+
+**`get_last_payload()`** - Get full metadata
+```python
+payload = env.get_last_payload()  # includes "type", "step", "time", "reason"
+```
+
+**`close()`** - Cleanup (always call when done)
+```python
+env.close()
+```
+
+### Action Format
+
+```python
+action = {
+    "type": "gcode",
+    "commands": ["G1 X10 Y10", "M106"], # G-code commands
+    "dt_scale": 0.5,                     # Scale timestep (optional)
+    "deltat": 0.01,                      # Set absolute timestep (optional)
+    "maxDeltat": 0.01,                   # Upper limit of the timestep from now on (optional, <= 0: solv.maxDeltat)
+}
+
+# Terminate
+# env.step({"terminate": True})
+```
+
+### Output Format
+
+```python
+outputs = {
+    "state": {
+        "count": 12450,                  # Number of DOFs
+        "values": [...],                 # State vector (displacement, temperature)
+        "truncated": False
+    },
+    "mesh": {
+        "nodeCount": 5000,
+        "activeCount": 1200,             # Currently active elements
+        "active": [1, 2, 3, ...]        # Active element IDs
+    },
+    "gcode": {
+        "position": [2.5, 3.2, 0.5],    # [X, Y, Z]
+        "laserActive": True,
+        "instructionDoneCount": 78
+    },
+    "fields": {                          # If requested in config
+        "stress_xx": {"count": 5000, "values": [...]},
+        "temperature": {"count": 5000, "values": [...]}
+    }
+}
+```
+
+---
+
+## Key Concepts
+
+### State Vector Structure
+
+State vector contains all DOFs (active + inactive nodes):
+```
+[node0_dx, node0_dy, node0_dz, node0_T, node1_dx, node1_dy, node1_dz, node1_T, ...]
+```
+
+For L-shape example: 31212 DOFs = 7803 nodes x 4 DOFs/node (3 displacement + 1 temperature)
+
+### G-code Execution
+
+**Important:** G-code instructions span multiple timesteps. Commands like `G1 X10 Y10 F100` take time to execute.
+
+- `instructionCount`: Total instructions processed
+- `instructionDoneCount`: Completed instructions
+- Position updates gradually over multiple timesteps
+
+### Element Activation
+
+AM simulations use full mesh from start. Elements become active progressively:
+- **Inactive**: temperature ~20C, displacement ~0
+- **Active**: temperature > 1400C, displacements evolving
+- Access via `outputs["mesh"]["activeCount"]` and `outputs["mesh"]["active"]`
+
+---
+
+## Advanced Usage
+
+### Layer-by-Layer Scanning
+
+```python
+def generate_layer(layer_num, z_height):
+    commands = [f"G1 Z{z_height} F150"]
+    for y in range(0, 10):
+        x_start, x_end = (0, 10) if y % 2 == 0 else (10, 0)
+        commands += [f"G1 X{x_start} Y{y}", "M106 S255", f"G1 X{x_end} Y{y} F100", "M107"]
+    return commands
+
+env = dawn.control("config.pro")
+env.reset()
+
+for layer in range(10):
+    for cmd in generate_layer(layer, layer * 0.5):
+        result = env.step({"type": "gcode", "commands": [cmd]})
+        if result.get("done", False): break
+
+env.close()
+```
+
+### Accessing State Data
+
+```python
+import numpy as np
+
+outputs, _ = env.step(action)
+state_data = outputs.get("state", {})
+
+if state_data:
+    values = np.array(state_data["values"])
+    num_nodes = state_data["count"] // 4
+    state_matrix = values.reshape((num_nodes, 4))
+
+    displacements = state_matrix[:, :3]  # [dx, dy, dz]
+    temperatures = state_matrix[:, 3]     # [T]
+
+    print(f"Max displacement: {np.abs(displacements).max():.6f} mm")
+    print(f"Max temperature: {temperatures.max():.2f} K")
+```
+
+### Reinforcement Learning
+
+```python
+import gym
+from gym import spaces
+
+class AMEnvironment(gym.Env):
+    def __init__(self, pro_file):
+        super().__init__()
+        self.env = dawn.control(pro_file)
+        self.action_space = spaces.Box(low=np.array([-1, -1, 0]),
+                                       high=np.array([1, 1, 1]), dtype=np.float32)
+        self.observation_space = spaces.Box(low=0, high=10, shape=(5,), dtype=np.float32)
+
+    def reset(self):
+        outputs = self.env.reset()
+        return self._extract_obs(outputs)
+
+    def step(self, action):
+        gcode = self._action_to_gcode(action)
+        result = self.env.step({"type": "gcode", "commands": gcode})
+        snapshot = result["snapshot"]
+        return self._extract_obs(snapshot), self._compute_reward(snapshot), result.get("done", False), {}
+
+    def _extract_obs(self, outputs):
+        pos = outputs.get("gcode", {}).get("position", [0,0,0])
+        active = outputs.get("mesh", {}).get("activeCount", 0)
+        temps = outputs.get("state", {}).get("values", [])
+        max_temp = max(temps[3::4]) if len(temps) > 0 else 0
+        return np.array([*pos, active, max_temp], dtype=np.float32)
+
+    def _action_to_gcode(self, action):
+        dx, dy, power = action * np.array([0.5, 0.5, 255])
+        return [f"G1 X{dx:.3f} Y{dy:.3f} F100", f"M106 S{int(power)}"]
+
+    def _compute_reward(self, outputs):
+        return outputs.get("mesh", {}).get("activeCount", 0) * 0.01
+```
+
+---
+
+## Critical Notes
+
+### Valid G-code Commands
+
+**WRONG:** `{"type": "gcode", "commands": ["F150"]}` or `{"type": "gcode", "commands": ["S255"]}` - Parameters alone do nothing
+
+**CORRECT:** `{"type": "gcode", "commands": ["G1 Z0.5 F150"]}` or `{"type": "gcode", "commands": ["M106 S255"]}` - Complete commands
+
+Each command must be self-contained: `G0`/`G1` (moves), `M106`/`M107` (laser on/off), `G4` (dwell)
+
+---
+
+## Troubleshooting
+
+### Installation Issues
+
+| Problem | Solution |
+|---------|----------|
+| `ImportError: No module named 'dawn_control'` | Check `PYTHONPATH` includes `lib/` and `src/python/` |
+| `Could NOT find pybind11` | `pip install pybind11` or `apt-get install pybind11-dev` |
+| `undefined symbol` errors | Rebuild with clean build dir, check Python version matches |
+
+### Runtime Issues
+
+| Problem | Solution |
+|---------|----------|
+| Simulation doesn't pause | Check `.pro` triggers config and controller mode |
+| `DONE` received immediately | Ensure AM config uses `processStrategy.type = "gcode"` with valid injected actions |
+| G-code commands not executing | Enable verbose: `Control(pro_file, verbose=True)`, check logs |
+| Slow performance | Use `mode = "file"` for output, reduce `maxInlineValues`, request fewer outputs |
+
+### Debug Commands
+
+```bash
+# Check environment
+echo $PYTHONPATH
+ls lib/dawn_control*.so
+
+# Test import
+python3 -c "from dawn_control import dawn; print('OK')"
+
+# View logs
+tail -f *.log
+```
+
+```python
+# Enable verbose mode
+env = dawn.control("config.pro", verbose=True)
+
+# Print full payload
+payload = env.get_last_payload()
+import json
+print(json.dumps(payload, indent=2))
+```
+
+---
+
+## Resources
+
+- **Examples:** [examples/module/control/file/](../../../examples/module/control/file), [examples/module/control/python/](../../../examples/module/control/python)
+- **AM schema:** [doc/user/md/am_input_schema.md](am_input_schema.md)
+
+---
+
+**Version:** 2.3
+**Last Updated:** 2026-03-04

@@ -1,0 +1,46 @@
+# Instalation procedure for Windows (using VMWare and Ununtu and linux)
+
+The Dawn finite element package is based on the libraries Jem and Jive and have optimal
+performance when compiled in a Linux operating system. Luckily, modern day computers are
+equipped with sufficient memory and harddisk space and a CPU that is fast enough to
+install a linux distribution inside your Windows OS via VMWare. You will notice
+some reduction in performance, but this is neglegible.
+
+The following instructions are optimized for Windows 10 in combination with Ubuntu Linux 20.04 LTS.
+
+## Installation of VMWare Workstation
+
+1. Download Ubuntu 20.04 LTS via:
+
+   https://ubuntu.com/download/desktop
+
+   Automatically, the `.iso` file will be saved in your Downloads folder. 
+   If you wish, you can download other versions of Ubuntu, but in that case, the version numbers of software packages may be different.
+   
+2. Download VMWare Workstation 15 via:
+
+   https://www.vmware.com/nl/products/workstation-pro/workstation-pro-evaluation.html
+
+   A file of approximately 500 MB with the name `VMWare-workstation-fullxxxxxxx.exe` is saved to your Downloads folder.
+
+3. Install VMWare Workstation 15 by double clicking this file.
+
+4. When the installation is finished, open VMWare Workstation player and click on `Create a New Virtual Machine`.
+
+5. If everything went well, the `.iso` file of the ubuntu 20.04 distribution is found in your Downloads folder and mentioned at `Installer disc image file (iso)`. 
+   If so, check this option and click `next`.
+
+6. In the next window, give your full name, your user name and a strong password. Click `next`.
+
+7. Then, you can name the virtual machine you are creating. You can leave the default naming (`Ubuntu 64 bit`) here. In addition, you have to specify a download location. 
+   Make sure that you select folder on a permament harddisk (not a USB Drive!) that is sufficiently large (at least 50 GB of free space).
+
+8. Set `Maximum disk size` to 40.0 GB and mark the option `store virtual disk as a single file` and click `next`.
+
+9. In the next window, you can change the settings, but this is not necessary. So you can start the installation.
+
+10. Now everything will be installed. After the installation, you can log in with the user name and password you specified in step 6. 
+
+You now have a fully working version of Ubuntu 20.04 LTS on your computer. From this point on, you can follow the installation instructions for the linux installation
+
+[linux installation](doc/user/md/install_linux.md)

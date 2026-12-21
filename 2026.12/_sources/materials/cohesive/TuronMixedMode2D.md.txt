@@ -1,0 +1,168 @@
+# TuronMixedMode2D
+
+`TuronMixedMode2D` is the two-component version of
+[TuronMixedMode](TuronMixedMode.md): a mixed-mode cohesive law with a
+penalty stiffness, a damage onset criterion that depends on the mode mixity,
+bilinear softening with the Benzeggagh–Kenane (B-K) fracture energy, and
+penalty contact in compression. It works with one normal and one sliding
+jump component and is intended for the 2D interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md). The material
+has history variables (the damage and the largest equivalent jump).
+
+This page describes how the law differs from `TuronMixedMode`; the theory,
+the formulas and most of the implementation are the same and are given on
+the [TuronMixedMode](TuronMixedMode.md) page.
+
+```{warning}
+In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (`MATMODELTYPE`), and the
+interface and cohesive-zone elements, which request a cohesive material,
+stop at the start with the message `Your element is expecting a constitutive
+relation of the type .: Cohesive while your constitutive relation is of the
+type ........: Not specified.` `dawn-mattest` rejects the material for the
+same reason.
+```
+
+## Theory
+
+### Kinematics
+
+The material receives the local jump
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`
+(normal opening and sliding, see
+[Interface](../../models/Interface.md#kinematics)) and returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`. The equivalent jump
+and the mode mixity are
+
+```{math}
+\lambda = \sqrt{\langle \Delta_n \rangle^2 + \Delta_s^2},
+\qquad
+\beta = \frac{|\Delta_s|}{|\Delta_s| + \langle \Delta_n \rangle},
+\qquad
+B = \frac{\beta^2}{1 + 2\beta^2 - 2\beta},
+```
+
+with {math}`\beta = 1` whenever {math}`\langle \Delta_n \rangle = 0`, that
+is, for every closing or zero normal jump.
+
+### Traction-separation law
+
+The onset jump {math}`\Delta^0`, the jump at complete separation
+{math}`\Delta^f`, the damage {math}`d` and the traction
+
+```{math}
+t_n = (1 - d)\, K\, \Delta_n - d\, K \langle -\Delta_n \rangle ,
+\qquad
+t_s = (1 - d)\, K\, \Delta_s
+```
+
+are those of [TuronMixedMode](TuronMixedMode.md#mode-mixity-and-the-b-k-criterion),
+with {math}`\Delta_s` in place of the two sliding components. The tangent is
+the 2 × 2 version of the one of
+[TuronMixedMode](TuronMixedMode.md#tangent).
+
+## Implementation
+
+### Differences from TuronMixedMode
+
+The code of the two materials is the same except for the following points:
+
+| | `TuronMixedMode` | `TuronMixedMode2D` |
+| --- | --- | --- |
+| Components | 3: `Tn`, `Ts1`, `Ts2` | 2: `Tn`, `Ts1` |
+| {math}`\beta` for {math}`\Delta_n < 0` | {math}`\beta = \Delta_s / \Delta_s`; undefined ({math}`0/0`) without sliding | {math}`\beta = 1` |
+| Purely compressive jump without sliding, at a point that has never opened or slid | No traction or tangent is computed; the traction of the last converged state is returned | {math}`\mathbf{t} = K \boldsymbol{\Delta}`, {math}`\mathbf{D} = K \mathbf{I}` |
+| Loading beyond {math}`\Delta^f` | Traction with {math}`d = 1`, so {math}`t_n = K \Delta_n` in compression; the stored damage is not updated | The stored damage is set to one, and the traction *and* the tangent are zero, also in compression |
+| Unloading after complete separation | Uses the last stored damage (smaller than one) | Uses {math}`d = 1`: {math}`t_n = K \Delta_n` in compression, zero otherwise |
+
+In both materials {math}`\lambda` is limited to {math}`\Delta^f`, so the
+branch "loading beyond {math}`\Delta^f`" applies whenever the equivalent
+jump of a fully separated interface reaches its previous maximum. In
+`TuronMixedMode2D` a fully separated interface that is closed while it
+slides (so that {math}`\lambda = |\Delta_s| \ge \Delta^f`) therefore does not
+resist penetration.
+
+The onset jumps {math}`T_n / K` and {math}`T_s / K` are computed once, when
+the material is created. The tangent is reset to zero at every call and
+then filled.
+
+### Stress update and tangent
+
+As for [TuronMixedMode](TuronMixedMode.md#stress-update-and-tangent): total
+jump, elastic, softening and unloading branches, five history variables of
+which two are used ({math}`d` and {math}`\lambda_{\max}`), no energy
+dissipation rate.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts1` | `damage` |
+
+In the evaluation in which the interface separates completely, `damage`
+shows the damage before that evaluation; the stored value is one.
+
+### Restrictions
+
+- `Dummy`, `Tnorm` and `Tshear` must be positive (the code accepts zero,
+  but `Dummy = 0` divides by zero), and {math}`\Delta^f > \Delta^0` is needed
+  for softening (see [TuronMixedMode](TuronMixedMode.md#restrictions)).
+- Irreversibility is enforced on {math}`\lambda_{\max}`, not on the damage;
+  a change of the mode mixity can reduce the damage, as in `TuronMixedMode`.
+- The material has two components and is meant for 2D interfaces only.
+
+## Parameters
+
+The parameters are the same as for
+[TuronMixedMode](TuronMixedMode.md#parameters):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"TuronMixedMode2D"` |
+| `GIc` | Mode I fracture energy {math}`G_{Ic}`. | Float | Required; `0` ≤ `GIc` ≤ `1.0e20`; use > 0 |
+| `GIIc` | Mode II fracture energy {math}`G_{IIc}`. | Float | Required; `0` ≤ `GIIc` ≤ `1.0e20`; use > 0 |
+| `Eta` | B-K exponent {math}`\eta`. | Float | Required; `0` ≤ `Eta` ≤ `1.0e20` |
+| `Tnorm` | Normal strength {math}`T_n`. | Float | Required; `0` < `Tnorm` ≤ `1.0e20` |
+| `Tshear` | Shear strength {math}`T_s`. | Float | Required; `0` < `Tshear` ≤ `1.0e20` |
+| `Dummy` | Penalty stiffness {math}`K`. | Float | Required; `0` < `Dummy` ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `TuronMixedMode2D`. The following block
+is an illustration, in the syntax of the interface model of the 2D peel test
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro);
+because of the warning at the top of this page, an analysis with it stops at
+the start in the current code:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type   = "TuronMixedMode2D";
+    GIc    = 0.1;
+    GIIc   = 0.3;
+    Eta    = 2.0;
+    Tnorm  = 1.0;
+    Tshear = 1.5;
+    Dummy  = 1.0e3;
+  };
+};
+```
+
+## See also
+
+- [TuronMixedMode](TuronMixedMode.md): the base law, with three components
+- [TuronMixedModeContact](TuronMixedModeContact.md): contact-only variant
+- [Interface](../../models/Interface.md): interface elements with a cohesive
+  material
+- [Materials overview](../overview.md): available material models

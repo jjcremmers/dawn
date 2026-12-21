@@ -1,0 +1,37 @@
+---
+title: AMVTKWriter Module
+---
+
+# AMVTKWriter Module
+
+`AMVTKWriteModule` is an additive-manufacturing-specific VTK writer that can
+export active and inactive bulk and surface subsets. This is a test.
+
+## Module Type
+
+Use one of the module types:
+
+```text
+type = "AMVTKWriter";
+```
+
+or
+
+```text
+type = "AMVTKWriteModule";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the VTK output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+| `allData` | No | boolean | implementation-defined | `true`, `false` | Writes additional active/inactive subset outputs. |
+
+## Notes
+
+- The module forces physical-time-style VTK labeling internally.
+- Use this writer when an AM model needs separate views of active and inactive
+  material.

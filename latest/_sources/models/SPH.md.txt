@@ -1,0 +1,149 @@
+# SPH
+
+```{warning}
+Despite its name, the `SPH` model is not a smoothed particle hydrodynamics
+implementation, and in the current code it cannot be used in an analysis:
+the initialisation of the particles and their degrees of freedom is never
+called (see [Implementation](#implementation)). No input file in the
+`examples` directory uses it. This page documents what the code contains.
+```
+
+`SPH` is registered as a model type and is built on the discrete-element
+(particle) framework of Dawn, the same framework as the `SimpleParticle`
+model. In this framework, the nodes of the mesh are particles with a radius
+and a mass, and the particles interact through forces between pairs of
+particles. `SPH` defines a contact force between overlapping particles and
+the particle mass; it contains no smoothing kernel, smoothing length,
+density, pressure or viscosity, so it does not solve the equations of fluid
+dynamics.
+
+In 2D the degrees of freedom of a particle are named `dx` and `dy`, in 3D
+`dx`, `dy` and `dz`.
+
+## Theory
+
+### Particle discretisation
+
+The body is represented by {math}`N` particles. Particle {math}`i` has the
+position {math}`\mathbf{x}_i`, the velocity {math}`\mathbf{v}_i`, the radius
+{math}`r_i` and the mass {math}`m_i`. In the particle framework, the
+degrees of freedom of a particle hold its position (not a displacement), and
+their time derivatives its velocity. Field quantities are not interpolated
+between particles: there is no kernel function {math}`W(r, h)` and no
+summation over neighbours of the kind used in SPH.
+
+### Equations of motion
+
+Each particle moves according to
+
+```{math}
+m_i\,\ddot{\mathbf{x}}_i = \sum_{j \neq i} \mathbf{f}_{ij} +
+\mathbf{f}_i^{\text{ext}},
+```
+
+where {math}`\mathbf{f}_{ij}` is the force that particle {math}`j` exerts on
+particle {math}`i` and {math}`\mathbf{f}_i^{\text{ext}}` an external force.
+The framework provides only a lumped (diagonal) mass, so the equations are
+meant for explicit time integration.
+
+### Contact forces
+
+Two particles interact when they overlap. With
+{math}`\mathbf{r}_{ij} = \mathbf{x}_j - \mathbf{x}_i`,
+{math}`d_{ij} = |\mathbf{r}_{ij}|` and
+{math}`\mathbf{e}_{ij} = \mathbf{r}_{ij} / d_{ij}`, the overlap is
+
+```{math}
+\delta_{ij} = r_i + r_j - d_{ij} .
+```
+
+For {math}`\delta_{ij} > 0`, `SPH` applies a linear spring–dashpot force
+
+```{math}
+\mathbf{f}_{ij} = -k\,\delta_{ij}\,\mathbf{e}_{ij} +
+B\,(\mathbf{v}_j - \mathbf{v}_i),
+\qquad
+\mathbf{f}_{ji} = -\mathbf{f}_{ij},
+```
+
+with the contact stiffness {math}`k = 1000` and the damping coefficient
+{math}`B = 1000`. Both values are fixed in the code; the material parameters
+`K_contact` and `B` of the particle materials are not used by `SPH`.
+
+### Neighbour search
+
+Contact is checked for pairs of particles. Without cells, every pair
+{math}`i < j` is checked, which costs {math}`O(N^2)` operations. With the
+`cells` block, the domain within `limits` is divided into square (2D) or
+cubic (3D) cells with edge length `size`. The particles are sorted into the
+cells at the start of every step, and only particles in the same or in
+neighbouring cells are checked. The cells can be periodic in `x`, `y` or both
+(`periodicity`); a particle that leaves a periodic cell grid is moved back
+into it when `fixedBounds = true`.
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The dimension follows from the coordinates of the nodes (particles). The
+constructor of `SPH` sets the degree-of-freedom names to `dx`, `dy` and, in
+3D, `dz`. These names, the particle data (radius from the node database
+column `Radius`, mass 1.0 per particle) and the degrees of freedom are set up
+by the initialisation routine of the particle framework. `SPH` does not call
+this routine (the call in its constructor is commented out, whereas
+`SimpleParticle` calls it), so the degrees of freedom are never created and
+the analysis fails as soon as it uses the model.
+
+### Particle computations
+
+If the particles were initialised, the model would perform the following
+operations:
+
+- **Internal force.** The contact forces of all overlapping pairs, found by
+  the neighbour search, are assembled into the force vector.
+- **Stiffness matrix.** None: the stiffness assembly of the particle
+  framework is empty.
+- **External force.** None. `SPH` defines a gravity force
+  {math}`-9.81\,m_i` in the last coordinate direction, but the framework
+  never calls this function, and the gravity function it does call is
+  empty.
+- **Walls.** Contact of particles with the planes in `boundaries` is
+  detected, but `SPH` defines no force for it, so walls have no effect.
+- **Mass.** The lumped mass of each degree of freedom of particle
+  {math}`i` is {math}`m_i`. There is no consistent mass matrix.
+- **Output.** None of its own.
+
+## Parameters
+
+The following parameters are read when the model is created. Apart from
+`type` and `materials`, none of them is required.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"SPH"` |
+| `materials` | Names of the particle material blocks. | String array | Required; the material parameters are not used by `SPH` |
+| *material blocks* | One block per name in `materials`, with optional parameters such as `K_contact`, `B`, `rho` and `E`. | Block | Required for every name |
+| `cells` | Cell list for the neighbour search (see below). | Block | Optional; default all pairs |
+| `boundaries` | Names of wall blocks; each block has `point` and `normal` (required) and `temp` and `type` (optional). | String array | Optional; walls have no effect (see above) |
+| `bonds` | Particles can be connected by bonds. | Boolean | Optional; default `false`; `SPH` defines no bond forces |
+| `BarnesHut` | Far-field force approximation. | Boolean | Optional; has no effect |
+
+### Cells
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `active` | Use the cell list. | Boolean | Optional; default `false` |
+| `limits` | Bounds of the cell grid: `[xmin, ymin, xmax, ymax]` in 2D, `[xmin, ymin, zmin, xmax, ymax, zmax]` in 3D. | Float array | Required when `active = true` |
+| `size` | Edge length of a cell. | Float | Required when `active = true` |
+| `max` | Maximum number of cells. | Integer | Optional; default `10000` |
+| `periodicity` | Periodic directions: `"X"`, `"Y"` or `"XY"`. | String | Optional; default not periodic |
+| `fixedBounds` | Move particles that leave a periodic grid back into it. | Boolean | Optional; default `true`; only for periodic grids |
+
+## Examples
+
+No input file in the `examples` directory uses `SPH`, and the model cannot
+run in its current state, so there is no example.
+
+## See also
+
+- [Models overview](overview.md): available models and elements

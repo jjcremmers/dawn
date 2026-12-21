@@ -1,0 +1,354 @@
+# SmallStrainPorous
+
+`SmallStrainPorous` is a coupled solid–fluid element for fluid-saturated
+porous media under small deformations (Biot consolidation). The unknowns are
+the displacements of the solid skeleton and the pore pressure, a
+displacement–pressure ({math}`\mathbf{u}`–{math}`p`) formulation. The
+effective stress of the skeleton is supplied by the material model attached
+to the element; the fluid flow follows Darcy's law with parameters that the
+element reads from the same material block.
+
+The element adapts to the dimension of the mesh. Every node carries the
+displacements `dx` and `dy` (2D) or `dx`, `dy` and `dz` (3D). The pore
+pressure `pres` is interpolated linearly: it is carried by all nodes of
+linear elements and by the corner nodes of quadratic elements.
+
+For large deformations, see [FiniteStrainPorous](FiniteStrainPorous.md). For
+a dry solid, use [SmallStrainCont](SmallStrainCont.md).
+
+## Theory
+
+### Kinematics and effective stress
+
+The strain of the skeleton is the infinitesimal strain
+{math}`\boldsymbol{\varepsilon}`, stored as a vector in the order of
+[SmallStrainCont](SmallStrainCont.md): {math}`[\varepsilon_{xx},
+\varepsilon_{yy}, \gamma_{xy}]` in 2D and {math}`[\varepsilon_{xx},
+\varepsilon_{yy}, \varepsilon_{zz}, \gamma_{yz}, \gamma_{xz},
+\gamma_{xy}]` in 3D. The total stress is split into the effective stress
+{math}`\boldsymbol{\sigma}'` of the skeleton, computed by the material, and
+the pore pressure {math}`p`:
+
+```{math}
+\boldsymbol{\sigma} = \boldsymbol{\sigma}' - \alpha\, \mathbf{m}\, p,
+```
+
+with the Biot coefficient {math}`\alpha` (`Alpha`) and
+{math}`\mathbf{m} = [1, 1, 0]^{\mathrm{T}}` in 2D or
+{math}`[1, 1, 1, 0, 0, 0]^{\mathrm{T}}` in 3D. Tensile stresses are
+positive; a positive pore pressure is compressive.
+
+### Governing equations
+
+Equilibrium of the mixture, without body forces and inertia, and the mass
+balance of the fluid read
+
+```{math}
+\nabla \cdot \boldsymbol{\sigma} = \mathbf{0},
+\qquad
+\alpha\, \mathbf{m}^{\mathrm{T}} \dot{\boldsymbol{\varepsilon}}
++ \frac{1}{Q}\, \dot{p} + \nabla \cdot \mathbf{q} = 0
+\qquad \text{in } \Omega .
+```
+
+The Darcy flux is
+
+```{math}
+\mathbf{q} = -\frac{k}{\mu}\, \nabla p ,
+```
+
+with the intrinsic permeability {math}`k` (`IntrinsicPermeability`) and the
+dynamic viscosity of the fluid {math}`\mu` (`DynamicViscosity`). The
+compressibility term {math}`1/Q` is set to zero in the code: the solid grains
+and the fluid are treated as incompressible (see
+[Element computations](#element-computations)). Displacements or tractions
+are prescribed on the boundary for the solid, and the pressure (drained
+boundary) or the normal flux for the fluid. A boundary without a prescribed
+pressure is impermeable.
+
+The weak forms are obtained with test functions {math}`\delta\mathbf{u}` and
+{math}`\delta p`. The mass balance is integrated over a time step
+{math}`\Delta t` with an implicit (backward Euler) rule:
+
+```{math}
+\int_\Omega \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\left( \boldsymbol{\sigma}' - \alpha\,\mathbf{m}\,p \right)
+\mathrm{d}\Omega = \delta W_{\text{ext}},
+\qquad
+\int_\Omega \delta p\, \alpha\, \mathbf{m}^{\mathrm{T}}
+\Delta\boldsymbol{\varepsilon} \,\mathrm{d}\Omega
++ \Delta t \int_\Omega \nabla\delta p \cdot \frac{k}{\mu}\,\nabla p
+\,\mathrm{d}\Omega = 0 ,
+```
+
+where {math}`\Delta\boldsymbol{\varepsilon}` is the strain increment of the
+step and {math}`p` the pressure at the end of the step.
+
+### Discretisation
+
+The displacements are interpolated with the shape functions of the element,
+{math}`\mathbf{u} = \mathbf{N}\mathbf{a}`,
+{math}`\boldsymbol{\varepsilon} = \mathbf{B}\mathbf{a}`, with the
+{math}`\mathbf{B}` matrix of [SmallStrainCont](SmallStrainCont.md). The
+pressure is interpolated with linear shape functions
+{math}`\mathbf{N}_p` from the nodal pressures {math}`\mathbf{p}`. For
+quadratic elements, this is a mixed (Taylor–Hood type) interpolation:
+quadratic displacements and linear pressures. The element matrices are
+
+```{math}
+\mathbf{K}_m = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{L} = \alpha \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{m}\,
+\mathbf{N}_p \,\mathrm{d}\Omega,
+\qquad
+\mathbf{H} = \frac{k}{\mu} \int_{\Omega_e}
+(\nabla\mathbf{N}_p)^{\mathrm{T}} \nabla\mathbf{N}_p \,\mathrm{d}\Omega,
+```
+
+where {math}`\mathbf{D}` is the material tangent. The element vectors and the
+tangent matrix are
+
+```{math}
+\mathbf{f}_u = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma}' \,\mathrm{d}\Omega - \mathbf{L}\,\mathbf{p},
+\qquad
+\mathbf{f}_p = -\mathbf{L}^{\mathrm{T}} \Delta\mathbf{a}
+- \Delta t\, \mathbf{H}\, \mathbf{p},
+```
+
+```{math}
+\mathbf{K} =
+\begin{bmatrix}
+\mathbf{K}_m & -\mathbf{L} \\
+-\mathbf{L}^{\mathrm{T}} & -\theta\,\Delta t\, \mathbf{H}
+\end{bmatrix},
+```
+
+with {math}`\Delta\mathbf{a}` the displacement increment of the step. The
+mass balance is multiplied by {math}`-1`, so that the tangent matrix is
+symmetric (but indefinite). The coupled system is solved per time step with
+Newton–Raphson iterations. The time step {math}`\Delta t` is the time step of
+the solution module (for example `deltat` of a `NonlinearSolver`).
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+| Mesh | Degrees of freedom | Strain and stress components | Stress output labels |
+| --- | --- | --- | --- |
+| 2D | `dx`, `dy` at all nodes; `pres` at the pressure nodes | 3 | `S11`, `S22`, `S12` |
+| 3D | `dx`, `dy`, `dz` at all nodes; `pres` at the pressure nodes | 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+The stress output labels are those of the material, and the output stress is
+the effective stress {math}`\boldsymbol{\sigma}'`; the pore pressure is not
+included. The pore pressure is available as the nodal state `pres`. The
+constructor also accepts 1D meshes (2- and 3-node elements), but Dawn has no
+continuum material for a one-dimensional stress state.
+
+### Element shapes and integration
+
+The displacement shape follows from the number of nodes per element. The
+pressure is always interpolated with the linear shape of the same element
+type.
+
+| Mesh | Nodes | Displacement shape | Pressure nodes | Integration points |
+| --- | --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | all 3 | 3 |
+| 2D | 4 | Bilinear quadrilateral | all 4 | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 3 corner nodes | 7 (see below) |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 4 corner nodes | 9 (3 × 3) |
+| 3D | 4 | Linear tetrahedron | all 4 | 4 |
+
+The pressure nodes of 6- and 8-node elements are the nodes at the odd
+positions of the element connectivity (the 1st, 3rd, 5th, ...), which are the
+corner nodes in the Jive node numbering. All integrals are evaluated at the
+integration points of the displacement shape, with the default Gauss rule of
+the Jive shape library. Linear and quadratic elements cannot be combined in
+one model.
+
+The constructor accepts more node counts than the table, but these do not
+work in the current version:
+
+- **2D, 9 nodes.** The linear pressure shape does not support 9-node
+  elements; the run stops with the message
+  `Number of nodes per element 9 is not supported.`
+- **3D, 6 and 8 nodes** (linear wedge and hexahedron). The pressure is
+  assigned to every second node only, as for quadratic 2D elements, so that
+  the other nodes have no `pres` degree of freedom and the pressure values of
+  an element do not match its pressure shape functions. A run with a
+  constraint on the pressure of such a node stops with
+  `undefined degree of freedom: pres[...]`.
+- **2D, 6 nodes.** When the first element has more than four nodes, the
+  model requests a higher-order rule for the pressure shape. For quadrilaterals
+  this is the same 3 × 3 rule as for the displacements, but for triangles it
+  is a 9-point rule, while the element loops over the 7 points of the
+  displacement rule. The pressure terms of 6-node triangles are therefore
+  evaluated at points that do not coincide with the integration points, and
+  the results are not reliable.
+
+The higher-order rule is requested by setting `IntegrationScheme` in the
+global input properties, so it can also change the integration rule of
+linear 2D elements in models that are created after this one.
+
+### Element computations
+
+- **Material state.** Every integration point of the displacement shape is
+  registered as a sample point of the material, which computes the effective
+  stress {math}`\boldsymbol{\sigma}'` and the tangent {math}`\mathbf{D}` from
+  the strain {math}`\mathbf{B}\mathbf{a}` and its increment.
+- **Stiffness and internal force.** The element computes {math}`\mathbf{K}`,
+  {math}`\mathbf{f}_u` and {math}`\mathbf{f}_p` as given above, with the
+  material parameters read once when the model is created.
+- **Compressibility.** The parameters `Kf`, `Ks` and `Porosity` are
+  required, but the compressibility {math}`1/Q` is set to zero in the code,
+  so they have no effect.
+- **Time integration.** The pressure-pressure block of the tangent is
+  multiplied by `Theta`, but the residual {math}`\mathbf{f}_p` always uses
+  the pressure at the end of the step. `Theta` therefore changes only the
+  tangent (and so the convergence rate) and the flux output, not the
+  converged solution, which is that of the backward Euler rule.
+- **External force.** The element has no external force routine: body forces
+  (`bodyforces`) have no effect, and there is no prescribed flux. Nodal loads
+  are applied through the load definitions of the analysis, and drained
+  boundaries by prescribing `pres`.
+- **Mass and dissipation.** The element has no mass matrix and computes no
+  dissipation; it is intended for static or quasi-static consolidation
+  analyses.
+- **Output.** At each integration point the Darcy flux
+  {math}`\theta\,\mathbf{q}_{n+1} + (1 - \theta)\,\mathbf{q}_n` is computed
+  and averaged to the nodes of the element as the nodal fields `flow.x` and
+  `flow.y`, which output modules such as the VTK writer can write. In 3D the
+  `z`-component of the flux is not stored.
+- **Thickness.** In 2D, all element matrices and vectors are multiplied by
+  `Thickness` when it is given.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"SmallStrainPorous"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type`, its parameters and the porous-medium parameters below. | Block | Required |
+| `Thickness` | Out-of-plane thickness. | Float | Optional; 2D only; default `1.0` |
+
+### Material
+
+The material block describes the skeleton, for example
+[`PlaneStrain`](../materials/elastic/PlaneStrain.md) in 2D or
+[`Isotropic`](../materials/elastic/Isotropic.md) in 3D; see the
+[materials overview](../materials/overview.md). In addition, the element
+reads the following parameters from the material block. All of them are
+required; a missing parameter or a value outside the range stops the run.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `IntrinsicPermeability` | Intrinsic permeability {math}`k`. | Float | Required; range 0 to 1.0e20 |
+| `DynamicViscosity` | Dynamic viscosity of the fluid {math}`\mu`. | Float | Required; range 0 to 1.0 |
+| `Alpha` | Biot coefficient {math}`\alpha`. | Float | Required; range 0 to 1.0e20 |
+| `Theta` | Time integration parameter {math}`\theta`; see [Element computations](#element-computations). | Float | Required; range 0 to 1.0 |
+| `Emod` | Young's modulus. Read by the element but not used by it; it is also a parameter of the elastic materials. | Float | Required |
+| `Kf` | Bulk modulus of the fluid. | Float | Required; no effect |
+| `Ks` | Bulk modulus of the solid grains. | Float | Required; no effect |
+| `Porosity` | Porosity. | Float | Required; range 0 to 1.0; no effect |
+
+The permeability enters the element only through the ratio
+{math}`k/\mu`.
+
+## Examples
+
+No input file in the `examples` directory uses `SmallStrainPorous`.
+
+### Example 1: 2D consolidation column
+
+A plane-strain soil column that is compressed by a prescribed displacement of
+its top, with a drained top (`pres` prescribed to zero) and impermeable
+sides and bottom. It is an illustration; the mesh file `column.dat` must
+define the elements, the constraints (including `pres` at the top nodes) and
+a node table `load1` with the top displacement.
+
+```text
+input =
+{
+  file = "column.dat";
+};
+
+model =
+{
+  type        = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type     = "SmallStrainPorous";
+    elements = "all";
+
+    Material = "Soil";
+
+    Soil =
+    {
+      type = "PlaneStrain";
+      Emod = 1.0e4;
+      Pois = 0.25;
+
+      IntrinsicPermeability = 1.0e-3;
+      DynamicViscosity      = 1.0e-3;
+      Alpha                 = 1.0;
+      Theta                 = 1.0;
+      Kf                    = 2.0e6;
+      Ks                    = 1.0e7;
+      Porosity              = 0.3;
+    };
+  };
+};
+
+modules = [ "solv" ];
+
+solv =
+{
+  type = "NonlinearSolver";
+
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+
+  matrix.type = "Sparse";
+
+  solver =
+  {
+    type = "LU";
+  };
+
+  loadCases = [ "case1" ];
+
+  case1 =
+  {
+    prescribedState = "load1";
+  };
+
+  fixedStep = true;
+  deltat    = 0.01;
+  endTime   = 0.05;
+
+  method    = "Total";
+  precision = 1.0e-8;
+  maxIter   = 20;
+};
+```
+
+The time step `deltat` of the solver is the {math}`\Delta t` of the mass
+balance. The tangent matrix is indefinite, so a direct solver such as `LU`
+is a safe choice.
+
+## See also
+
+- [FiniteStrainPorous](FiniteStrainPorous.md): porous-medium element for
+  large deformations
+- [SmallStrainCont](SmallStrainCont.md): small-strain continuum element for
+  a dry solid
+- [Materials overview](../materials/overview.md): available material models

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7.2. Laser powder bed fusion &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7.3. Cohesive zone simulation" href="cohesive-zone.html" />
+    <link rel="prev" title="7.1. Additive manufacturing" href="additive-manufacturing.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">7. Tutorials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="additive-manufacturing.html">7.1. Additive manufacturing</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">7.2. Laser powder bed fusion</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-paper">7.2.1. The paper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-two-examples">7.2.2. The two examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#units">7.2.3. Units</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-physical-model-mapped-to-dawn">7.2.4. The physical model, mapped to Dawn</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#a-field-of-three-phases">A field of three phases</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#temperature-dependent-properties-and-latent-heat">Temperature-dependent properties and latent heat</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#evaporation">Evaporation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-moving-laser">The moving laser</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#growing-the-part-the-bed-based-strategy">Growing the part: the bed-based strategy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-constitutive-response-of-each-phase">The constitutive response of each phase</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-coupled-problem-and-how-it-is-solved">The coupled problem and how it is solved</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#example-1-the-single-melt-line-case-a00">7.2.5. Example 1: the single melt line (case A00)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-model-block">The model block</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-thermal-variant">The thermal variant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-solver">The solver</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-it">Running it</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-output">The output</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#reproducing-the-metrics-of-the-paper">Reproducing the metrics of the paper</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#example-2-three-layers-from-g-code">7.2.6. Example 2: three layers from G-code</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-scan-path">The scan path</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id1">Running it</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#g-code-file-or-ndjson-actions">G-code file or NDJSON actions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#making-the-ndjson-file-from-the-g-code">Making the NDJSON file from the G-code</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#where-to-go-next">7.2.7. Where to go next</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cohesive-zone.html">7.3. Cohesive zone simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="discrete-dislocations.html">7.4. Discrete dislocation plasticity</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html"><span class="section-number">7. </span>Tutorials</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">7.2. </span>Laser powder bed fusion</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/laser-powder-bed-fusion.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="laser-powder-bed-fusion">
+<h1><span class="section-number">7.2. </span>Laser powder bed fusion<a class="headerlink" href="#laser-powder-bed-fusion" title="Link to this heading"></a></h1>
+<p>This tutorial shows how to simulate the laser powder bed fusion (LPBF) of a
+metal part with Dawn: how a laser track melts a powder bed, how the melt pool
+solidifies, and how the residual temperatures, stresses and deformations build
+up. It works through the two complete examples in
+<a class="reference internal" href="#../../../examples/tutorials/lpbf/README.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/tutorials/lpbf</span></code></span></a>. The
+first, the single melt line, is an example from the paper and lets you
+reproduce its results. The second, a three-layer demo, is not part of the
+paper: it uses the same model and parameters on a longer, realistic scan path.</p>
+<p>The tutorial is meant to be read <strong>together with the paper</strong>: each section
+links a part of the physical model to the Dawn element, material and process
+keywords that implement it, so that you can follow the exact procedure, change
+a parameter, and see where it enters the model. It assumes that you are
+familiar with the <a class="reference internal" href="../user-manual/index.html"><span class="std std-doc">User Manual</span></a> and with running a
+Dawn input file; the models, materials and modules used here are described in
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">Models and Elements</span></a>,
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials</span></a> and <a class="reference internal" href="../modules/index.html"><span class="std std-doc">Modules</span></a>.</p>
+<section id="the-paper">
+<h2><span class="section-number">7.2.1. </span>The paper<a class="headerlink" href="#the-paper" title="Link to this heading"></a></h2>
+<p>The model, the material and process parameters and Example 1 (the single melt
+line) are those of</p>
+<blockquote>
+<div><p>Noll, Menzel and Remmers, <em>A Phase-Dependent Process-Resolved
+Thermo-Mechanical Finite Element Framework for Laser Powder Bed Fusion</em>.</p>
+</div></blockquote>
+<p>Example 2 (the three-layer G-code demo) is not part of the paper. It applies
+the same model to a multi-layer path, to show how a realistic scan path is set
+up and driven.</p>
+<div class="note admonition">
+<p class="admonition-title">Reference to be completed</p>
+<p>The full bibliographic details (authors, journal, year and <strong>DOI</strong>) will be
+added here when the paper appears. Until then, cite it by its title. Dawn is
+available as a precompiled executable for Linux and Windows (WSL 2) at
+<a class="reference external" href="https://github.com/jjcremmers/dawn">https://github.com/jjcremmers/dawn</a>; the input files of the examples are in
+its folder <code class="docutils literal notranslate"><span class="pre">examples/tutorials/lpbf</span></code>.</p>
+</div>
+<p>The paper develops a process-resolved, fully coupled thermo-mechanical finite
+element framework for bed-based metal additive manufacturing in which every
+material point is a mixture of three phases — <strong>powder</strong>, <strong>melt</strong> and
+<strong>solid</strong> — whose fractions follow the temperature. The constitutive response
+of each phase differs (a compliant powder, a viscoelastic melt and a
+viscoplastic solid), and the phases are homogenised consistently at the
+integration point. The framework is demonstrated on Ti6Al4V in LPBF.</p>
+</section>
+<section id="the-two-examples">
+<h2><span class="section-number">7.2.2. </span>The two examples<a class="headerlink" href="#the-two-examples" title="Link to this heading"></a></h2>
+<p>Both example folders are self-contained: the material and boundary-condition
+files are copied into each, so an input runs from its own folder.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Folder</p></th>
+<th class="head"><p>What it is</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/README.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">single-line/</span></code></span></a></p></td>
+<td><p>the single melt line of the paper (<strong>case A00</strong>, the baseline of the parameter study): one 1 mm track at 116 W and 464 mm/s on a 50 µm powder layer, run once with the thermal model and once with the coupled thermo-mechanical model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/gcode-demo-3layers/README.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">gcode-demo-3layers/</span></code></span></a></p></td>
+<td><p>three layers on a 1 × 1 mm bed with a rectangle, a circle and a mixed layer of lines and arcs, driven either by a G-code file or by NDJSON actions through the <a class="reference internal" href="../modules/index.html"><span class="std std-doc">ControlModule</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>Start with the single line: it is the smallest complete LPBF model and the one
+the paper uses for its parameter and cost studies. The three-layer demo then
+adds a realistic scan path and the two ways of driving it.</p>
+</section>
+<section id="units">
+<h2><span class="section-number">7.2.3. </span>Units<a class="headerlink" href="#units" title="Link to this heading"></a></h2>
+<p>All inputs use <strong>mm, s, tonne and N</strong>, and Dawn does <strong>not</strong> convert units.
+In this system stress is in MPa, density in t/mm³, energy in mJ, power in mW,
+specific heat in mJ/(t·K), conductivity in mW/(mm·K) (= W/(m·K)) and the
+heat-transfer coefficient in mW/(mm²·K) (= 1000 W/(m²·K)); temperature is in K.
+A laser power of 116 W is therefore written <code class="docutils literal notranslate"><span class="pre">1.16e5</span></code> (mW), both in
+<code class="docutils literal notranslate"><span class="pre">processStrategy.power</span></code> and in a <code class="docutils literal notranslate"><span class="pre">M106</span> <span class="pre">S1.16e5</span></code> G-code command.</p>
+<div class="tip admonition">
+<p class="admonition-title">Consistent units</p>
+<p>If you change a material or a process parameter, convert it into this
+mm–s–t–N system first. A value given in SI (W, m, kg) that is pasted in
+unchanged is the most common reason an LPBF model gives temperatures or
+stresses that are orders of magnitude wrong.</p>
+</div>
+</section>
+<section id="the-physical-model-mapped-to-dawn">
+<h2><span class="section-number">7.2.4. </span>The physical model, mapped to Dawn<a class="headerlink" href="#the-physical-model-mapped-to-dawn" title="Link to this heading"></a></h2>
+<p>This section follows the model of the paper and, for each ingredient, names the
+Dawn element, material or keyword that implements it. The next sections then
+show the complete input blocks.</p>
+<section id="a-field-of-three-phases">
+<h3>A field of three phases<a class="headerlink" href="#a-field-of-three-phases" title="Link to this heading"></a></h3>
+<p>At every integration point the material is a mixture of powder, melt and solid
+with mass fractions that sum to one. The fractions are governed by the
+temperature <span class="math notranslate nohighlight">\(T\)</span> relative to the <strong>melting point</strong> (<code class="docutils literal notranslate"><span class="pre">meltingPoint</span></code>), with
+a <strong>mushy range</strong> (<code class="docutils literal notranslate"><span class="pre">deltaTemp</span></code>) over which melting and solidification take
+place and a small <strong>relaxation</strong> (<code class="docutils literal notranslate"><span class="pre">etaZeta</span></code>) that keeps the transition smooth
+and history-dependent (powder that has melted solidifies as solid, not as
+powder). The phase fractions are exported for inspection as the <code class="docutils literal notranslate"><span class="pre">MassFraction*</span></code>
+and <code class="docutils literal notranslate"><span class="pre">VolumeFraction*</span></code> fields.</p>
+<p>This phase model is provided by the material:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../materials/phase/ThermoMech3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoMech3PhasesConsistent</span></code></span></a>
+— the coupled thermo-mechanical material (temperature <strong>and</strong> stress);</p></li>
+<li><p><a class="reference internal" href="../materials/phase/ThermoStandard3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code></span></a>
+— the thermal-only material (temperature), with the same phase model and
+thermal properties but without the mechanical response.</p></li>
+</ul>
+</section>
+<section id="temperature-dependent-properties-and-latent-heat">
+<h3>Temperature-dependent properties and latent heat<a class="headerlink" href="#temperature-dependent-properties-and-latent-heat" title="Link to this heading"></a></h3>
+<p>Each phase carries its own temperature-dependent density, conductivity and
+heat capacity, written as string expressions in the variable <code class="docutils literal notranslate"><span class="pre">temp</span></code>, for
+example</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solid_thermalConductivityFunc  = &quot;0.012 * temp + 3.3&quot;;
+solid_specificHeatCapacityFunc = &quot;(0.25 * temp + 483) * 1.0e6&quot;;
+</pre></div>
+</div>
+<p>The effective properties at a point are the phase mixture of these. The
+<strong>latent heat</strong> of melting and solidification is added through an <em>apparent
+heat capacity</em>: with <code class="docutils literal notranslate"><span class="pre">latentMode</span> <span class="pre">=</span> <span class="pre">&quot;apparentCp&quot;</span></code> the latent heat <code class="docutils literal notranslate"><span class="pre">latentHeat</span></code>
+is spread over the mushy range as an extra contribution to the heat capacity,
+so no separate enthalpy equation is needed. The <code class="docutils literal notranslate"><span class="pre">referenceDensity</span></code> fixes the
+density at which the mesh is defined, so that the mass is conserved as the
+density changes with temperature and phase.</p>
+</section>
+<section id="evaporation">
+<h3>Evaporation<a class="headerlink" href="#evaporation" title="Link to this heading"></a></h3>
+<p>At the high temperatures of the melt pool, evaporation removes a significant
+amount of energy. The top surface therefore carries, besides convection and
+radiation, an <strong>evaporation</strong> heat sink driven by the saturation pressure of
+the evaporating species (for Ti6Al4V, titanium and aluminium). The saturation
+pressure follows a Clausius–Clapeyron / Antoine-type law with per-species
+coefficients <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">C</span></code>, mole fractions <code class="docutils literal notranslate"><span class="pre">moleFractions</span></code>, molar masses
+<code class="docutils literal notranslate"><span class="pre">molarMasses</span></code> and evaporation enthalpies <code class="docutils literal notranslate"><span class="pre">latentHeats</span></code>. These are set in the
+<code class="docutils literal notranslate"><span class="pre">evaporation</span></code> sub-block of <code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code>.</p>
+</section>
+<section id="the-moving-laser">
+<h3>The moving laser<a class="headerlink" href="#the-moving-laser" title="Link to this heading"></a></h3>
+<p>The laser is a <strong>moving volumetric heat source</strong> that follows the scan path.
+The example uses a <code class="docutils literal notranslate"><span class="pre">NormalizedGaussianSource</span></code>: a Gaussian profile in the plane
+with a 1/e² radius <code class="docutils literal notranslate"><span class="pre">radius</span></code>, an exponential decay with depth set by <code class="docutils literal notranslate"><span class="pre">halfWidth</span></code>
+and <code class="docutils literal notranslate"><span class="pre">attenuation</span></code>, and an absorbed fraction <code class="docutils literal notranslate"><span class="pre">absorptivity</span></code> of the commanded
+power. To keep the deposited energy accurate when the spot moves several
+element lengths per time step, <code class="docutils literal notranslate"><span class="pre">powerIntegration</span></code> places several source
+positions (<code class="docutils literal notranslate"><span class="pre">points</span></code>) along the path within one step (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;substep&quot;</span></code>).</p>
+<p>The path itself is a <strong>G-code</strong> program (<code class="docutils literal notranslate"><span class="pre">processStrategy.type</span> <span class="pre">=</span> <span class="pre">&quot;gcode&quot;</span></code>):
+<code class="docutils literal notranslate"><span class="pre">G0</span></code>/<code class="docutils literal notranslate"><span class="pre">G1</span></code> moves, <code class="docutils literal notranslate"><span class="pre">G2</span></code>/<code class="docutils literal notranslate"><span class="pre">G3</span></code> arcs, <code class="docutils literal notranslate"><span class="pre">G4</span></code> dwells, <code class="docutils literal notranslate"><span class="pre">M106</span></code>/<code class="docutils literal notranslate"><span class="pre">M107</span></code> to switch the laser
+on and off, and so on. The path can be read directly from a <code class="docutils literal notranslate"><span class="pre">.gcode</span></code> file or
+sent action-by-action as NDJSON through the ControlModule (see
+<a class="reference internal" href="#example-2-three-layers-from-g-code"><span class="xref myst">G-code file or NDJSON actions</span></a>).</p>
+</section>
+<section id="growing-the-part-the-bed-based-strategy">
+<h3>Growing the part: the bed-based strategy<a class="headerlink" href="#growing-the-part-the-bed-based-strategy" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">AMType</span> <span class="pre">=</span> <span class="pre">&quot;BedBased&quot;</span></code> the element builds its <strong>own</strong> mesh from the process
+description — a box of <code class="docutils literal notranslate"><span class="pre">length</span></code> × <code class="docutils literal notranslate"><span class="pre">width</span></code>, meshed with <code class="docutils literal notranslate"><span class="pre">elementSize</span></code> in the
+plane and <code class="docutils literal notranslate"><span class="pre">elementHeight</span></code> through the thickness, in layers of <code class="docutils literal notranslate"><span class="pre">layerThickness</span></code>.
+The input mesh file is therefore empty (<code class="docutils literal notranslate"><span class="pre">empty_mesh.dat</span></code>). Elements are
+<strong>activated</strong> as their layer is added and as the source reaches them, so the
+part grows during the simulation. The base plate underneath is <strong>not</strong> meshed;
+it enters as a Robin (convective) condition at the bottom surface, with a heat
+transfer coefficient <code class="docutils literal notranslate"><span class="pre">baseConvCoefficient</span></code> towards <code class="docutils literal notranslate"><span class="pre">baseTemperature</span></code>.</p>
+</section>
+<section id="the-constitutive-response-of-each-phase">
+<h3>The constitutive response of each phase<a class="headerlink" href="#the-constitutive-response-of-each-phase" title="Link to this heading"></a></h3>
+<p>In the coupled model each phase responds mechanically in a different way, and
+the responses are mixed consistently at the integration point:</p>
+<ul class="simple">
+<li><p><strong>powder</strong> — a very compliant elastic solid (a small <code class="docutils literal notranslate"><span class="pre">powder_Emod</span></code>), which
+carries almost no stress until it melts and resolidifies;</p></li>
+<li><p><strong>melt</strong> — a nearly incompressible viscoelastic fluid (a high <code class="docutils literal notranslate"><span class="pre">melt_Pois</span></code>,
+a small shear stiffness and a viscosity <code class="docutils literal notranslate"><span class="pre">melt_viscosity</span></code>);</p></li>
+<li><p><strong>solid</strong> — an elasto-viscoplastic solid with a temperature-dependent
+Young’s modulus (<code class="docutils literal notranslate"><span class="pre">solid_EmodFunc</span></code>) and yield stress (<code class="docutils literal notranslate"><span class="pre">solid_sigyFunc</span></code>).</p></li>
+</ul>
+<p>Because the melt and the inelastic solid are nearly incompressible, the coupled
+element is used with the <strong>B-bar</strong> formulation
+(<code class="docutils literal notranslate"><span class="pre">volumetricIntegration</span> <span class="pre">=</span> <span class="pre">&quot;bbar&quot;</span></code>) to avoid volumetric locking. As the phase
+densities change, a <strong>transformation (phase-change) strain</strong> is produced, and
+the mechanical dissipation of the viscoplastic flow is returned as a heat
+source. The model is therefore coupled in both directions, but the coupling is
+one-sided at tangent level (see below).</p>
+</section>
+<section id="the-coupled-problem-and-how-it-is-solved">
+<h3>The coupled problem and how it is solved<a class="headerlink" href="#the-coupled-problem-and-how-it-is-solved" title="Link to this heading"></a></h3>
+<p>The unknowns of the coupled model are the nodal displacements and the nodal
+temperature, solved <strong>monolithically</strong>: the element assembles the mechanical
+stiffness, the thermal conductivity and capacity, and the dependence of the
+stress on the temperature (the block <span class="math notranslate nohighlight">\(\mathbf{K}_{u\theta}\)</span>) into one
+tangent. The coupling is one-sided at tangent level: the mechanical dissipation
+enters the heat equation as a source, but its dependence on the displacements
+is not linearised. The system is solved with a Newton–Raphson iteration
+(<code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>) and an iterative linear solver (<code class="docutils literal notranslate"><span class="pre">AGMRES</span></code> with an <code class="docutils literal notranslate"><span class="pre">ILUd</span></code>
+preconditioner). The time step is <strong>adaptive</strong>, growing in the dwells and
+shrinking at the start of each scan. The thermal-only model solves the same
+heat equation for the temperature alone, without the mechanical dissipation.</p>
+<p>The map from the paper to the input is:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>In the paper</p></th>
+<th class="head"><p>In Dawn</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>coupled thermo-mechanical element</p></td>
+<td><p><a class="reference internal" href="../models/AMThermoSmallStrainCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>thermal-only element</p></td>
+<td><p><a class="reference internal" href="../models/AMThermoCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AMThermoCont</span></code></span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>powder/melt/solid thermo-mechanical material</p></td>
+<td><p><a class="reference internal" href="../materials/phase/ThermoMech3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoMech3PhasesConsistent</span></code></span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>powder/melt/solid thermal material</p></td>
+<td><p><a class="reference internal" href="../materials/phase/ThermoStandard3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code></span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>moving laser</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NormalizedGaussianSource</span></code> in <code class="docutils literal notranslate"><span class="pre">processStrategy.source</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>scan path</p></td>
+<td><p>G-code (<code class="docutils literal notranslate"><span class="pre">processStrategy.type</span> <span class="pre">=</span> <span class="pre">&quot;gcode&quot;</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>growing powder bed</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AMType</span> <span class="pre">=</span> <span class="pre">&quot;BedBased&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>convection, radiation, evaporation, base plate</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>monolithic Newton solve</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code> + <code class="docutils literal notranslate"><span class="pre">AGMRES</span></code>/<code class="docutils literal notranslate"><span class="pre">ILUd</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="example-1-the-single-melt-line-case-a00">
+<h2><span class="section-number">7.2.5. </span>Example 1: the single melt line (case A00)<a class="headerlink" href="#example-1-the-single-melt-line-case-a00" title="Link to this heading"></a></h2>
+<p>The single melt line runs one track with the coupled thermo-mechanical model,
+as in the paper, and once more with the thermal model alone. The two inputs
+differ only in four lines, all in the element and the material block.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/A00_thermomech.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">A00_thermomech.pro</span></code></span></a></p></td>
+<td><p>the coupled thermo-mechanical model (case A00)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/A00_thermal.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">A00_thermal.pro</span></code></span></a></p></td>
+<td><p>the thermal model, otherwise the same input</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/additional/printStrategy_thin_small.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">additional/printStrategy_thin_small.pro</span></code></span></a></p></td>
+<td><p>bed, mesh, heat source and G-code file</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/additional/solver_adaptive.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">additional/solver_adaptive.pro</span></code></span></a></p></td>
+<td><p>Newton–Raphson solver with an adaptive time step</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/material/10_baseline_all_active_tempdep.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">material/10_baseline_all_active_tempdep.pro</span></code></span></a></p></td>
+<td><p>Ti6Al4V powder, melt and solid properties</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/material/thermalBC_radiation_convection_evaporation.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">material/thermalBC_radiation_convection_evaporation.pro</span></code></span></a></p></td>
+<td><p>convection, radiation, evaporation and base-plate conditions</p></td>
+</tr>
+</tbody>
+</table>
+<p>The case, in numbers:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>powder bed</p></td>
+<td><p>1.5 × 0.5 mm, one 50 µm layer; the base plate is not meshed</p></td>
+</tr>
+<tr class="row-odd"><td><p>mesh</p></td>
+<td><p>20 µm in the plane, 3 elements through the layer, 5625 elements</p></td>
+</tr>
+<tr class="row-even"><td><p>track</p></td>
+<td><p><em>x</em> = 0.25 → 1.25 mm at <em>y</em> = 0.25 mm, 116 W at 464 mm/s (0.25 J/mm)</p></td>
+</tr>
+<tr class="row-odd"><td><p>laser</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NormalizedGaussianSource</span></code>, 1/e² radius 40 µm, absorptivity 0.6</p></td>
+</tr>
+<tr class="row-even"><td><p>material</p></td>
+<td><p>Ti6Al4V, melting point 1903 K, mushy range 100 K, latent heat 290 kJ/kg</p></td>
+</tr>
+<tr class="row-odd"><td><p>end time</p></td>
+<td><p>50 ms (scan ≈ 2.2 ms, then cooling)</p></td>
+</tr>
+</tbody>
+</table>
+<section id="the-model-block">
+<h3>The model block<a class="headerlink" href="#the-model-block" title="Link to this heading"></a></h3>
+<p>The coupled input reads, in <a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/A00_thermomech.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">A00_thermomech.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;Matrix&quot;;
+
+  matrix.type        = &quot;Sparse&quot;;
+  matrix.symmetric   = true;
+
+  model =
+  {
+    type                  = &quot;AMThermoSmallStrainCont&quot;;
+    elements              = &quot;all&quot;;
+    AMType                = &quot;BedBased&quot;;
+    heatCapacityMatrix    = &quot;lumped&quot;;
+    volumetricIntegration = &quot;bbar&quot;;   // B-bar, against volumetric locking
+
+    processStrategy =
+    {
+      include &quot;additional/printStrategy_thin_small.pro&quot;;
+    };
+
+    thermalBoundaryConditions =
+    {
+      include &quot;material/thermalBC_radiation_convection_evaporation.pro&quot;;
+      phaseDependentSurfaceThermal = true;
+    };
+
+    Material = [&quot;Ti6Al4V&quot;];
+
+    Ti6Al4V =
+    {
+      type           = &quot;ThermoMech3PhasesConsistent&quot;;
+      include &quot;material/10_baseline_all_active_tempdep_surface_phase_dependent.pro&quot;;
+      outputLabelSet = &quot;smallOutput&quot;;
+      etaZeta        = 20.0;          // K, relaxation of the melt fraction
+      latentHeat     = 2.9e11;        // mJ/t = 290 kJ/kg
+      latentMode     = &quot;apparentCp&quot;;
+    };
+  };
+};
+</pre></div>
+</div>
+<p>Reading it block by block:</p>
+<ul>
+<li><p><strong>the element</strong> <code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code> solves for displacement and
+temperature together. <code class="docutils literal notranslate"><span class="pre">AMType</span> <span class="pre">=</span> <span class="pre">&quot;BedBased&quot;</span></code> makes it build the bed mesh from
+the process description, so <code class="docutils literal notranslate"><span class="pre">elements</span> <span class="pre">=</span> <span class="pre">&quot;all&quot;</span></code> refers to the elements it
+creates. <code class="docutils literal notranslate"><span class="pre">heatCapacityMatrix</span> <span class="pre">=</span> <span class="pre">&quot;lumped&quot;</span></code> uses a lumped capacity matrix (the
+usual choice for these strongly transient problems), and
+<code class="docutils literal notranslate"><span class="pre">volumetricIntegration</span> <span class="pre">=</span> <span class="pre">&quot;bbar&quot;</span></code> turns on the B-bar formulation (the code
+default is <code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">processStrategy</span></code></strong> describes the bed, the mesh and the laser. It is kept
+in a separate file, <a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/additional/printStrategy_thin_small.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">printStrategy_thin_small.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>type          = &quot;gcode&quot;;
+file          = &quot;additional/1line_thin_small.gcode&quot;;
+
+elementSize   = 0.02;    // mm, in-plane element size
+elementHeight = 0.02;    // mm, element height (3 per 50 µm layer)
+length        = 1.5;     // mm
+width         = 0.5;     // mm
+layerThickness = 0.05;   // mm
+power         = 116.0e3; // mW (116 W)
+
+source =
+{
+  type         = &quot;NormalizedGaussianSource&quot;;
+  radius       = 0.04;   // mm, 1/e^2 radius
+  halfWidth    = 0.06;   // mm, depth-decay length
+  attenuation  = 10.0;   // 1/mm, extra depth decay
+  absorptivity = 0.6;    // absorbed fraction of the commanded power
+
+  powerIntegration = { type = &quot;substep&quot;; points = 10; };
+};
+</pre></div>
+</div>
+<p>The depth decay of the source is <code class="docutils literal notranslate"><span class="pre">1/halfWidth</span> <span class="pre">+</span> <span class="pre">attenuation</span></code> =
+1/0.06 + 10 ≈ 26.7 /mm, and <code class="docutils literal notranslate"><span class="pre">points</span> <span class="pre">=</span> <span class="pre">10</span></code> places ten source positions along
+the path within each time step.</p>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code></strong> sets convection, radiation, evaporation and
+the base plate, in <a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/material/thermalBC_radiation_convection_evaporation.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">thermalBC_radiation_convection_evaporation.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>convCoefficient     = 0.025;   // mW/(mm^2 K)
+emissivity          = 0.7;
+chamberTemperature  = 313.0;   // K
+baseTemperature     = 383.0;   // K (base plate and bed preheat)
+bedTemperature      = 383.0;   // K
+baseConvCoefficient = 100.0;   // mW/(mm^2 K), base-plate Robin condition
+
+evaporation =
+{
+  gasConstant   = 8314.462618;
+  moleFractions = [0.6, 0.4];           // Ti, Al
+  gammas        = [1.0, 1.0];
+  molarMasses   = [4.787e-5, 2.698e-5];
+  latentHeats   = [8.8e12, 1.38e13];
+  A             = [22946.0, 16379.0];
+  B             = [4.581, 3.979];
+  C             = [-0.373, -0.335];
+};
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">phaseDependentSurfaceThermal</span> <span class="pre">=</span> <span class="pre">true</span></code>, the surface heat-transfer
+coefficient and emissivity are mixed from the phase fractions at the surface
+(powder, solid and melt each have their own values in the material file),
+instead of using the single global <code class="docutils literal notranslate"><span class="pre">convCoefficient</span></code> and <code class="docutils literal notranslate"><span class="pre">emissivity</span></code>.</p>
+</li>
+<li><p><strong>the material</strong> <code class="docutils literal notranslate"><span class="pre">ThermoMech3PhasesConsistent</span></code> holds the powder, melt and
+solid properties. The included file
+<a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/material/10_baseline_all_active_tempdep.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">10_baseline_all_active_tempdep.pro</span></code></span></a>
+sets, for each phase, a temperature-dependent density, conductivity, heat
+capacity, modulus and (for the solid) yield stress. <code class="docutils literal notranslate"><span class="pre">outputLabelSet</span> <span class="pre">=</span> <span class="pre">&quot;smallOutput&quot;</span></code> selects a compact set of output fields.</p></li>
+</ul>
+</section>
+<section id="the-thermal-variant">
+<h3>The thermal variant<a class="headerlink" href="#the-thermal-variant" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/A00_thermal.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">A00_thermal.pro</span></code></span></a>
+is the same input with four lines changed:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">A00_thermomech.pro</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">A00_thermal.pro</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>element <code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AMThermoCont</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">volumetricIntegration</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;bbar&quot;</span></code> (B-bar)</p></td>
+<td><p>not set (no displacements)</p></td>
+</tr>
+<tr class="row-even"><td><p>material <code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ThermoMech3PhasesConsistent</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">outputLabelSet</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;smallOutput&quot;</span></code></p></td>
+<td><p>not set (a keyword of the coupled material only)</p></td>
+</tr>
+<tr class="row-even"><td><p>unknowns</p></td>
+<td><p>displacement <strong>and</strong> temperature, monolithic</p></td>
+<td><p>temperature only</p></td>
+</tr>
+</tbody>
+</table>
+<p>The thermal model solves the same heat equation — the same source, phase model,
+latent heat and boundary conditions — but without the displacement unknowns and
+without the mechanical dissipation of the coupled model. It is much cheaper and
+is the right first step when calibrating the thermal part of a new case.</p>
+</section>
+<section id="the-solver">
+<h3>The solver<a class="headerlink" href="#the-solver" title="Link to this heading"></a></h3>
+<p>The solver is in <a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/additional/solver_adaptive.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">solver_adaptive.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solv =
+{
+  type    = &quot;NonlinearSolver&quot;;
+  maxIter = 15;
+  optIter = 6;
+
+  solver      = { type = &quot;AGMRES&quot;; precon = &quot;ILUd&quot;{}; };
+  convergence = { type = &quot;state&quot;; precision = 1.0e-5; };
+
+  deltat      = 1e-5;    // s, initial time step
+  endTime     = 0.05;    // s
+  fixedStep   = false;   // adaptive
+  maxDeltat   = 0.1;
+  minDeltat   = 1e-7;
+  restartMaxIter = true;
+};
+</pre></div>
+</div>
+<p>The Newton–Raphson iteration drives a <code class="docutils literal notranslate"><span class="pre">state</span></code> convergence check to 10⁻⁵. The
+time step is adaptive: it aims for <code class="docutils literal notranslate"><span class="pre">optIter</span> <span class="pre">=</span> <span class="pre">6</span></code> iterations per step, grows up
+to <code class="docutils literal notranslate"><span class="pre">maxDeltat</span></code> during the cooling, and a step that does not converge within
+<code class="docutils literal notranslate"><span class="pre">maxIter</span> <span class="pre">=</span> <span class="pre">15</span></code> iterations is halved and repeated (<code class="docutils literal notranslate"><span class="pre">restartMaxIter</span> <span class="pre">=</span> <span class="pre">true</span></code>).
+During the scan the step settles around 2.8 × 10⁻⁵ s (about 13 µm of path per
+step).</p>
+</section>
+<section id="running-it">
+<h3>Running it<a class="headerlink" href="#running-it" title="Link to this heading"></a></h3>
+<p>From the <code class="docutils literal notranslate"><span class="pre">single-line</span></code> folder, with Dawn’s <code class="docutils literal notranslate"><span class="pre">bin/</span></code> on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dawn<span class="w"> </span>A00_thermal.pro
+dawn<span class="w"> </span>A00_thermomech.pro
+</pre></div>
+</div>
+<p>On one core of a laptop the thermal run takes about 4 minutes (77 steps); the
+coupled run takes about 25 minutes.</p>
+</section>
+<section id="the-output">
+<h3>The output<a class="headerlink" href="#the-output" title="Link to this heading"></a></h3>
+<p>The run writes <code class="docutils literal notranslate"><span class="pre">output/&lt;case&gt;.pvd</span></code> with a <code class="docutils literal notranslate"><span class="pre">.vtu</span></code> series for ParaView (Dawn
+creates the <code class="docutils literal notranslate"><span class="pre">output/</span></code> folder when it is not there yet),
+every 0.25 ms of simulated time (and every step once the steps grow larger
+during cooling): temperature, the phase fractions (<code class="docutils literal notranslate"><span class="pre">MassFraction*</span></code>,
+<code class="docutils literal notranslate"><span class="pre">VolumeFraction*</span></code>) and, in the coupled model, displacements and stresses. The
+position of the heat source is written separately to
+<code class="docutils literal notranslate"><span class="pre">output/&lt;case&gt;_source.pvd</span></code>, which you can load alongside the field to see where
+the laser is.</p>
+</section>
+<section id="reproducing-the-metrics-of-the-paper">
+<h3>Reproducing the metrics of the paper<a class="headerlink" href="#reproducing-the-metrics-of-the-paper" title="Link to this heading"></a></h3>
+<p>For the quantitative evaluation the paper writes the fields as HDF5 every
+2 × 10⁻⁵ s. To do the same, add <code class="docutils literal notranslate"><span class="pre">&quot;h5&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">modules</span></code> and include the HDF5 writer
+at the end of the input:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>modules = [ &quot;solv&quot; , &quot;vtk&quot; , &quot;h5&quot; ];
+include &quot;additional/output_h5.pro&quot;;
+</pre></div>
+</div>
+<p>The metrics of the parameter-study table are read at a <strong>probe</strong>, the
+top-surface node at (0.74, 0.26, 0.05) mm: the peak temperature and the largest
+cooling rate from its temperature history, and the stresses
+<span class="math notranslate nohighlight">\(\sigma_{xx}\)</span> and <span class="math notranslate nohighlight">\(\sigma_{yy}\)</span> and the von Mises inherent strain
+at the end of the simulation. The track width is the <em>y</em>-extent of the
+top-surface nodes whose solid mass fraction exceeds 0.5 at the probe’s <em>x</em>
+position.</p>
+</section>
+</section>
+<section id="example-2-three-layers-from-g-code">
+<h2><span class="section-number">7.2.6. </span>Example 2: three layers from G-code<a class="headerlink" href="#example-2-three-layers-from-g-code" title="Link to this heading"></a></h2>
+<p>The three-layer demo scans a realistic path — a rectangle, a circle and a
+mixed layer of lines and arcs on a 1 × 1 mm bed — with the same Ti6Al4V model and process parameters as the
+single line. It exists in four variants: the thermal and the thermo-mechanical
+model, each driven either by a <strong>G-code file</strong> or by <strong>NDJSON actions</strong>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Model</p></th>
+<th class="head"><p>Path driven by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">gcode_demo_lpbf_thermal.pro</span></code></span></a></p></td>
+<td><p>thermal</p></td>
+<td><p>G-code file</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermomech.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">gcode_demo_lpbf_thermomech.pro</span></code></span></a></p></td>
+<td><p>thermo-mechanical</p></td>
+<td><p>G-code file</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal_ndjson.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">gcode_demo_lpbf_thermal_ndjson.pro</span></code></span></a></p></td>
+<td><p>thermal</p></td>
+<td><p>NDJSON actions</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermomech_ndjson.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">gcode_demo_lpbf_thermomech_ndjson.pro</span></code></span></a></p></td>
+<td><p>thermo-mechanical</p></td>
+<td><p>NDJSON actions</p></td>
+</tr>
+</tbody>
+</table>
+<section id="the-scan-path">
+<h3>The scan path<a class="headerlink" href="#the-scan-path" title="Link to this heading"></a></h3>
+<p>Three layers of 50 µm are deposited at <em>Z</em> = 0.05, 0.10 and 0.15 mm. The source
+is on during the scans (in bold) and off during the moves, dwells and layer
+changes:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><em>t</em> [ms]</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>0 – 5.17</strong></p></td>
+<td><p>layer 1: a rectangle</p></td>
+</tr>
+<tr class="row-odd"><td><p>5.17 – 30.23</p></td>
+<td><p>25 ms dwell, spread layer 2, galvo jump</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>30.23 – 33.62</strong></p></td>
+<td><p>layer 2: a full circle (two <code class="docutils literal notranslate"><span class="pre">G3</span></code> arcs)</p></td>
+</tr>
+<tr class="row-odd"><td><p>33.62 – 58.72</p></td>
+<td><p>25 ms dwell, spread layer 3, <code class="docutils literal notranslate"><span class="pre">G92</span></code>, jump</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>58.72 – 64.04</strong></p></td>
+<td><p>layer 3: a mixed pattern of lines and arcs</p></td>
+</tr>
+<tr class="row-odd"><td><p>64.04 – 114.04</p></td>
+<td><p>50 ms cooling</p></td>
+</tr>
+</tbody>
+</table>
+<p>The laser is on for 13.88 ms, which commands 1609.6 mJ and absorbs 965.8 mJ.
+With <code class="docutils literal notranslate"><span class="pre">energyAudit</span> <span class="pre">=</span> <span class="pre">true</span></code> the log records the commanded energy of every step;
+<code class="docutils literal notranslate"><span class="pre">grep</span> <span class="pre">energyAudit</span> <span class="pre">&lt;case&gt;.log</span></code> and the last <code class="docutils literal notranslate"><span class="pre">Ecum</span></code> is the cumulative total.</p>
+</section>
+<section id="id1">
+<h3>Running it<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dawn<span class="w"> </span>gcode_demo_lpbf_thermal.pro
+dawn<span class="w"> </span>gcode_demo_lpbf_thermomech.pro
+</pre></div>
+</div>
+<p>These runs are much larger than the single line (the thermal run takes about
+half an hour, the coupled run several hours), because the cost per step grows
+with each added layer. For a first test, set <code class="docutils literal notranslate"><span class="pre">solv.endTime</span></code> to a few
+milliseconds to run only the first layer.</p>
+<p>Besides <code class="docutils literal notranslate"><span class="pre">output/</span></code>, the coupled run writes restart files to <code class="docutils literal notranslate"><span class="pre">checkpoints/</span></code> every
+5 ms of simulated time (the last three are kept). To continue an interrupted
+run, set <code class="docutils literal notranslate"><span class="pre">checkpoint.resumeFrom</span> <span class="pre">=</span> <span class="pre">&quot;latest&quot;</span></code> and start the same input again.</p>
+</section>
+<section id="g-code-file-or-ndjson-actions">
+<h3>G-code file or NDJSON actions<a class="headerlink" href="#g-code-file-or-ndjson-actions" title="Link to this heading"></a></h3>
+<p>The two ways run the <strong>same</strong> path with the same model; they differ only in who
+sets the time step at the start of a move.</p>
+<p><strong>G-code file.</strong> The input names the file directly and uses the plain solver:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>processStrategy = { type = &quot;gcode&quot;; file = &quot;gcode_demo_lpbf.gcode&quot;; ... };
+modules = [ &quot;solv&quot; , &quot;vtk&quot; ];
+</pre></div>
+</div>
+<p>The G-code reader advances through the file by the solver’s time step; one step
+may contain several commands (the end of a dwell, the jump, and the start of
+the next scan). The step is controlled only by the adaptive step control: it
+grows in a dwell, and at the start of the next scan the too-large step is
+rejected and halved until Newton converges — a few restarts at each layer
+start. A rejected step is repeated from the G-code state at its beginning, so
+no part of the path is skipped. The run does not stop at the end of the G-code,
+so <code class="docutils literal notranslate"><span class="pre">solv.endTime</span></code> must be set to the end of the path (here 0.1141 s).</p>
+<p><strong>NDJSON actions.</strong> The path is instead fed action-by-action by the
+<a class="reference internal" href="../modules/index.html"><span class="std std-doc">ControlModule</span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>processStrategy = { type = &quot;gcode&quot;; ... };            // no file
+modules = [ &quot;solv&quot; , &quot;control&quot; , &quot;vtk&quot; ];
+control =
+{
+  type       = &quot;ControlModule&quot;;
+  controller = { mode = &quot;file&quot;; file = &quot;gcode_demo_lpbf.ndjson&quot;; };
+  output     = { info = [&quot;gcode&quot;]; maxInlineValues = 0; };
+  triggers   = { mode = &quot;event&quot;; };
+};
+</pre></div>
+</div>
+<p>The ControlModule reads <code class="docutils literal notranslate"><span class="pre">gcode_demo_lpbf.ndjson</span></code> line by line; each line is one
+action with one G-code command and, for a command that takes time, a <code class="docutils literal notranslate"><span class="pre">deltat</span></code>
+that sets the solver’s step at the start of that action:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;gcode&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;commands&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;G1 X0.8 Y0.2 F27840&quot;</span><span class="p">],</span><span class="w"> </span><span class="nt">&quot;deltat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">1e-05</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;gcode&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;commands&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;M106&quot;</span><span class="p">]}</span>
+<span class="p">{</span><span class="nt">&quot;terminate&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>Each scan then starts with a small, controlled step (1 × 10⁻⁵ s) instead of
+being reached by rejected-step restarts, and the run ends on the <code class="docutils literal notranslate"><span class="pre">terminate</span></code>
+action rather than at <code class="docutils literal notranslate"><span class="pre">endTime</span></code>. The <code class="docutils literal notranslate"><span class="pre">controller.mode</span></code> can also be <code class="docutils literal notranslate"><span class="pre">auto</span></code> (a
+Python controller supplies actions through <code class="docutils literal notranslate"><span class="pre">env.step(action)</span></code>, for example to
+change the power during the run), <code class="docutils literal notranslate"><span class="pre">manual</span></code> (interactive) or <code class="docutils literal notranslate"><span class="pre">rules</span></code> (actions
+defined in the input); the <code class="docutils literal notranslate"><span class="pre">file</span></code> mode here is the simplest.</p>
+</section>
+<section id="making-the-ndjson-file-from-the-g-code">
+<h3>Making the NDJSON file from the G-code<a class="headerlink" href="#making-the-ndjson-file-from-the-g-code" title="Link to this heading"></a></h3>
+<p>The NDJSON file is generated from the G-code with the converter
+<code class="docutils literal notranslate"><span class="pre">gcode_time_control.py</span></code>, which is included in the <code class="docutils literal notranslate"><span class="pre">gcode-demo-3layers</span></code> folder
+of the tutorial:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>gcode_time_control.py<span class="w"> </span>--gcode<span class="w"> </span>gcode_demo_lpbf.gcode<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--config<span class="w"> </span>time_control_lpbf.json<span class="w"> </span>--output<span class="w"> </span>gcode_demo_lpbf.ndjson
+</pre></div>
+</div>
+<p>It writes one action per G-code command and computes each <code class="docutils literal notranslate"><span class="pre">deltat</span></code> from the
+settings in <code class="docutils literal notranslate"><span class="pre">time_control_lpbf.json</span></code> (the minimum and maximum step, an optional
+split of long moves into equal-length steps, commands to skip, and per-command
+overrides — for the LPBF scale here every time-consuming action gets
+1 × 10⁻⁵ s). After changing the G-code, run the converter again; the <code class="docutils literal notranslate"><span class="pre">.pro</span></code>
+files do not change. The folder’s
+<a class="reference internal" href="#../../../examples/tutorials/lpbf/gcode-demo-3layers/README.md"><span class="xref myst">README</span></a>
+documents every converter setting.</p>
+</section>
+</section>
+<section id="where-to-go-next">
+<h2><span class="section-number">7.2.7. </span>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The elements: <a class="reference internal" href="../models/AMThermoSmallStrainCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></span></a>
+(coupled) and <a class="reference internal" href="../models/AMThermoCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AMThermoCont</span></code></span></a> (thermal), and the
+<a class="reference internal" href="../models/additive-manufacturing.html"><span class="std std-doc">additive-manufacturing models</span></a> overview.</p></li>
+<li><p>The materials:
+<a class="reference internal" href="../materials/phase/ThermoMech3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoMech3PhasesConsistent</span></code></span></a>
+and
+<a class="reference internal" href="../materials/phase/ThermoStandard3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code></span></a>,
+and the <a class="reference internal" href="../materials/phase/overview.html"><span class="std std-doc">phase materials overview</span></a>.</p></li>
+<li><p>The complete input files in
+<a class="reference internal" href="#../../../examples/tutorials/lpbf/README.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/tutorials/lpbf</span></code></span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="additive-manufacturing.html" class="btn btn-neutral float-left" title="7.1. Additive manufacturing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="cohesive-zone.html" class="btn btn-neutral float-right" title="7.3. Cohesive zone simulation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

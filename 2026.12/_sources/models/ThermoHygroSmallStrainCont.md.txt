@@ -1,0 +1,83 @@
+# ThermoHygroSmallStrainCont
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `ThermoHygroSmallStrainCont` model is a fully coupled
+thermo-hygro-mechanical finite element model for small strain analysis.
+This formulation accounts for thermal expansion, hygroscopic swelling,
+heat transfer, and moisture transport simultaneously.
+
+## Overview
+
+**Model type:** `ThermoHygroSmallStrainCont`
+
+The model implements:
+
+- Fully coupled thermo-hygro-mechanical analysis
+- Small strain kinematics
+- 2D/3D formulations
+- Displacement DOFs: `dx`, `dy` (and `dz` for 3D)
+- Temperature DOF: `temp`
+- Moisture DOF: `moist`
+
+The model computes:
+
+- Mechanical stiffness matrix
+- Thermal conductivity matrix
+- Moisture diffusion matrix
+- All coupling terms
+- Internal and external vectors for all fields
+
+## Supported Elements
+
+(To be documented)
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"ThermoHygroSmallStrainCont"`
+
+**elements**  
+Element group to which this model applies
+
+**Material Definition**  
+A material block with thermo-hygro-mechanical properties
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Fully Coupled Analysis
+
+``` none
+model =
+{
+  type = "ThermoHygroSmallStrainCont";
+  elements = "all";
+
+  material =
+  {
+    type = "ThermoHygroElastic";
+    Emod = 30e9;
+    Pois = 0.2;
+    rho = 2400.0;
+    alpha = 12e-6;        // Thermal expansion
+    beta = 0.0003;        // Hygroscopic expansion
+    kappa = 1.5;          // Thermal conductivity
+    Cp = 900.0;           // Specific heat
+    diffusivity = 1e-9;   // Moisture diffusivity
+  };
+};
+```
+
+## See Also
+
+- `ThermoSmallStrainCont`
+- `HygroSmallStrainCont`

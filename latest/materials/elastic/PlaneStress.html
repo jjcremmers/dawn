@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.1.3. PlaneStress &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="5.1.4. Orthotropic" href="Orthotropic.html" />
+    <link rel="prev" title="5.1.2. PlaneStrain" href="PlaneStrain.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">5. Materials</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#constitutive-relations-for-continua">5.1. Constitutive Relations for Continua</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="Isotropic.html">5.1.1. Isotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="PlaneStrain.html">5.1.2. PlaneStrain</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5.1.3. PlaneStress</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="Orthotropic.html">5.1.4. Orthotropic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="NeoHookean.html">5.1.5. NeoHookean</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoElastic.html">5.1.6. ThermoElastic</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#plasticity-models">5.2. Plasticity Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#damage-models">5.3. Damage Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cohesive-constitutive-relations">5.4. Cohesive Constitutive Relations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#failure-criteria">5.5. Failure Criteria</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#contact-and-friction">5.6. Contact and Friction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#viscoelastic-models">5.7. Viscoelastic Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#phase-models">5.8. Phase Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../overview.html"><span class="section-number">5. </span>Materials</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.1.3. </span>PlaneStress</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/PlaneStress.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="planestress">
+<h1><span class="section-number">5.1.3. </span>PlaneStress<a class="headerlink" href="#planestress" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code> is the linear elastic, isotropic material model for
+two-dimensional analyses under the assumption of plane stress. It describes a
+thin plate or sheet that is loaded in its own plane, such as a gusset plate, a
+thin-walled bracket, a membrane or a specimen cut from sheet metal. The
+out-of-plane stresses are zero; the out-of-plane strain is not zero, but it
+follows from the in-plane strains.</p>
+<p>The material has no history variables: the stress depends only on the current
+strain, and loading and unloading follow the same path. It is used with the 2D
+small-strain continuum elements, in particular
+<a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>, and supplies the stress and
+the material tangent at every integration point. The thickness of the plate is
+not part of the material: it is the <code class="docutils literal notranslate"><span class="pre">Thickness</span></code> parameter of the element (see
+<a class="reference internal" href="../../models/SmallStrainCont.html#parameters"><span class="std std-ref">SmallStrainCont</span></a>).</p>
+<p>For long bodies with a constrained out-of-plane direction, use
+<a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>. For 3D meshes, use <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>.
+For inelastic behaviour in plane stress, see
+<a class="reference internal" href="#plane-stress-with-other-materials"><span class="xref myst">Plane stress with other materials</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="plane-stress-assumption">
+<h3>Plane stress assumption<a class="headerlink" href="#plane-stress-assumption" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">x</span></code>-<code class="docutils literal notranslate"><span class="pre">y</span></code> plane is the plane of analysis and <code class="docutils literal notranslate"><span class="pre">z</span></code> is the out-of-plane
+direction. Under plane stress, the plate is thin compared to its in-plane
+dimensions and its faces are free of load, so that the out-of-plane stress
+components are zero throughout the thickness:</p>
+<div class="math notranslate nohighlight">
+\[\sigma_{zz} = \sigma_{xz} = \sigma_{yz} = 0 .\]</div>
+<p>The remaining strains and stresses are stored as vectors (Voigt notation),
+with the engineering shear strain <span class="math notranslate nohighlight">\(\gamma_{xy} = 2\varepsilon_{xy}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} &amp; \varepsilon_{yy} &amp; \gamma_{xy}
+\end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} &amp; \sigma_{yy} &amp; \sigma_{xy}
+\end{bmatrix}^{\mathrm{T}}.\]</div>
+</section>
+<section id="constitutive-relation">
+<h3>Constitutive relation<a class="headerlink" href="#constitutive-relation" title="Link to this heading"></a></h3>
+<p>Hooke’s law for an isotropic material with Young’s modulus <span class="math notranslate nohighlight">\(E\)</span> and
+Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>, with <span class="math notranslate nohighlight">\(\sigma_{zz} = 0\)</span>, gives the
+in-plane stresses</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} = \frac{E}{1-\nu^2}
+\begin{bmatrix}
+1 &amp; \nu &amp; 0 \\
+\nu &amp; 1 &amp; 0 \\
+0 &amp; 0 &amp; \tfrac{1}{2}(1-\nu)
+\end{bmatrix}.\end{split}\]</div>
+<p>The shear term <span class="math notranslate nohighlight">\(\tfrac{1}{2}(1-\nu)\,E/(1-\nu^2)\)</span> equals the shear
+modulus <span class="math notranslate nohighlight">\(\mu = E / (2(1+\nu))\)</span>. In terms of <span class="math notranslate nohighlight">\(\mu\)</span> and the reduced
+Lamé constant <span class="math notranslate nohighlight">\(\bar{\lambda} = 2\lambda\mu/(\lambda + 2\mu) = E\nu/(1-\nu^2)\)</span>, with <span class="math notranslate nohighlight">\(\lambda = E\nu / ((1+\nu)(1-2\nu))\)</span>, this
+reads</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{D} =
+\begin{bmatrix}
+\bar{\lambda} + 2\mu &amp; \bar{\lambda} &amp; 0 \\
+\bar{\lambda} &amp; \bar{\lambda} + 2\mu &amp; 0 \\
+0 &amp; 0 &amp; \mu
+\end{bmatrix}.\end{split}\]</div>
+<p>The inverse relation is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\varepsilon} = \frac{1}{E}
+\begin{bmatrix}
+1 &amp; -\nu &amp; 0 \\
+-\nu &amp; 1 &amp; 0 \\
+0 &amp; 0 &amp; 2(1+\nu)
+\end{bmatrix}
+\boldsymbol{\sigma}.\end{split}\]</div>
+<p>The plane stress relation is the plane strain relation of
+<a class="reference internal" href="PlaneStrain.html#constitutive-relation"><span class="std std-ref">PlaneStrain</span></a> with the modified
+constants <span class="math notranslate nohighlight">\(E' = E(1+2\nu)/(1+\nu)^2\)</span> and <span class="math notranslate nohighlight">\(\nu' = \nu/(1+\nu)\)</span>;
+conversely, plane strain is plane stress with <span class="math notranslate nohighlight">\(E^{*} = E/(1-\nu^2)\)</span> and
+<span class="math notranslate nohighlight">\(\nu^{*} = \nu/(1-\nu)\)</span>. For the same <span class="math notranslate nohighlight">\(E\)</span> and <span class="math notranslate nohighlight">\(\nu\)</span>, a plane
+stress model is therefore more flexible than a plane strain model.</p>
+</section>
+<section id="out-of-plane-strain">
+<h3>Out-of-plane strain<a class="headerlink" href="#out-of-plane-strain" title="Link to this heading"></a></h3>
+<p>The condition <span class="math notranslate nohighlight">\(\sigma_{zz} = 0\)</span> leaves the plate free to contract or
+expand in the thickness direction. The out-of-plane strain is</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon_{zz} = -\frac{\nu}{E} \left( \sigma_{xx} + \sigma_{yy} \right)
+= -\frac{\nu}{1-\nu} \left( \varepsilon_{xx} + \varepsilon_{yy} \right),\]</div>
+<p>while <span class="math notranslate nohighlight">\(\gamma_{xz} = \gamma_{yz} = 0\)</span>. The material does not compute or
+output <span class="math notranslate nohighlight">\(\varepsilon_{zz}\)</span>, and the element does not update its
+thickness: the analysis is geometrically linear in the thickness direction.
+When the thickness change is needed, compute it afterwards from <code class="docutils literal notranslate"><span class="pre">S11</span></code> and
+<code class="docutils literal notranslate"><span class="pre">S22</span></code> with the expression above (see
+<a class="reference internal" href="#thermal-and-hygroscopic-expansion"><span class="xref myst">Thermal and hygroscopic expansion</span></a> for
+the additional term in a coupled analysis).</p>
+</section>
+<section id="thermal-and-hygroscopic-expansion">
+<h3>Thermal and hygroscopic expansion<a class="headerlink" href="#thermal-and-hygroscopic-expansion" title="Link to this heading"></a></h3>
+<p>In the coupled elements
+<a class="reference internal" href="../../models/ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a> and
+<a class="reference internal" href="../../models/HygroSmallStrainCont.html"><span class="std std-doc">HygroSmallStrainCont</span></a>, the strain is
+reduced by an expansion strain before the stress is computed:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\alpha}\, T - \boldsymbol{\beta}\, h \right),\]</div>
+<p>where <span class="math notranslate nohighlight">\(T\)</span> and <span class="math notranslate nohighlight">\(h\)</span> are the temperature and humidity fields of the
+element; the material is stress-free at <span class="math notranslate nohighlight">\(T = h = 0\)</span>. A single expansion
+coefficient <span class="math notranslate nohighlight">\(\alpha\)</span> gives
+<span class="math notranslate nohighlight">\(\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; 0\,]^{\mathrm{T}}\)</span>, and
+likewise for <span class="math notranslate nohighlight">\(\beta\)</span>.</p>
+<p>In plane stress this rule is exact: because <span class="math notranslate nohighlight">\(\sigma_{zz} = 0\)</span>, the
+expansion in the <code class="docutils literal notranslate"><span class="pre">z</span></code> direction is free and does not change the in-plane
+stresses. (This differs from
+<a class="reference internal" href="PlaneStrain.html#thermal-and-hygroscopic-expansion"><span class="std std-ref">PlaneStrain</span></a>, where the
+constrained expansion in the <code class="docutils literal notranslate"><span class="pre">z</span></code> direction is left out and the coefficient
+has to be corrected.) Enter the physical coefficient
+<span class="math notranslate nohighlight">\(\alpha\)</span> as it is. The out-of-plane strain then becomes</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon_{zz} = -\frac{\nu}{1-\nu} \left( \varepsilon_{xx}
++ \varepsilon_{yy} \right) + \frac{1+\nu}{1-\nu}\,\alpha T ,\]</div>
+<p>with the total in-plane strains <span class="math notranslate nohighlight">\(\varepsilon_{xx}\)</span> and
+<span class="math notranslate nohighlight">\(\varepsilon_{yy}\)</span>, and likewise with <span class="math notranslate nohighlight">\(\beta h\)</span> for humidity. As in
+the mechanical case, this strain is not computed by the material.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>At every integration point the material reads <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code> from its
+stored parameters, builds the matrix <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> and returns</p>
+<ul class="simple">
+<li><p>the stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}\)</span>,
+computed from the total strain (the strain increment is not used);</p></li>
+<li><p>the tangent <span class="math notranslate nohighlight">\(\partial\boldsymbol{\sigma} / \partial\boldsymbol{\varepsilon} = \mathbf{D}\)</span>, when the element asks for
+it.</p></li>
+</ul>
+<p>Unlike <a class="reference internal" href="PlaneStrain.html#stress-update-and-tangent"><span class="std std-ref">PlaneStrain</span></a>, <code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code>
+does not set the separate initial and unloading tangents. The standard
+continuum elements do not use them, but elements that do (for example
+<a class="reference internal" href="../../models/GradientCont.html"><span class="std std-doc">GradientCont</span></a>, which is meant for damage
+materials) should not be combined with <code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code>.</p>
+<p>Because the tangent is constant, a linear analysis with this material
+converges in one iteration, and a <code class="docutils literal notranslate"><span class="pre">LinearModule</span></code> can be used. The material
+stores no history variables and dissipates no energy.</p>
+<p>The material also has a function for the derivative of the stress with
+respect to <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code> (parameter sensitivities, controlled by the keys
+<code class="docutils literal notranslate"><span class="pre">Emod.sensitivity</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois.sensitivity</span></code>). No element or module in Dawn calls
+it, so these keys have no effect in an analysis.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The stress output labels can be used in output modules, for example as the
+<code class="docutils literal notranslate"><span class="pre">type</span></code> of a <code class="docutils literal notranslate"><span class="pre">GnuplotModule</span></code> entry. <code class="docutils literal notranslate"><span class="pre">S12</span></code> is the shear stress
+<span class="math notranslate nohighlight">\(\sigma_{xy}\)</span>; <span class="math notranslate nohighlight">\(\sigma_{zz}\)</span> is zero and <span class="math notranslate nohighlight">\(\varepsilon_{zz}\)</span>
+is not part of the output (see <a class="reference internal" href="#out-of-plane-strain"><span class="xref myst">Out-of-plane strain</span></a>).</p>
+<p>At the start of the analysis the material reports Young’s modulus and
+Poisson’s ratio in the log.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The material is intended for 2D meshes only. In a 3D mesh, use
+<a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code> must be at least <code class="docutils literal notranslate"><span class="pre">0</span></code> and at most <code class="docutils literal notranslate"><span class="pre">0.5</span></code>. Negative values are
+rejected, although they are physically admissible. Unlike in plane strain,
+<code class="docutils literal notranslate"><span class="pre">Pois</span> <span class="pre">=</span> <span class="pre">0.5</span></code> is allowed and gives a finite stiffness
+(<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> contains <span class="math notranslate nohighlight">\(1-\nu^2\)</span>, not <span class="math notranslate nohighlight">\(1-2\nu\)</span>): the
+incompressibility is taken up by the free out-of-plane strain
+<span class="math notranslate nohighlight">\(\varepsilon_{zz} = -(\varepsilon_{xx} + \varepsilon_{yy})\)</span>. For the
+same reason, plane stress elements do not show volumetric locking for
+<code class="docutils literal notranslate"><span class="pre">Pois</span></code> close to <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Emod</span> <span class="pre">=</span> <span class="pre">0</span></code> is accepted, but gives a zero stiffness matrix.</p></li>
+</ul>
+</section>
+<section id="plane-stress-with-other-materials">
+<h3>Plane stress with other materials<a class="headerlink" href="#plane-stress-with-other-materials" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code> is elastic. A 3D material (with six stress components) in a 2D
+mesh does <em>not</em> give plane stress: it runs in plane strain mode (see
+<a class="reference internal" href="PlaneStrain.html#plane-strain-with-other-materials"><span class="std std-ref">PlaneStrain</span></a>). For
+inelastic behaviour in plane stress, a material with a dedicated plane stress
+formulation is needed, for example <code class="docutils literal notranslate"><span class="pre">IsotropicHardeningPlaneStress</span></code>.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;PlaneStress&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units.</p>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p>The following parameters are placed in the material block but are read by the
+element (see <a class="reference internal" href="../../models/SmallStrainCont.html#material"><span class="std std-ref">SmallStrainCont</span></a>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density.</p></td>
+<td><p>Float</p></td>
+<td><p>Required for dynamic analyses and whenever the model has <code class="docutils literal notranslate"><span class="pre">bodyforces</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
+<td><p>Mass density used for the total mass of the model.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>; required by <code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainCont</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="coupled-analyses">
+<h3>Coupled analyses<a class="headerlink" href="#coupled-analyses" title="Link to this heading"></a></h3>
+<p>For thermo-mechanical and hygro-mechanical analyses, the material block also
+contains the parameters of the coupled field. They are read by the material
+model and used by the coupled elements:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code></p></td>
+<td><p>Thermal expansion coefficient <span class="math notranslate nohighlight">\(\alpha\)</span>.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; one value, or one value per stress component (see <a class="reference internal" href="#thermal-and-hygroscopic-expansion"><span class="xref myst">Thermal and hygroscopic expansion</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thermalConductivity</span></code></p></td>
+<td><p>Thermal conductivity.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; one value, or one value per direction</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">heatCapacity</span></code></p></td>
+<td><p>Heat capacity per unit volume.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; takes precedence over <code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">specificHeatCapacity</span></code></p></td>
+<td><p>Heat capacity per unit mass; multiplied by <code class="docutils literal notranslate"><span class="pre">density</span></code>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; requires <code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hygroExpansion</span></code></p></td>
+<td><p>Hygroscopic expansion coefficient <span class="math notranslate nohighlight">\(\beta\)</span>.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; as <code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hygroConductivity</span></code></p></td>
+<td><p>Moisture conductivity.</p></td>
+<td><p>Float or array</p></td>
+<td><p>Optional; one value, or one value per direction</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hygroCapacity</span></code></p></td>
+<td><p>Moisture capacity.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional</p></td>
+</tr>
+</tbody>
+</table>
+<p>In a purely mechanical analysis with <code class="docutils literal notranslate"><span class="pre">SmallStrainCont</span></code>, these parameters
+have no effect.</p>
+</section>
+<section id="stochastic-parameters">
+<h3>Stochastic parameters<a class="headerlink" href="#stochastic-parameters" title="Link to this heading"></a></h3>
+<p>The material looks for stochastic variants of its elastic constants, in two
+places:</p>
+<ul class="simple">
+<li><p>when the material is created, <code class="docutils literal notranslate"><span class="pre">Emod.meanValue</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois.meanValue</span></code> are
+used instead of <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code> for the values reported in the log;</p></li>
+<li><p>at every stress evaluation, <code class="docutils literal notranslate"><span class="pre">Emod.realization</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois.realization</span></code> are
+used instead of <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code> to build <span class="math notranslate nohighlight">\(\mathbf{D}\)</span>.</p></li>
+</ul>
+<p>These keys cannot be used in an input file. A dot in a key name denotes a
+nested block, so <code class="docutils literal notranslate"><span class="pre">Emod.realization</span> <span class="pre">=</span> <span class="pre">...;</span></code> turns <code class="docutils literal notranslate"><span class="pre">Emod</span></code> into a block, while
+the material also requires <code class="docutils literal notranslate"><span class="pre">Emod</span></code> to be a number. The analysis then stops
+with a type mismatch error for <code class="docutils literal notranslate"><span class="pre">Emod</span></code> (or <code class="docutils literal notranslate"><span class="pre">Pois</span></code>). Use <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code>
+only.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-linear-elasticity">
+<h3>Example 1: Linear elasticity<a class="headerlink" href="#example-1-linear-elasticity" title="Link to this heading"></a></h3>
+<p>A plane stress material on all elements of the mesh, from the installation
+test
+<a class="reference internal" href="#../../../../examples/installation/test.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/installation/test.pro</span></code></span></a>.
+The analysis is linear and uses a <code class="docutils literal notranslate"><span class="pre">LinearModule</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;PlaneStress&quot;;
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="example-2-patch-test">
+<h3>Example 2: Patch test<a class="headerlink" href="#example-2-patch-test" title="Link to this heading"></a></h3>
+<p>The MacNeal–Harder patch test
+<a class="reference internal" href="#../../../../examples/model/continuum/macneal_harder2d.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/continuum/macneal_harder2d.pro</span></code></span></a>
+uses the same material inside a <code class="docutils literal notranslate"><span class="pre">Multi</span></code> model, with the densities <code class="docutils literal notranslate"><span class="pre">rho</span></code> and
+<code class="docutils literal notranslate"><span class="pre">density</span></code> in the material block:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>mech =
+{
+  type     = &quot;SmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;PlaneStress&quot;;
+    Emod = 1.0e6;
+    Pois = 0.25;
+    rho = 3.45;
+    density = 3.45;
+  };
+};
+</pre></div>
+</div>
+<p>The analysis is static and has no body forces, so <code class="docutils literal notranslate"><span class="pre">rho</span></code> is not used;
+<code class="docutils literal notranslate"><span class="pre">density</span></code> gives the total mass of the model. The prescribed displacements
+of the boundary nodes give the constant strain
+<span class="math notranslate nohighlight">\(\varepsilon_{xx} = \varepsilon_{yy} = \gamma_{xy} = 10^{-3}\)</span> in all
+five (distorted) elements. With <span class="math notranslate nohighlight">\(E/(1-\nu^2) = 1.0667 \cdot 10^{6}\)</span> and
+<span class="math notranslate nohighlight">\(\mu = 4 \cdot 10^{5}\)</span>, the stresses are <code class="docutils literal notranslate"><span class="pre">S11</span></code> = <code class="docutils literal notranslate"><span class="pre">S22</span></code> = 1333.3 and
+<code class="docutils literal notranslate"><span class="pre">S12</span></code> = 400.0, the values checked in the <code class="docutils literal notranslate"><span class="pre">test</span></code> block of the input file.</p>
+</section>
+<section id="example-3-thermo-mechanical-analysis">
+<h3>Example 3: Thermo-mechanical analysis<a class="headerlink" href="#example-3-thermo-mechanical-analysis" title="Link to this heading"></a></h3>
+<p>The following block is an illustration; no input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses
+<code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code> in a coupled analysis. The coupled parameters are added to the
+material block, and the element is
+<a class="reference internal" href="../../models/ThermoSmallStrainCont.html"><span class="std std-doc">ThermoSmallStrainCont</span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>plate =
+{
+  type     = &quot;ThermoSmallStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Mat&quot;;
+
+  Mat =
+  {
+    type = &quot;PlaneStress&quot;;
+    Emod = 70.0e9;
+    Pois = 0.33;
+
+    density             = 2700.0;
+    thermalExpansion    = 23.0e-6;
+    thermalConductivity = 237.0;
+    heatCapacity        = 2.4e6;
+  };
+};
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ThermoSmallStrainCont</span></code> requires <code class="docutils literal notranslate"><span class="pre">density</span></code> in the material block. The thermal
+expansion coefficient is entered without correction (see
+<a class="reference internal" href="#thermal-and-hygroscopic-expansion"><span class="xref myst">Thermal and hygroscopic expansion</span></a>).</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code> is also used in the following input file:</p>
+<ul class="simple">
+<li><p><strong>Repartitioning with an iterative solver:</strong>
+<code class="docutils literal notranslate"><span class="pre">examples/module/repartition/repartition_test.pro</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: small-strain continuum
+element</p></li>
+<li><p><a class="reference internal" href="PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>: linear elasticity in plane strain</p></li>
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: linear elasticity in 3D</p></li>
+<li><p><a class="reference internal" href="ThermoElastic.html"><span class="std std-doc">ThermoElastic</span></a>: thermo-elastic material</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="PlaneStrain.html" class="btn btn-neutral float-left" title="5.1.2. PlaneStrain" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Orthotropic.html" class="btn btn-neutral float-right" title="5.1.4. Orthotropic" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

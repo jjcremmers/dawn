@@ -1,0 +1,293 @@
+# FiniteStrainCont
+
+The `FiniteStrainCont` model is a displacement-based finite element model for 2D and 3D large deformation analysis in continuum mechanics. This element formulation accounts for geometric nonlinearity through finite strain kinematics, making it suitable for problems involving large displacements, large rotations, and moderate to large strains.
+
+The model supports both Total Lagrangian (TL) and Updated Lagrangian (UL) formulations, automatically adapts to 2D or 3D analysis based on the problem dimension, and can be combined with various material models including hyperelastic and inelastic constitutive laws.
+
+## Overview
+
+**Model type:** `FiniteStrainCont`
+
+The model implements:
+
+- **Total Lagrangian (TL) formulation**: Reference configuration-based approach using the initial geometry throughout the analysis
+- **Updated Lagrangian (UL) formulation**: Current configuration-based approach where the reference is updated at each increment
+- **2D formulation**: Plane stress or plane strain analysis with triangular or quadrilateral elements (displacement DOFs: `dx`, `dy`)
+- **3D formulation**: Full 3D analysis with tetrahedral or hexahedral elements (displacement DOFs: `dx`, `dy`, `dz`)
+- **Geometric nonlinearity**: Full consideration of large displacement and rotation effects through geometric stiffness contributions
+- **Material nonlinearity**: Compatible with hyperelastic, plastic, and other nonlinear constitutive models
+
+The model computes:
+- Tangent stiffness matrix including both material and geometric contributions
+- Internal force vector
+- External force vector (including body forces)
+- Mass matrix for dynamic analysis
+- Dissipation rate for energy tracking
+
+The formulation uses Green-Lagrange strain measures and Second Piola-Kirchhoff stresses, with appropriate transformations applied for finite deformation kinematics.
+
+## Supported Elements
+
+### 1D Elements
+- 2-node line elements
+- 3-node line elements
+
+### 2D Elements
+- 3-node triangular elements
+- 4-node quadrilateral elements
+- 6-node triangular elements
+- 8-node quadrilateral elements
+- 9-node quadrilateral elements
+
+### 3D Elements
+- 4-node tetrahedral elements
+- 6-node wedge elements
+- 8-node hexahedral elements
+- 10-node tetrahedral elements
+- 18-node wedge elements
+- 20-node hexahedral elements
+
+## Parameters
+
+### Mandatory Parameters
+
+**`type`**  
+Must be set to `"FiniteStrainCont"`
+
+**`elements`**  
+Element group to which this model applies (e.g., `"all"`, `"domain1"`)
+
+**Material Definition**  
+A material block defining the constitutive behavior for finite strains. The material must be specified with a name and include a `type` parameter.
+
+Common material types include:
+- `"PlaneStress"`: For 2D plane stress analysis
+- `"PlaneStrain"`: For 2D plane strain analysis
+- `"Isotropic"`: For 3D isotropic elasticity
+- `"NeoHookean"`: Hyperelastic material model
+- Other finite strain material models
+
+Material parameters typically include:
+- `Emod`: Young's modulus
+- `Pois`: Poisson's ratio
+- `rho`: Density (for dynamic analysis and body forces)
+- Additional parameters depending on the material type
+
+### Optional Parameters
+
+**`Lagrange`**  
+Specifies the Lagrangian formulation to use. Options are:
+- `"total"` or `"Total"`: Total Lagrangian formulation (default)
+- `"updated"` or `"Updated"`: Updated Lagrangian formulation
+
+If not specified, the Total Lagrangian formulation is used.
+
+## Examples
+
+### Example 1: 2D Large Deformation Analysis (Total Lagrangian)
+
+A continuum structure subjected to large displacements using the default Total Lagrangian formulation:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "FiniteStrainCont";
+    elements = "all";
+    
+    Material = "Steel";
+    
+    Steel =
+    {
+      type = "PlaneStress";
+      Emod = 2.1e5;
+      Pois = 0.3;
+      rho  = 7850.0;
+    };
+  };
+};
+```
+
+### Example 2: 3D Finite Strain Analysis
+
+A 3D structure undergoing large deformations:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "FiniteStrainCont";
+    elements = "domain1";
+    
+    Material = "Rubber";
+    
+    Rubber =
+    {
+      type = "NeoHookean";
+      Emod = 1.0e3;
+      Pois = 0.45;
+      rho  = 1200.0;
+    };
+  };
+};
+```
+
+### Example 3: Updated Lagrangian Formulation
+
+Using the Updated Lagrangian formulation for a nonlinear analysis:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "FiniteStrainCont";
+    elements = "all";
+    Lagrange = "updated";
+    
+    Material = "Aluminum";
+    
+    Aluminum =
+    {
+      type = "PlaneStrain";
+      Emod = 7.0e4;
+      Pois = 0.33;
+      rho  = 2700.0;
+    };
+  };
+};
+```
+
+### Example 4: Dynamic Analysis with Finite Strains
+
+The model can be used for explicit dynamic analysis with finite strain effects:
+
+```
+model =
+{
+  type = "Multi";
+  models = ["mechanics"];
+  
+  mechanics =
+  {
+    type = "FiniteStrainCont";
+    elements = "all";
+    
+    Material = "Concrete";
+    
+    Concrete =
+    {
+      type = "PlaneStress";
+      Emod = 3.0e4;
+      Pois = 0.2;
+      rho  = 2400.0;
+    };
+  };
+};
+
+modules = ["expl"];
+
+expl =
+{
+  type = "ExplicitModule";
+  
+  constrainer =
+  {
+    type = "Point";
+  };
+  
+  // Dynamic analysis parameters
+};
+```
+
+## Solver Requirements
+
+The `FiniteStrainCont` model requires a nonlinear solver due to the geometric nonlinearity. Compatible solvers include:
+
+- **NonlinearModule**: Standard Newton-Raphson solution procedure for implicit analysis
+- **ArcLengthModule**: Arc-length method for tracing equilibrium paths with snap-through or snap-back
+- **ExplicitModule**: For explicit dynamic analysis
+- **DissipationModule**: For problems with energy dissipation tracking
+
+Example nonlinear solver configuration:
+
+```
+modules = ["solv"];
+
+solv =
+{
+  type = "NonlinearModule";
+  
+  constrainer =
+  {
+    type = "Point";
+    mode = "Filter";
+  };
+  
+  solver =
+  {
+    type = "Skyline";
+    lenient = true;
+  };
+  
+  maxIter = 20;
+  tolerance = 1.0e-4;
+  
+  loadCases = ["loading"];
+  
+  loading =
+  {
+    prescribedState = "load1";
+  };
+};
+```
+
+## Theory Background
+
+### Strain Measures
+
+The `FiniteStrainCont` model uses the Green-Lagrange strain tensor:
+
+$$
+E_{ij} = \frac{1}{2}(F_{ki}F_{kj} - \delta_{ij})
+$$
+
+where $F$ is the deformation gradient tensor.
+
+### Stress Measures
+
+The model works with the Second Piola-Kirchhoff stress tensor, which is energy conjugate to the Green-Lagrange strain tensor.
+
+### Formulation Types
+
+- **Total Lagrangian**: All quantities are computed with respect to the original reference configuration. The deformation gradient is computed from the original coordinates.
+
+- **Updated Lagrangian**: Quantities are computed with respect to the current configuration, which is updated at each load increment. The deformation gradient is incremental.
+
+## Features
+
+- Automatic detection of element dimension (1D, 2D, or 3D)
+- Support for mixed element types in a single model
+- Body force integration with density-based loading
+- Mass matrix computation for dynamic analysis
+- Dissipation rate calculation for energy tracking
+- Integration with Dawn's material model framework
+- Efficient sparse matrix assembly
+
+## See Also
+
+- SmallStrainCont - Small strain continuum model
+- Material Models Documentation
+- Nonlinear Solver Documentation
+- Element Types and Shape Functions

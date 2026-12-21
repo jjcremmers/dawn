@@ -1,0 +1,158 @@
+# Bilin3DContact
+
+`Bilin3DContact` is a cohesive law with three components for 3D interfaces.
+The normal component follows the bilinear mode I law of
+[BilinMode1](BilinMode1.md): linear up to the tensile strength, linear
+softening to zero, secant unloading. In addition, a closing normal jump is
+resisted by a contact stiffness of 1000 times the normal penalty stiffness,
+and the two sliding components are linear elastic, without damage. The
+material has one history variable, for the normal component.
+
+The law is intended for the interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md). This page
+describes how it differs from [BilinMode1](BilinMode1.md); the normal law
+is explained there.
+
+```{warning}
+In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (`MATMODELTYPE`), and the
+interface and cohesive-zone elements, which request a cohesive material,
+stop at the start with the message `Your element is expecting a constitutive
+relation of the type .: Cohesive while your constitutive relation is of the
+type ........: Not specified.` `dawn-mattest` rejects the material for the
+same reason.
+```
+
+## Theory
+
+### Kinematics
+
+The material receives the local jump
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_{s1} \;\; \Delta_{s2}\,]^{\mathrm{T}}`
+(normal opening and two sliding components, see
+[Interface](../../models/Interface.md#kinematics)) and returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_{s1} \;\; t_{s2}\,]^{\mathrm{T}}`.
+
+### Traction-separation law
+
+With the normal penalty stiffness {math}`K_N`, the normal strength
+{math}`T_N` and the normal toughness {math}`G_N`, the normal traction for
+{math}`\Delta_n \ge 0` is that of [BilinMode1](BilinMode1.md#traction-separation-law)
+with {math}`K = K_N`, {math}`T_u = T_N`, {math}`G_c = G_N`, so
+{math}`\delta_0 = T_N / K_N` and {math}`\delta_f = 2 G_N / T_N`. For a
+closing jump the contact stiffness replaces it, at any damage:
+
+```{math}
+t_n = 1000\, K_N\, \Delta_n , \qquad D_{nn} = 1000\, K_N
+\qquad \text{for } \Delta_n < 0 .
+```
+
+The sliding components are linear elastic with the shear stiffness
+{math}`K_S`:
+
+```{math}
+t_{si} = K_S\, \Delta_{si}, \qquad D_{si\,si} = K_S \qquad (i = 1, 2).
+```
+
+The tangent is diagonal. The shear response does not soften: the shear
+toughness and strength are read but not used (the code for a bilinear shear
+law is commented out).
+
+## Implementation
+
+### Differences from BilinMode1
+
+| | `BilinMode1` | `Bilin3DContact` |
+| --- | --- | --- |
+| Components | 2: `Tn`, `Ts1` | 3: `Tn`, `Ts1`, `Ts2` |
+| Normal parameters | `Toughness`, `Tultimate`, `Dummy` | `GNc`, `TultN`, `KN` |
+| Closing jump ({math}`\Delta_n < 0`) | Same law as in tension: {math}`K`, then the secant stiffness, zero after complete separation | Contact: {math}`1000\, K_N \Delta_n`, also after complete separation |
+| Sliding | No traction, no stiffness | Linear elastic, {math}`K_S` |
+| Additional parameters | — | `KS` (used), `GSc` and `TultS` (required, not used) |
+
+The normal law in tension, the history variable {math}`\kappa_{\max}`
+(largest value of {math}`\Delta_n - \delta_0`) and the secant unloading
+are the same as in [BilinMode1](BilinMode1.md#stress-update-and-tangent).
+
+### Stress update and tangent
+
+The traction is computed from the total jump; the increment is not used.
+The material has one history variable and does not compute an energy
+dissipation rate.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels |
+| --- | --- |
+| 3 | `Tn`, `Ts1`, `Ts2` |
+
+There is no additional output. The log reports the number of history
+variables (1); the material prints no parameters.
+
+### Restrictions
+
+- `KN`, `TultN` and `GNc` must satisfy
+  {math}`K_N > T_N^2 / (2 G_N)` (see
+  [BilinMode1](BilinMode1.md#restrictions)); `KN` and `TultN` must be
+  positive, although the code accepts zero.
+- The contact factor 1000 is fixed in the code; it makes the tangent jump
+  from {math}`K_N` to {math}`1000\, K_N` at {math}`\Delta_n = 0`, which can
+  slow down the convergence of Newton iterations near closure.
+- The shear response remains elastic after the normal component has failed,
+  so a fully separated interface still transfers shear traction.
+- With three components, the material is meant for 3D interfaces; in a 2D
+  interface the base class would run it in plane interface mode.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Bilin3DContact"` |
+| `GNc` | Normal (mode I) toughness {math}`G_N`. | Float | Required; `0` ≤ `GNc` ≤ `1.0e20` |
+| `TultN` | Normal strength {math}`T_N`. | Float | Required; `0` < `TultN` ≤ `1.0e20` |
+| `KN` | Normal penalty stiffness {math}`K_N`; the contact stiffness is `1000*KN`. | Float | Required; {math}`T_N^2/(2G_N)` < `KN` ≤ `1.0e20` |
+| `KS` | Shear stiffness {math}`K_S`. | Float | Required; `0` ≤ `KS` ≤ `1.0e20` |
+| `GSc` | Shear toughness; not used. | Float | Required; `0` ≤ `GSc` ≤ `1.0e20` |
+| `TultS` | Shear strength; not used. | Float | Required; `0` ≤ `TultS` ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `Bilin3DContact`. The following block is
+an illustration, written in the syntax of the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro)
+for a 3D interface; because of the warning at the top of this page, an
+analysis with it stops at the start in the current code:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type  = "Bilin3DContact";
+    GNc   = 0.1;
+    TultN = 1.0;
+    KN    = 1.0e3;
+    KS    = 1.0e3;
+    GSc   = 0.3;
+    TultS = 1.5;
+  };
+};
+```
+
+## See also
+
+- [BilinMode1](BilinMode1.md): the bilinear mode I law
+- [TuronMixedMode](TuronMixedMode.md): bilinear mixed-mode law with damage
+  in all components
+- [Interface](../../models/Interface.md): interface elements with a cohesive
+  material
+- [Materials overview](../overview.md): available material models

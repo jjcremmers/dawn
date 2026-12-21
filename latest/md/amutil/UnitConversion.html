@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit System Conversion Guide &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Unit System Conversion Guide</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/md/amutil/UnitConversion.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="unit-system-conversion-guide">
+<h1>Unit System Conversion Guide<a class="headerlink" href="#unit-system-conversion-guide" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>The DAWN model works with any unit system, but thermal properties must be expressed in <strong>consistent units</strong>. This guide explains how to convert between common unit systems.</p>
+</section>
+<section id="common-unit-systems">
+<h2>Common Unit Systems<a class="headerlink" href="#common-unit-systems" title="Link to this heading"></a></h2>
+<section id="system-1-si-m-s-kg-k">
+<h3>System 1: SI (m, s, kg, K)<a class="headerlink" href="#system-1-si-m-s-kg-k" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Unit</p></th>
+<th class="head"><p>Symbol</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Length</p></td>
+<td><p>meter</p></td>
+<td><p>m</p></td>
+</tr>
+<tr class="row-odd"><td><p>Time</p></td>
+<td><p>second</p></td>
+<td><p>s</p></td>
+</tr>
+<tr class="row-even"><td><p>Mass</p></td>
+<td><p>kilogram</p></td>
+<td><p>kg</p></td>
+</tr>
+<tr class="row-odd"><td><p>Temperature</p></td>
+<td><p>Kelvin</p></td>
+<td><p>K</p></td>
+</tr>
+<tr class="row-even"><td><p>Density</p></td>
+<td><p>kg/m³</p></td>
+<td><p>ρ</p></td>
+</tr>
+<tr class="row-odd"><td><p>Thermal conductivity</p></td>
+<td><p>W/(m·K)</p></td>
+<td><p>k</p></td>
+</tr>
+<tr class="row-even"><td><p>Specific heat capacity</p></td>
+<td><p>J/(kg·K)</p></td>
+<td><p>cp</p></td>
+</tr>
+<tr class="row-odd"><td><p>Energy</p></td>
+<td><p>Joule</p></td>
+<td><p>J = kg·m²/s²</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example - Steel</strong>:</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>powder_density = 4000.0;                   // kg/m³
+powder_thermalConductivity = 10.0;         // W/(m·K)
+powder_specificHeatCapacity = 400.0;       // J/(kg·K)
+</pre></div>
+</div>
+</section>
+<section id="system-2-mm-s-n-typical-for-fem">
+<h3>System 2: mm, s, N (typical for FEM)<a class="headerlink" href="#system-2-mm-s-n-typical-for-fem" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Unit</p></th>
+<th class="head"><p>Symbol</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Length</p></td>
+<td><p>millimeter</p></td>
+<td><p>mm</p></td>
+</tr>
+<tr class="row-odd"><td><p>Time</p></td>
+<td><p>second</p></td>
+<td><p>s</p></td>
+</tr>
+<tr class="row-even"><td><p>Force</p></td>
+<td><p>Newton</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>Temperature</p></td>
+<td><p>Kelvin</p></td>
+<td><p>K</p></td>
+</tr>
+<tr class="row-even"><td><p>Density</p></td>
+<td><p>Mg/mm³ (or kg/m³)</p></td>
+<td><p>ρ</p></td>
+</tr>
+<tr class="row-odd"><td><p>Thermal conductivity</p></td>
+<td><p>N/(s·K)</p></td>
+<td><p>k</p></td>
+</tr>
+<tr class="row-even"><td><p>Specific heat capacity</p></td>
+<td><p>mm²/(s²·K)</p></td>
+<td><p>cp</p></td>
+</tr>
+<tr class="row-odd"><td><p>Energy</p></td>
+<td><p>N·mm</p></td>
+<td><p>J = N·mm</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="conversion-formulas">
+<h2>Conversion Formulas<a class="headerlink" href="#conversion-formulas" title="Link to this heading"></a></h2>
+<section id="from-si-to-mm-s-n">
+<h3>From SI to mm, s, N<a class="headerlink" href="#from-si-to-mm-s-n" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Density [Mg/mm³]     = Density [kg/m³] × 1e-9
+Thermal conductivity [N/(s·K)] = k [W/(m·K)] × 1e-6
+Specific heat [mm²/(s²·K)] = cp [J/(kg·K)] × 1e-6
+</pre></div>
+</div>
+</section>
+<section id="from-mm-s-n-to-si">
+<h3>From mm, s, N to SI<a class="headerlink" href="#from-mm-s-n-to-si" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Density [kg/m³]      = Density [Mg/mm³] × 1e9
+Thermal conductivity [W/(m·K)] = k [N/(s·K)] × 1e6
+Specific heat [J/(kg·K)] = cp [mm²/(s²·K)] × 1e6
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example-steel-conversion">
+<h2>Example: Steel Conversion<a class="headerlink" href="#example-steel-conversion" title="Link to this heading"></a></h2>
+<section id="starting-point-si-values">
+<h3>Starting Point: SI Values<a class="headerlink" href="#starting-point-si-values" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Material: Steel (Iron)
+Temperature range: 273 K to 1811 K (0°C to 1538°C)
+
+Solid phase (cooled steel):
+  Density: 7850 kg/m³ (constant)
+  Thermal conductivity: 60 W/(m·K) (constant)
+  Specific heat capacity: 460 J/(kg·K) (constant)
+</pre></div>
+</div>
+</section>
+<section id="convert-to-mm-s-n-system">
+<h3>Convert to mm, s, N System<a class="headerlink" href="#convert-to-mm-s-n-system" title="Link to this heading"></a></h3>
+<p>Apply conversion: multiply by 1e-9 (density) or 1e-6 (thermal properties)</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Solid phase (mm, s, N):
+  Density: 7850 × 1e-9 = 7.85e-6 Mg/mm³
+  Thermal conductivity: 60 × 1e-6 = 6.0e-5 N/(s·K)
+  Specific heat capacity: 460 × 1e-6 = 4.6e-4 mm²/(s²·K)
+</pre></div>
+</div>
+</section>
+</section>
+<section id="configuration-files">
+<h2>Configuration Files<a class="headerlink" href="#configuration-files" title="Link to this heading"></a></h2>
+<section id="si-system-pro">
+<h3>SI System (.pro)<a class="headerlink" href="#si-system-pro" title="Link to this heading"></a></h3>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>material = 
+{
+  type = &quot;ThermoStandard3PhasesConsistent&quot;;
+  meltingPoint = 1811.0;
+  
+  solid_density = 7850.0;
+  solid_thermalConductivity = 60.0;
+  solid_specificHeatCapacity = 460.0;
+  
+};
+</pre></div>
+</div>
+</section>
+<section id="mm-s-n-system-pro">
+<h3>mm, s, N System (.pro)<a class="headerlink" href="#mm-s-n-system-pro" title="Link to this heading"></a></h3>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>material = 
+{
+  type = &quot;ThermoStandard3PhasesConsistent&quot;;
+  meltingPoint = 1811.0;  // K unchanged
+  
+  solid_density = 7.85e-6;
+  solid_thermalConductivity = 6.0e-5;
+  solid_specificHeatCapacity = 4.6e-4;
+
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="temperature-dependent-properties">
+<h2>Temperature-Dependent Properties<a class="headerlink" href="#temperature-dependent-properties" title="Link to this heading"></a></h2>
+<section id="si-system">
+<h3>SI System<a class="headerlink" href="#si-system" title="Link to this heading"></a></h3>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>material = 
+{
+  type = &quot;ThermoStandard3PhasesConsistent&quot;;
+  meltingPoint = 1811.0;
+  
+  solid_densityFunc = &quot;7850 - temp*0.0001&quot;;
+  solid_thermalConductivityFunc = &quot;60 - temp*0.02&quot;;
+  solid_specificHeatCapacityFunc = &quot;460 + temp*0.1&quot;;
+  
+  // ... melt and powder phases
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="verification-checklist">
+<h2>Verification Checklist<a class="headerlink" href="#verification-checklist" title="Link to this heading"></a></h2>
+<section id="for-si-system">
+<h3>For SI System<a class="headerlink" href="#for-si-system" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>[ ] Density: 1000-10000 kg/m³</p></li>
+<li><p>[ ] Thermal conductivity: 1-500 W/(m·K)</p></li>
+<li><p>[ ] Specific heat: 100-1200 J/(kg·K)</p></li>
+</ul>
+</section>
+<section id="for-mm-s-n-system">
+<h3>For mm, s, N System<a class="headerlink" href="#for-mm-s-n-system" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>[ ] Density: 1e-9 to 1e-5 Mg/mm³ (or 1e-6 to 1e-2 kg/m³ if using that unit)</p></li>
+<li><p>[ ] Thermal conductivity: 1e-9 to 1e-3 N/(s·K)</p></li>
+<li><p>[ ] Specific heat: 1e-7 to 1e-3 mm²/(s²·K)</p></li>
+</ul>
+</section>
+<section id="for-temperature-dependent-properties">
+<h3>For Temperature-Dependent Properties<a class="headerlink" href="#for-temperature-dependent-properties" title="Link to this heading"></a></h3>
+<p>Check coefficient magnitudes:</p>
+<ul class="simple">
+<li><p>SI: coefficients typically 1e-1 to 1e-4</p></li>
+<li><p>mm,s,N: coefficients typically 1e-6 to 1e-13</p></li>
+</ul>
+</section>
+</section>
+<section id="common-mistakes">
+<h2>Common Mistakes<a class="headerlink" href="#common-mistakes" title="Link to this heading"></a></h2>
+<section id="mistake-1-forgetting-unit-conversion-for-coefficients">
+<h3>Mistake 1: Forgetting Unit Conversion for Coefficients<a class="headerlink" href="#mistake-1-forgetting-unit-conversion-for-coefficients" title="Link to this heading"></a></h3>
+<p>❌ <strong>WRONG</strong>: Just wrapping SI expression in scientific notation</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>// This is WRONG - forgot to convert 0.0001 coefficient
+solid_densityFunc = &quot;7.85e-6 - temp*0.0001&quot;;  // 0.0001 is still in SI!
+</pre></div>
+</div>
+<p><strong>CORRECT</strong>: Convert ALL coefficients</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>// 0.0001 × 1e-9 = 1e-13
+solid_densityFunc = &quot;7.85e-6 - temp*1.0e-13&quot;;
+</pre></div>
+</div>
+</section>
+<section id="mistake-2-inconsistent-units-across-properties">
+<h3>Mistake 2: Inconsistent Units Across Properties<a class="headerlink" href="#mistake-2-inconsistent-units-across-properties" title="Link to this heading"></a></h3>
+<p>❌ <strong>WRONG</strong>: Mixing SI and mm,s,N</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>powder_density = 4000.0;              // SI!
+powder_thermalConductivity = 1.0e-5;  // mm,s,N!
+powder_specificHeatCapacity = 400.0;  // SI!
+</pre></div>
+</div>
+<p><strong>CORRECT</strong>: All in same system</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>// All in SI
+powder_density = 4000.0;
+powder_thermalConductivity = 10.0;
+powder_specificHeatCapacity = 400.0;
+</pre></div>
+</div>
+</section>
+<section id="mistake-3-temperature-still-in-kelvin">
+<h3>Mistake 3: Temperature Still in Kelvin<a class="headerlink" href="#mistake-3-temperature-still-in-kelvin" title="Link to this heading"></a></h3>
+<p>Temperature (K) is <strong>unit-independent</strong> - never convert it!</p>
+<p><strong>CORRECT</strong>: Temperature always in Kelvin</p>
+<div class="highlight-pro notranslate"><div class="highlight"><pre><span></span>meltingPoint = 1811.0;  // Always K, never convert
+solid_densityFunc = &quot;7.85e-6 - (temp-273)*1.0e-13&quot;;  // K stays K
+</pre></div>
+</div>
+</section>
+</section>
+<section id="python-conversion-script">
+<h2>Python Conversion Script<a class="headerlink" href="#python-conversion-script" title="Link to this heading"></a></h2>
+<p>Use this to convert properties automatically:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># SI to mm,s,N conversion</span>
+<span class="k">def</span> <span class="nf">si_to_mmsN</span><span class="p">(</span><span class="n">density_si</span><span class="p">,</span> <span class="n">k_si</span><span class="p">,</span> <span class="n">cp_si</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert SI thermal properties to mm,s,N system&quot;&quot;&quot;</span>
+    <span class="n">density_mmsN</span> <span class="o">=</span> <span class="n">density_si</span> <span class="o">*</span> <span class="mf">1e-9</span>
+    <span class="n">k_mmsN</span> <span class="o">=</span> <span class="n">k_si</span> <span class="o">*</span> <span class="mf">1e-6</span>
+    <span class="n">cp_mmsN</span> <span class="o">=</span> <span class="n">cp_si</span> <span class="o">*</span> <span class="mf">1e-6</span>
+    <span class="k">return</span> <span class="n">density_mmsN</span><span class="p">,</span> <span class="n">k_mmsN</span><span class="p">,</span> <span class="n">cp_mmsN</span>
+
+<span class="c1"># Example</span>
+<span class="n">density</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">cp</span> <span class="o">=</span> <span class="n">si_to_mmsN</span><span class="p">(</span><span class="mi">7850</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">460</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Density: </span><span class="si">{</span><span class="n">density</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> Mg/mm³&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Thermal conductivity: </span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> N/(s·K)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Specific heat: </span><span class="si">{</span><span class="n">cp</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> mm²/(s²·K)&quot;</span><span class="p">)</span>
+
+<span class="c1"># Output:</span>
+<span class="c1"># Density: 7.85e-06 Mg/mm³</span>
+<span class="c1"># Thermal conductivity: 6.00e-05 N/(s·K)</span>
+<span class="c1"># Specific heat: 4.60e-04 mm²/(s²·K)</span>
+</pre></div>
+</div>
+</section>
+<section id="summary-table">
+<h2>Summary Table<a class="headerlink" href="#summary-table" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>SI</p></th>
+<th class="head"><p>mm, s, N</p></th>
+<th class="head"><p>Conversion</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Density</p></td>
+<td><p>kg/m³</p></td>
+<td><p>Mg/mm³</p></td>
+<td><p>× 1e-9</p></td>
+</tr>
+<tr class="row-odd"><td><p>Thermal conductivity</p></td>
+<td><p>W/(m·K)</p></td>
+<td><p>N/(s·K)</p></td>
+<td><p>× 1e-6</p></td>
+</tr>
+<tr class="row-even"><td><p>Specific heat capacity</p></td>
+<td><p>J/(kg·K)</p></td>
+<td><p>mm²/(s²·K)</p></td>
+<td><p>× 1e-6</p></td>
+</tr>
+<tr class="row-odd"><td><p>Temperature</p></td>
+<td><p>K</p></td>
+<td><p>K</p></td>
+<td><p>(no change)</p></td>
+</tr>
+<tr class="row-even"><td><p>Melting point</p></td>
+<td><p>K</p></td>
+<td><p>K</p></td>
+<td><p>(no change)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

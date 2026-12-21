@@ -1,0 +1,211 @@
+# NeoHookean3D
+
+`NeoHookean3D` is a compressible neo-Hookean hyperelastic material model for
+large deformations in three dimensions. It computes the second
+Piola–Kirchhoff stress and the material tangent from the deformation gradient,
+with the two Lamé constants {math}`\lambda` and {math}`\mu` (or Young's
+modulus and Poisson's ratio) as parameters. For small strains it reduces to
+[Isotropic](Isotropic.md).
+
+```{warning}
+In the current code the material cannot be used. Its constructor does not
+declare the material as a continuum model, and every element, as well as
+`dawn-mattest`, rejects it at the start of the analysis with the message
+that the material does not say whether it is a continuum or a cohesive model.
+In addition, the shear components of the stress are stored in a different
+order than the continuum elements expect (see
+[Component order](#component-order)). Use [NeoHookean](NeoHookean.md)
+instead. The description below documents the code as it is written.
+```
+
+The material has no history variables. It has six stress components and is
+meant for the finite-strain continuum element
+[FiniteStrainCont](../../models/FiniteStrainCont.md), which supplies the
+deformation gradient.
+
+## Theory
+
+### Kinematics
+
+The deformation gradient {math}`\mathbf{F}` maps the reference configuration
+to the current configuration. With the right Cauchy–Green tensor and the
+volume ratio,
+
+```{math}
+\mathbf{C} = \mathbf{F}^{\mathrm{T}}\mathbf{F},
+\qquad
+J = \det\mathbf{F},
+```
+
+the material uses only {math}`\mathbf{F}`; the strain vector that the element
+also passes is not used. The determinant enters as {math}`\ln|J|`.
+
+### Strain energy and stress
+
+The strain energy per unit reference volume of the compressible neo-Hookean
+model is
+
+```{math}
+W = \frac{\mu}{2} \left( \operatorname{tr}\mathbf{C} - 3 \right)
+- \mu \ln J + \frac{\lambda}{2} \left( \ln J \right)^2 ,
+```
+
+and the second Piola–Kirchhoff stress
+{math}`\mathbf{S} = 2\,\partial W / \partial\mathbf{C}` is
+
+```{math}
+\mathbf{S} = \lambda \ln J\; \mathbf{C}^{-1}
++ \mu \left( \mathbf{I} - \mathbf{C}^{-1} \right).
+```
+
+In the reference configuration ({math}`\mathbf{F} = \mathbf{I}`) the stress is
+zero. When `lambda` and `mu` are not given, they are computed from `Emod` and
+`Pois`:
+
+```{math}
+\lambda = \frac{E\nu}{(1+\nu)(1-2\nu)},
+\qquad
+\mu = \frac{E}{2(1+\nu)} .
+```
+
+### Tangent
+
+The material tangent
+{math}`\mathbb{C} = 4\,\partial^2 W / \partial\mathbf{C}\,\partial\mathbf{C}`
+is
+
+```{math}
+\mathbb{C}_{ijkl} = \lambda\, C^{-1}_{ij} C^{-1}_{kl}
++ \left( \mu - \lambda \ln J \right)
+\left( C^{-1}_{ik} C^{-1}_{jl} + C^{-1}_{il} C^{-1}_{jk} \right).
+```
+
+At {math}`\mathbf{F} = \mathbf{I}` this is the isotropic elasticity tensor
+with the Lamé constants {math}`\lambda` and {math}`\mu`, so that for small
+strains the response is that of [Isotropic](Isotropic.md).
+
+### Component order
+
+The stress and the tangent are stored as vectors and matrices with the
+components in the order
+
+```{math}
+\begin{bmatrix} S_{xx} & S_{yy} & S_{zz} & S_{xy} & S_{yz} & S_{xz}
+\end{bmatrix}^{\mathrm{T}} ,
+```
+
+while the continuum elements of Dawn, and the output labels of the material
+(`S23`, `S13`, `S12` for the last three), use the order
+{math}`[\,S_{yz}, S_{xz}, S_{xy}\,]` for the shear components. With such an
+element the three shear stresses, and the corresponding rows and columns of
+the tangent, would be exchanged.
+
+### Comparison with NeoHookean
+
+[NeoHookean](NeoHookean.md) uses a different strain energy, with a split into
+an isochoric and a volumetric part,
+{math}`W = C_{10}(\bar{I}_1 - 3) + (J-1)^2/D_1`, and returns the Cauchy
+stress in the order of the continuum elements. `NeoHookean3D` returns the
+second Piola–Kirchhoff stress, which is the stress that `FiniteStrainCont`
+uses in its default (total Lagrangian) formulation (see
+[NeoHookean](NeoHookean.md#use-with-finitestraincont)). The two models agree
+for small strains, where both reduce to Hooke's law with the same
+{math}`E` and {math}`\nu`.
+
+## Implementation
+
+### Stress update and tangent
+
+At every integration point the material
+
+- computes {math}`\mathbf{C}`, {math}`\mathbf{C}^{-1}` and {math}`J` from the
+  deformation gradient;
+- returns the stress {math}`\mathbf{S}`, from the current deformation (no
+  increments are used);
+- returns the tangent {math}`\mathbb{C}`, when the element asks for it. The
+  initial and unloading tangents are not set.
+
+The material has no history variables and dissipates no energy.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+The labels do not match the order in which the shear stresses are stored (see
+[Component order](#component-order)). At the start of the analysis the
+material reports {math}`\lambda` (`Lamé parameter`) and {math}`\mu`
+(`Shear modulus`).
+
+### Restrictions
+
+- The material is rejected by every element and by `dawn-mattest` (see the
+  warning above).
+- The order of the shear components differs from that of the continuum
+  elements (see [Component order](#component-order)).
+- `Pois` is accepted from `0` to `1.0e20`. The material works for
+  {math}`0 \le \nu < 0.5`: at `Pois = 0.5` the factor {math}`1-2\nu` is zero,
+  and larger values give a negative {math}`\lambda`.
+- `lambda`, `mu` and `Emod` are accepted from `0` to `1.0e20`.
+- The material uses {math}`\ln|J|`: an element that is turned inside out
+  ({math}`J < 0`) is not detected.
+
+### Alternatives
+
+- [NeoHookean](NeoHookean.md): hyperelastic material for large strains (Cauchy
+  stress), which works in the current code.
+- [Isotropic](Isotropic.md): with `FiniteStrainCont`, the Saint
+  Venant–Kirchhoff model.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model. The constants are given as Lamé
+constants or as engineering constants:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"NeoHookean3D"` |
+| `lambda` | Lamé constant {math}`\lambda`. | Float | Optional; `0` ≤ `lambda` ≤ `1.0e20`; when given, `mu` is required and `Emod` and `Pois` are not read |
+| `mu` | Shear modulus {math}`\mu`. | Float | Required with `lambda`; `0` ≤ `mu` ≤ `1.0e20` |
+| `Emod` | Young's modulus {math}`E`. | Float | Required without `lambda`; `0` ≤ `Emod` ≤ `1.0e20` |
+| `Pois` | Poisson's ratio {math}`\nu`. | Float | Required without `lambda`; accepted from `0` to `1.0e20`; use `0` ≤ `Pois` < `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+density `rho` for dynamic analyses is read by the element (see
+[FiniteStrainCont](../../models/FiniteStrainCont.md#material)).
+
+## Examples
+
+No input file in `examples/` uses `NeoHookean3D`, and in the current code no
+element accepts it. The block below is an illustration of the input syntax,
+based on the material block on the [NeoHookean](NeoHookean.md#examples) page:
+
+```text
+model =
+{
+  type     = "FiniteStrainCont";
+  elements = "all";
+
+  Material = "Rubber";
+
+  Rubber =
+  {
+    type   = "NeoHookean3D";
+    lambda = 31.0;
+    mu     = 3.45;
+  };
+};
+```
+
+With `Emod = 10.0` and `Pois = 0.45` instead of `lambda` and `mu`, the
+material computes {math}`\lambda = 31.03` and {math}`\mu = 3.448`.
+
+## See also
+
+- [NeoHookean](NeoHookean.md): hyperelastic material for large strains
+- [FiniteStrainCont](../../models/FiniteStrainCont.md): finite-strain
+  continuum element
+- [Isotropic](Isotropic.md): linear elasticity in 3D
+- [Materials overview](../overview.md): available material models

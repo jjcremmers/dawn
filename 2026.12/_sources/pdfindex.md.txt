@@ -1,0 +1,18 @@
+---
+title: Dawn Documentation
+---
+
+# Dawn Documentation
+
+```{toctree}
+:maxdepth: 3
+:numbered: 3
+
+introduction/introduction
+installation/installation
+user-manual/index
+modules/index
+materials/overview
+models/overview
+tutorial/index
+```

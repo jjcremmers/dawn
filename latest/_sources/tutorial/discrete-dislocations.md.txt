@@ -1,0 +1,15 @@
+# Discrete dislocation plasticity
+
+```{admonition} Under Construction
+:class: under-construction
+This tutorial is under construction.
+```
+
+This tutorial will show how to simulate plastic deformation at the
+micron scale with discrete dislocation plasticity: edge dislocations on slip
+planes in an elastic body, their nucleation from sources, their motion and
+interaction, and their pinning at obstacles, following the superposition
+method of Van der Giessen and Needleman (1995).
+
+Until the tutorial is available, see the input files and the `README.md` in
+`examples/model/dislocation`.

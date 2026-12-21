@@ -1,0 +1,35 @@
+# MaximumStress
+
+> Under construction — content may be incomplete.
+
+The `MaximumStress` material implements a simple failure criterion based on maximum principal stress.
+
+## Overview
+
+- Material type: `MaximumStress`
+- Supports: maximum stress failure criterion, brittle failure detection
+- Compatible with continuum elements
+
+## Parameters
+
+### Mandatory Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `type` | Must be set to `"MaximumStress"` |
+| `sigma_max` | Maximum allowable stress (Pa) |
+
+### Optional Parameters
+
+To be documented.
+
+## Examples
+
+To be documented.
+
+## See Also
+
+```{eval-rst}
+- :doc:`MaximumStrain`
+- :doc:`VonMisesFailure`
+```

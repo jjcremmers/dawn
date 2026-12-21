@@ -1,0 +1,151 @@
+# BilinearM2
+
+`BilinearM2` is the mode II (sliding) counterpart of
+[BilinearM1](BilinearM1.md): the shear traction follows a bilinear curve,
+symmetric in the sign of the sliding, with a penalty stiffness up to the
+shear strength and linear softening to zero; the area under the curve is
+the fracture toughness. The normal component is kept nearly rigid by fixed
+high stiffnesses. Like `BilinearM1`, the law has no history: it is a
+nonlinear elastic law, and the softening branch is followed back on
+unloading. It is intended for the 2D interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md), for example for
+an end-notched flexure test in which the interface is loaded in shear only.
+
+This page describes how the law differs from `BilinearM1`; see
+[BilinearM1](BilinearM1.md) for the common parts.
+
+```{warning}
+In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (`MATMODELTYPE`), and the
+interface and cohesive-zone elements, which request a cohesive material,
+stop at the start with the message `Your element is expecting a constitutive
+relation of the type .: Cohesive while your constitutive relation is of the
+type ........: Not specified.` `dawn-mattest` rejects the material for the
+same reason.
+```
+
+## Theory
+
+### Traction-separation law
+
+The local jump {math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`
+and the traction {math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}` are
+defined as for [BilinearM1](BilinearM1.md#kinematics). With the penalty
+stiffness {math}`K` (`Dummy`), the shear strength {math}`T_u`
+(`Tultimate`) and the toughness {math}`G_c` (`Toughness`),
+{math}`\delta_0 = T_u / K` and {math}`\delta_f = 2 G_c / T_u`, and the shear
+traction is
+
+```{math}
+t_s =
+\begin{cases}
+K\, \Delta_s & |\Delta_s| \le \delta_0 \\[2pt]
+\operatorname{sign}(\Delta_s)\, T_u
+  \dfrac{\delta_f - |\Delta_s|}{\delta_f - \delta_0}
+  & \delta_0 < |\Delta_s| \le \delta_f \\[6pt]
+0 & |\Delta_s| > \delta_f
+\end{cases}
+```
+
+The normal traction uses two stiffnesses that are fixed in the code:
+
+```{math}
+t_n =
+\begin{cases}
+10^{10}\, \Delta_n & \Delta_n < 0 \\
+10^{8}\, \Delta_n & \Delta_n \ge 0 \text{ and } |\Delta_s| \le \delta_f \\
+0 & \Delta_n \ge 0 \text{ and } |\Delta_s| > \delta_f
+\end{cases}
+```
+
+so the normal opening stiffness disappears once the interface has failed in
+shear, while the contact stiffness remains. The tangent is diagonal, with
+the slopes of these branches.
+
+## Implementation
+
+### Differences from BilinearM1
+
+| | `BilinearM1` | `BilinearM2` |
+| --- | --- | --- |
+| Softening component | Normal, opening only | Sliding, both signs |
+| `Tultimate` | Tensile strength | Shear strength |
+| Normal component in tension | Bilinear law | {math}`10^{8}\, \Delta_n`, zero after shear failure |
+| Normal component in compression | {math}`10^{10}\, \Delta_n` | {math}`10^{10}\, \Delta_n` |
+| Sliding component | No traction | Bilinear law |
+| `damage` output | {math}`G_I / G_c` | {math}`G_{II} / G_c` |
+
+Both laws use the total jump, declare one history variable without using
+it, compute no energy dissipation rate and have the output labels `Tn`,
+`Ts` and `damage`.
+
+### Energy ratio
+
+The `damage` output is {math}`G_{II} / G_c`, with {math}`G_{II}` computed as
+{math}`G_I` on the [BilinearM1](BilinearM1.md#energy-ratio) page, with
+{math}`\Delta_s` and {math}`t_s` in place of {math}`\Delta_n` and
+{math}`t_n`. For positive sliding this is the area under the curve divided
+by the toughness. For negative sliding the elastic part
+({math}`\tfrac12 K \Delta_s^2`) and the value after failure (1) are
+correct, but in the softening range the formula is evaluated with the
+signed jump and traction: the output then decreases from
+{math}`\delta_0 / \delta_f` at the peak to {math}`-1` at
+{math}`\Delta_s = -\delta_f`.
+
+### Restrictions
+
+- The law is reversible and dissipates no energy (see
+  [BilinearM1](BilinearM1.md#restrictions)).
+- The normal stiffnesses {math}`10^{8}` and {math}`10^{10}` are fixed in
+  the code and independent of `Dummy` and the units of the model.
+- `Dummy` and `Tultimate` must be positive, and
+  {math}`K > T_u^2 / (2 G_c)` is needed for {math}`\delta_f > \delta_0`.
+- The law has two components and is meant for 2D interfaces.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"BilinearM2"` |
+| `Toughness` | Mode II fracture toughness {math}`G_c`. | Float | Required; `0` < `Toughness` ≤ `1.0e20` |
+| `Tultimate` | Shear strength {math}`T_u`. | Float | Required; `0` < `Tultimate` ≤ `1.0e20` |
+| `Dummy` | Shear penalty stiffness {math}`K`. | Float | Required; {math}`T_u^2/(2G_c)` < `Dummy` ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `BilinearM2`. The following block is an
+illustration, written in the syntax of the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro);
+because of the warning at the top of this page, an analysis with it stops at
+the start in the current code:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "BilinearM2";
+    Toughness = 0.3;
+    Tultimate = 1.5;
+    Dummy     = 1.0e3;
+  };
+};
+```
+
+## See also
+
+- [BilinearM1](BilinearM1.md): the same law for mode I
+- [TuronMixedMode2D](TuronMixedMode2D.md): bilinear mixed-mode law with
+  damage
+- [Interface](../../models/Interface.md): interface elements with a cohesive
+  material
+- [Materials overview](../overview.md): available material models

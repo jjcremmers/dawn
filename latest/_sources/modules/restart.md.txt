@@ -1,0 +1,43 @@
+---
+title: Restart Module
+---
+
+# Restart Module
+
+`RestartModule` enables checkpoint and restart bookkeeping and can optionally
+load restart data from an existing file.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "Restart";
+```
+
+## Parameters
+
+The active configuration is read from the global `restart` block.
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `prefix` | Conditionally | string | none | valid file prefix | Base name for restart output when restart writing is active. |
+| `interval` | No | integer | implementation-defined | positive integer | Restart write interval. |
+| `restart` | No | string | not set | valid restart file | Restart file to load at startup. |
+
+## Example
+
+```text
+restart =
+{
+  prefix = "restart/job";
+  interval = 10;
+  restart = "restart/job_40.rst";
+};
+```
+
+## Notes
+
+- This module uses a fixed global configuration block instead of only
+  `props.findProps(myName_)`.
+- The exact restart storage format is managed by the restart data helpers.

@@ -1,0 +1,175 @@
+# Dummy
+
+`Dummy` is a linear elastic interface law for 2D interfaces: the traction is
+the displacement jump multiplied by a single stiffness, in the normal and
+the sliding direction, in tension and in compression alike. The interface
+never softens or fails and has no history.
+
+The law is used with the 2D interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md). It is useful
+
+- to set up and check a model with interface elements (mesh, node numbering,
+  orientation of the local frame, loads) before a softening law is
+  introduced; with a linear law the analysis converges in one iteration;
+- as a penalty tie between two parts of a mesh: a large stiffness makes the
+  jump small, so the interface approximates a perfect bond;
+- as a compliant interface layer, for example an adhesive whose thickness is
+  not modelled, with a stiffness that may vary in space (see
+  [Spatially varying stiffness](#spatially-varying-stiffness)).
+
+For 3D interfaces, use [Dummy3D](Dummy3D.md). For a law that softens and
+fails, see [XuNeedleman](XuNeedleman.md); for a contact-only response, see
+[CoulombFriction](../contact/CoulombFriction.md).
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`, with
+the normal opening {math}`\Delta_n` (positive when the faces move apart) and
+the sliding {math}`\Delta_s`. It returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`, a force per unit area.
+
+### Traction-separation law
+
+With the stiffness {math}`K` (parameter `Dummy`, traction per unit jump):
+
+```{math}
+\mathbf{t} = K\, \boldsymbol{\Delta},
+\qquad
+\mathbf{D} = \frac{\partial \mathbf{t}}{\partial \boldsymbol{\Delta}}
+ = K\, \mathbf{I} .
+```
+
+The same stiffness applies to opening, closing and sliding, so the two
+faces can penetrate each other under compression by
+{math}`|t_n| / K`. A perfectly bonded interface is recovered in the limit
+{math}`K \to \infty`. A large {math}`K` keeps the jumps small, but a
+value that is many orders of magnitude larger than the stiffness of the
+adjacent elements degrades the conditioning of the stiffness matrix.
+
+### Spatially varying stiffness
+
+Instead of a number, the stiffness can be given as an expression of the
+coordinates of the integration point with the key `DummyField`, for example
+`DummyField = "1.0e3*(1.0+x)";`. The expression is evaluated with the
+variables `x`, `y` and `z` at every evaluation of the traction.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total jump; the increment is not used.
+The tangent {math}`K \mathbf{I}` is returned whenever the element requests
+it. The material has no history variables and dissipates no energy (its
+dissipation rate is zero), so it does not drive a dissipation-based
+path-following analysis.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels |
+| --- | --- |
+| 2 | `Tn`, `Ts1` |
+
+There is no additional output. At the start of the analysis the log shows
+the number of sample points, the traction labels and the value of `Dummy`
+(or the expression of `DummyField`).
+
+### Restrictions
+
+- `Dummy` is optional in the code: when it is missing, the stiffness is zero
+  and the interface transfers no traction. An interface with zero stiffness
+  that is the only connection between two parts makes the stiffness matrix
+  singular.
+- The range `0` ≤ `Dummy` ≤ `1.0e20` is checked for the number, not for the
+  value of `DummyField`.
+- The key `DummyTimeField` (an expression of `x`, `y` and `t`) is accepted
+  as well, but the time of the material is never set, so it is always
+  evaluated at {math}`t = 0`.
+- The law has two components and is meant for 2D interfaces; use
+  [Dummy3D](Dummy3D.md) in 3D.
+
+### Alternatives
+
+- [Dummy3D](Dummy3D.md): the same law with three components.
+- [CoulombFriction](../contact/CoulombFriction.md): penalty stiffness in
+  compression only, no traction in tension.
+- [XuNeedleman](XuNeedleman.md) and [CamachoOrtiz](CamachoOrtiz.md):
+  cohesive laws with softening.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name
+given by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Dummy"` |
+| `Dummy` | Stiffness {math}`K` (traction per unit jump), normal and tangential. | Float | Optional; default `0.0`; `0` ≤ `Dummy` ≤ `1.0e20` |
+| `DummyField` | Stiffness as an expression of `x`, `y`, `z`. | String | Optional; replaces `Dummy` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `Dummy`. The following model block is an
+illustration: it is the interface model of the peel test
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro)
+with the `XuNeedleman` material replaced by `Dummy`. An analysis with it
+runs (the adhesive layer then stays elastic):
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type  = "Dummy";
+    Dummy = 1.0e3;
+  };
+};
+```
+
+The law can also be tested at a single material point with `dawn-mattest`,
+in the syntax of
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro);
+it is an illustration as well:
+
+```text
+material = "Glue";
+
+Glue =
+{
+  type  = "Dummy";
+  Dummy = 100.0;
+};
+
+load =
+{
+  jump1 = [ 0.1 , -0.2 ];   // open and slide
+  jump2 = [ -0.1 , 0.05 ];  // close
+  steps = 2;
+};
+
+output = { fileName = "mattest_dummy.out"; };
+```
+
+At the end of the first segment {math}`t_n = 10` and {math}`t_s = -20`; at
+the end of the second {math}`t_n = -10` and {math}`t_s = 5`.
+
+## See also
+
+- [Interface](../../models/Interface.md): interface elements with a cohesive
+  material
+- [Dummy3D](Dummy3D.md): the same law for 3D interfaces
+- [CoulombFriction](../contact/CoulombFriction.md): contact in compression
+- [Materials overview](../overview.md): available material models

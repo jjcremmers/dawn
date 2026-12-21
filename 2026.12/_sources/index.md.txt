@@ -1,0 +1,63 @@
+# Dawn Documentation
+
+Version: **{sub-ref}`release`** · [all versions](https://jorisremmers.com/dawn/versions/)
+
+Dawn is a finite and discrete element program for research and education in
+computational mechanics. It contains a wide range of element formulations,
+material models and solvers, for problems from linear elasticity to fracture,
+contact and additive manufacturing.
+
+This manual accompanies the **compiled release of Dawn 2026.12**: a
+ready-to-run executable for 64-bit (x86-64) Linux, and for Windows 10 and 11
+through WSL 2. Everything it needs is included, so you do not need a compiler or
+any other software. The release may be used under the terms of the
+[license statement](https://github.com/jjcremmers/dawn/blob/latest/LICENSE_RELEASE.md).
+
+Dawn is built on the Jem/Jive libraries developed by Erik Jan Lingen
+([Dynaflow](https://software.dynaflow.com/jive-downloads/)). They are part of
+the release; you do not need to install them.
+
+## How to download
+
+The newest release is on the `latest` branch:
+
+```bash
+git clone -b latest https://github.com/jjcremmers/dawn.git ~/dawn
+```
+
+Every major release also stays available under its version number
+(`git clone -b <version> …`). All versions and their manuals are listed at <https://jorisremmers.com/dawn/versions/>.
+
+## Installation
+
+Follow the [installation guide](installation/installation.md). It covers
+Windows with WSL 2 and native Linux, and takes a few minutes. Without a runtime
+license key, Dawn runs models up to a limited number of degrees of freedom; the
+installation guide explains how to obtain a key for full-size analyses.
+
+## Getting started
+
+1. Install Dawn following the [installation guide](installation/installation.md).
+2. Follow the [Quickstart](user-manual/quickstart.md) to set up and run your
+   first analysis.
+3. Continue with the [User Manual](user-manual/index.md) and the
+   [tutorials](tutorial/index.md).
+
+```{toctree}
+:maxdepth: -1
+:caption: Contents:
+
+introduction/introduction.md
+installation/installation.md
+user-manual/index
+modules/index
+materials/overview
+models/overview
+tutorial/index
+```
+
+## Indices and tables
+
+- :ref:`genindex`
+- :ref:`modindex`
+- :ref:`search`

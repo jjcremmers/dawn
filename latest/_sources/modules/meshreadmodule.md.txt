@@ -1,0 +1,37 @@
+---
+title: MeshReadModule
+---
+
+# MeshReadModule
+
+`MeshReadModule` initializes node, element, and boundary data and invokes a
+nested model to read or construct mesh information from a file.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "MeshReadModule";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `file` | Yes | string | none | valid file path | Mesh input file passed into the nested model. |
+
+## Example
+
+```text
+meshread =
+{
+  type = "MeshReadModule";
+  file = "mesh.dat";
+};
+```
+
+## Notes
+
+- The module writes the resolved file path into the nested model properties.
+- After initialization, the module finishes immediately.

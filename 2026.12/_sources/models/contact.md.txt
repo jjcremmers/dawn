@@ -1,0 +1,6 @@
+# Contact models
+
+Dawn provides penalty-based contact models and rigid objects for interaction
+between bodies and surfaces. The [`ContactPenalty`](ContactPenalty.md)
+page documents the penalty formulation. Rigid planes, discs, cylinders,
+spheres, lines, and meshes are available in the contact implementation.

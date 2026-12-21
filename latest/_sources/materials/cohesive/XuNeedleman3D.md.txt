@@ -1,0 +1,244 @@
+# XuNeedleman3D
+
+`XuNeedleman3D` is the exponential cohesive law of Xu and Needleman for
+three-dimensional interfaces. It relates the displacement jump across an
+interface, with one normal and two sliding components, to the traction
+transferred between its two sides. The law is the 2D law of
+[XuNeedleman](XuNeedleman.md), applied to the normal opening and the
+magnitude of the sliding displacement; the shear traction acts in the
+direction of the sliding.
+
+The material has history variables: unloading follows a secant to the
+origin, and the dissipated energy is kept. It is used with the 3D
+[Interface](../../models/Interface.md) elements, which pass a local jump
+with three components to the material. In a 2D interface it runs in
+[plane interface mode](#plane-interface-mode); for 2D interfaces, use
+[XuNeedleman](XuNeedleman.md).
+
+## Theory
+
+### Displacement jump and traction
+
+The element computes the jump in a local frame with the normal
+{math}`\mathbf{n}` and the tangential directions {math}`\mathbf{t}` and
+{math}`\mathbf{s}` (see [Interface](../../models/Interface.md#kinematics)):
+
+```{math}
+\boldsymbol{\Delta} =
+\begin{bmatrix} \Delta_n & \Delta_{s1} & \Delta_{s2} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\mathbf{t} =
+\begin{bmatrix} T_n & T_{s1} & T_{s2} \end{bmatrix}^{\mathrm{T}}.
+```
+
+The material reduces the sliding components to their magnitude and
+direction:
+
+```{math}
+\Delta_s = \sqrt{\Delta_{s1}^2 + \Delta_{s2}^2},
+\qquad
+\beta_i = \frac{\Delta_{si}}{\Delta_s} \quad (i = 1, 2),
+```
+
+with {math}`\beta_1 = \beta_2 = 1/\sqrt{2}` when {math}`\Delta_s = 0`.
+
+### Traction-separation law
+
+The 2D law of [XuNeedleman](XuNeedleman.md#traction-separation-law), with
+the same potential {math}`\phi`, the same parameters and the same
+characteristic openings {math}`\delta_n` and {math}`\delta_t`, is evaluated
+for {math}`(\Delta_n, \Delta_s)`. It gives the normal traction
+{math}`T_n`, the shear traction {math}`T_s` and the 2D tangent
+{math}`\mathbf{D}^{\text{2D}}`. The shear traction is divided over the two
+directions,
+
+```{math}
+T_{si} = \beta_i \, T_s ,
+```
+
+so that it is parallel to the sliding displacement. The 3D tangent is
+
+```{math}
+D_{nn} = D^{\text{2D}}_{nn},
+\qquad
+D_{n\,si} = D_{si\,n} = \beta_i \, D^{\text{2D}}_{ns},
+\qquad
+D_{si\,sj} = K_s \, \delta_{ij}
++ \beta_i \beta_j \left( D^{\text{2D}}_{ss} - K_s \right),
+```
+
+with the secant shear stiffness {math}`K_s = T_s/\Delta_s`, or
+{math}`K_s = D^{\text{2D}}_{ss}` when {math}`\Delta_s = 0`. This is the
+exact derivative of {math}`T_{si}`; the tangent is symmetric.
+
+### Differences from the 2D law
+
+Besides the reduction of the sliding components, the 3D law differs from
+[XuNeedleman](XuNeedleman.md) in the treatment of a negative normal
+opening:
+
+- The equivalent opening uses {math}`\Delta_n` itself instead of
+  {math}`\langle\Delta_n\rangle`:
+
+  ```{math}
+  \lambda = \sqrt{ \Delta_n^2 + q^2 \Delta_s^2 } .
+  ```
+
+  A penetration larger than the largest previous opening is therefore
+  treated as loading: the traction then follows the exponential law in
+  compression, and {math}`\lambda_{\max}` and the secant stiffnesses are
+  updated.
+- The potential in the dissipated energy
+  {math}`\mathcal{D} = \phi - \tfrac{1}{2}\boldsymbol{\Delta}^{\mathrm{T}}
+  \mathbf{t}` is not set to zero for {math}`\Delta_n < 0`.
+
+The unloading branch, the penalty `Dummy` for {math}`\Delta_n < 0`, the
+switch `history` and the damage variable are the same as in 2D, with
+{math}`\Delta_t` replaced by {math}`\Delta_s`. The damage variable has the
+same peculiarity: with the defaults it reaches 1 at
+{math}`\Delta_n = \delta_n` (see [XuNeedleman](XuNeedleman.md#damage)).
+
+## Implementation
+
+### Traction update and tangent
+
+At every integration point the material evaluates the 2D law for
+{math}`(\Delta_n, \Delta_s)` with the history of the last converged step
+and returns the traction, the tangent and the dissipation rate
+{math}`g`. The five history variables are those of the 2D law. The tangent
+is always computed.
+
+The derivative of the dissipation rate with respect to the normal opening
+is that of the 2D law. For the sliding components the code uses
+
+```{math}
+\frac{\partial g}{\partial \Delta_{si}} = \frac{g}{\Delta_s}
++ \beta_i^2 \left( \frac{\partial g}{\partial \Delta_s}
+- \frac{g}{\Delta_s} \right),
+```
+
+(with {math}`\partial g/\partial\Delta_s` instead of {math}`g/\Delta_s`
+when {math}`\Delta_s = 0`), which is not the derivative
+{math}`\beta_i\,\partial g/\partial\Delta_s`. This only matters for the
+dissipation-based path-following solver.
+
+### Traction components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 3 | `Tn`, `Ts1`, `Ts2` | `damage`, `vn`, `Dissip` |
+
+`Tn` is the normal traction and `Ts1` and `Ts2` are the shear tractions in
+the directions {math}`\mathbf{t}` and {math}`\mathbf{s}` of the element.
+`vn` is the normal opening {math}`\Delta_n`, `damage` the damage variable and
+`Dissip` the largest dissipated energy per unit area
+{math}`\mathcal{D}_{\max}`.
+
+At the start of the analysis the log shows the traction components, the
+additional output and the number of history variables (5).
+
+### Restrictions
+
+- The ranges of the parameters are those of
+  [XuNeedleman](XuNeedleman.md#restrictions): `Toughness`, `Tultimate` and
+  `q` must be positive and `r` ≠ `1`.
+- The key of the history switch is `history`, in lower case.
+- A penetration counts as loading (see
+  [Differences from the 2D law](#differences-from-the-2d-law)); add a
+  penalty stiffness `Dummy` when the faces are pressed together.
+
+### Plane interface mode
+
+In a 2D interface, the element passes two jump components and the material
+has three. The base class then runs the material in plane interface mode,
+and the log reports `PlaneInterfaceMode activated.`: the two components of
+the element are passed as {math}`\Delta_n` and {math}`\Delta_{s1}`, the 3D
+law is evaluated, and the first two traction components and the upper
+2 × 2 block of the tangent are returned. The output contains all three
+traction components. The third jump component is not set by the
+conversion, so the mode relies on it staying zero; for 2D interfaces,
+[XuNeedleman](XuNeedleman.md) is the direct choice.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"XuNeedleman3D"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate` | Strength {math}`T_{\text{ult}}`. | Float | Required; `0` ≤ `Tultimate` ≤ `1.0e20`; use `Tultimate` > `0` |
+| `q` | Ratio {math}`q` of the mode II and the mode I toughness. | Float | Optional; default `1.0`; `0` ≤ `q` ≤ `1.0e20`; use `q` > `0` |
+| `r` | Coupling parameter {math}`r`. | Float | Optional; default `0.0`; `r` ≠ `1` |
+| `Dummy` | Penalty stiffness added for a negative normal opening. | Float | Optional; default `0.0`; `0` ≤ `Dummy` ≤ `1.0e20` |
+| `history` | Unload along the secant (`true`) or along the loading curve (`false`). | Boolean | Optional; default `true` |
+
+All parameters are in consistent units. For their meaning, see
+[XuNeedleman](XuNeedleman.md#potential).
+
+## Examples
+
+No input file in `examples/` uses `XuNeedleman3D`.
+
+### Example 1: 3D interface
+
+The interface model of a 3D analysis. It is an illustration, taken from
+[Interface](../../models/Interface.md#example-3-3d-interface); the element
+group `"interface"` with 8-node interface elements must be defined in the
+mesh:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "interface";
+
+  Material = "Glue";
+
+  Glue =
+  {
+    type      = "XuNeedleman3D";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+  };
+};
+```
+
+### Example 2: Material point test
+
+It is an illustration, written for this page in the format of
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro):
+the interface is opened in a mixed direction with three jump components,
+unloaded, pressed together and opened to failure.
+
+```text
+material =
+{
+  type      = "XuNeedleman3D";
+  Toughness = 0.1;
+  Tultimate = 1.0;
+  q         = 0.5;
+  r         = 0.2;
+  Dummy     = 100.0;
+};
+
+load =
+{
+  jump1 = [ 0.03 , 0.012 , 0.016 ];
+  jump2 = [ 0.01 , 0.003 , 0.004 ];
+  jump3 = [ -0.01, 0.0   , 0.0   ];
+  jump4 = [ 0.1  , 0.03  , 0.04  ];
+  steps = 4;
+};
+
+check = { tangent = true; };
+```
+
+Because {math}`\Delta_s = 0.02` at the first corner point, the tractions
+are those of `XuNeedleman` with the jump {math}`(0.03, 0.02)`:
+`Tn` = 0.879, and the shear traction 0.624 is divided into `Ts1` = 0.374
+and `Ts2` = 0.499. The tangent check passes in every increment.
+
+## See also
+
+- [Interface](../../models/Interface.md): zero-thickness interface element
+- [XuNeedleman](XuNeedleman.md): the 2D law, with the full theory
+- [Materials overview](../overview.md): available material models

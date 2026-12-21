@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.2.6. SPH &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.3.1. FiniteStrainCohZone" href="FiniteStrainCohZone.html" />
+    <link rel="prev" title="6.2.5. SLS" href="SLS.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="BeamNonLin2D.html">6.2.1. BeamNonLin2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="BeamNonLin3D.html">6.2.2. BeamNonLin3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Connector.html">6.2.3. Connector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Rod.html">6.2.4. Rod</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SLS.html">6.2.5. SLS</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.2.6. SPH</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.2.6. </span>SPH</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/SPH.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="sph">
+<h1><span class="section-number">6.2.6. </span>SPH<a class="headerlink" href="#sph" title="Link to this heading"></a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Despite its name, the <code class="docutils literal notranslate"><span class="pre">SPH</span></code> model is not a smoothed particle hydrodynamics
+implementation, and in the current code it cannot be used in an analysis:
+the initialisation of the particles and their degrees of freedom is never
+called (see <a class="reference internal" href="#implementation"><span class="xref myst">Implementation</span></a>). No input file in the
+<code class="docutils literal notranslate"><span class="pre">examples</span></code> directory uses it. This page documents what the code contains.</p>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">SPH</span></code> is registered as a model type and is built on the discrete-element
+(particle) framework of Dawn, the same framework as the <code class="docutils literal notranslate"><span class="pre">SimpleParticle</span></code>
+model. In this framework, the nodes of the mesh are particles with a radius
+and a mass, and the particles interact through forces between pairs of
+particles. <code class="docutils literal notranslate"><span class="pre">SPH</span></code> defines a contact force between overlapping particles and
+the particle mass; it contains no smoothing kernel, smoothing length,
+density, pressure or viscosity, so it does not solve the equations of fluid
+dynamics.</p>
+<p>In 2D the degrees of freedom of a particle are named <code class="docutils literal notranslate"><span class="pre">dx</span></code> and <code class="docutils literal notranslate"><span class="pre">dy</span></code>, in 3D
+<code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> and <code class="docutils literal notranslate"><span class="pre">dz</span></code>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="particle-discretisation">
+<h3>Particle discretisation<a class="headerlink" href="#particle-discretisation" title="Link to this heading"></a></h3>
+<p>The body is represented by <span class="math notranslate nohighlight">\(N\)</span> particles. Particle <span class="math notranslate nohighlight">\(i\)</span> has the
+position <span class="math notranslate nohighlight">\(\mathbf{x}_i\)</span>, the velocity <span class="math notranslate nohighlight">\(\mathbf{v}_i\)</span>, the radius
+<span class="math notranslate nohighlight">\(r_i\)</span> and the mass <span class="math notranslate nohighlight">\(m_i\)</span>. In the particle framework, the
+degrees of freedom of a particle hold its position (not a displacement), and
+their time derivatives its velocity. Field quantities are not interpolated
+between particles: there is no kernel function <span class="math notranslate nohighlight">\(W(r, h)\)</span> and no
+summation over neighbours of the kind used in SPH.</p>
+</section>
+<section id="equations-of-motion">
+<h3>Equations of motion<a class="headerlink" href="#equations-of-motion" title="Link to this heading"></a></h3>
+<p>Each particle moves according to</p>
+<div class="math notranslate nohighlight">
+\[m_i\,\ddot{\mathbf{x}}_i = \sum_{j \neq i} \mathbf{f}_{ij} +
+\mathbf{f}_i^{\text{ext}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{f}_{ij}\)</span> is the force that particle <span class="math notranslate nohighlight">\(j\)</span> exerts on
+particle <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}_i^{\text{ext}}\)</span> an external force.
+The framework provides only a lumped (diagonal) mass, so the equations are
+meant for explicit time integration.</p>
+</section>
+<section id="contact-forces">
+<h3>Contact forces<a class="headerlink" href="#contact-forces" title="Link to this heading"></a></h3>
+<p>Two particles interact when they overlap. With
+<span class="math notranslate nohighlight">\(\mathbf{r}_{ij} = \mathbf{x}_j - \mathbf{x}_i\)</span>,
+<span class="math notranslate nohighlight">\(d_{ij} = |\mathbf{r}_{ij}|\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{e}_{ij} = \mathbf{r}_{ij} / d_{ij}\)</span>, the overlap is</p>
+<div class="math notranslate nohighlight">
+\[\delta_{ij} = r_i + r_j - d_{ij} .\]</div>
+<p>For <span class="math notranslate nohighlight">\(\delta_{ij} &gt; 0\)</span>, <code class="docutils literal notranslate"><span class="pre">SPH</span></code> applies a linear spring–dashpot force</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{ij} = -k\,\delta_{ij}\,\mathbf{e}_{ij} +
+B\,(\mathbf{v}_j - \mathbf{v}_i),
+\qquad
+\mathbf{f}_{ji} = -\mathbf{f}_{ij},\]</div>
+<p>with the contact stiffness <span class="math notranslate nohighlight">\(k = 1000\)</span> and the damping coefficient
+<span class="math notranslate nohighlight">\(B = 1000\)</span>. Both values are fixed in the code; the material parameters
+<code class="docutils literal notranslate"><span class="pre">K_contact</span></code> and <code class="docutils literal notranslate"><span class="pre">B</span></code> of the particle materials are not used by <code class="docutils literal notranslate"><span class="pre">SPH</span></code>.</p>
+</section>
+<section id="neighbour-search">
+<h3>Neighbour search<a class="headerlink" href="#neighbour-search" title="Link to this heading"></a></h3>
+<p>Contact is checked for pairs of particles. Without cells, every pair
+<span class="math notranslate nohighlight">\(i &lt; j\)</span> is checked, which costs <span class="math notranslate nohighlight">\(O(N^2)\)</span> operations. With the
+<code class="docutils literal notranslate"><span class="pre">cells</span></code> block, the domain within <code class="docutils literal notranslate"><span class="pre">limits</span></code> is divided into square (2D) or
+cubic (3D) cells with edge length <code class="docutils literal notranslate"><span class="pre">size</span></code>. The particles are sorted into the
+cells at the start of every step, and only particles in the same or in
+neighbouring cells are checked. The cells can be periodic in <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> or both
+(<code class="docutils literal notranslate"><span class="pre">periodicity</span></code>); a particle that leaves a periodic cell grid is moved back
+into it when <code class="docutils literal notranslate"><span class="pre">fixedBounds</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<p>The dimension follows from the coordinates of the nodes (particles). The
+constructor of <code class="docutils literal notranslate"><span class="pre">SPH</span></code> sets the degree-of-freedom names to <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> and, in
+3D, <code class="docutils literal notranslate"><span class="pre">dz</span></code>. These names, the particle data (radius from the node database
+column <code class="docutils literal notranslate"><span class="pre">Radius</span></code>, mass 1.0 per particle) and the degrees of freedom are set up
+by the initialisation routine of the particle framework. <code class="docutils literal notranslate"><span class="pre">SPH</span></code> does not call
+this routine (the call in its constructor is commented out, whereas
+<code class="docutils literal notranslate"><span class="pre">SimpleParticle</span></code> calls it), so the degrees of freedom are never created and
+the analysis fails as soon as it uses the model.</p>
+</section>
+<section id="particle-computations">
+<h3>Particle computations<a class="headerlink" href="#particle-computations" title="Link to this heading"></a></h3>
+<p>If the particles were initialised, the model would perform the following
+operations:</p>
+<ul class="simple">
+<li><p><strong>Internal force.</strong> The contact forces of all overlapping pairs, found by
+the neighbour search, are assembled into the force vector.</p></li>
+<li><p><strong>Stiffness matrix.</strong> None: the stiffness assembly of the particle
+framework is empty.</p></li>
+<li><p><strong>External force.</strong> None. <code class="docutils literal notranslate"><span class="pre">SPH</span></code> defines a gravity force
+<span class="math notranslate nohighlight">\(-9.81\,m_i\)</span> in the last coordinate direction, but the framework
+never calls this function, and the gravity function it does call is
+empty.</p></li>
+<li><p><strong>Walls.</strong> Contact of particles with the planes in <code class="docutils literal notranslate"><span class="pre">boundaries</span></code> is
+detected, but <code class="docutils literal notranslate"><span class="pre">SPH</span></code> defines no force for it, so walls have no effect.</p></li>
+<li><p><strong>Mass.</strong> The lumped mass of each degree of freedom of particle
+<span class="math notranslate nohighlight">\(i\)</span> is <span class="math notranslate nohighlight">\(m_i\)</span>. There is no consistent mass matrix.</p></li>
+<li><p><strong>Output.</strong> None of its own.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The following parameters are read when the model is created. Apart from
+<code class="docutils literal notranslate"><span class="pre">type</span></code> and <code class="docutils literal notranslate"><span class="pre">materials</span></code>, none of them is required.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;SPH&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">materials</span></code></p></td>
+<td><p>Names of the particle material blocks.</p></td>
+<td><p>String array</p></td>
+<td><p>Required; the material parameters are not used by <code class="docutils literal notranslate"><span class="pre">SPH</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><em>material blocks</em></p></td>
+<td><p>One block per name in <code class="docutils literal notranslate"><span class="pre">materials</span></code>, with optional parameters such as <code class="docutils literal notranslate"><span class="pre">K_contact</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">E</span></code>.</p></td>
+<td><p>Block</p></td>
+<td><p>Required for every name</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cells</span></code></p></td>
+<td><p>Cell list for the neighbour search (see below).</p></td>
+<td><p>Block</p></td>
+<td><p>Optional; default all pairs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boundaries</span></code></p></td>
+<td><p>Names of wall blocks; each block has <code class="docutils literal notranslate"><span class="pre">point</span></code> and <code class="docutils literal notranslate"><span class="pre">normal</span></code> (required) and <code class="docutils literal notranslate"><span class="pre">temp</span></code> and <code class="docutils literal notranslate"><span class="pre">type</span></code> (optional).</p></td>
+<td><p>String array</p></td>
+<td><p>Optional; walls have no effect (see above)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bonds</span></code></p></td>
+<td><p>Particles can be connected by bonds.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">SPH</span></code> defines no bond forces</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BarnesHut</span></code></p></td>
+<td><p>Far-field force approximation.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; has no effect</p></td>
+</tr>
+</tbody>
+</table>
+<section id="cells">
+<h3>Cells<a class="headerlink" href="#cells" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">active</span></code></p></td>
+<td><p>Use the cell list.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">limits</span></code></p></td>
+<td><p>Bounds of the cell grid: <code class="docutils literal notranslate"><span class="pre">[xmin,</span> <span class="pre">ymin,</span> <span class="pre">xmax,</span> <span class="pre">ymax]</span></code> in 2D, <code class="docutils literal notranslate"><span class="pre">[xmin,</span> <span class="pre">ymin,</span> <span class="pre">zmin,</span> <span class="pre">xmax,</span> <span class="pre">ymax,</span> <span class="pre">zmax]</span></code> in 3D.</p></td>
+<td><p>Float array</p></td>
+<td><p>Required when <code class="docutils literal notranslate"><span class="pre">active</span> <span class="pre">=</span> <span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">size</span></code></p></td>
+<td><p>Edge length of a cell.</p></td>
+<td><p>Float</p></td>
+<td><p>Required when <code class="docutils literal notranslate"><span class="pre">active</span> <span class="pre">=</span> <span class="pre">true</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max</span></code></p></td>
+<td><p>Maximum number of cells.</p></td>
+<td><p>Integer</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">10000</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">periodicity</span></code></p></td>
+<td><p>Periodic directions: <code class="docutils literal notranslate"><span class="pre">&quot;X&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Y&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;XY&quot;</span></code>.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default not periodic</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fixedBounds</span></code></p></td>
+<td><p>Move particles that leave a periodic grid back into it.</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">true</span></code>; only for periodic grids</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in the <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory uses <code class="docutils literal notranslate"><span class="pre">SPH</span></code>, and the model cannot
+run in its current state, so there is no example.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="overview.html"><span class="std std-doc">Models overview</span></a>: available models and elements</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="SLS.html" class="btn btn-neutral float-left" title="6.2.5. SLS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FiniteStrainCohZone.html" class="btn btn-neutral float-right" title="6.3.1. FiniteStrainCohZone" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

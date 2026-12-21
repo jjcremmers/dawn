@@ -1,0 +1,32 @@
+---
+title: VTKWriter Module
+---
+
+# VTKWriter Module
+
+`VTKWriteModule` writes mesh, displacement, nodal, and element output to VTK
+files for post-processing in tools such as ParaView.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "VTKWriter";
+```
+
+## Parameters
+
+This module inherits the shared `StdOutputWriter` parameters.
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | `1` | positive integer | Write output every `interval` steps. |
+| `prefix` | No | string | `"None"` | valid file prefix | Base name for the VTK output files. |
+| `deltat` | No | real | not set | positive real | Time-based output interval. |
+| `usePhysicalTime` | No | boolean | implementation-defined | `true`, `false` | Uses simulation time in output labeling where supported. |
+
+## Notes
+
+- Additional writer behavior is delegated into the internal VTK utility class.
+- Use this module for standard FE post-processing output.

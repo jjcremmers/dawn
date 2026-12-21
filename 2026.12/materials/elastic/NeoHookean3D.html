@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoHookean3D &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">NeoHookean3D</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/elastic/NeoHookean3D.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="neohookean3d">
+<h1>NeoHookean3D<a class="headerlink" href="#neohookean3d" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">NeoHookean3D</span></code> is a compressible neo-Hookean hyperelastic material model for
+large deformations in three dimensions. It computes the second
+Piola–Kirchhoff stress and the material tangent from the deformation gradient,
+with the two Lamé constants <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(\mu\)</span> (or Young’s
+modulus and Poisson’s ratio) as parameters. For small strains it reduces to
+<a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the material cannot be used. Its constructor does not
+declare the material as a continuum model, and every element, as well as
+<code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code>, rejects it at the start of the analysis with the message
+that the material does not say whether it is a continuum or a cohesive model.
+In addition, the shear components of the stress are stored in a different
+order than the continuum elements expect (see
+<a class="reference internal" href="#component-order"><span class="xref myst">Component order</span></a>). Use <a class="reference internal" href="NeoHookean.html"><span class="std std-doc">NeoHookean</span></a>
+instead. The description below documents the code as it is written.</p>
+</div>
+<p>The material has no history variables. It has six stress components and is
+meant for the finite-strain continuum element
+<a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>, which supplies the
+deformation gradient.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The deformation gradient <span class="math notranslate nohighlight">\(\mathbf{F}\)</span> maps the reference configuration
+to the current configuration. With the right Cauchy–Green tensor and the
+volume ratio,</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{C} = \mathbf{F}^{\mathrm{T}}\mathbf{F},
+\qquad
+J = \det\mathbf{F},\]</div>
+<p>the material uses only <span class="math notranslate nohighlight">\(\mathbf{F}\)</span>; the strain vector that the element
+also passes is not used. The determinant enters as <span class="math notranslate nohighlight">\(\ln|J|\)</span>.</p>
+</section>
+<section id="strain-energy-and-stress">
+<h3>Strain energy and stress<a class="headerlink" href="#strain-energy-and-stress" title="Link to this heading"></a></h3>
+<p>The strain energy per unit reference volume of the compressible neo-Hookean
+model is</p>
+<div class="math notranslate nohighlight">
+\[W = \frac{\mu}{2} \left( \operatorname{tr}\mathbf{C} - 3 \right)
+- \mu \ln J + \frac{\lambda}{2} \left( \ln J \right)^2 ,\]</div>
+<p>and the second Piola–Kirchhoff stress
+<span class="math notranslate nohighlight">\(\mathbf{S} = 2\,\partial W / \partial\mathbf{C}\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{S} = \lambda \ln J\; \mathbf{C}^{-1}
++ \mu \left( \mathbf{I} - \mathbf{C}^{-1} \right).\]</div>
+<p>In the reference configuration (<span class="math notranslate nohighlight">\(\mathbf{F} = \mathbf{I}\)</span>) the stress is
+zero. When <code class="docutils literal notranslate"><span class="pre">lambda</span></code> and <code class="docutils literal notranslate"><span class="pre">mu</span></code> are not given, they are computed from <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Pois</span></code>:</p>
+<div class="math notranslate nohighlight">
+\[\lambda = \frac{E\nu}{(1+\nu)(1-2\nu)},
+\qquad
+\mu = \frac{E}{2(1+\nu)} .\]</div>
+</section>
+<section id="tangent">
+<h3>Tangent<a class="headerlink" href="#tangent" title="Link to this heading"></a></h3>
+<p>The material tangent
+<span class="math notranslate nohighlight">\(\mathbb{C} = 4\,\partial^2 W / \partial\mathbf{C}\,\partial\mathbf{C}\)</span>
+is</p>
+<div class="math notranslate nohighlight">
+\[\mathbb{C}_{ijkl} = \lambda\, C^{-1}_{ij} C^{-1}_{kl}
++ \left( \mu - \lambda \ln J \right)
+\left( C^{-1}_{ik} C^{-1}_{jl} + C^{-1}_{il} C^{-1}_{jk} \right).\]</div>
+<p>At <span class="math notranslate nohighlight">\(\mathbf{F} = \mathbf{I}\)</span> this is the isotropic elasticity tensor
+with the Lamé constants <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(\mu\)</span>, so that for small
+strains the response is that of <a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>.</p>
+</section>
+<section id="component-order">
+<h3>Component order<a class="headerlink" href="#component-order" title="Link to this heading"></a></h3>
+<p>The stress and the tangent are stored as vectors and matrices with the
+components in the order</p>
+<div class="math notranslate nohighlight">
+\[\begin{bmatrix} S_{xx} &amp; S_{yy} &amp; S_{zz} &amp; S_{xy} &amp; S_{yz} &amp; S_{xz}
+\end{bmatrix}^{\mathrm{T}} ,\]</div>
+<p>while the continuum elements of Dawn, and the output labels of the material
+(<code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code> for the last three), use the order
+<span class="math notranslate nohighlight">\([\,S_{yz}, S_{xz}, S_{xy}\,]\)</span> for the shear components. With such an
+element the three shear stresses, and the corresponding rows and columns of
+the tangent, would be exchanged.</p>
+</section>
+<section id="comparison-with-neohookean">
+<h3>Comparison with NeoHookean<a class="headerlink" href="#comparison-with-neohookean" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="NeoHookean.html"><span class="std std-doc">NeoHookean</span></a> uses a different strain energy, with a split into
+an isochoric and a volumetric part,
+<span class="math notranslate nohighlight">\(W = C_{10}(\bar{I}_1 - 3) + (J-1)^2/D_1\)</span>, and returns the Cauchy
+stress in the order of the continuum elements. <code class="docutils literal notranslate"><span class="pre">NeoHookean3D</span></code> returns the
+second Piola–Kirchhoff stress, which is the stress that <code class="docutils literal notranslate"><span class="pre">FiniteStrainCont</span></code>
+uses in its default (total Lagrangian) formulation (see
+<a class="reference internal" href="NeoHookean.html#use-with-finitestraincont"><span class="std std-ref">NeoHookean</span></a>). The two models agree
+for small strains, where both reduce to Hooke’s law with the same
+<span class="math notranslate nohighlight">\(E\)</span> and <span class="math notranslate nohighlight">\(\nu\)</span>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>At every integration point the material</p>
+<ul class="simple">
+<li><p>computes <span class="math notranslate nohighlight">\(\mathbf{C}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{C}^{-1}\)</span> and <span class="math notranslate nohighlight">\(J\)</span> from the
+deformation gradient;</p></li>
+<li><p>returns the stress <span class="math notranslate nohighlight">\(\mathbf{S}\)</span>, from the current deformation (no
+increments are used);</p></li>
+<li><p>returns the tangent <span class="math notranslate nohighlight">\(\mathbb{C}\)</span>, when the element asks for it. The
+initial and unloading tangents are not set.</p></li>
+</ul>
+<p>The material has no history variables and dissipates no energy.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The labels do not match the order in which the shear stresses are stored (see
+<a class="reference internal" href="#component-order"><span class="xref myst">Component order</span></a>). At the start of the analysis the
+material reports <span class="math notranslate nohighlight">\(\lambda\)</span> (<code class="docutils literal notranslate"><span class="pre">Lamé</span> <span class="pre">parameter</span></code>) and <span class="math notranslate nohighlight">\(\mu\)</span>
+(<code class="docutils literal notranslate"><span class="pre">Shear</span> <span class="pre">modulus</span></code>).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The material is rejected by every element and by <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> (see the
+warning above).</p></li>
+<li><p>The order of the shear components differs from that of the continuum
+elements (see <a class="reference internal" href="#component-order"><span class="xref myst">Component order</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code> is accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>. The material works for
+<span class="math notranslate nohighlight">\(0 \le \nu &lt; 0.5\)</span>: at <code class="docutils literal notranslate"><span class="pre">Pois</span> <span class="pre">=</span> <span class="pre">0.5</span></code> the factor <span class="math notranslate nohighlight">\(1-2\nu\)</span> is zero,
+and larger values give a negative <span class="math notranslate nohighlight">\(\lambda\)</span>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lambda</span></code>, <code class="docutils literal notranslate"><span class="pre">mu</span></code> and <code class="docutils literal notranslate"><span class="pre">Emod</span></code> are accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>.</p></li>
+<li><p>The material uses <span class="math notranslate nohighlight">\(\ln|J|\)</span>: an element that is turned inside out
+(<span class="math notranslate nohighlight">\(J &lt; 0\)</span>) is not detected.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="NeoHookean.html"><span class="std std-doc">NeoHookean</span></a>: hyperelastic material for large strains (Cauchy
+stress), which works in the current code.</p></li>
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: with <code class="docutils literal notranslate"><span class="pre">FiniteStrainCont</span></code>, the Saint
+Venant–Kirchhoff model.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name given
+by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model. The constants are given as Lamé
+constants or as engineering constants:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;NeoHookean3D&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lambda</span></code></p></td>
+<td><p>Lamé constant <span class="math notranslate nohighlight">\(\lambda\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">lambda</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; when given, <code class="docutils literal notranslate"><span class="pre">mu</span></code> is required and <code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code> are not read</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mu</span></code></p></td>
+<td><p>Shear modulus <span class="math notranslate nohighlight">\(\mu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required with <code class="docutils literal notranslate"><span class="pre">lambda</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">mu</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus <span class="math notranslate nohighlight">\(E\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">lambda</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pois</span></code></p></td>
+<td><p>Poisson’s ratio <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required without <code class="docutils literal notranslate"><span class="pre">lambda</span></code>; accepted from <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; use <code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units. The
+density <code class="docutils literal notranslate"><span class="pre">rho</span></code> for dynamic analyses is read by the element (see
+<a class="reference internal" href="../../models/FiniteStrainCont.html#material"><span class="std std-ref">FiniteStrainCont</span></a>).</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">NeoHookean3D</span></code>, and in the current code no
+element accepts it. The block below is an illustration of the input syntax,
+based on the material block on the <a class="reference internal" href="NeoHookean.html#examples"><span class="std std-ref">NeoHookean</span></a> page:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type     = &quot;FiniteStrainCont&quot;;
+  elements = &quot;all&quot;;
+
+  Material = &quot;Rubber&quot;;
+
+  Rubber =
+  {
+    type   = &quot;NeoHookean3D&quot;;
+    lambda = 31.0;
+    mu     = 3.45;
+  };
+};
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">Emod</span> <span class="pre">=</span> <span class="pre">10.0</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span> <span class="pre">=</span> <span class="pre">0.45</span></code> instead of <code class="docutils literal notranslate"><span class="pre">lambda</span></code> and <code class="docutils literal notranslate"><span class="pre">mu</span></code>, the
+material computes <span class="math notranslate nohighlight">\(\lambda = 31.03\)</span> and <span class="math notranslate nohighlight">\(\mu = 3.448\)</span>.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="NeoHookean.html"><span class="std std-doc">NeoHookean</span></a>: hyperelastic material for large strains</p></li>
+<li><p><a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>: finite-strain
+continuum element</p></li>
+<li><p><a class="reference internal" href="Isotropic.html"><span class="std std-doc">Isotropic</span></a>: linear elasticity in 3D</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

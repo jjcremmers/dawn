@@ -1,0 +1,137 @@
+# Contact
+
+`Contact` is a penalty contact law for interface elements: it transfers no
+traction while the faces of the interface are apart or slide, and resists a
+closing normal jump with a penalty stiffness once the penetration exceeds an
+optional tolerance. There is no friction and no history. The material is
+written for the interface elements of
+[Interface](../../models/Interface.md) and the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md). Contact with
+rigid objects is handled differently, by
+[ContactPenalty](../../models/ContactPenalty.md), which does not use a
+material.
+
+```{warning}
+In the current code the material cannot be used. Its constructor sets the
+number of traction components to `-1` instead of a valid number, so the
+analysis stops when the interface elements are initialised: the debug build
+`dawn-dbg` stops when the integration points are registered, with the message
+`invalid Array size`, and `dawn` when the material is checked, with `Please specify the
+number of stress compenents in your Matrial Model.`
+`dawn-mattest` rejects it as a cohesive model with `-1` components. The
+material also prints the jump and the traction to the log at every
+evaluation (lines starting with `sds`), which is debugging output. This page
+describes the law as it is implemented. For a working penalty contact
+between two faces, use [CoulombFriction](CoulombFriction.md).
+```
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`, with
+the normal opening {math}`\Delta_n` (positive when the faces move apart,
+negative when they penetrate) and the sliding {math}`\Delta_s`. It returns
+the traction {math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`.
+
+### Contact law
+
+With the penalty stiffness {math}`K` (parameter `Dummy`) and the
+penetration tolerance {math}`p \ge 0` (parameter `Penetration`):
+
+```{math}
+t_n =
+\begin{cases}
+K\, \Delta_n & \Delta_n < -p \\
+0 & \Delta_n \ge -p
+\end{cases},
+\qquad
+t_s = 0 ,
+```
+
+with the tangent {math}`D_{nn} = K` in the first case and zero otherwise.
+The traction is proportional to the full jump, not to the part beyond the
+tolerance: for {math}`p > 0` it jumps from zero to {math}`-K p` when the
+penetration reaches {math}`p`. A penetration of {math}`|t_n| / K` remains
+under a compressive traction; it decreases as {math}`K` increases.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total jump; the increment is not used.
+The material has no history variables and dissipates no energy.
+
+### Stress components and output
+
+| Traction output labels |
+| --- |
+| `Tn`, `Ts1` |
+
+The material defines two labels, but declares `-1` traction components (see
+the warning at the top of this page).
+
+### Restrictions
+
+- The material cannot be used in an analysis in the current code (see the
+  warning at the top of this page).
+- There is no friction: a closed interface slides freely, and an open
+  interface has a zero tangent.
+- For {math}`p > 0` the traction is discontinuous at
+  {math}`\Delta_n = -p`, which hampers the convergence of Newton
+  iterations.
+
+### Alternatives
+
+- [CoulombFriction](CoulombFriction.md): normal and shear penalty
+  stiffness in compression, usable with the 2D interface elements.
+- [TuronMixedModeContact](../cohesive/TuronMixedModeContact.md): normal
+  penalty in compression with three components.
+- [ContactPenalty](../../models/ContactPenalty.md): contact of a deformable
+  body with rigid objects.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Contact"` |
+| `Dummy` | Penalty stiffness {math}`K` (traction per unit penetration). | Float | Required; `0` ≤ `Dummy` ≤ `1.0e20` |
+| `Penetration` | Penetration tolerance {math}`p` before contact is detected. | Float | Optional; default `0.0`; `0` ≤ `Penetration` ≤ `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+No input file in `examples/` uses `Contact`. The following block is an
+illustration, written in the syntax of the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro);
+because of the warning at the top of this page, an analysis with it stops at
+the start in the current code:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "InterfaceElem";
+
+  Material = "Gap";
+
+  Gap =
+  {
+    type        = "Contact";
+    Dummy       = 1.0e4;
+    Penetration = 0.0;
+  };
+};
+```
+
+## See also
+
+- [CoulombFriction](CoulombFriction.md): penalty contact for interfaces
+- [Interface](../../models/Interface.md): interface elements
+- [ContactPenalty](../../models/ContactPenalty.md) and
+  [contact models](../../models/contact.md): contact with rigid objects
+- [Materials overview](../overview.md): available material models

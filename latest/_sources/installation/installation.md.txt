@@ -1,0 +1,129 @@
+# Installation
+
+This manual accompanies the **compiled release** of Dawn: a ready-to-run,
+optimised executable (`dawn`) for 64-bit (x86-64) Linux. Everything Dawn
+needs is bundled except the standard C library that every Linux system already
+provides, so you do not need a compiler or any other software. On Windows,
+Dawn runs inside Ubuntu under WSL 2 (Windows Subsystem for Linux).
+
+```{note}
+Building Dawn from source — for development, or to run it on a computer
+cluster — is covered in the Developer Manual, not here.
+```
+
+## Requirements
+
+- An x86-64 computer running either:
+  - Windows 10 (version 2004 or later) or Windows 11 with WSL 2 and Ubuntu
+    24.04 or newer, or
+  - a native Linux distribution with a recent glibc (Ubuntu 24.04 or newer;
+    the exact minimum is recorded in `BUILDINFO.txt`).
+- About 100 MB of free disk space.
+
+## Installation on Windows with WSL
+
+### Step 1 — Install WSL and Ubuntu (once per computer)
+
+Open **PowerShell as Administrator** and run:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Restart the computer when asked, start **Ubuntu** from the Start menu, and
+choose a Linux user name and password. All the remaining commands are typed in
+the **Ubuntu terminal**, not in PowerShell.
+
+### Step 2 — Get Dawn
+
+Put Dawn in your Linux home directory. Do not place it on the Windows drive
+(`/mnt/c/...`): files there are slow from WSL and can lose their executable
+permission.
+
+```bash
+cd ~
+git clone -b latest https://github.com/jjcremmers/dawn.git ~/dawn
+cd ~/dawn
+```
+
+### Step 3 — Check the executable
+
+```bash
+./bin/dawn --version
+```
+
+This prints the Dawn version, build date and platform.
+
+### Step 4 — Add Dawn to your PATH
+
+```bash
+echo 'export PATH="$HOME/dawn/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+dawn --version
+```
+
+Keep `bin/` and `lib/` together: `dawn` loads its libraries from `../lib`.
+You can move the whole `dawn` directory, but do not move `dawn` on its
+own.
+
+### Step 5 — Run the installation example
+
+```bash
+cd ~/dawn/examples/installation
+dawn test.pro
+```
+
+The installation works if the run ends with:
+
+```text
+Initialization phase completed successfully.
+Runtime phase completed successfully.
+Shutdown phase completed successfully.
+```
+
+## Installation on native Linux
+
+Follow Steps 2 to 5 above in a terminal.
+
+## Updating
+
+If you installed Dawn with `git clone`, update it to the newest release with:
+
+```bash
+cd ~/dawn
+git fetch origin latest
+git reset --hard FETCH_HEAD
+```
+
+Do not use `git pull`: every release replaces the `latest` branch with a new
+history, so `git pull` stops with an error. The commands above overwrite any
+changes you made to files that came with the release, such as the examples, so
+work on copies of them outside the `dawn` folder. Files of your own are kept.
+
+Since release 2026.12 the program is called `dawn`; earlier releases called it
+`dawn-opt`. Replace `dawn-opt` by `dawn` in your own scripts and job files.
+
+## Runtime license key
+
+Dawn runs without a runtime license key, but is then limited to a small number
+of degrees of freedom. Full capacity requires a valid key; to discuss the terms
+for obtaining one, contact J.J.C.Remmers@tue.nl. Keep a key private and never
+commit it to a repository or share it in an example archive.
+
+## Next steps
+
+Continue with the [Quickstart](../user-manual/quickstart.md) to set up and run
+your first analysis.
+
+## Troubleshooting
+
+| Problem | Solution |
+| --- | --- |
+| `Permission denied` when starting `dawn` | Run `chmod +x ~/dawn/bin/dawn`. This happens when files are copied through Windows; prefer `git clone` inside WSL. |
+| `GLIBC_x.yy not found` | The Linux system is too old. Use Ubuntu 24.04 or newer. |
+| `git pull` stops with `refusing to merge unrelated histories` or `divergent branches` | Every release replaces the `latest` branch. Update with the commands under [Updating](#updating) instead. |
+| `error while loading shared libraries` | Keep `bin/` and `lib/` together in the same folder. Check with `ldd ~/dawn/bin/dawn`. |
+| `dawn: command not found` | Step 4 was skipped or the terminal was not restarted. Run `source ~/.bashrc`. |
+| `dawn-opt: command not found` after an update | Since release 2026.12 the program is called `dawn`. Use `dawn` instead of `dawn-opt`. |
+| Crashes or odd library errors in a conda or module environment | Run with a clean library path: `env -u LD_LIBRARY_PATH dawn test.pro`. |
+| Very slow runs | Keep the input files in the WSL file system (`~/...`), not under `/mnt/c`. |

@@ -1,0 +1,8 @@
+{
+  "updated": "2026-12-21",
+  "repository": "https://github.com/jjcremmers/dawn",
+  "latest": {"version": "2026.12", "path": "latest/", "commit": "ebf59fc", "date": "2026-12-21", "pdf": "https://github.com/jjcremmers/dawn/raw/latest/doc/dawn-user-manual.pdf"},
+  "releases": [
+    {"version": "2026.12", "path": "2026.12/", "commit": "ebf59fc", "date": "2026-12-21", "pdf": "https://github.com/jjcremmers/dawn/raw/2026.12/doc/dawn-user-manual.pdf"}
+  ]
+}

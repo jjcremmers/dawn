@@ -1,0 +1,170 @@
+# G-code Reader and Control Guide
+
+This document describes how G-code is interpreted in Dawn, how to drive it
+through the ControlModule, and how to debug common workflow issues.
+
+## Scope
+
+This guide covers:
+
+- BedBased G-code execution through `GCodeReader`
+- Injection-based control through `ControlModule`
+- Action generation with `src/python/control/gcode_time_control.py`
+- Path visualization with `src/python/visualization/gcode_path_vtu.py`
+
+This guide does not document branch history or implementation phases.
+
+Canonical AM naming for `.pro` files is documented in:
+
+- `doc/user/md/am_input_schema.md`
+
+## Supported Command Behavior
+
+### Motion and Timing (Executed)
+
+| Command | Behavior |
+|---|---|
+| `G0`, `G1` | Linear motion, uses `F` feedrate |
+| `G2`, `G3` | Arc motion (`I/J` and `R` forms) |
+| `G4` | Dwell (`P` ms or `S` s) |
+| `G20`, `G21` | Unit scaling (inch/mm) |
+| `G28` | Home (reset position) |
+| `G90`, `G91` | Absolute/relative positioning |
+| `G92` | Set logical current position |
+| `Q1` | New layer event (optional wait via layer wait settings) |
+
+### Source and Temperature (Executed)
+
+| Command | Behavior |
+|---|---|
+| `M101`, `M106` | Source ON |
+| `M103`, `M107` | Source OFF |
+| `M104`, `M109` | Nozzle/source temperature set |
+| `M140`, `M190` | Bed temperature set |
+| `M149` | Temperature units (`K`/`C`) |
+| `M82`, `M83` | Extrusion mode tracking |
+
+### Machine-Specific Commands (Acknowledged and Skipped)
+
+Many slicer/printer commands are intentionally accepted but have no simulation
+effect (e.g. calibration, probe, EEPROM, status, motor setup, etc.). This
+prevents noisy warnings while keeping thermal/mechanical behavior focused on
+path, source state, dwell, and layer events.
+
+## File-Based vs Injection-Based Usage
+
+### File-Based G-code
+
+Use in `processStrategy`:
+
+```pro
+processStrategy =
+{
+  type = "gcode";
+  mode = "file";
+  file = "gcode_demo.gcode";
+  elementSize = 0.2;
+  length = 10.0;
+  width = 10.0;
+  layerThickness = 0.5;
+}
+```
+
+### Injection-Based G-code
+
+Use `ControlModule` + actions:
+
+Source power, two alternatives
+
+```json
+{"type": "gcode", "commands": ["M106 S1e5", "G1 X8.0 Y2.0 F100"], "deltat": 0.12}
+{"type": "gcode", "commands": ["M107"], "deltat": 0.01}
+{"terminate": true}
+```
+or
+```json
+{"type": "gcode", "commands": ["M106", "G1 X8.0 Y2.0 F100"], "deltat": 0.12}
+{"type": "gcode", "commands": ["M107"], "deltat": 0.01}
+{"terminate": true}
+```
+
+
+Key points:
+
+- `commands` is a list of one or more G-code commands injected as one action
+- `deltat`  sets the solver time step at the start of that action (the adaptive time control may change it afterwards)
+- `maxDeltat` sets the upper limit of the time step from that action on, until an action changes it (a value <= 0 returns to `solv.maxDeltat`). With `deltat` = `maxDeltat` the steps of the action stay at that value (unless Newton needs more than `optIter` iterations or restarts)
+- One time-consuming injected command is executed per step: when it ends within a step, the rest of the step stays idle, and an action ends with one step in which its last command is counted as done. With `deltat` = `maxDeltat` and command durations that are multiples of it, the steps follow the commands exactly
+- Group non-time-changing commands with the next time-consuming move when possible
+- `terminate` stops control loop cleanly
+- Source power `M106 <value>` sets the power directly, in the unit system of the input and without scaling, `M106` uses `processStrategy.power` of the .pro file (S overrides power)
+
+## Action Generation (`gcode_time_control.py`)
+
+Script:
+
+- `src/python/control/gcode_time_control.py`
+
+Primary purpose:
+
+- Convert `.gcode` to action NDJSON (`{"type":"gcode", "commands":[...], "deltat":...}`)
+- Compute `deltat` from feedrate and travel
+- Skip selected commands
+- Batch startup commands before source-on when configured
+
+Current example config:
+
+- `src/python/control/time_control.json`
+
+## Units and Overlay Consistency
+
+### Simulation Units Depend on Model Setup
+
+- BedBased examples commonly use `mm`
+- Some utilities default to SI-oriented output for interoperability
+
+### G-code Path VTU Defaults
+
+`gcode_path_vtu.py` defaults to:
+
+- `--output-units m`
+
+For direct overlay with BedBased demo VTU in `mm`, use:
+
+```bash
+python3 src/python/visualization/gcode_path_vtu.py \
+  --gcode examples/model/amcontinuum/bedbased/gcode-demo/gcode_demo.gcode \
+  --output-dir examples/model/amcontinuum/bedbased/gcode-demo/output \
+  --basename gcode_demo_path \
+  --output-units mm
+```
+
+## Troubleshooting
+
+### Path Looks Scaled Wrong in ParaView
+
+- Symptom: G-code path is 1000x smaller/larger than simulation mesh
+- Cause: unit mismatch (`m` vs `mm`)
+- Fix: regenerate path VTU with matching `--output-units`
+
+### Simulation Pauses/Converges Unexpectedly Around Setup Commands
+
+- Cause: non-motion commands are sent as separate solver steps
+- Fix: batch setup commands into the same action as the following motion command
+
+### Injected Commands Do Not Trigger Layer Addition
+
+- Check that layer-change commands (`G1 Z...` or `Q1`) are present and intended
+- Verify model receives updated `gcode.layerAdded`/position fields
+
+### Command Accepted but No Physical Effect
+
+- Expected for acknowledged-and-skipped machine control commands
+- Restrict control plans to simulation-relevant commands when debugging
+
+## Related Documents and Examples
+
+- `doc/user/md/control_module.md`
+- `examples/model/amcontinuum/bedbased/gcode-demo/README.md`
+- `examples/module/control/file/README.md`
+- `examples/module/control/python/README.md`

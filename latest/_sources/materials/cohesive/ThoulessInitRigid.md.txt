@@ -1,0 +1,171 @@
+# ThoulessInitRigid
+
+`ThoulessInitRigid` is the normal (mode I) part of the trapezoidal
+[Thouless](Thouless.md) law without the elastic branch, for initially rigid
+interfaces. The interface carries the full strength as soon as it opens,
+stays at this strength on a plateau and then softens linearly to zero. The
+rigid stage before the interface opens is not part of the material: it is
+provided by the [Interface](../../models/Interface.md) element with
+`initiallyRigid = true`, which ties the two faces until the traction reaches
+`Tultimate` (see
+[Initially rigid interfaces](../../models/Interface.md#initially-rigid-interfaces)).
+
+The law has no history: the traction depends only on the current opening.
+The sliding component carries no traction, but has a constant stabilising
+stiffness in the tangent. For the trapezoidal law with an elastic branch,
+see [Thouless](Thouless.md) and [ThoulessModeI](ThoulessModeI.md); for other
+laws that start at the released traction, see
+[CamachoOrtizM1](CamachoOrtizM1.md) and [IREDynM1](IREDynM1.md).
+
+## Theory
+
+### Difference with Thouless
+
+The jump and the traction are those of [Thouless](Thouless.md#kinematics).
+Without the elastic branch ({math}`\delta_1 = 0`), the area under the curve,
+{math}`\tfrac12\hat{\sigma}\,(\delta_3 + \delta_2)`, equals the toughness
+{math}`G_c` for
+
+```{math}
+\delta_3 = \frac{2\,G_c}{(1 + r_2)\,\hat{\sigma}},
+\qquad
+\delta_2 = r_2\,\delta_3 ,
+```
+
+with {math}`r_2` the parameter `d2d3`. The parameter `d1d3` is required but
+not used.
+
+### Traction-separation law
+
+```{math}
+t_n =
+\begin{cases}
+0 & \Delta_n \le 0 \\[2pt]
+\hat{\sigma} & 0 < \Delta_n < \delta_2 \\[2pt]
+\hat{\sigma}\left( 1 - \dfrac{\Delta_n - \delta_2}{\delta_3 - \delta_2}
+\right) & \delta_2 \le \Delta_n < \delta_3 \\[8pt]
+0 & \Delta_n \ge \delta_3
+\end{cases}
+\qquad
+t_s = 0 .
+```
+
+The tangent is diagonal, with {math}`D_{nn} = -\hat{\sigma} / (\delta_3 -
+\delta_2)` on the softening branch and zero elsewhere, and
+{math}`D_{ss} = k_{\text{stab}}` (parameter `stabilityStiff`) everywhere.
+The sliding stiffness in the tangent is not consistent with
+{math}`t_s = 0`; as the name of the parameter says, it only stabilises
+the stiffness matrix in the sliding direction. A closing jump gives no traction: there is
+no contact stiffness.
+
+### Damage indicator
+
+The material outputs, under the label `damage`, the work of separation
+divided by the toughness, limited to the range 0 to 1:
+
+```{math}
+\frac{A_I}{G_c},
+\qquad
+A_I =
+\begin{cases}
+0 & \Delta_n \le 0 \\[2pt]
+\hat{\sigma}\,\Delta_n & 0 < \Delta_n < \delta_2 \\[2pt]
+\hat{\sigma}\,\delta_2 + \tfrac12(\hat{\sigma} + t_n)(\Delta_n - \delta_2)
+ & \delta_2 \le \Delta_n < \delta_3 \\[2pt]
+G_c & \Delta_n \ge \delta_3
+\end{cases}
+```
+
+As the law has no history, the indicator decreases again on unloading.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total opening; the increment and the
+traction released by the interface element (the initial traction) are not
+used. The material declares five history variables and two initial values,
+but uses neither. It does not compute an energy dissipation rate. It writes
+the traction and the tangent to the output at every call.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` ({math}`A_I / G_c`) |
+
+`Ts` is always zero. At the start of the analysis the base class prints the
+number of sample points, the labels and the number of history variables
+(5); the material prints no parameters.
+
+### Restrictions
+
+- The law is reversible; unloading follows the curve back.
+- Without `initiallyRigid = true` on the interface element, the interface
+  has no stiffness before it opens and no contact stiffness.
+- The code accepts `d2d3` from `0` to `1`. `Toughness` and `Tultimate` must
+  be positive, although the code accepts zero.
+- The material has two jump components and is intended for 2D interface
+  elements; the release criterion of the interface element works in 2D
+  with 4-node elements only.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"ThoulessInitRigid"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Cohesive strength {math}`\hat{\sigma}`; also the release traction of the interface element. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `d1d3` | Not used. | Float | Required; code range `0` to `1` |
+| `d2d3` | Ratio {math}`\delta_2 / \delta_3` (end of the plateau). | Float | Required; code range `0` to `1` |
+| `stabilityStiff` | Sliding stiffness {math}`k_{\text{stab}}` in the tangent. | Float | Optional; default `100.0`; no range check |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Parameters read by the element
+
+With `initiallyRigid = true` the [Interface](../../models/Interface.md)
+element reads `Tultimate` from the material block and releases a tied node
+pair when the magnitude of the traction, computed from the averaged nodal
+stresses of the bulk material, exceeds it. The material then starts on the
+plateau at the same value {math}`\hat{\sigma}`.
+
+## Examples
+
+### Example 1: Initially rigid interface
+
+There is no input file in `examples/` that uses `ThoulessInitRigid`. The
+block below is an illustration, based on the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro),
+with the option `initiallyRigid` of the interface element:
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  initiallyRigid = true;
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "ThoulessInitRigid";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+    d1d3      = 0.0;
+    d2d3      = 0.5;
+  };
+};
+```
+
+## See also
+
+- [Thouless](Thouless.md): the trapezoidal law with an elastic branch
+- [ThoulessModeI](ThoulessModeI.md) and [ThoulessModeII](ThoulessModeII.md):
+  other variants
+- [Interface](../../models/Interface.md): interface element, with the
+  initially rigid option
+- [Materials overview](../overview.md): available material models

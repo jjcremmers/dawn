@@ -1,0 +1,178 @@
+---
+title: Models and Elements Overview
+---
+
+# Models and Elements
+
+Dawn models and elements define the discrete formulations used by an analysis.
+The model layer supplies kinematics, interpolation, field coupling, boundary
+interactions, and element-level residuals, while material models provide the
+constitutive response. This page is the single catalog for both model families
+and element formulations. Choose a formulation according to geometry,
+kinematics, physics, and solver. Individual pages describe input types,
+assumptions, fields, and parameters. In an input file, the selected
+formulation is generally specified with a `type` entry and connected to a
+material, element set, or analysis module.
+
+## Continuum models and elements
+
+Continuum formulations represent bulk material in one, two, or three spatial
+dimensions. These pages cover small- and finite-strain response, axisymmetric
+reductions, porous media, gradient enhancements, and coupled electro-mechanical,
+thermal, and hygroscopic physics. Select the kinematic assumption before the
+material: small-strain models suit limited deformation, while finite-strain
+models update the configuration. Axisymmetric, porous, and coupled-field
+formulations impose specific degrees of freedom and boundary conditions. Check
+each page for required fields, compatible materials, and input names.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+AMHygroCont
+AMHygroSmallStrainCont
+AMThermoSmallStrain
+AMThermoSmallStrainCont
+AMThermoCont
+AxiSymmetricFiniteStrain
+ElectroMechanic
+FiniteStrainCont
+FiniteStrainPorous
+GradientCont
+HygroAxiSym
+HygroCont
+HygroNeumann
+HygroSmallStrainCont
+SmallStrainAxiSym
+SmallStrainCont
+SmallStrainPorous
+ThermoCont
+ThermoHygroSmallStrainCont
+ThermoSmallStrainCont
+```
+
+## Structural and one-dimensional elements
+
+Structural elements reduce a continuum description to formulations suited to
+beams, rods, shells, connectors, or particles. They are useful when geometry
+has a dominant direction, when a surface mesh is preferable to a solid mesh,
+or when a discrete connection is the quantity of interest. Beam models
+distinguish linear and nonlinear kinematics and may require section properties
+or rotational degrees of freedom. Rods and connectors use simpler kinematics,
+while shell and particle formulations address special discretizations. Match
+the element to the available loads, constraints, output quantities, and
+material assumptions.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+BeamNonLin2D
+BeamNonLin3D
+Connector
+Rod
+SLS
+SPH
+```
+
+## Interface and cohesive-zone elements
+
+Interface formulations describe interactions across surfaces rather than the
+bulk response of a volume. They are used for adhesive joints, delamination,
+debonding, fracture-process zones, and problems where a displacement jump
+produces traction. Small- and finite-strain cohesive elements use different
+kinematic assumptions and must be paired with compatible cohesive materials.
+The generic interface formulation transfers tractions between adjacent parts.
+Define normals, local directions, and connectivity consistently, then check
+whether the cohesive law expects opening, sliding, or mixed-mode separation.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+FiniteStrainCohZone
+Interface
+SmallStrainCohZone
+```
+
+## Contact and constraint models
+
+Contact and constraint models impose relations between separate parts of an
+analysis. Penalty contact handles penetration and traction transfer, while
+constraint models impose prescribed, fixed, periodic, or paired kinematics.
+Results depend on normals, penalty stiffness, mesh resolution, and load
+increments; constraints depend on compatible degrees of freedom and consistent
+equations. Use this section with the supporting contact and constraint pages.
+Validate sign conventions and active-set behavior before interpreting contact
+pressures or reaction forces.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+ContactPenalty
+```
+
+## Phase-field, gradient, and specialized elements
+
+Specialized formulations extend standard continuum or structural models with
+additional fields, length scales, or application-specific interactions. The
+phase-field formulation can represent diffuse crack or order-parameter
+behavior, while gradient and solid-like-shell formulations introduce enhanced
+kinematics or regularization. These models may require extra degrees of
+freedom, higher-order boundary data, or specialized solver modules. Read each
+page for field interpretation and restrictions on mesh, integration,
+initialization, and coupling.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+GradSLS
+GradientCont
+PhaseFieldSmallStrain
+```
+
+## Additive-manufacturing and process models
+
+Additive-manufacturing formulations combine mechanical response with process
+history, activation, heat, moisture, or deposition information. They can model
+material addition, moving sources, bed-based strategies, and thermo-mechanical
+or hygro-mechanical effects. These elements connect to process configuration
+and activation-source modules, so mesh, time sequence, material state, and
+source definition must agree. Use the appropriate element page together with
+the additive-manufacturing model-family page, and check units and activation
+timing when comparing processes.
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+AMHygroCont
+AMHygroSmallStrainCont
+AMThermoSmallStrain
+AMThermoSmallStrainCont
+AMThermoCont
+```
+
+## Supporting model families
+
+These pages describe model machinery that is not itself an element page.
+Continuum, contact, cohesive-zone, constraint, RVE, and additive-manufacturing
+pages explain how formulations are assembled and configured. Use them when
+defining the analysis architecture; use the sections above when selecting the
+formulation assigned to an element set. Constitutive behavior is documented
+separately in the [materials overview](../materials/overview.md), and solver
+and output behavior is documented in the [modules overview](../modules/index.md).
+
+```{toctree}
+:maxdepth: 1
+:titlesonly:
+
+continuum
+contact
+cohesive-zone
+constraints
+representative-volume-element
+additive-manufacturing
+```
