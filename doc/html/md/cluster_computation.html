@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Using the rng-cluster for DAWN simulations &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Using the rng-cluster for DAWN simulations</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/md/cluster_computation.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="using-the-rng-cluster-for-dawn-simulations">
+<h1>Using the rng-cluster for DAWN simulations<a class="headerlink" href="#using-the-rng-cluster-for-dawn-simulations" title="Link to this heading"></a></h1>
+<section id="a-manual-tailored-for-the-dawn-am-extension-but-with-a-general-applicability">
+<h2>a manual tailored for the DAWN-AM extension, but with a general applicability<a class="headerlink" href="#a-manual-tailored-for-the-dawn-am-extension-but-with-a-general-applicability" title="Link to this heading"></a></h2>
+<p>Before going through this manual, make sure you have an account for the rng-cluster. Leo Wouters (GEM-Z 4.17) can create one for you. User-name is free of choice, but for it might be best to use your TU/e user name (e.g. considering licenses on other software packages). Additionally, for a well documented and broad range of information it is good to be aware of the web-page on a slightly different cluster in the MaTe group, the so-called called furnace: <a class="reference external" href="http://www.mate.tue.nl/~cluster/index.html">mate.tue.nl/~cluster/</a>.</p>
+<p>Simple initial check to see whether your rng-account is up-and-running is to open a terminal and type:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span><span class="o">[</span>yourusernameofchoice<span class="o">]</span>@rng.wfw.wtb.tue.nl
+</pre></div>
+</div>
+<p>where you substitute <code class="docutils literal notranslate"><span class="pre">[yourusernameofchoice]</span></code> (including brackets) with your own user name. You might notice that this is a long path and with the intention to become a frequent cluster user typing this every time you want to login in addition to your password is inconvenient.</p>
+<p>To circumvent this, first things first; create an alias in your local bashrc file by opening <code class="docutils literal notranslate"><span class="pre">~/.bash_aliases</span></code> in your favorite text-editor or e.g.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gedit<span class="w"> </span>~/.bash_aliases
+</pre></div>
+</div>
+<p>and insert</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Cluster</span>
+<span class="nb">alias</span><span class="w"> </span><span class="nv">rng</span><span class="o">=</span><span class="s2">&quot;ssh [yourusernameofchoice]@rng.wfw.wtb.tue.nl&quot;</span>
+</pre></div>
+</div>
+<p>Save and close and now in your terminal run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>~/.bashrc
+</pre></div>
+</div>
+<p>To enable automatic user verification from your current (safe) system do the following, which is again optional (supposing you added the <code class="docutils literal notranslate"><span class="pre">rng</span></code> alias):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh-keygen
+ssh-copy-id<span class="w"> </span><span class="o">[</span>yourusernameofchoice<span class="o">]</span>@rng.wfw.wtb.tue.nl
+rng
+<span class="nb">exit</span><span class="w"> </span><span class="c1"># to log out from the cluster again</span>
+</pre></div>
+</div>
+<p>You are now ready to become a frequent cluster user, time to get DAWN up-and-running. Just like the usual DAWN installation it starts with installing Jem and Jive.</p>
+</section>
+<section id="installation-of-jem-and-jive">
+<h2>Installation of Jem and Jive<a class="headerlink" href="#installation-of-jem-and-jive" title="Link to this heading"></a></h2>
+<p>One could perform the download from the cluster itself, but for convenience and future relevance in the following a local download is used, which is then transfered to the remote cluster.</p>
+<ol class="arabic">
+<li><p>Download Jem and Jive via:
+http://jive.dynaflow.com/</p></li>
+<li><p>Copy both .zip files to a specific directory, for example <code class="docutils literal notranslate"><span class="pre">~/JemJiveLibs</span></code></p></li>
+<li><p>Unzip both compressed files (right click “Extract Here”) or (assuming the extension is <code class="docutils literal notranslate"><span class="pre">.tgz</span></code>) and subsequently delete the downloaded files:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>zxvf<span class="w"> </span>jem-2.2.tgz
+tar<span class="w"> </span>zxvf<span class="w"> </span>jive-2.2.tgz
+trash<span class="w"> </span>jem-2.2.tgz
+trash<span class="w"> </span>jive-2.2.tgz
+</pre></div>
+</div>
+</li>
+<li><p>Assuming your terminal is now in the folder  <code class="docutils literal notranslate"><span class="pre">~/JemJiveLibs</span></code>, go one up and copy the entire folder to your rng-cluster user (<code class="docutils literal notranslate"><span class="pre">~</span></code>) folder:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>..
+scp<span class="w"> </span>-r<span class="w"> </span>JemJiveLibs<span class="w"> </span><span class="o">[</span>yourusernameofchoice<span class="o">]</span>@rng.wfw.wtb.tue.nl:~
+</pre></div>
+</div>
+<p>For this step one might alternatively also use, e.g., FileZilla (see <a class="reference external" href="http://www.mate.tue.nl/~cluster/index.html">mate.tue.nl/~cluster/</a>) or the even more intuitive Nautilus file-browser (Files on Ubuntu).</p>
+</li>
+<li><p>Now login to the cluster and ensure your files are right where you expected them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span>
+<span class="n">ll</span>
+<span class="n">cd</span> <span class="n">JemJiveLibs</span>
+</pre></div>
+</div>
+</li>
+<li><p>Add the path to both Jem and Jive to your <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code> on the rng-cluster. Suppose that these libraries are stored in the directories <code class="docutils literal notranslate"><span class="pre">~/JemJiveLibs/jem-2.2</span></code> and <code class="docutils literal notranslate"><span class="pre">~/JemJiveLibs/jive-2.2</span></code>, you type <code class="docutils literal notranslate"><span class="pre">nano</span> <span class="pre">.bashrc</span></code> and add:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">JEMDIR</span><span class="o">=</span><span class="nv">$HOME</span>/JemJiveLibs/jem-2.2
+<span class="nb">export</span><span class="w"> </span><span class="nv">JIVEDIR</span><span class="o">=</span><span class="nv">$HOME</span>/JemJiveLibs/jive-2.2
+</pre></div>
+</div>
+<p>While you’re at it, the current dawn version and the most recent Jem/Jive installation require newer versions from the c++ compilers. These are installed and can be used by some additional lines in the <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Update C++ compilers</span>
+module<span class="w"> </span>unload<span class="w"> </span>rocks-openmpi
+module<span class="w"> </span>load<span class="w"> </span>/share/apps/modules/openmpi2gcc5
+module<span class="w"> </span>load<span class="w"> </span>/share/apps/modules/gcc92
+module<span class="w"> </span>load<span class="w"> </span>/share/apps/modules/cmake37
+
+<span class="c1"># Include older gfortran for backwards compatibility</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">LD_PRELOAD</span><span class="o">=</span>/share/apps/gcc65/lib64/libgfortran.so.3
+</pre></div>
+</div>
+<p>Save and close and run <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">.bashrc</span></code></p>
+</li>
+<li><p>Go to the Jem-directory</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span><span class="nv">$JEMDIR</span>
+</pre></div>
+</div>
+</li>
+<li><p>Run the configure script.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./configure<span class="w"> </span>--with-ccache<span class="w"> </span>--hdf5-incdirs<span class="o">=[</span>path_to_hdf5_dir<span class="o">]</span><span class="w"> </span>--hdf5-libs<span class="o">=</span>hdf5_serial
+</pre></div>
+</div>
+<p>By adding <code class="docutils literal notranslate"><span class="pre">--with-ccache</span></code> you are using ccache during the compilation of Jem, Jive and Dawn. The references to the hdf5 libraries enable the use of the hdf5 file format in your code. For the current cluster configuration using the following path works:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./configure<span class="w"> </span>--with-ccache<span class="w"> </span>--hdf5-incdirs<span class="o">=</span>/usr/include/hdf5/serial<span class="w"> </span>--hdf5-libdirs<span class="o">=</span>/usr/lib/x86_64-linux-gnu/hdf5/serial
+</pre></div>
+</div>
+<p>For Jem/Jive 3.0 add the following excluding options to the configure step of Jem:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>--without-crypto<span class="w"> </span>--without-ssl
+</pre></div>
+</div>
+</li>
+<li><p>Now compile the library:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span> make
+</pre></div>
+</div>
+</li>
+<li><p>Go to the Jive-directory</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>cd $JIVEDIR
+</pre></div>
+</div>
+</li>
+<li><p>Run the configure script</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>./configure
+</pre></div>
+</div>
+</li>
+<li><p>Compile the library:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>make
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="install-other-dependencies">
+<h2>Install other dependencies<a class="headerlink" href="#install-other-dependencies" title="Link to this heading"></a></h2>
+<section id="boost">
+<h3>Boost<a class="headerlink" href="#boost" title="Link to this heading"></a></h3>
+<p>Download the boost c++ library from <a class="reference external" href="https://www.boost.org/">boost.org</a>, the following installation was tested with <a class="reference external" href="https://www.boost.org/users/history/version_1_67_0.html">v 1.67 (unix)</a>. Unzip the files and copy to a folder in your home directory on the cluster, e.g. <code class="docutils literal notranslate"><span class="pre">libraries</span></code>, then continue with the installation applying the bootstrap script:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rng
+<span class="nb">cd</span><span class="w"> </span>libraries/boost_1_67_0/
+./bootstrap.sh
+./b2<span class="w"> </span>--prefix<span class="o">=</span>&lt;<span class="nb">local</span><span class="w"> </span>destination&gt;
+</pre></div>
+</div>
+<p>Next we also need to inform the <code class="docutils literal notranslate"><span class="pre">cpp</span></code> compiler to include the boost libraries upon compilation.  The same holds for the vtk libraries, so let’s include those while we’re at it. Return to your cluster homepage (<code class="docutils literal notranslate"><span class="pre">cd</span></code>) and open the <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code> file again. In the same section of the Jem/Jive related lines add:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">MY_LIBDIRS</span><span class="o">=</span><span class="s2">&quot;/usr/lib64/vtk </span><span class="nv">$HOME</span><span class="s2">/libraries/boost_1_67_0&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">MY_INCDIRS</span><span class="o">=</span><span class="s2">&quot;/usr/include/vtk </span><span class="nv">$HOME</span><span class="s2">/libraries/boost_1_67_0/include&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CPATH</span><span class="o">=</span><span class="s2">&quot;/usr/include/vtk-6.2 </span><span class="nv">$HOME</span><span class="s2">/libraries/boost_1_67_0/lib&quot;</span>
+</pre></div>
+</div>
+<p>If you would for example also install the c++ eigen library, that should also go here. Note that also for dawn-standard one would need the link to the vtk libraries.</p>
+</section>
+</section>
+<section id="checkout-and-install-dawn-and-dawn-am">
+<h2>Checkout and install DAWN (and DAWN-AM)<a class="headerlink" href="#checkout-and-install-dawn-and-dawn-am" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p>Next, you clone dawn from the git server. Make sure that you do this in the correct directory, e.g. <code class="docutils literal notranslate"><span class="pre">mkdir</span> <span class="pre">dawn</span></code>, <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">dawn</span></code>, and then:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>http://momgit.wfw.wtb.tue.nl/joris/dawn-standard.git
+</pre></div>
+</div>
+</li>
+<li><p>Do the same for dawn-AM:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://gitlab.tue.nl/JRemmers/dawn-am.git
+</pre></div>
+</div>
+</li>
+<li><p>Add the path to Dawn to the <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code> file.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">DAWNDIR</span><span class="o">=</span><span class="nv">$HOME</span>/dawn/dawn-standard
+</pre></div>
+</div>
+</li>
+<li><p>Add the directory with the executables to <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:<span class="nv">$HOME</span>/dawn/dawn-standard/bin
+</pre></div>
+</div>
+</li>
+<li><p>The dawn related section in your <code class="docutils literal notranslate"><span class="pre">.bashrc</span></code> file should now look somewhat like this, depending on the paths you chose:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">MY_LIBDIRS</span><span class="o">=</span><span class="s2">&quot;/usr/lib64/vtk </span><span class="nv">$HOME</span><span class="s2">/libraries/boost_1_67_0&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">MY_INCDIRS</span><span class="o">=</span><span class="s2">&quot;/usr/include/vtk </span><span class="nv">$HOME</span><span class="s2">/libraries/boost_1_67_0/include&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">JEMDIR</span><span class="o">=</span><span class="nv">$HOME</span>/JemJiveLibs/jem-2.2
+<span class="nb">export</span><span class="w"> </span><span class="nv">JIVEDIR</span><span class="o">=</span><span class="nv">$HOME</span>/JemJiveLibs/jive-2.2
+<span class="nb">export</span><span class="w"> </span><span class="nv">DAWNDIR</span><span class="o">=</span><span class="nv">$HOME</span>/dawn/dawn-standard
+<span class="nb">export</span><span class="w"> </span><span class="nv">DAWNAMDIR</span><span class="o">=</span><span class="nv">$HOME</span>/dawn-dawn-am
+<span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:<span class="nv">$HOME</span>/dawn/dawn-standard/bin
+<span class="nb">export</span><span class="w"> </span><span class="nv">CPATH</span><span class="o">=</span><span class="s2">&quot;/usr/include/vtk-6.2 </span><span class="nv">$HOME</span><span class="s2">/libraries/boost_1_67_0/lib&quot;</span>
+
+<span class="nb">alias</span><span class="w"> </span><span class="nv">dawn</span><span class="o">=</span><span class="nv">$DAWNDIR</span>/bin/dawn
+</pre></div>
+</div>
+</li>
+<li><p>Now go through the installation as usual with one <em><strong>important</strong></em> remark before the final <code class="docutils literal notranslate"><span class="pre">make;</span> <span class="pre">make</span> <span class="pre">opt</span></code>, i.e. comment out (<code class="docutils literal notranslate"><span class="pre">//</span></code>) the lines that contain graphical libraries in <code class="docutils literal notranslate"><span class="pre">$DAWNDIR/programs/dawn/dawn.cpp</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>//<span class="w"> </span><span class="c1">#include &lt;jive/gl/declare.h&gt;</span>
+//<span class="w"> </span><span class="c1">#include &lt;jive/gl/DisplayModule.h&gt;</span>
+</pre></div>
+</div>
+</li>
+</ol>
+<p>Note that the c++ compiler on the cluster is rather old and sections that might run perfectly on your local system can raise errors on the cluster.</p>
+</section>
+<section id="running-dawn-am-simulations">
+<h2>Running DAWN(-AM) simulations<a class="headerlink" href="#running-dawn-am-simulations" title="Link to this heading"></a></h2>
+<p>Running a simulation on the cluster is entirely different compared to one on your local system. Do <em><strong>not</strong></em> run the intended simulation by typing into your terminal <code class="docutils literal notranslate"><span class="pre">dawn</span> <span class="pre">[nameoftestcase]</span></code>. Instead, and this is where some cluster knowledge comes in handy (see <a class="reference external" href="http://www.mate.tue.nl/~cluster/index.html">mate.tue.nl/~cluster/</a>), you submit your <em>job</em> to a compute-node through a <code class="docutils literal notranslate"><span class="pre">pbs</span></code>-script. For a DAWN job, such a script (which is placed in the same directory of the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file of interest) might look like the following <code class="docutils literal notranslate"><span class="pre">submitMyJob.pbs</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+<span class="c1">#PBS -S /bin/bash</span>
+<span class="c1">#PBS -j oe</span>
+<span class="c1">#PBS -o pbs.out</span>
+<span class="c1">#PBS -l nodes=1:ppn=1</span>
+<span class="c1">#PBS -l pmem=2gb</span>
+<span class="c1">#PBS -l vmem=2gb</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
+
+<span class="c1"># 1. Options [MODIFY TO YOUR NEEDS]</span>
+<span class="c1"># ==============================</span>
+
+<span class="nv">dawn</span><span class="o">=</span><span class="s2">&quot;/home/[your-user-name-of-choice]/dawn/dawn-standard/bin/dawn&quot;</span>
+<span class="nv">proFile</span><span class="o">=</span><span class="s2">&quot;[name-of-test-case]&quot;</span>
+
+<span class="c1"># 2. Generate unique directory name [DO NOT CHANGE]</span>
+<span class="c1"># ==============================================</span>
+
+<span class="c1"># store my username</span>
+<span class="nv">username</span><span class="o">=</span><span class="sb">`</span>whoami<span class="sb">`</span>
+
+<span class="c1"># set the name of the temporary directory on the compute-node as a combination</span>
+<span class="c1"># of the username and the job-id (assigned by the queuing system)</span>
+<span class="nv">computedir</span><span class="o">=</span><span class="s2">&quot;/state/partition1/</span><span class="nv">$username</span><span class="s2">/</span><span class="si">${</span><span class="nv">PBS_JOBID</span><span class="p">%%.*</span><span class="si">}</span><span class="s2">&quot;</span>
+
+<span class="c1"># 3. Transfer to node [DO NOT CHANGE]</span>
+<span class="c1"># ===================================</span>
+
+<span class="c1"># create/empty the temporary directory on the compute-node</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>!<span class="w"> </span>-d<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$computedir</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">   </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$computedir</span><span class="s2">&quot;</span>
+<span class="k">else</span>
+<span class="w">   </span>rm<span class="w"> </span>-rf<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">computedir</span><span class="si">}</span><span class="s2">&quot;</span>/*
+<span class="k">fi</span>
+
+<span class="c1"># change current directory to the location of the qsub-command</span>
+<span class="c1"># (in the home directory on the head-node)</span>
+<span class="nb">cd</span><span class="w"> </span><span class="si">${</span><span class="nv">PBS_O_WORKDIR</span><span class="si">}</span>
+<span class="c1"># copy all files/folders in the directory of the qsub-command</span>
+cp<span class="w"> </span>-prf<span class="w"> </span>*<span class="w"> </span><span class="nv">$computedir</span>
+<span class="c1"># change directory to the temporary directory on the compute-node</span>
+<span class="nb">cd</span><span class="w"> </span><span class="nv">$computedir</span>
+
+<span class="c1"># 4. Execute [MODIFY TO YOUR NEED]</span>
+<span class="c1"># ================================</span>
+
+<span class="c1"># create a file with the hostname in the folder of the qsub-command</span>
+<span class="nb">echo</span><span class="w"> </span><span class="sb">`</span>hostname<span class="sb">`</span><span class="w"> </span>&gt;<span class="w"> </span><span class="si">${</span><span class="nv">PBS_O_WORKDIR</span><span class="si">}</span>/computenode.txt
+
+<span class="c1"># Execute DAWN</span>
+<span class="nv">$dawn</span><span class="w"> </span><span class="nv">$proFile</span>
+
+<span class="c1"># 5. Transfer back to the head-node [DO NOT CHANGE]</span>
+<span class="c1"># =================================================</span>
+
+<span class="c1"># change directory to the location of the qsub-command (on the head-node)</span>
+<span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">PBS_O_WORKDIR</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="c1"># copy everything from the temporary directory on the compute-node</span>
+cp<span class="w"> </span>-prf<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">computedir</span><span class="si">}</span><span class="s2">&quot;</span>/*<span class="w"> </span>.
+<span class="c1"># erase the temporary directory from the compute-node</span>
+rm<span class="w"> </span>-rf<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$computedir</span><span class="s2">&quot;</span>
+</pre></div>
+</div>
+<p>Let’s go through this file step by step to fully comprehend its contents. Section 0 (the top) defines a number of relevant parameters: <code class="docutils literal notranslate"><span class="pre">nodes=1:ppn=1</span></code> specifies that you use one compute node and one core. For dawn (at the time of writing) it makes no sense to claim more, <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">OMP_NUM_THREADS=1</span></code> is an additional security to restrict the number of nodes to 1. <code class="docutils literal notranslate"><span class="pre">pmem=2gb</span></code> and <code class="docutils literal notranslate"><span class="pre">vmem=2gb</span></code> specify the amount of <em>memory per computational core</em> and the <em>total virtual memory</em> used, respectively.</p>
+<p>In section 1 you specify the name of the <code class="docutils literal notranslate"><span class="pre">.pro</span></code> file of interest and the path to dawn. Section 2 and 3 which should not be changed ensure that the current directory is transfered to the compute-node (all recursive directories are as well, so take this into account).  Section 4 writes the compute-node name to a file and runs <code class="docutils literal notranslate"><span class="pre">dawn</span> <span class="pre">$proFile</span></code> in this example. Section 5 (which again should not be changed) transfers the files back to the head-node and deletes the files on the compute-node. If for some reason the simulation fails the compute-node is not correctly cleaned, it is your responsibility to do so.</p>
+<p>In order to start the computation in the rng folder with the <code class="docutils literal notranslate"><span class="pre">.pbs</span></code> script you now run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>qsub<span class="w"> </span>submitMyJob.pbs
+</pre></div>
+</div>
+<p>For job monitoring and other options I refer to the cluster-manual: <a class="reference external" href="http://www.mate.tue.nl/~cluster/index.html">mate.tue.nl/~cluster/</a></p>
+<hr class="docutils" />
+<p>This manual was written by <em>Steyn Westbeek</em> with the help of the regular installation manual <a class="reference internal" href="#install_linux.md"><span class="xref myst">install_linux.md </span></a> and could not have been made possible without support of <em>Rody van Tuijl</em>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

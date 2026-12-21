@@ -1,0 +1,33 @@
+{
+  // Config of gcode_time_control.py for gcode_demo_lpbf.gcode:
+  //   python3 gcode_time_control.py --gcode gcode_demo_lpbf.gcode \
+  //     --config time_control_lpbf.json --output gcode_demo_lpbf.ndjson
+  "start": {
+    "position": { "X": 0.0, "Y": 0.0, "Z": 0.0 },
+    "absolute_mode": true
+  },
+  // deltat of an action = initial time step of the solver at its start;
+  // the adaptive time step control takes over afterwards. min = max gives
+  // every time-consuming action (moves, arcs, dwells) 1e-5 s, as the
+  // action files of the paper. travel_resolution = 0 switches off the
+  // feed-rate based step (for slow FFF-type moves, see the script).
+  "deltat": {
+    "min": 1.0e-5,
+    "max": 1.0e-5,
+    "travel_resolution": 0
+  },
+  "commands": {
+    // G28 (home) is not needed: the source starts at (0, 0, 0)
+    "skip": ["G28"],
+    // the script gives arcs no deltat by default; with this override every
+    // arc is an action of its own with the initial step 1e-5 s
+    "overrides": [
+      { "match": "^G0?[23]\\b", "deltat": 1.0e-5 }
+    ]
+  },
+  "end": {
+    "append_terminate": true,
+    "end_dwell": 0.0,        // the G-code ends with its own cooling dwell (G4 P50)
+    "baseplate": "none"
+  }
+}

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.1.6. AxiSymmetricFiniteStrain &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.1.7. ElectroMechanic" href="ElectroMechanic.html" />
+    <link rel="prev" title="6.1.5. AMThermoCont" href="AMThermoCont.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="AMHygroCont.html">6.1.1. AMHygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoCont.html">6.1.5. AMThermoCont</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.1.6. AxiSymmetricFiniteStrain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ElectroMechanic.html">6.1.7. ElectroMechanic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainCont.html">6.1.8. FiniteStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainPorous.html">6.1.9. FiniteStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GradientCont.html">6.1.10. GradientCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroAxiSym.html">6.1.11. HygroAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroCont.html">6.1.12. HygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroNeumann.html">6.1.13. HygroNeumann</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroSmallStrainCont.html">6.1.14. HygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainAxiSym.html">6.1.15. SmallStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainCont.html">6.1.16. SmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainPorous.html">6.1.17. SmallStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoCont.html">6.1.18. ThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoHygroSmallStrainCont.html">6.1.19. ThermoHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoSmallStrainCont.html">6.1.20. ThermoSmallStrainCont</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.1.6. </span>AxiSymmetricFiniteStrain</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/AxiSymmetricFiniteStrain.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="axisymmetricfinitestrain">
+<h1><span class="section-number">6.1.6. </span>AxiSymmetricFiniteStrain<a class="headerlink" href="#axisymmetricfinitestrain" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">AxiSymmetricFiniteStrain</span></code> is a displacement-based continuum element for
+axisymmetric analyses with large displacements and large rotations. The
+geometry, the loading and the response are assumed to be rotationally
+symmetric about an axis, so that the problem is solved on a 2D cross-section.
+The element uses the Green–Lagrange strain and the second Piola–Kirchhoff
+stress in a total Lagrangian formulation, like
+<a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>; the stress and the material tangent
+are supplied by the material model.</p>
+<p>The mesh must be two-dimensional. The <code class="docutils literal notranslate"><span class="pre">x</span></code>-coordinate is the radial coordinate
+<span class="math notranslate nohighlight">\(r\)</span> and the <code class="docutils literal notranslate"><span class="pre">y</span></code>-coordinate the axial coordinate <span class="math notranslate nohighlight">\(z\)</span>; the axis of
+symmetry is the line <span class="math notranslate nohighlight">\(x = 0\)</span>. Every node carries the radial
+displacement <code class="docutils literal notranslate"><span class="pre">dx</span></code> and the axial displacement <code class="docutils literal notranslate"><span class="pre">dy</span></code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current version the stiffness routine of this element calls shape
+gradient functions and uses shape data that are never initialised. An
+analysis with this model stops with an invalid memory reference at the first
+stiffness computation. The page documents the formulation as it is
+implemented; see <a class="reference internal" href="#element-computations"><span class="xref myst">Element computations</span></a>.</p>
+</div>
+<p>For axisymmetric problems with small deformations, use
+<a class="reference internal" href="SmallStrainAxiSym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>. For plane or 3D problems with
+large deformations, use <a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>A point with reference coordinates <span class="math notranslate nohighlight">\((R, Z)\)</span> moves to
+<span class="math notranslate nohighlight">\((R + u_r, Z + u_z)\)</span>; the displacement in the circumferential
+direction is zero. In the cylindrical coordinates
+<span class="math notranslate nohighlight">\((r, z, \theta)\)</span>, the deformation gradient is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{F} =
+\begin{bmatrix}
+1 + \dfrac{\partial u_r}{\partial R} &amp; \dfrac{\partial u_r}{\partial Z} &amp; 0 \\[1ex]
+\dfrac{\partial u_z}{\partial R} &amp; 1 + \dfrac{\partial u_z}{\partial Z} &amp; 0 \\[1ex]
+0 &amp; 0 &amp; 1 + \dfrac{u_r}{R}
+\end{bmatrix},\end{split}\]</div>
+<p>where the hoop component <span class="math notranslate nohighlight">\(F_{33} = 1 + u_r/R\)</span> describes the change of
+the circumference. The Green–Lagrange strain is
+<span class="math notranslate nohighlight">\(\mathbf{E} = \tfrac{1}{2}(\mathbf{F}^{\mathrm{T}}\mathbf{F} - \mathbf{I})\)</span>. It is passed to the material as a full 3D strain vector
+<span class="math notranslate nohighlight">\([E_{rr}, E_{zz}, E_{\theta\theta}, 2E_{z\theta}, 2E_{r\theta}, 2E_{rz}]\)</span>, in which the components <span class="math notranslate nohighlight">\(E_{z\theta}\)</span> and
+<span class="math notranslate nohighlight">\(E_{r\theta}\)</span> are zero. The element uses four of the six components:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{E} =
+\begin{bmatrix} E_{rr} &amp; E_{zz} &amp; E_{\theta\theta} &amp; 2E_{rz}
+\end{bmatrix}^{\mathrm{T}},
+\qquad
+\mathbf{S} =
+\begin{bmatrix} S_{rr} &amp; S_{zz} &amp; S_{\theta\theta} &amp; S_{rz}
+\end{bmatrix}^{\mathrm{T}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{S}\)</span> is the second Piola–Kirchhoff stress returned by the
+material.</p>
+</section>
+<section id="balance-of-momentum">
+<h3>Balance of momentum<a class="headerlink" href="#balance-of-momentum" title="Link to this heading"></a></h3>
+<p>The weak form is that of <a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>, with the
+volume element of a ring, <span class="math notranslate nohighlight">\(\mathrm{d}\Omega_0 = 2\pi R\, \mathrm{d}R\,\mathrm{d}Z\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\int_{A_0} \delta\mathbf{E}^{\mathrm{T}} \mathbf{S}\; 2\pi R
+\,\mathrm{d}A_0
++ \int_{A_0} \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\; 2\pi R \,\mathrm{d}A_0
+= \delta W_{\text{ext}} ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(A_0\)</span> is the cross-section in the reference configuration. The
+integrals are taken over the full circumference (an angle of
+<span class="math notranslate nohighlight">\(2\pi\)</span>), not per radian.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The displacements <span class="math notranslate nohighlight">\(u_r\)</span> and <span class="math notranslate nohighlight">\(u_z\)</span> are interpolated from the
+nodal values with the shape functions <span class="math notranslate nohighlight">\(\phi_i\)</span>, and the reference
+radius at an integration point is <span class="math notranslate nohighlight">\(R = \sum_i \phi_i R_i\)</span>. The
+variation of the strain is
+<span class="math notranslate nohighlight">\(\delta\mathbf{E} = \mathbf{B}_{\mathrm{NL}}\,\delta\mathbf{a}\)</span>, with
+the block of node <span class="math notranslate nohighlight">\(i\)</span></p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{B}_{\mathrm{NL},i} =
+\begin{bmatrix}
+F_{11}\,\phi_{i,R} &amp; F_{21}\,\phi_{i,R} \\
+F_{12}\,\phi_{i,Z} &amp; F_{22}\,\phi_{i,Z} \\
+F_{33}\,\phi_i / R &amp; 0 \\
+F_{11}\,\phi_{i,Z} + F_{12}\,\phi_{i,R} &amp;
+F_{21}\,\phi_{i,Z} + F_{22}\,\phi_{i,R}
+\end{bmatrix}.\end{split}\]</div>
+<p>The internal force vector, the tangent stiffness matrix and the mass matrix
+of an element are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\text{int}} = \int_{A_{0,e}}
+\mathbf{B}_{\mathrm{NL}}^{\mathrm{T}} \mathbf{S}\; 2\pi R \,\mathrm{d}A_0,
+\qquad
+\mathbf{K} = \int_{A_{0,e}} \mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}
+\mathbf{D}\, \mathbf{B}_{\mathrm{NL}}\; 2\pi R \,\mathrm{d}A_0
++ \mathbf{K}_{\mathrm{geo}},\]</div>
+<div class="math notranslate nohighlight">
+\[\mathbf{M} = \int_{A_{0,e}} \rho\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\; 2\pi R \,\mathrm{d}A_0 ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is the material tangent reduced to the four
+components. The geometric stiffness contains, for the radial and the axial
+displacement of nodes <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(j\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[k_{ij} = \int_{A_{0,e}} \left( S_{rr}\,\phi_{i,R}\,\phi_{j,R}
++ S_{zz}\,\phi_{i,Z}\,\phi_{j,Z}
++ S_{rz} \left( \phi_{i,R}\,\phi_{j,Z} + \phi_{i,Z}\,\phi_{j,R} \right)
+\right) 2\pi R \,\mathrm{d}A_0 ,\]</div>
+<p>and, for the radial displacements only, the additional hoop term
+<span class="math notranslate nohighlight">\(\int S_{\theta\theta}\,\phi_i\,\phi_j / R^2 \; 2\pi R \,\mathrm{d}A_0\)</span>. The system is solved with Newton–Raphson iterations, as
+for <a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Degrees of freedom per node</p></th>
+<th class="head"><p>Components used by the element</p></th>
+<th class="head"><p>Components passed to the material</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code> (radial), <code class="docutils literal notranslate"><span class="pre">dy</span></code> (axial)</p></td>
+<td><p>4: <span class="math notranslate nohighlight">\(rr\)</span>, <span class="math notranslate nohighlight">\(zz\)</span>, <span class="math notranslate nohighlight">\(\theta\theta\)</span>, <span class="math notranslate nohighlight">\(rz\)</span></p></td>
+<td><p>6 (3D)</p></td>
+</tr>
+</tbody>
+</table>
+<p>A mesh of another dimension stops the run with the message
+<code class="docutils literal notranslate"><span class="pre">Rank</span> <span class="pre">must</span> <span class="pre">by</span> <span class="pre">2</span></code>. Because the material receives a 3D strain vector, it must
+be a material for 3D stress states, such as
+<a class="reference internal" href="../materials/elastic/Isotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Isotropic</span></code></span></a>; its stress output labels
+(<code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>) then refer to the
+<span class="math notranslate nohighlight">\(r\)</span>, <span class="math notranslate nohighlight">\(z\)</span> and <span class="math notranslate nohighlight">\(\theta\)</span> directions in this order.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Shape</p></th>
+<th class="head"><p>Integration points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p>Linear triangle</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p>Bilinear quadrilateral</p></td>
+<td><p>4 (2 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>6</p></td>
+<td><p>Quadratic triangle</p></td>
+<td><p>7</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>8</p></td>
+<td><p>Quadratic (serendipity) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>9</p></td>
+<td><p>Biquadratic (Lagrange) quadrilateral</p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Elements with another number of nodes are rejected when the analysis starts.
+Each shape uses the default Gauss rule of the Jive shape library. As for the
+other continuum elements, linear and quadratic shapes cannot be combined in
+one model. The integration points lie inside the elements, so nodes on the
+axis (<span class="math notranslate nohighlight">\(x = 0\)</span>) are allowed; the mesh must not extend to negative
+<span class="math notranslate nohighlight">\(x\)</span>.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Material state.</strong> Every integration point is registered as a sample
+point of the material.</p></li>
+<li><p><strong>Internal force.</strong> At each integration point the element computes
+<span class="math notranslate nohighlight">\(\mathbf{F}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{E}\)</span> with the reference radius
+<span class="math notranslate nohighlight">\(R\)</span>, passes them to the material and integrates
+<span class="math notranslate nohighlight">\(\mathbf{B}_{\mathrm{NL}}^{\mathrm{T}}\mathbf{S}\)</span> with the weight
+<span class="math notranslate nohighlight">\(2\pi R\)</span>. This routine is complete.</p></li>
+<li><p><strong>Stiffness.</strong> The stiffness routine computes the material and geometric
+stiffness described above. Before it does so, it selects between a total
+and an updated Lagrangian branch with a switch that is never set (there is
+no input key for it), and both branches call shape gradient functions that
+are never initialised; the updated branch also uses shape data that are
+never created. The matrix computed in these branches would be overwritten
+by <span class="math notranslate nohighlight">\(\mathbf{B}_{\mathrm{NL}}\)</span>, but the calls themselves make the run
+stop (see the warning at the top of the page).</p></li>
+<li><p><strong>External force.</strong> The element has no external force routine: a
+<code class="docutils literal notranslate"><span class="pre">bodyforces</span></code> block is read but has no effect.</p></li>
+<li><p><strong>Mass.</strong> The consistent mass matrix uses the density <code class="docutils literal notranslate"><span class="pre">rho</span></code> of the material
+and the weight <span class="math notranslate nohighlight">\(2\pi R\)</span>; the lumped mass is its row sum.</p></li>
+<li><p><strong>Dissipation and output.</strong> The element computes no dissipation and has no
+output routine of its own; stresses are available through the material.</p></li>
+<li><p><strong>Thickness.</strong> <code class="docutils literal notranslate"><span class="pre">Thickness</span></code> is read for every 2D model and would multiply
+all element matrices and vectors. Do not specify it: the
+<span class="math notranslate nohighlight">\(2\pi R\)</span> weight already accounts for the full ring.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;AxiSymmetricFiniteStrain&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group to which the model applies.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Material</span></code></p></td>
+<td><p>Name of the material block.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>material block</em></p></td>
+<td><p>Block with the name given by <code class="docutils literal notranslate"><span class="pre">Material</span></code>, containing the material <code class="docutils literal notranslate"><span class="pre">type</span></code> and its parameters.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p>The model has no parameters of its own; in particular, there is no
+<code class="docutils literal notranslate"><span class="pre">Lagrange</span></code> key as in <a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>.</p>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The material block is placed inside the model block. It must describe a 3D
+stress state, for example <a class="reference internal" href="../materials/elastic/Isotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Isotropic</span></code></span></a>.
+The element treats the returned stress as the second Piola–Kirchhoff stress;
+see the remarks on the material in <a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>.
+For the other parameters, see the <a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a>.</p>
+<p>One material parameter is also read by the element itself:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density in the reference configuration.</p></td>
+<td><p>Float</p></td>
+<td><p>Required for dynamic analyses</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in the <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory uses <code class="docutils literal notranslate"><span class="pre">AxiSymmetricFiniteStrain</span></code>.</p>
+<section id="example-1-model-block">
+<h3>Example 1: Model block<a class="headerlink" href="#example-1-model-block" title="Link to this heading"></a></h3>
+<p>The model block for an isotropic elastic material. It is an illustration;
+with the current implementation the analysis stops at the first stiffness
+computation (see the warning at the top of the page).</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type        = &quot;Matrix&quot;;
+  matrix.type = &quot;Sparse&quot;;
+
+  model =
+  {
+    type     = &quot;AxiSymmetricFiniteStrain&quot;;
+    elements = &quot;all&quot;;
+
+    Material = &quot;Mat&quot;;
+
+    Mat =
+    {
+      type = &quot;Isotropic&quot;;
+      Emod = 1.0e6;
+      Pois = 0.25;
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>: plane and 3D finite-strain
+element</p></li>
+<li><p><a class="reference internal" href="SmallStrainAxiSym.html"><span class="std std-doc">SmallStrainAxiSym</span></a>: axisymmetric small-strain
+element</p></li>
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="AMThermoCont.html" class="btn btn-neutral float-left" title="6.1.5. AMThermoCont" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ElectroMechanic.html" class="btn btn-neutral float-right" title="6.1.7. ElectroMechanic" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

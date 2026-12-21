@@ -1,0 +1,27 @@
+---
+title: NutilsWriter Module
+---
+
+# NutilsWriter Module
+
+`NutilsWriteModule` writes output for Nutils-oriented post-processing.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "NutilsWriter";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `interval` | No | integer | implementation-defined | positive integer | Write interval in solver steps. |
+| `format` | No | string | `"original"` | `"original"` | Output backend format. |
+
+## Notes
+
+- Only `format = "original"` is implemented in the current code.
+- The `netCDF` and `hdf5` branches are present but not implemented.

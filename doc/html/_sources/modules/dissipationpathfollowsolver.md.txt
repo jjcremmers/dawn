@@ -1,0 +1,39 @@
+---
+title: DissipationPathFollowSolver Module
+---
+
+# DissipationPathFollowSolver Module
+
+`DissipationPathFollowModule` switches between force control and
+dissipation-based path-following using dissipated energy criteria.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "DissipationPathFollowSolver";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mainLoad` | Yes | object | none | valid load block | Main path-follow load definition. |
+| `switchEnergy` | Yes | real | none | positive real | Dissipated-energy threshold for switching control mode. |
+| `switchBackEnergy` | No | real | implementation-defined | positive real | Optional threshold for switching back. |
+| `timeControlMode` | No | boolean | implementation-defined | `true`, `false` | Enables rate-based time control behavior. |
+| `forceControl` | No | object | not set | valid block | Path-follow settings used in force-control mode. |
+| `dissipationControl` | No | object | not set | valid block | Path-follow settings used in dissipation-control mode. |
+| `dissipationControl.method` | No | string | implementation-defined | `classic`, `general` | Dissipation-control algorithm. |
+| `restartControl` | No | object | not set | valid block | Restart policy settings. |
+| `timeControlSettings` | No | object | not set | valid block | Rate-based time control settings. |
+| `timeControlSettings.endTime` | Conditionally | real | none | positive real | Final simulation time in time-control mode. |
+| `timeControlSettings.appliedLoadDof` | Conditionally | string | none | valid dof name | Applied load degree of freedom in time-control mode. |
+| `timeControlSettings.strainRate` | Conditionally | real | none | positive real | Prescribed strain rate in time-control mode. |
+
+## Notes
+
+- `timeControlSettings` becomes important when `timeControlMode = true`.
+- This solver is intended for path-follow problems where dissipation is a more
+  stable control variable than load or displacement alone.

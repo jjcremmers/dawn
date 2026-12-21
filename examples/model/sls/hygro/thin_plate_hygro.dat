@@ -1,0 +1,62 @@
+<Nodes>
+  1   0.00   0.00   0.00 ;
+  2   0.50   0.00   0.00 ;
+  3   1.00   0.00   0.00 ;
+  4   0.00   0.50   0.00 ;
+  5   0.50   0.50   0.00 ;
+  6   1.00   0.50   0.00 ;
+  7   0.00   1.00   0.00 ;
+  8   0.50   1.00   0.00 ;
+  9   1.00   1.00   0.00 ;
+ 10   0.00   0.00   0.05 ;
+ 11   0.50   0.00   0.05 ;
+ 12   1.00   0.00   0.05 ;
+ 13   0.00   0.50   0.05 ;
+ 14   0.50   0.50   0.05 ;
+ 15   1.00   0.50   0.05 ;
+ 16   0.00   1.00   0.05 ;
+ 17   0.50   1.00   0.05 ;
+ 18   1.00   1.00   0.05 ;
+</Nodes>
+
+<Elements>
+  1   1  2  5  4  10 11 14 13 ;
+  2   2  3  6  5  11 12 15 14 ;
+  3   4  5  8  7  13 14 17 16 ;
+  4   5  6  9  8  14 15 18 17 ;
+</Elements>
+
+<ElementGroup name = "Plate">
+
+  { 1 , 2 , 3 , 4 }
+
+</ElementGroup>
+
+<NodeGroup name = "leftMid">
+
+  { 1 , 4 , 7 }
+
+</NodeGroup>
+
+<NodeGroup name = "rightMid">
+
+  { 3 , 6 , 9 }
+
+</NodeGroup>
+
+<NodeGroup name = "leftAll">
+
+  { 1 , 4 , 7 , 10 , 13 , 16 }
+
+</NodeGroup>
+
+<NodeConstraints>
+
+  humidity[leftMid]  = 1.0;
+  humidity[rightMid] = 0.0;
+
+  dx[leftAll] = 0.0;
+  dy[leftAll] = 0.0;
+  dz[leftAll] = 0.0;
+
+</NodeConstraints>

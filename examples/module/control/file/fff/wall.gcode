@@ -1,0 +1,48 @@
+; Shorter FFF wall (mm), centered for a flat detailed bead without clipping
+G21
+G90
+M103
+
+G1 X-3.0 Y0.0 Z0.3 F1200
+
+; pass 1
+M101
+G1 X3.0 Y0.0 F240
+M103
+
+; pass 2
+G1 Z0.6 F700
+G1 X3.0 Y0.0 F1200
+M101
+G1 X-3.0 Y0.0 F240
+M103
+
+; pass 3
+G1 Z0.9 F700
+G1 X-3.0 Y0.0 F1200
+M101
+G1 X3.0 Y0.0 F240
+M103
+
+; pass 4
+G1 Z1.2 F700
+G1 X3.0 Y0.0 F1200
+M101
+G1 X-3.0 Y0.0 F240
+M103
+
+; pass 5
+G1 Z1.5 F700
+G1 X-3.0 Y0.0 F1200
+M101
+G1 X3.0 Y0.0 F240
+M103
+
+; pass 6
+G1 Z1.8 F700
+G1 X3.0 Y0.0 F1200
+M101
+G1 X-3.0 Y0.0 F240
+M103
+
+G4 P400

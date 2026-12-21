@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.1. Quickstart &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="3.2. Setting up an analysis" href="analysis.html" />
+    <link rel="prev" title="3. User Manual" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">3. User Manual</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">3.1. Quickstart</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#running-the-analysis">3.1.1. Running the analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-problem">3.1.2. The problem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-mesh-file">3.1.3. The mesh file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-input-file">3.1.4. The input file</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-model">The model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-modules">The modules</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#next-steps">3.1.5. Next steps</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.html">3.2. Setting up an analysis</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html"><span class="section-number">3. </span>User Manual</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">3.1. </span>Quickstart</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/user-manual/quickstart.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="quickstart">
+<h1><span class="section-number">3.1. </span>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading"></a></h1>
+<p>This page runs a complete analysis with Dawn and explains its input. The
+analysis is the installation test in
+<a class="reference internal" href="#../../../examples/installation/test.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/installation</span></code></span></a>: a patch
+test of five plane-stress elements. It assumes that Dawn has been installed
+as described in the <a class="reference internal" href="../installation/installation.html"><span class="std std-doc">installation guide</span></a>.</p>
+<section id="running-the-analysis">
+<h2><span class="section-number">3.1.1. </span>Running the analysis<a class="headerlink" href="#running-the-analysis" title="Link to this heading"></a></h2>
+<p>Go to the directory of the example and start Dawn with the input file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/dawn/examples/installation
+dawn<span class="w"> </span>test.pro
+</pre></div>
+</div>
+<p>Dawn prints a summary of the input and of the analysis to the
+terminal; the analysis takes less than a second.</p>
+<p>An analysis is defined by two files:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test.pro</span></code></p></td>
+<td><p>The <em>input file</em>: which models, materials and modules are used, and their parameters.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test.dat</span></code></p></td>
+<td><p>The <em>mesh file</em>: nodes, elements, groups of nodes, constraints and prescribed values.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The results are written to the same directory:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test.pvd</span></code>, <code class="docutils literal notranslate"><span class="pre">test_t1.vtu</span></code></p></td>
+<td><p>Displacements and stresses for <a class="reference external" href="https://www.paraview.org/">ParaView</a> (open the <code class="docutils literal notranslate"><span class="pre">.pvd</span></code> file).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test.gnu</span></code></p></td>
+<td><p>A table with selected values per step, for Gnuplot or a spreadsheet.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test.h5</span></code></p></td>
+<td><p>All results in HDF5 format.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test.log</span></code></p></td>
+<td><p>A log of the analysis.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-problem">
+<h2><span class="section-number">3.1.2. </span>The problem<a class="headerlink" href="#the-problem" title="Link to this heading"></a></h2>
+<p>The mesh consists of a rectangle of 0.24 × 0.12 with five irregular
+quadrilateral elements. Node 1 is fixed, and the displacements of the other
+corner nodes (2, 3 and 4) are prescribed according to the linear field</p>
+<div class="math notranslate nohighlight">
+\[u_x = 10^{-3}\left(x + \tfrac{1}{2}y\right), \qquad
+u_y = 10^{-3}\left(y + \tfrac{1}{2}x\right).\]</div>
+<p>This field gives a uniform strain
+<span class="math notranslate nohighlight">\(\varepsilon_{xx} = \varepsilon_{yy} = \gamma_{xy} = 10^{-3}\)</span>. A
+correct element reproduces it exactly, in every element, whatever the shape
+of the elements. With Young’s modulus <span class="math notranslate nohighlight">\(E = 10^6\)</span> and Poisson’s ratio
+<span class="math notranslate nohighlight">\(\nu = 0.25\)</span> in plane stress, the exact stresses are
+<span class="math notranslate nohighlight">\(\sigma_{xx} = \sigma_{yy} = 1333.3\)</span> and <span class="math notranslate nohighlight">\(\sigma_{xy} = 400\)</span>.
+These values appear in the columns <code class="docutils literal notranslate"><span class="pre">stressxx</span></code>, <code class="docutils literal notranslate"><span class="pre">stressyy</span></code> and <code class="docutils literal notranslate"><span class="pre">stressxy</span></code> of
+<code class="docutils literal notranslate"><span class="pre">test.gnu</span></code>.</p>
+</section>
+<section id="the-mesh-file">
+<h2><span class="section-number">3.1.3. </span>The mesh file<a class="headerlink" href="#the-mesh-file" title="Link to this heading"></a></h2>
+<p>The mesh file <code class="docutils literal notranslate"><span class="pre">test.dat</span></code> lists the nodes with their coordinates, and the
+elements with their nodes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;Nodes&gt;
+ 1  0.00  0.00 ;
+ 2  0.24  0.00 ;
+ ...
+&lt;/Nodes&gt;
+
+&lt;Elements&gt;
+  1   1  2  6  5 ;
+  2   2  3  7  6 ;
+  ...
+&lt;/Elements&gt;
+</pre></div>
+</div>
+<p>Groups of nodes get a name, which is used elsewhere to refer to them:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeGroup name = &quot;n1&quot;&gt;
+  { 1 }
+&lt;/NodeGroup&gt;
+</pre></div>
+</div>
+<p>The fixed node is defined by constraints on its degrees of freedom <code class="docutils literal notranslate"><span class="pre">dx</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dy</span></code>, and the prescribed displacements by a <em>node table</em>, here called
+<code class="docutils literal notranslate"><span class="pre">load1</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;NodeConstraints&gt;
+  dx[n1] =  0.00;
+  dy[n1] =  0.00;
+&lt;/NodeConstraints&gt;
+
+&lt;NodeTable name = &quot;load1&quot;&gt;
+  &lt;Section columns = &quot;dx&quot;&gt;
+    n2  0.24e-3;
+    n3  0.30e-3;
+    n4  0.06e-3;
+  &lt;/Section&gt;
+  &lt;Section columns = &quot;dy&quot; &gt;
+    n2  0.12e-3;
+    ...
+  &lt;/Section&gt;
+&lt;/NodeTable&gt;
+</pre></div>
+</div>
+</section>
+<section id="the-input-file">
+<h2><span class="section-number">3.1.4. </span>The input file<a class="headerlink" href="#the-input-file" title="Link to this heading"></a></h2>
+<p>The input file <code class="docutils literal notranslate"><span class="pre">test.pro</span></code> consists of blocks of the form
+<code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">};</span></code>. The first block names the mesh file; <code class="docutils literal notranslate"><span class="pre">$(CASE_NAME)</span></code>
+stands for the name of the input file without its extension, here <code class="docutils literal notranslate"><span class="pre">test</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>input =
+{
+  file = &quot;$(CASE_NAME).dat&quot;;
+};
+</pre></div>
+</div>
+<section id="the-model">
+<h3>The model<a class="headerlink" href="#the-model" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">model</span></code> block describes the physics. The outer model of type <code class="docutils literal notranslate"><span class="pre">Matrix</span></code>
+assembles the system of equations in a sparse matrix. The inner model
+defines the elements: all elements (<code class="docutils literal notranslate"><span class="pre">elements</span> <span class="pre">=</span> <span class="pre">&quot;all&quot;</span></code>) are small-strain
+continuum elements (<a class="reference internal" href="../models/SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>) with a
+plane-stress material (<a class="reference internal" href="../materials/elastic/PlaneStress.html"><span class="std std-doc">PlaneStress</span></a>):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type  = &quot;Matrix&quot;;
+  matrix.type = &quot;Sparse&quot;;
+
+  model =
+  {
+    type     = &quot;SmallStrainCont&quot;;
+    elements = &quot;all&quot;;
+
+    Material = &quot;Mat&quot;;
+
+    Mat =
+    {
+      type = &quot;PlaneStress&quot;;
+      Emod = 1.0e6;
+      Pois = 0.25;
+    };
+  };
+};
+</pre></div>
+</div>
+<p>The available element formulations are listed in
+<a class="reference internal" href="../models/overview.html"><span class="std std-doc">Models and Elements</span></a>, and the material models in
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials</span></a>.</p>
+</section>
+<section id="the-modules">
+<h3>The modules<a class="headerlink" href="#the-modules" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">modules</span></code> list defines which modules perform the analysis, and in which
+order. Each name refers to a block with the settings of that module:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>modules = [ &quot;solv&quot; , &quot;vtk&quot; , &quot;gnu&quot; , &quot;h5&quot; ];
+</pre></div>
+</div>
+<p>The first module solves the linear system of equations. The constraints of
+the mesh file are applied, and the load case <code class="docutils literal notranslate"><span class="pre">mainLoad</span></code> prescribes the
+values of node table <code class="docutils literal notranslate"><span class="pre">load1</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>solv =
+{
+  type = &quot;LinearModule&quot;;
+
+  constrainer =
+  {
+    type = &quot;Point&quot;;
+    mode = &quot;Filter&quot;;
+  };
+
+  matrix.type = &quot;Sparse&quot;;
+
+  solver =
+  {
+    type = &quot;LU&quot;;
+  };
+
+  loadCases = [&quot;mainLoad&quot;];
+
+  mainLoad =
+  {
+    prescribedState = &quot;load1&quot;;
+  };
+};
+</pre></div>
+</div>
+<p>The other three modules write the results: <code class="docutils literal notranslate"><span class="pre">vtk</span></code> the files for ParaView, <code class="docutils literal notranslate"><span class="pre">h5</span></code>
+the HDF5 file, and <code class="docutils literal notranslate"><span class="pre">gnu</span></code> the table <code class="docutils literal notranslate"><span class="pre">test.gnu</span></code>, with one column for each entry
+in its <code class="docutils literal notranslate"><span class="pre">labels</span></code> list:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gnu =
+{
+  type = &quot;GnuplotModule&quot;;
+
+  file = &quot;$(CASE_NAME).gnu&quot;;
+
+  labels = [ &quot;dispx5&quot; , ... , &quot;stressxx&quot; , ... ];
+
+  dispx5 =
+  {
+    type      = &quot;state&quot;;
+    nodes     = 5;
+    component = &quot;dx&quot;;
+  };
+
+  stressxx =
+  {
+    type  = &quot;S11&quot;;
+    nodes = 5;
+  };
+  ...
+};
+</pre></div>
+</div>
+<p>All solvers and output writers are described in <a class="reference internal" href="../modules/index.html"><span class="std std-doc">Modules</span></a>.</p>
+</section>
+</section>
+<section id="next-steps">
+<h2><span class="section-number">3.1.5. </span>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Change the input and run the analysis again: for example, change <code class="docutils literal notranslate"><span class="pre">Pois</span></code>
+and compare the stresses with the exact solution, or replace
+<code class="docutils literal notranslate"><span class="pre">PlaneStress</span></code> by <a class="reference internal" href="../materials/elastic/PlaneStrain.html"><span class="std std-doc">PlaneStrain</span></a>.</p></li>
+<li><p>Read <a class="reference internal" href="analysis.html"><span class="std std-doc">Setting up an analysis</span></a> for a complete description of
+the input file, the mesh file, loads and modules.</p></li>
+<li><p>Browse the <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory of Dawn: it contains input files for most
+models and modules. Starting from an example close to your problem is
+usually the fastest way to set up a new analysis.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="3. User Manual" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="analysis.html" class="btn btn-neutral float-right" title="3.2. Setting up an analysis" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

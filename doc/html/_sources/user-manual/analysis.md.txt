@@ -1,0 +1,533 @@
+# Setting up an analysis
+
+This page describes in detail how an analysis with Dawn is defined and run.
+The [Quickstart](quickstart.md) gives a short example of all parts; the
+parameters of the individual models, materials and modules are described in
+[Models and Elements](../models/overview.md),
+[Materials](../materials/overview.md) and [Modules](../modules/index.md).
+
+An analysis is defined by two files:
+
+- the **input file** (extension `.pro`), which selects the models, materials
+  and modules and sets their parameters;
+- the **mesh file** (usually extension `.dat`), which contains the nodes,
+  elements, groups, constraints and prescribed values.
+
+Dawn reads both, builds the model, and executes the modules of the input
+file until the analysis ends.
+
+## Running Dawn
+
+An analysis is started with the name of the input file:
+
+```bash
+dawn case.pro
+```
+
+`dawn` is the optimised program; use it for all analyses. When Dawn is
+built from the source code, there is also `dawn-dbg`, a version with debug
+information and additional checks. It is several times slower, but gives
+clearer error messages; use it while testing new code or tracing an error.
+In such a build, `dawn`, the former name of `dawn`, still works.
+
+It is easiest to run Dawn in the directory that contains the input and mesh
+files; the output files are then written to the same directory.
+
+Parameters of the input file can be set or changed on the command line with
+`-p`, followed by one or more assignments in the syntax of the input file:
+
+```bash
+dawn case.pro -p 'model.model.Mat.Emod = 2.0e5;'
+```
+
+Assignments after the name of the input file override the values in the
+file; assignments before it are read first, so that the file overrides
+them. This is useful for parameter studies, for example in the job arrays
+described in HPC. `dawn --help` (or
+`-h`, or `dawn` without an input file) lists the command-line options,
+and `dawn --version` prints the version of Dawn.
+
+### Parallel runs
+
+With `-np`, Dawn runs an analysis in parallel on one computer:
+
+```bash
+dawn -np 4 case.pro
+```
+
+Dawn then divides the mesh into as many blocks as there are processes, and
+each process computes one block. The processes run as threads of one
+program and share the memory of the computer, so `-np` needs no MPI and
+works with the compiled release. Choose at most the number of cores of the
+computer (`nproc` prints it).
+
+**The solver.** A parallel run needs an iterative solver for the system of
+equations. The direct solvers `LU`, `SparseLU` and `Skyline` do not support
+distributed matrices; with them the run stops with the message
+`solver ... does not support distributed matrices`.
+
+For solid models, use `GMRES` with a two-level preconditioner: `ILUd` on
+the block of each process, combined with a `Coarse` preconditioner that
+couples the blocks through their rigid-body motions. This is the setting of
+the examples in `examples/hpc/raasch`:
+
+```text
+solv =
+{
+  type = "LinearSolver";
+  ...
+  solver =
+  {
+    type = "GMRES";
+
+    precon =
+    {
+      type = "Dual";
+
+      precon0 =
+      {
+        type = "Coarse";
+        restrictor.type = "RigidBody";
+      };
+
+      precon1 =
+      {
+        type = "ILUd";
+        reorder = true;
+      };
+    };
+  };
+};
+```
+
+`ILUd` alone, with `CG` or `GMRES`, is often not enough: for the thin Raasch
+hook it converges on one process, but not on two or more, because each
+process then only sees its own block. A solver that does not converge stops
+the run with the message `the linear solver did not find a solution`. In a
+nonlinear analysis, the increment is restarted with a smaller step instead,
+until the analysis stops.
+
+Some problems, such as thin shells, are so ill-conditioned that no
+iterative solver converges. They need a direct solver and can only run on
+one process. Check first that the analysis converges with the iterative
+solver on one process (`-np 1`).
+
+**The partition.** The division of the mesh is written to
+`<case>.map.gz` and is read again by the next run with the same number of
+processes. A run with another number of processes prints a warning,
+discards the file and divides the mesh again. Delete the file after a
+change of the mesh.
+
+**The output.** Each process writes the output of its own block:
+
+| Output | Files in a parallel run |
+| --- | --- |
+| HDF5 (`HDF5Writer`) | `<prefix>_p0.h5`, `<prefix>_p1.h5`, … |
+| VTK (`VTKWriter`) | `<prefix>_t<step>_p<rank>.vtu`, all listed in one `<prefix>.pvd` |
+| Gnuplot (`Gnuplot`) | `<prefix>_p<rank>.gnu`; the module must have `prefix` instead of `file` |
+
+A Gnuplot module with `file` stops a parallel run with an error that
+`file` cannot be used in a parallel run: replace `file = "case.gnu";` by
+`prefix = "$(CASE_NAME)";`.
+
+**The speed.** A parallel run is not always faster. An iterative solver on
+several processes competes with a direct solver on one, and the processes
+share the memory bandwidth of the computer. In the Raasch example
+(150 000 degrees of freedom, `GMRES` with the preconditioner above), a load
+step took about 11 s on one process and about 6 s on four; the direct
+solver `SparseLU` needed about 28 s for one step on one process. Compare
+the time of a few steps with and without `-np` before starting a long
+analysis.
+
+**Clusters.** On a computer cluster, Dawn built with MPI runs on several
+computers with `mpirun -np 4 dawn case.pro`; see
+HPC. For that, Jem must be configured after
+MPI (`libopenmpi-dev`) is installed. The compiled release of Dawn is built
+without MPI: use `-np` with it, as `mpirun` would start independent copies
+of the same analysis.
+
+## The input file
+
+### Syntax
+
+The input file is a list of properties in the format of the Jem library:
+
+```text
+// A comment until the end of the line; /* ... */ for longer comments.
+
+name   = "a string";         // strings in double quotes
+value  = 1.0e-3;             // numbers
+flag   = true;               // booleans: true or false
+list   = [ 1.0 , 2.0 ];      // arrays of numbers or strings
+names  = [ "a" , "b" ];
+
+block =                      // a block groups properties
+{
+  key = 1.0;
+  sub = { key = 2.0; };      // blocks can be nested
+};
+
+block.other = 3.0;           // a dot refers to a property inside a block
+
+include "defaults.pro";      // reads the properties of another file
+```
+
+Every assignment ends with a semicolon. Names are case-sensitive: `Emod` and
+`emod` are different properties. `$(CASE_NAME)` is replaced by the name of
+the input file without its extension; use it to give the output files the
+same name as the input file.
+
+### Structure
+
+At the top level, an input file contains:
+
+```text
+input =                      // the mesh file
+{
+  file = "$(CASE_NAME).dat";
+};
+
+model =                      // the physics: elements, materials, loads
+{
+  ...
+};
+
+modules = [ "solv" , "vtk" ];   // the modules, in order of execution
+
+solv =                       // one block per module
+{
+  type = "...";
+  ...
+};
+
+vtk =
+{
+  type = "...";
+  ...
+};
+```
+
+The following sections describe the mesh file, the `model` block, loads,
+and the modules.
+
+## The mesh file
+
+The mesh file consists of sections between tags such as `<Nodes>` and
+`</Nodes>`.
+
+### Nodes and elements
+
+Each node has a number and its coordinates (two in 2D, three in 3D); each
+element has a number and the numbers of its nodes. Every line ends with a
+semicolon:
+
+```text
+<Nodes>
+  1  0.00  0.00 ;
+  2  0.24  0.00 ;
+  ...
+</Nodes>
+
+<Elements>
+  1   1  2  6  5 ;
+  2   2  3  7  6 ;
+  ...
+</Elements>
+```
+
+The dimension of the analysis follows from the number of coordinates. The
+type of an element (for example a linear triangle or a quadratic
+quadrilateral) follows from its number of nodes, and the node order follows
+the conventions of the Jive shape library; the element pages in
+[Models and Elements](../models/overview.md) list the supported shapes.
+
+### Groups
+
+Groups of nodes and elements get a name, which is used in the input file and
+in the rest of the mesh file:
+
+```text
+<NodeGroup name = "clamped">
+  { [1:27] , [290:563;17] }
+</NodeGroup>
+
+<NodeGroup name = "loadX">
+  { 17 }
+</NodeGroup>
+
+<ElementGroup name = "matrix">
+  { [1:9] }
+</ElementGroup>
+```
+
+A group contains single numbers and ranges. The range `[a:b]` contains the
+numbers from `a` up to *but not including* `b`, and `[a:b;s]` takes every
+`s`-th number of that range. The group `clamped` above therefore contains
+the nodes 1 to 26 and the nodes 290, 307, 324, ..., 545. The group `all`
+always exists and contains all nodes or all elements.
+
+### Constraints
+
+Fixed degrees of freedom are defined with constraints. A degree of freedom
+is written as its name followed by a node group in square brackets:
+
+```text
+<NodeConstraints>
+  dx[clamped] = 0.0;
+  dy[clamped] = 0.0;
+</NodeConstraints>
+```
+
+The names of the degrees of freedom are defined by the models, for example
+`dx`, `dy` and `dz` for displacements and `temp` for the temperature (see
+the model pages).
+
+### Node tables
+
+A node table assigns values to degrees of freedom of node groups. It is
+used for prescribed displacements and for point loads (see
+[Loads](#loads-and-load-cases)):
+
+```text
+<NodeTable name = "load1">
+  <Section columns = "dx">
+    loadX  0.5;
+  </Section>
+  <Section columns = "dy">
+    loadY -10.0;
+  </Section>
+</NodeTable>
+```
+
+Each section contains one degree of freedom; each line a node group (or a
+node number) and its value.
+
+### Other mesh formats
+
+Meshes can also be read in other formats, or generated, with the mesh
+modules described in [Modules](../modules/index.md) (for example
+[MeshReadModule](../modules/meshreadmodule.md)). Many directories in
+`examples` contain a Python script that writes a `.dat` file for a
+parameterised geometry.
+
+## The model
+
+The `model` block describes the physics of the problem: the elements and
+their formulation, the materials, the loads and the constraints. Models are
+nested: a model can contain other models.
+
+### The matrix model
+
+The outer model is usually of type `Matrix`. It assembles the contributions
+of the models inside it into a global stiffness matrix:
+
+```text
+model =
+{
+  type = "Matrix";
+
+  matrix.type           = "Sparse";
+  matrix.symmetric      = true;      // only for symmetric problems
+  matrix.findSuperNodes = true;
+
+  model =
+  {
+    ...
+  };
+};
+```
+
+### Element models and materials
+
+An element model assigns a formulation to a group of elements. The key
+`elements` selects the element group (default `all`), and most models have
+a material, defined in a block inside the model block whose name is given by
+`Material`:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Steel";
+
+  Steel =
+  {
+    type = "Isotropic";
+    Emod = 2.1e5;
+    Pois = 0.3;
+  };
+};
+```
+
+The type of the model is chosen from
+[Models and Elements](../models/overview.md), which also describes the
+parameters of each model (for example the thickness of 2D elements and body
+forces, see [SmallStrainCont](../models/SmallStrainCont.md#parameters)). The
+material type and its parameters are described in
+[Materials](../materials/overview.md). The material must match the model:
+a 2D continuum element needs a 2D material such as
+[PlaneStrain](../materials/elastic/PlaneStrain.md) or
+[PlaneStress](../materials/elastic/PlaneStress.md), and a coupled
+thermo-mechanical element a material with thermal parameters.
+
+### Combining models
+
+Several models are combined with a model of type `Multi`. Its list `models`
+names the models, each defined in a block with that name:
+
+```text
+model =
+{
+  type = "Matrix";
+  matrix.type = "Sparse";
+
+  model =
+  {
+    type   = "Multi";
+    models = [ "bulk" , "interface" , "load" ];
+
+    bulk =
+    {
+      type     = "SmallStrainCont";
+      elements = "bulk";
+      ...
+    };
+
+    interface =
+    {
+      type     = "Interface";
+      elements = "cohesive";
+      ...
+    };
+
+    load =
+    {
+      type      = "PointLoad";
+      loadTable = "load1";
+      loadCase  = "mainLoad";
+    };
+  };
+};
+```
+
+In this way, regions with different materials, elements of different
+types, and load models are combined in one analysis. Each element model has
+one material, so a region with another material needs its own model and
+element group.
+
+## Loads and load cases
+
+Loads are applied in two ways:
+
+- **Prescribed values** of degrees of freedom, such as displacements, are
+  given by a node table and connected to a load case of the solver module
+  with `prescribedState`.
+- **Forces** are applied by load models in the `model` block. A
+  [`PointLoad`](#combining-models) applies the values of a node table
+  (`loadTable`) as nodal forces; other load models apply distributed loads,
+  heat fluxes or convection (see [Models and Elements](../models/overview.md)).
+  Each load model refers to a load case with `loadCase`.
+
+The load cases themselves are defined in the solver module, in the list
+`loadCases`, with one block per load case:
+
+```text
+solv =
+{
+  type = "NonlinearSolver";
+  ...
+
+  loadCases = [ "mainLoad" ];
+
+  mainLoad =
+  {
+    prescribedState = "disp1";     // node table with prescribed values
+    lambda          = "t";         // load factor as a function of time t
+  };
+};
+```
+
+The load factor `lambda` is an expression of the time `t` of the analysis;
+the default is `"t"`. The applied loads and prescribed values are the values
+of the node tables multiplied by the load factor. How the time advances, in
+steps of fixed or adaptive size, depends on the solver; see the solver pages
+in [Modules](../modules/index.md).
+
+## The modules
+
+### The module chain
+
+The list `modules` defines the modules of the analysis, in the order in
+which they are executed:
+
+```text
+modules = [ "solv" , "vtk" , "gnu" ];
+```
+
+Each name refers to a block with the settings of the module, which contains
+at least its `type`. In each step of the analysis, Dawn executes the modules
+in this order: typically, the solver computes the next step and the output
+writers then write its results. The analysis ends when a module stops it,
+for example when the solver has reached the final time or load, or after a
+single step for a linear analysis.
+
+### Solvers
+
+Each analysis has one solver module, which determines the type of analysis:
+
+| Analysis | Module |
+| --- | --- |
+| Linear (one step) | [LinearSolver](../modules/linearsolver.md) |
+| Nonlinear, load or time steps with Newton-Raphson iterations | [NonlinearSolver](../modules/nonlinearsolver.md) |
+| Nonlinear with snap-through or snap-back | [RiksSolver](../modules/rikssolver.md), [DissipationPathFollowSolver](../modules/dissipationpathfollowsolver.md) |
+| Explicit dynamics | [ExplicitSolver](../modules/explicitsolver.md) |
+| Coupled problems solved field by field | [StaggeredSolver](../modules/staggeredsolver.md) |
+
+The solver block also contains the settings of the linear equation solver
+(the `solver` block) and of the constraints (the `constrainer` block). Some
+modules can be selected by more than one name, for example `LinearModule`
+and `LinearSolver`, or `GnuplotModule` and `Gnuplot`; both names give the
+same module.
+
+### Output
+
+Output writers write the results of every step, or of selected steps:
+
+| Output | Module | Use |
+| --- | --- | --- |
+| Fields on the mesh | [VTKWriter](../modules/vtkwriter.md) | Visualisation in ParaView (open the `.pvd` file) |
+| All data | [HDF5Writer](../modules/hdf5writer.md) | Post-processing with Python or other tools |
+| Selected values per step | [Gnuplot](../modules/gnuplot.md) | Load-displacement curves and other graphs |
+
+The Gnuplot module writes a table with one column for each entry of its
+list `labels`, for example a displacement (`type = "state"`), a stress
+component (`type = "S11"`), a reaction force (`type = "intforce"`) or the
+time. Other output writers and utility modules are listed in
+[Modules](../modules/index.md).
+
+Dawn also writes a log file, `$(CASE_NAME).log`, which contains the input
+as it was read (including default values) and a report of the analysis.
+Check it when a result is unexpected: a misspelled parameter name does not
+appear in the model as intended.
+
+## Preparing a new analysis
+
+A practical way to set up a new analysis:
+
+1. **Start from an example.** The `examples` directory contains input files
+   for most models, materials and modules. Copy the one closest to your
+   problem.
+2. **Prepare the mesh.** Write the `.dat` file, for example with a script or
+   a mesh generator, and define the node and element groups needed for the
+   models, constraints and loads.
+3. **Choose the models and materials.** Look up their parameters in
+   [Models and Elements](../models/overview.md) and
+   [Materials](../materials/overview.md).
+4. **Choose the solver and output.** Look up their settings in
+   [Modules](../modules/index.md).
+5. **Test on a small mesh** with `dawn`, and check the log file and a simple
+   result against a known solution.
+6. **Run the analysis** with `dawn`, on a computer cluster if needed
+   (see HPC).

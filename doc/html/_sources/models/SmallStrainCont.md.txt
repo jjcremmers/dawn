@@ -1,0 +1,484 @@
+# SmallStrainCont
+
+`SmallStrainCont` is the standard displacement-based continuum element of Dawn
+for two- and three-dimensional analyses under the assumption of small strains
+and small displacements. The element contains no constitutive assumptions of
+its own: the stress and the material tangent are supplied by the material
+model attached to it. The same element is therefore used for linear
+elasticity, plasticity, damage and other inelastic behaviour, in static,
+quasi-static and dynamic analyses.
+
+The element adapts to the dimension of the mesh. In a 2D mesh every node
+carries the displacements `dx` and `dy`, and the choice between plane stress
+and plane strain is made by the material (`PlaneStress` or `PlaneStrain`). In
+a 3D mesh every node carries `dx`, `dy` and `dz`.
+
+For large displacements or rotations, use
+[FiniteStrainCont](FiniteStrainCont.md). For axisymmetric problems, use
+[SmallStrainAxiSym](SmallStrainAxiSym.md), and for coupled thermo-mechanical
+or hygro-mechanical problems, use
+[ThermoSmallStrainCont](ThermoSmallStrainCont.md) or
+[HygroSmallStrainCont](HygroSmallStrainCont.md).
+
+## Theory
+
+### Kinematics
+
+The displacement field {math}`\mathbf{u}(\mathbf{x})` is assumed to be small
+compared to the dimensions of the body, and its gradient small compared to
+one. The deformation is then measured by the infinitesimal strain tensor
+
+```{math}
+\boldsymbol{\varepsilon} = \tfrac{1}{2}\left( \nabla\mathbf{u} +
+(\nabla\mathbf{u})^{\mathrm{T}} \right),
+```
+
+and no distinction is made between the reference and the current
+configuration. Strains and stresses are stored as vectors (Voigt notation),
+with engineering shear strains {math}`\gamma_{ij} = 2\varepsilon_{ij}`:
+
+```{math}
+\text{2D:}\quad
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} & \varepsilon_{yy} & \gamma_{xy}
+\end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} & \sigma_{yy} & \sigma_{xy}
+\end{bmatrix}^{\mathrm{T}},
+```
+
+```{math}
+\text{3D:}\quad
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} & \varepsilon_{yy} & \varepsilon_{zz} &
+\gamma_{yz} & \gamma_{xz} & \gamma_{xy} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} & \sigma_{yy} & \sigma_{zz} &
+\sigma_{yz} & \sigma_{xz} & \sigma_{xy} \end{bmatrix}^{\mathrm{T}}.
+```
+
+In 2D, the out-of-plane condition (plane stress, {math}`\sigma_{zz} = 0`, or
+plane strain, {math}`\varepsilon_{zz} = 0`) is part of the material model, not
+of the element.
+
+### Balance of momentum
+
+The body {math}`\Omega` with boundary {math}`\Gamma` is in equilibrium when
+
+```{math}
+\nabla \cdot \boldsymbol{\sigma} + \mathbf{b} = \rho\,\ddot{\mathbf{u}}
+\quad \text{in } \Omega,
+```
+
+with body force {math}`\mathbf{b}` per unit volume and mass density
+{math}`\rho`. The displacements are prescribed on {math}`\Gamma_u` and the
+tractions {math}`\bar{\mathbf{t}}` on {math}`\Gamma_t`. The weak form of
+this equation states that, for all admissible variations
+{math}`\delta\mathbf{u}`,
+
+```{math}
+\int_\Omega \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\boldsymbol{\sigma} \,\mathrm{d}\Omega
++ \int_\Omega \rho\, \delta\mathbf{u}^{\mathrm{T}} \ddot{\mathbf{u}}
+\,\mathrm{d}\Omega
+=
+\int_\Omega \delta\mathbf{u}^{\mathrm{T}} \mathbf{b} \,\mathrm{d}\Omega
++ \int_{\Gamma_t} \delta\mathbf{u}^{\mathrm{T}} \bar{\mathbf{t}}
+\,\mathrm{d}\Gamma .
+```
+
+For static and quasi-static analyses the inertia term vanishes.
+
+### Discretisation
+
+Within an element, the displacements are interpolated from the nodal
+displacements {math}`\mathbf{a}` with the shape functions
+{math}`\phi_i`:
+
+```{math}
+\mathbf{u} = \mathbf{N}\mathbf{a},
+\qquad
+\boldsymbol{\varepsilon} = \mathbf{B}\mathbf{a}.
+```
+
+The strain-displacement matrix {math}`\mathbf{B} = [\,\mathbf{B}_1 \;
+\mathbf{B}_2 \; \cdots\,]` contains one block per node. With
+{math}`\phi_{i,x} = \partial\phi_i / \partial x`, these blocks are
+
+```{math}
+\mathbf{B}_i^{\text{2D}} =
+\begin{bmatrix}
+\phi_{i,x} & 0 \\
+0 & \phi_{i,y} \\
+\phi_{i,y} & \phi_{i,x}
+\end{bmatrix},
+\qquad
+\mathbf{B}_i^{\text{3D}} =
+\begin{bmatrix}
+\phi_{i,x} & 0 & 0 \\
+0 & \phi_{i,y} & 0 \\
+0 & 0 & \phi_{i,z} \\
+0 & \phi_{i,z} & \phi_{i,y} \\
+\phi_{i,z} & 0 & \phi_{i,x} \\
+\phi_{i,y} & \phi_{i,x} & 0
+\end{bmatrix}.
+```
+
+Substitution in the weak form gives, per element, the internal force vector,
+the tangent stiffness matrix, the external force vector due to body forces and
+the mass matrix:
+
+```{math}
+\mathbf{f}_{\text{int}} = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{K} = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \,\mathrm{d}\Omega,
+```
+
+```{math}
+\mathbf{f}_{\text{ext}} = \int_{\Omega_e} \mathbf{N}^{\mathrm{T}}
+\mathbf{b} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{M} = \int_{\Omega_e} \rho\, \mathbf{N}^{\mathrm{T}} \mathbf{N}
+\,\mathrm{d}\Omega,
+```
+
+where {math}`\mathbf{D} = \partial\boldsymbol{\sigma} /
+\partial\boldsymbol{\varepsilon}` is the material tangent. The assembled
+system
+
+```{math}
+\mathbf{M}\ddot{\mathbf{a}} + \mathbf{f}_{\text{int}}(\mathbf{a}) =
+\mathbf{f}_{\text{ext}}
+```
+
+is solved by the analysis module: directly for a linear material, with
+Newton–Raphson iterations using {math}`\mathbf{K}` for a nonlinear one, or
+by explicit time integration. Because the strains depend linearly on the
+displacements, {math}`\mathbf{K}` contains only the material contribution;
+there is no geometric stiffness. All integrals are evaluated with Gauss
+quadrature.
+
+In 2D the integrals are taken per unit thickness, unless a thickness is
+specified (see [Parameters](#parameters)).
+
+## Implementation
+
+### Dimensions and degrees of freedom
+
+The dimension of the element is the dimension of the mesh; there is no input
+parameter for it.
+
+| Mesh | Degrees of freedom per node | Strain and stress components | Stress output labels |
+| --- | --- | --- | --- |
+| 2D | `dx`, `dy` | 3 | `S11`, `S22`, `S12` |
+| 3D | `dx`, `dy`, `dz` | 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+The stress output labels can be used in output modules, for example as the
+`type` of a `GnuplotModule` entry. One-dimensional meshes are not supported;
+the element check at the start of the analysis stops the calculation.
+
+### Element shapes and integration
+
+The element shape follows from the number of nodes per element. Each shape is
+integrated with the default Gauss rule of the Jive shape library (full
+integration):
+
+| Mesh | Nodes | Shape | Integration points |
+| --- | --- | --- | --- |
+| 2D | 3 | Linear triangle | 3 |
+| 2D | 4 | Bilinear quadrilateral | 4 (2 × 2) |
+| 2D | 6 | Quadratic triangle | 7 |
+| 2D | 8 | Quadratic (serendipity) quadrilateral | 9 (3 × 3) |
+| 2D | 9 | Biquadratic (Lagrange) quadrilateral | 9 (3 × 3) |
+| 3D | 4 | Linear tetrahedron | 4 |
+| 3D | 6 | Linear wedge | 6 (3 × 2) |
+| 3D | 8 | Trilinear hexahedron | 8 (2 × 2 × 2) |
+| 3D | 10 | Quadratic tetrahedron | 11 |
+| 3D | 18 | Biquadratic wedge | 21 (7 × 3) |
+| 3D | 20 | Quadratic (serendipity) hexahedron | 27 (3 × 3 × 3) |
+
+Elements with any other number of nodes are rejected when the analysis
+starts. The node numbering of each element follows the conventions of the
+Jive shape library.
+
+The shape family (linear or quadratic) is selected from the first element of
+the element group. Linear shapes can be mixed within one model (for example
+3- and 4-node elements in 2D), and so can quadratic shapes, but linear and
+quadratic elements cannot be combined in a single `SmallStrainCont` model. Use
+two models on separate element groups in that case.
+
+There is no reduced or selective integration. Fully integrated linear
+elements can be overly stiff in bending and for nearly incompressible
+materials (Poisson's ratio close to 0.5); quadratic elements behave better in
+these cases.
+
+### Element computations
+
+For every element, the model performs the following operations:
+
+- **Material state.** Every integration point is registered as a sample
+  point of the material, which stores its history variables (for example
+  plastic strains or damage) per point.
+- **Stiffness and internal force.** At each integration point the strain
+  {math}`\mathbf{B}\mathbf{a}` and the strain increment of the current step
+  are passed to the material, which returns the stress and the tangent
+  {math}`\mathbf{D}`. These are integrated into {math}`\mathbf{K}` and
+  {math}`\mathbf{f}_{\text{int}}`.
+- **External force.** The element contributes body forces only, when
+  `bodyforces` is specified. Nodal loads and boundary tractions are applied
+  through the load definitions of the analysis, not by this element.
+- **Mass.** The mass matrix is the consistent mass matrix, computed with the
+  density `rho` of the material. Explicit time integration uses a lumped
+  mass, obtained as the row sums of the consistent matrix.
+- **Dissipation.** For materials that provide an energy dissipation rate, the
+  element integrates it and its derivative with respect to the displacements.
+  This is used by the dissipation-based path-following solver
+  (`DissipationPathFollowModule`).
+- **Output.** Displacements and stresses are evaluated at the output points
+  requested by the output modules (VTK, HDF5, Gnuplot).
+- **Thickness.** In 2D, all of the above (stiffness, forces, mass and
+  dissipation) are multiplied by `Thickness` when it is given.
+
+## Parameters
+
+The model is defined by a block with the following parameters:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Model type. | String | Required; must be `"SmallStrainCont"` |
+| `elements` | Element group to which the model applies. | String | Optional; default `"all"` |
+| `Material` | Name of the material block. | String | Required |
+| *material block* | Block with the name given by `Material`, containing the material `type` and its parameters. | Block | Required |
+| `Thickness` | Out-of-plane thickness. | Float | Optional; 2D only; default `1.0` |
+| `bodyforces` | Body force definition (see below). | Block | Optional; default no body forces |
+
+### Material
+
+The material block is placed inside the model block and must contain a
+material `type`. The material must match the dimension of the mesh, for
+example [`PlaneStress`](../materials/elastic/PlaneStress.md) or
+[`PlaneStrain`](../materials/elastic/PlaneStrain.md) in 2D and
+[`Isotropic`](../materials/elastic/Isotropic.md) in 3D. The other parameters
+depend on the material; see the [materials overview](../materials/overview.md)
+and the page of each material.
+
+Two material parameters are also read by the element itself:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever `bodyforces` is given |
+| `density` | Mass density used for the total mass of the model. | Float | Optional; default `1.0`; only used for the reported total mass (for example by the `RVE` model) |
+
+### Body forces
+
+The optional `bodyforces` block defines a body force in one of three forms:
+
+| Form | Parameters | Body force per unit volume |
+| --- | --- | --- |
+| Gravity | `type = "gravity";` and optionally `g` (default `9.81`) | {math}`-\rho g` in the last coordinate direction: `y` in 2D, `z` in 3D |
+| Centrifugal | `type = "centrifugal";` and `omega`, the angular velocity (required) | {math}`\rho\,\omega^2 r`, directed away from the `z`-axis through the origin |
+| General | no `type`; `b`, a vector with one component per direction (required) | `b`, independent of the density |
+
+The element reads `rho` from the material block for all three forms, so
+`rho` must be present whenever `bodyforces` is given.
+
+```text
+bodyforces =
+{
+  type = "gravity";
+  g    = 9.81;
+};
+```
+
+## Examples
+
+### Example 1: 2D plane stress
+
+A linear-elastic plane-stress model on all elements of the mesh, from the
+installation test
+[`examples/installation/test.pro`](../../../examples/installation/test.pro):
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "PlaneStress";
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+```
+
+The same setup is used in the MacNeal–Harder patch test
+[`examples/model/continuum/macneal_harder2d.pro`](../../../examples/model/continuum/macneal_harder2d.pro).
+
+### Example 2: 3D linear elasticity
+
+A 3D isotropic material. In
+[`examples/model/rve/uniform/mech_uniform3D.pro`](../../../examples/model/rve/uniform/mech_uniform3D.pro)
+this model is combined with an `RVE` model in a `Multi` model:
+
+```text
+fibre =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "matrix_mat";
+
+  matrix_mat =
+  {
+    type = "Isotropic";
+    Emod = 1000.0;
+    Pois = 0.3;
+  };
+};
+```
+
+### Example 3: Plasticity
+
+An elastoplastic material with isotropic hardening, from
+[`examples/material/plastic/isokinhard50.pro`](../../../examples/material/plastic/isokinhard50.pro).
+The element is the same as in the elastic examples; only the material
+changes:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type          = "IsotropicHardeningPlasticity";
+    Emod          = 100.0;
+    Pois          = 0.3;
+    Syield        = 10.0;
+    Stresses      = [ 20.0 , 21.0 ];
+    EqPlasStrains = [ 0.3 , 2.0 ];
+  };
+};
+```
+
+A nonlinear material requires a nonlinear solution module instead of the
+`LinearModule` used in Example 1.
+
+### Example 4: Explicit dynamics
+
+A plane-strain model for explicit time integration, from
+[`examples/module/explicit/xuneedle.pro`](../../../examples/module/explicit/xuneedle.pro).
+The density `rho` is required for the mass matrix:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type = "PlaneStrain";
+    Emod = 3.24e9;
+    Pois = 0.35;
+    rho  = 1190.0;
+  };
+};
+```
+
+### Example 5: Two materials, thickness and gravity
+
+Each `SmallStrainCont` model has one material. Regions with different
+materials are therefore modelled with one model per element group, combined in
+a `Multi` model. This example also sets the thickness of a 2D model and adds
+gravity. It is an illustration; the element groups `"steel"` and `"rubber"`
+must be defined in the mesh.
+
+```text
+model =
+{
+  type   = "Multi";
+  models = [ "steel" , "rubber" ];
+
+  steel =
+  {
+    type      = "SmallStrainCont";
+    elements  = "steel";
+    Thickness = 0.01;
+
+    bodyforces =
+    {
+      type = "gravity";
+    };
+
+    Material = "Steel";
+
+    Steel =
+    {
+      type = "PlaneStress";
+      Emod = 2.1e11;
+      Pois = 0.3;
+      rho  = 7850.0;
+    };
+  };
+
+  rubber =
+  {
+    type      = "SmallStrainCont";
+    elements  = "rubber";
+    Thickness = 0.01;
+
+    bodyforces =
+    {
+      type = "gravity";
+    };
+
+    Material = "Rubber";
+
+    Rubber =
+    {
+      type = "PlaneStress";
+      Emod = 5.0e6;
+      Pois = 0.45;
+      rho  = 1100.0;
+    };
+  };
+};
+```
+
+### Additional examples
+
+`SmallStrainCont` is used in many other input files in the `examples`
+directory, for example:
+
+- **Plasticity:** `examples/material/plastic/isokinhard0.pro`,
+  `examples/material/plastic/isokinhard50ABQ.pro`
+- **Interface elements:** `examples/model/interface/PeelTest60.pro`
+- **Dissipation-based path following:**
+  `examples/module/dissipation/PeelTest60diss.pro`
+- **Parallel computing:** `examples/hpc/raasch/raasch.pro`,
+  `examples/module/repartition/repartition_test.pro`
+
+## See also
+
+- [Materials overview](../materials/overview.md): available material models
+- [FiniteStrainCont](FiniteStrainCont.md): continuum element for large
+  deformations
+- [SmallStrainAxiSym](SmallStrainAxiSym.md): axisymmetric small-strain element
+- [ThermoSmallStrainCont](ThermoSmallStrainCont.md): coupled
+  thermo-mechanical small-strain element
+- [HygroSmallStrainCont](HygroSmallStrainCont.md): coupled hygro-mechanical
+  small-strain element

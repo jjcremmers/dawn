@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.3.2. DamageOrtho2D &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="5.4.1. XuNeedleman" href="../cohesive/XuNeedleman.html" />
+    <link rel="prev" title="5.3.1. DamageIsotropic" href="DamageIsotropic.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../overview.html">5. Materials</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#constitutive-relations-for-continua">5.1. Constitutive Relations for Continua</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#plasticity-models">5.2. Plasticity Models</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../overview.html#damage-models">5.3. Damage Models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="DamageIsotropic.html">5.3.1. DamageIsotropic</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5.3.2. DamageOrtho2D</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#model-behavior">Model Behavior</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See Also</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#cohesive-constitutive-relations">5.4. Cohesive Constitutive Relations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#failure-criteria">5.5. Failure Criteria</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#contact-and-friction">5.6. Contact and Friction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#viscoelastic-models">5.7. Viscoelastic Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../overview.html#phase-models">5.8. Phase Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../overview.html"><span class="section-number">5. </span>Materials</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.3.2. </span>DamageOrtho2D</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/damage/DamageOrtho2D.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="damageortho2d">
+<h1><span class="section-number">5.3.2. </span>DamageOrtho2D<a class="headerlink" href="#damageortho2d" title="Link to this heading"></a></h1>
+<div class="under-construction admonition">
+<p class="admonition-title">Under Construction</p>
+<p>This section is under construction and may be incomplete.</p>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">DamageOrtho2D</span></code> material implements a progressive damage model for orthotropic materials under plane stress or plane strain. It is suited for fiber-reinforced composites where damage evolves in multiple directions with distinct tension/compression and shear mechanisms.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Material type: <code class="docutils literal notranslate"><span class="pre">DamageOrtho2D</span></code></p></li>
+<li><p>Supports: orthotropic elastic behavior with progressive damage; separate damage in fiber directions and shear; distinct tension/compression criteria; energy-based evolution</p></li>
+<li><p>Outputs: stresses (<code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>), damage (<code class="docutils literal notranslate"><span class="pre">damage1</span></code>, <code class="docutils literal notranslate"><span class="pre">damage2</span></code>, <code class="docutils literal notranslate"><span class="pre">damage3</span></code>)</p></li>
+<li><p>Compatible with 2D continuum elements</p></li>
+</ul>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<section id="elastic-properties">
+<h3>Elastic Properties<a class="headerlink" href="#elastic-properties" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Must be set to <code class="docutils literal notranslate"><span class="pre">&quot;DamageOrtho2D&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">E1</span></code></p></td>
+<td><p>Young’s modulus in direction 1 (Pa), typically fiber direction</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">E2</span></code></p></td>
+<td><p>Young’s modulus in direction 2 (Pa), typically transverse direction</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G12</span></code></p></td>
+<td><p>Shear modulus in 1–2 plane (Pa)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nu12</span></code></p></td>
+<td><p>Poisson’s ratio ν₁₂ (dimensionless, typically 0–0.5)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="strength-properties">
+<h3>Strength Properties<a class="headerlink" href="#strength-properties" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">XT</span></code></p></td>
+<td><p>Tensile strength in direction 1 (Pa)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">XC</span></code></p></td>
+<td><p>Compressive strength in direction 1 (Pa)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">YT</span></code></p></td>
+<td><p>Tensile strength in direction 2 (Pa)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">YC</span></code></p></td>
+<td><p>Compressive strength in direction 2 (Pa)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SL</span></code></p></td>
+<td><p>Longitudinal shear strength (Pa)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="fracture-energy-parameters">
+<h3>Fracture Energy Parameters<a class="headerlink" href="#fracture-energy-parameters" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G1L</span></code></p></td>
+<td><p>Fracture energy for tensile failure in direction 1 (J/m²)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G1E</span></code></p></td>
+<td><p>Fracture energy for elastic response in direction 1 (J/m²)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G1m</span></code></p></td>
+<td><p>Fracture energy for compressive failure in direction 1 (J/m²)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G2p</span></code></p></td>
+<td><p>Fracture energy for tensile failure in direction 2 (J/m²)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">G2m</span></code></p></td>
+<td><p>Fracture energy for compressive failure in direction 2 (J/m²)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">G6</span></code></p></td>
+<td><p>Fracture energy for shear failure (J/m²)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">XPO</span></code></p></td>
+<td><p>Proportionality limit stress in direction 1 (Pa); stress level at which damage begins</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alpha0</span></code></p></td>
+<td><p>Fracture plane angle (radians, typically 0–π/2)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="optional-parameters">
+<h3>Optional Parameters<a class="headerlink" href="#optional-parameters" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">g</span></code></p></td>
+<td><p>Damage evolution parameter (dimensionless), default 1.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">b</span></code></p></td>
+<td><p>Coupling parameter between damage modes (dimensionless), default 0.5</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>Mass density for dynamic analyses or body forces (kg/m³)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="model-behavior">
+<h2>Model Behavior<a class="headerlink" href="#model-behavior" title="Link to this heading"></a></h2>
+<section id="damage-modes">
+<h3>Damage Modes<a class="headerlink" href="#damage-modes" title="Link to this heading"></a></h3>
+<p>The model tracks five independent damage modes:</p>
+<ol class="arabic simple">
+<li><p>ONEPLUS — tensile damage in direction 1</p></li>
+<li><p>ONEMINUS — compressive damage in direction 1</p></li>
+<li><p>TWOPLUS — tensile damage in direction 2</p></li>
+<li><p>TWOMINUS — compressive damage in direction 2</p></li>
+<li><p>SHEAR — shear damage</p></li>
+</ol>
+<p>Each mode evolves independently based on energy dissipation criteria.</p>
+</section>
+<section id="damage-evolution">
+<h3>Damage Evolution<a class="headerlink" href="#damage-evolution" title="Link to this heading"></a></h3>
+<p>Damage evolution is energy-based. Fracture energy parameters (<code class="docutils literal notranslate"><span class="pre">G1L</span></code>, <code class="docutils literal notranslate"><span class="pre">G2p</span></code>, <code class="docutils literal notranslate"><span class="pre">G2m</span></code>, <code class="docutils literal notranslate"><span class="pre">G6</span></code>, etc.) control softening. Loading functions detect active modes, and threshold variables track progression.</p>
+</section>
+<section id="material-degradation">
+<h3>Material Degradation<a class="headerlink" href="#material-degradation" title="Link to this heading"></a></h3>
+<p>$$\sigma = (1 - d) , \mathbf{H}_0^{-1} , \varepsilon$$</p>
+<p>where $d$ is the damage variable (0 = undamaged, approaching 1 = fully damaged) and $\mathbf{H}_0^{-1}$ is the initial compliance tensor.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>Example 1: Unidirectional Fiber Composite</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">material</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;DamageOrtho2D&quot;</span><span class="p">;</span>
+
+  <span class="o">//</span> <span class="n">Elastic</span> <span class="n">properties</span>
+  <span class="n">E1</span> <span class="o">=</span> <span class="mf">140e9</span><span class="p">;</span>     <span class="o">//</span> <span class="n">Fiber</span> <span class="n">direction</span>
+  <span class="n">E2</span> <span class="o">=</span> <span class="mf">10e9</span><span class="p">;</span>      <span class="o">//</span> <span class="n">Transverse</span> <span class="n">direction</span>
+  <span class="n">G12</span> <span class="o">=</span> <span class="mf">5e9</span><span class="p">;</span>      <span class="o">//</span> <span class="n">Shear</span> <span class="n">modulus</span>
+  <span class="n">nu12</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">;</span>     <span class="o">//</span> <span class="n">Poisson</span><span class="s1">&#39;s ratio</span>
+
+  <span class="o">//</span> <span class="n">Strength</span> <span class="n">properties</span>
+  <span class="n">XT</span> <span class="o">=</span> <span class="mf">2000e6</span><span class="p">;</span>    <span class="o">//</span> <span class="n">Tensile</span> <span class="n">strength</span> <span class="p">(</span><span class="n">fiber</span><span class="p">)</span>
+  <span class="n">XC</span> <span class="o">=</span> <span class="mf">1500e6</span><span class="p">;</span>    <span class="o">//</span> <span class="n">Compressive</span> <span class="n">strength</span> <span class="p">(</span><span class="n">fiber</span><span class="p">)</span>
+  <span class="n">YT</span> <span class="o">=</span> <span class="mf">50e6</span><span class="p">;</span>      <span class="o">//</span> <span class="n">Tensile</span> <span class="n">strength</span> <span class="p">(</span><span class="n">transverse</span><span class="p">)</span>
+  <span class="n">YC</span> <span class="o">=</span> <span class="mf">150e6</span><span class="p">;</span>     <span class="o">//</span> <span class="n">Compressive</span> <span class="n">strength</span> <span class="p">(</span><span class="n">transverse</span><span class="p">)</span>
+  <span class="n">SL</span> <span class="o">=</span> <span class="mf">70e6</span><span class="p">;</span>      <span class="o">//</span> <span class="n">Shear</span> <span class="n">strength</span>
+
+  <span class="o">//</span> <span class="n">Fracture</span> <span class="n">energies</span>
+  <span class="n">G1L</span> <span class="o">=</span> <span class="mf">81e3</span><span class="p">;</span>     <span class="o">//</span> <span class="n">Longitudinal</span> <span class="n">tensile</span>
+  <span class="n">G1E</span> <span class="o">=</span> <span class="mf">1e3</span><span class="p">;</span>      <span class="o">//</span> <span class="n">Elastic</span>
+  <span class="n">G1m</span> <span class="o">=</span> <span class="mf">80e3</span><span class="p">;</span>     <span class="o">//</span> <span class="n">Longitudinal</span> <span class="n">compressive</span>
+  <span class="n">G2p</span> <span class="o">=</span> <span class="mf">0.3e3</span><span class="p">;</span>    <span class="o">//</span> <span class="n">Transverse</span> <span class="n">tensile</span>
+  <span class="n">G2m</span> <span class="o">=</span> <span class="mf">1.2e3</span><span class="p">;</span>    <span class="o">//</span> <span class="n">Transverse</span> <span class="n">compressive</span>
+  <span class="n">G6</span> <span class="o">=</span> <span class="mf">1.0e3</span><span class="p">;</span>     <span class="o">//</span> <span class="n">Shear</span>
+
+  <span class="n">XPO</span> <span class="o">=</span> <span class="mf">1800e6</span><span class="p">;</span>   <span class="o">//</span> <span class="n">Proportionality</span> <span class="n">limit</span>
+  <span class="n">alpha0</span> <span class="o">=</span> <span class="mf">0.785</span><span class="p">;</span> <span class="o">//</span> <span class="mi">45</span> <span class="n">degrees</span> <span class="ow">in</span> <span class="n">radians</span>
+
+  <span class="n">rho</span> <span class="o">=</span> <span class="mf">1600.0</span><span class="p">;</span>   <span class="o">//</span> <span class="n">Density</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Example 2: Cross-Ply Laminate with Custom Parameters</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">material</span> <span class="o">=</span>
+<span class="p">{</span>
+  <span class="nb">type</span> <span class="o">=</span> <span class="s2">&quot;DamageOrtho2D&quot;</span><span class="p">;</span>
+
+  <span class="n">E1</span> <span class="o">=</span> <span class="mf">120e9</span><span class="p">;</span>
+  <span class="n">E2</span> <span class="o">=</span> <span class="mf">8e9</span><span class="p">;</span>
+  <span class="n">G12</span> <span class="o">=</span> <span class="mf">4.5e9</span><span class="p">;</span>
+  <span class="n">nu12</span> <span class="o">=</span> <span class="mf">0.28</span><span class="p">;</span>
+
+  <span class="n">XT</span> <span class="o">=</span> <span class="mf">1800e6</span><span class="p">;</span>
+  <span class="n">XC</span> <span class="o">=</span> <span class="mf">1200e6</span><span class="p">;</span>
+  <span class="n">YT</span> <span class="o">=</span> <span class="mf">40e6</span><span class="p">;</span>
+  <span class="n">YC</span> <span class="o">=</span> <span class="mf">140e6</span><span class="p">;</span>
+  <span class="n">SL</span> <span class="o">=</span> <span class="mf">60e6</span><span class="p">;</span>
+
+  <span class="n">G1L</span> <span class="o">=</span> <span class="mf">70e3</span><span class="p">;</span>
+  <span class="n">G1E</span> <span class="o">=</span> <span class="mf">0.8e3</span><span class="p">;</span>
+  <span class="n">G1m</span> <span class="o">=</span> <span class="mf">70e3</span><span class="p">;</span>
+  <span class="n">G2p</span> <span class="o">=</span> <span class="mf">0.25e3</span><span class="p">;</span>
+  <span class="n">G2m</span> <span class="o">=</span> <span class="mf">1.0e3</span><span class="p">;</span>
+  <span class="n">G6</span> <span class="o">=</span> <span class="mf">0.8e3</span><span class="p">;</span>
+
+  <span class="n">XPO</span> <span class="o">=</span> <span class="mf">1600e6</span><span class="p">;</span>
+  <span class="n">alpha0</span> <span class="o">=</span> <span class="mf">0.785</span><span class="p">;</span>
+
+  <span class="n">g</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">;</span>  <span class="o">//</span> <span class="n">Damage</span> <span class="n">evolution</span> <span class="n">parameter</span>
+  <span class="n">b</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">;</span>  <span class="o">//</span> <span class="n">Coupling</span> <span class="n">parameter</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../elastic/Orthotropic.html"><span class="doc">Orthotropic</span></a> (elastic orthotropic material without damage)</p></li>
+<li><p><a class="reference internal" href="DamageIsotropic.html"><span class="doc">DamageIsotropic</span></a> (damage model for isotropic materials)</p></li>
+<li><p><a class="reference internal" href="../../models/SmallStrainCont.html"><span class="doc">SmallStrainCont</span></a></p></li>
+<li><p><a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="doc">FiniteStrainCont</span></a></p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
+<p>The damage model follows continuum damage mechanics for composite materials, with separate treatment of fiber and matrix damage in tension and compression. The fracture plane angle (<code class="docutils literal notranslate"><span class="pre">alpha0</span></code>) and loading functions govern damage initiation and evolution.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="DamageIsotropic.html" class="btn btn-neutral float-left" title="5.3.1. DamageIsotropic" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../cohesive/XuNeedleman.html" class="btn btn-neutral float-right" title="5.4.1. XuNeedleman" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

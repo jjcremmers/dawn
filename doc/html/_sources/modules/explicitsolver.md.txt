@@ -1,0 +1,37 @@
+---
+title: ExplicitSolver Module
+---
+
+# ExplicitSolver Module
+
+`ExplicitModule` performs explicit time integration using velocity-Verlet or
+Newmark time stepping.
+
+## Module Type
+
+Use one of the module types:
+
+```text
+type = "ExplicitSolver";
+```
+
+or
+
+```text
+type = "VerletSolver";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deltat` | No | real | implementation-defined | positive real | Explicit time increment. |
+| `endTime` | No | real | implementation-defined | positive real | Final simulation time. |
+| `integrationScheme` | No | string | implementation-defined | `velocityVerlet`, `newmark` | Explicit integration scheme. |
+| `solver.type` | No | string | `Lumped` | `Lumped`, other backend names | Selects lumped or consistent mass handling. |
+
+## Notes
+
+- `VerletSolver` acts as an alias for this module family.
+- Additional matrix or solver backend settings are configured in nested solver
+  blocks.

@@ -1,0 +1,56 @@
+# Connector
+
+```{admonition} Under Construction
+:class: under-construction
+This section is under construction and may be incomplete.
+```
+
+The `Connector` model implements connector elements that link degrees of
+freedom between nodes or groups of nodes.
+
+## Overview
+
+**Model type:** `Connector`
+
+The model implements:
+
+- Point-to-point connections
+- Spring/dashpot behavior
+- Rigid links
+- Flexible connectors
+
+## Supported Elements
+
+(To be documented)
+
+## Parameters
+
+### Mandatory Parameters
+
+**type**  
+Must be set to `"Connector"`
+
+**elements**  
+Element group to which this model applies
+
+### Optional Parameters
+
+(To be documented)
+
+## Examples
+
+### Example 1: Spring Connector
+
+``` none
+model =
+{
+  type = "Connector";
+  elements = "connectors";
+
+  // Parameters to be documented
+};
+```
+
+## See Also
+
+- `Rod`

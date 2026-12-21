@@ -1,0 +1,137 @@
+# ThoulessModeII
+
+`ThoulessModeII` is meant as the mode II (sliding) version of the
+trapezoidal [Thouless](Thouless.md) law, with irreversible damage, in the
+same way as [ThoulessModeI](ThoulessModeI.md) is the mode I version. The
+sliding traction is computed from the sliding jump, and the normal direction
+is linear elastic. The material has history variables and computes an energy
+dissipation rate. It is used with the 2D interface elements of
+[Interface](../../models/Interface.md) and with the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md).
+
+```{warning}
+The implementation does not give a trapezoidal sliding law. The plateau
+traction does not change sign with the sliding direction, the softening
+branch starts at zero instead of at the strength and has a tangent that is
+not its slope, the dissipated energy is computed from the normal instead of
+the sliding components, and unloading is not implemented. The material also
+prints the damage at every call. This page describes the code as it is;
+the material is not suitable for analyses in its current form.
+```
+
+## Theory
+
+### Difference with Thouless
+
+The jump, the traction, the parameters and the characteristic openings
+{math}`\delta_1`, {math}`\delta_2`, {math}`\delta_3` and the stiffness
+{math}`K = \hat{\sigma}/\delta_1` are those of [Thouless](Thouless.md#theory).
+`ThoulessModeII` differs in the following points:
+
+- the normal direction is linear elastic,
+  {math}`t_n = K\,\Delta_n` with {math}`D_{nn} = K`, in tension and in
+  compression;
+- the sliding traction depends on {math}`\Delta_s` only, through the branches
+  below;
+- the law has history: the largest sliding magnitude {math}`\kappa`
+  decides between loading and unloading.
+
+### Sliding traction
+
+When {math}`|\Delta_s| \ge \kappa` (loading), the code computes
+
+```{math}
+t_s =
+\begin{cases}
+K\,\Delta_s & |\Delta_s| < \delta_1 \\[2pt]
+\hat{\sigma} & \delta_1 \le |\Delta_s| < \delta_2 \\[2pt]
+\hat{\sigma}\,\dfrac{\delta_2 - \Delta_s}{\delta_3 - \delta_2}
+ & \delta_2 \le |\Delta_s| < \delta_3 \\[8pt]
+0 & |\Delta_s| \ge \delta_3
+\end{cases}
+\qquad
+D_{ss} =
+\begin{cases}
+K \\[2pt] 0 \\[2pt]
+\hat{\sigma}\,\dfrac{\delta_2 - 1}{\delta_3 - \delta_2} \\[8pt] 0
+\end{cases}
+```
+
+and stores {math}`\kappa = |\Delta_s|` and {math}`t_s / |\Delta_s|`. For
+negative sliding the plateau traction is {math}`+\hat{\sigma}`; at
+{math}`\Delta_s = \delta_2` the traction drops from {math}`\hat{\sigma}` to
+zero; and {math}`D_{ss}` in the third branch is not the derivative of
+{math}`t_s` (which is {math}`-\hat{\sigma} / (\delta_3 - \delta_2)`).
+
+When {math}`|\Delta_s| < \kappa` (unloading), the sliding traction and
+{math}`D_{ss}` are not computed: the traction keeps the value of the last
+converged step, and the tangent the value of the previous call.
+
+### Dissipated energy and damage
+
+In the plateau and softening branches the energy {math}`G_{II}` is computed
+with the expressions of the dissipated energy of
+[ThoulessModeI](ThoulessModeI.md#dissipated-energy-and-damage), but with
+the normal opening {math}`|\Delta_n|` and the normal traction
+{math}`|t_n|` of the last converged step in place of the sliding jump and
+traction; it is zero in the elastic branch and on unloading, and
+{math}`G_c` after separation. The dissipation rate is
+{math}`g = G_{II} - G_{II}^{\text{old}}` when this is not negative, with
+{math}`\partial g / \partial\boldsymbol{\Delta} = \tfrac12 (\mathbf{t} -
+\mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta})`, and zero otherwise. The
+damage {math}`|G_{II}| / G_c` is output under the label `damage` and never
+decreases.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total jump. The history variables are
+0: largest sliding magnitude {math}`\kappa`; 1: {math}`t_s / \kappa`
+(stored, but not used); 2: {math}`G_{II}` at the last update; 3: damage;
+4: not used. The material writes `vars->damage: ...` to the output at every
+call, and a message when the damage exceeds 0.99.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` |
+
+At the start of the analysis the base class prints the number of sample
+points, the labels and the number of history variables (5); the material
+prints no parameters.
+
+### Restrictions
+
+- See the warning at the top of the page.
+- The parameter ranges are those of [Thouless](Thouless.md#restrictions).
+- The material has two jump components and is intended for 2D interface
+  elements.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"ThoulessModeII"` |
+| `Toughness` | Mode II fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Shear strength {math}`\hat{\sigma}`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `d1d3` | Ratio {math}`\delta_1 / \delta_3`; also sets the normal stiffness {math}`K = \hat{\sigma}/\delta_1`. | Float | Required; code range `0` to `1`; working range `0` < `d1d3` ≤ `d2d3` |
+| `d2d3` | Ratio {math}`\delta_2 / \delta_3`. | Float | Required; code range `0` to `1`; working range `d1d3` ≤ `d2d3` ≤ `1` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+There is no input file in `examples/` that uses `ThoulessModeII`. The
+material block has the same keys as the one of
+[ThoulessModeI](ThoulessModeI.md#examples), with
+`type = "ThoulessModeII";`.
+
+## See also
+
+- [Thouless](Thouless.md): the trapezoidal law in both directions
+- [ThoulessModeI](ThoulessModeI.md): mode I variant
+- [Interface](../../models/Interface.md): interface element
+- [Materials overview](../overview.md): available material models

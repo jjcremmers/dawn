@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.3.2. Interface &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.3.3. SmallStrainCohZone" href="SmallStrainCohZone.html" />
+    <link rel="prev" title="6.3.1. FiniteStrainCohZone" href="FiniteStrainCohZone.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainCohZone.html">6.3.1. FiniteStrainCohZone</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.3.2. Interface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainCohZone.html">6.3.3. SmallStrainCohZone</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.3.2. </span>Interface</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/Interface.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="interface">
+<h1><span class="section-number">6.3.2. </span>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">Interface</span></code> is a zero-thickness interface element for two- and
+three-dimensional small-displacement analyses. It connects two faces of a
+mesh that lie on top of each other and transfers a traction between them
+that depends on the displacement jump across the interface. The relation
+between jump and traction is not part of the element: it is supplied by a
+cohesive material, for example
+<a class="reference internal" href="../materials/cohesive/XuNeedleman.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code></span></a>. Typical applications
+are delamination, debonding of adhesive joints and crack growth along a
+path that is known in advance.</p>
+<p>The interface elements are part of the mesh: every element has two faces
+with coinciding nodes, and the user places them between the continuum
+elements along the interface. The <code class="docutils literal notranslate"><span class="pre">Interface</span></code> model only handles these
+elements; the surrounding material is modelled by a separate continuum
+model, usually <a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>, combined with the
+interface in a <code class="docutils literal notranslate"><span class="pre">Multi</span></code> model. The dimension follows from the mesh: in 2D
+every node carries <code class="docutils literal notranslate"><span class="pre">dx</span></code> and <code class="docutils literal notranslate"><span class="pre">dy</span></code>, in 3D <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> and <code class="docutils literal notranslate"><span class="pre">dz</span></code>.</p>
+<p>The cohesive-zone models <a class="reference internal" href="SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a> work differently: they take a
+mesh without interface elements, insert the interface elements themselves
+and compute the bulk elements too. For contact with rigid objects, see
+<a class="reference internal" href="ContactPenalty.html"><span class="std std-doc">ContactPenalty</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>An interface element has two faces, denoted <span class="math notranslate nohighlight">\(\Gamma^{-}\)</span> (the first
+face) and <span class="math notranslate nohighlight">\(\Gamma^{+}\)</span> (the second face), which coincide in the
+undeformed configuration. The deformation of the interface is described by
+the displacement jump</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Delta} = \mathbf{u}^{+} - \mathbf{u}^{-},\]</div>
+<p>the displacement of the second face minus that of the first face. The jump
+is expressed in a local frame with a unit normal <span class="math notranslate nohighlight">\(\mathbf{n}\)</span> and one
+(2D) or two (3D) tangential directions:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol{\Delta}_{\text{loc}} = \mathbf{R}\,\boldsymbol{\Delta},
+\qquad
+\mathbf{R}^{\text{2D}} =
+\begin{bmatrix} \mathbf{n}^{\mathrm{T}} \\ \mathbf{t}^{\mathrm{T}}
+\end{bmatrix},
+\qquad
+\mathbf{R}^{\text{3D}} =
+\begin{bmatrix} \mathbf{n}^{\mathrm{T}} \\ \mathbf{t}^{\mathrm{T}} \\
+\mathbf{s}^{\mathrm{T}} \end{bmatrix}.\end{split}\]</div>
+<p>The first component of <span class="math notranslate nohighlight">\(\boldsymbol{\Delta}_{\text{loc}}\)</span> is the
+normal opening, the other components are the sliding displacements. The
+frame is computed from the coordinates of the undeformed mesh and does not
+rotate with the deformation, which restricts the element to small
+displacements and rotations. How the frame follows from the node numbering
+is described under <a class="reference internal" href="#implementation"><span class="xref myst">Implementation</span></a>.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>The cohesive material relates the local jump to the local traction
+<span class="math notranslate nohighlight">\(\mathbf{t}_{\text{loc}}\)</span>, the force per unit area of the interface:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{t}_{\text{loc}} = \mathbf{t}_{\text{loc}}\!\left(
+\boldsymbol{\Delta}_{\text{loc}}, \kappa \right),
+\qquad
+\mathbf{D} = \frac{\partial \mathbf{t}_{\text{loc}}}
+{\partial \boldsymbol{\Delta}_{\text{loc}}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\kappa\)</span> stands for the history variables of the material (for
+example the largest opening reached so far, or a damage variable) and
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is the material tangent. The interface adds the virtual
+work of these tractions to the weak form of the surrounding continuum:</p>
+<div class="math notranslate nohighlight">
+\[\int_\Omega \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\boldsymbol{\sigma} \,\mathrm{d}\Omega
++ \int_{\Gamma_i} \delta\boldsymbol{\Delta}_{\text{loc}}^{\mathrm{T}}
+\mathbf{t}_{\text{loc}} \,\mathrm{d}\Gamma
+=
+\int_{\Gamma_t} \delta\mathbf{u}^{\mathrm{T}} \bar{\mathbf{t}}
+\,\mathrm{d}\Gamma ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Gamma_i\)</span> is the interface. The first term is computed by the
+continuum model, the second by <code class="docutils literal notranslate"><span class="pre">Interface</span></code>.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>Each face has <span class="math notranslate nohighlight">\(m\)</span> nodes, interpolated with the shape functions
+<span class="math notranslate nohighlight">\(\phi_1, \ldots, \phi_m\)</span> of the face. With the nodal displacements
+<span class="math notranslate nohighlight">\(\mathbf{a}\)</span> of all <span class="math notranslate nohighlight">\(2m\)</span> nodes, ordered as in the element
+connectivity (first face, then second face), the local jump is</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\Delta}_{\text{loc}} = \mathbf{B}\,\mathbf{a},
+\qquad
+\mathbf{B} = \mathbf{R}
+\begin{bmatrix}
+-\phi_1\mathbf{I} &amp; \cdots &amp; -\phi_m\mathbf{I} &amp;
+\phi_1\mathbf{I} &amp; \cdots &amp; \phi_m\mathbf{I}
+\end{bmatrix},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{I}\)</span> the identity matrix of the dimension of the mesh.
+The internal force vector and the tangent stiffness matrix of an element
+are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_{\text{int}} = \int_{\Gamma_e} \mathbf{B}^{\mathrm{T}}
+\mathbf{t}_{\text{loc}} \,\mathrm{d}\Gamma,
+\qquad
+\mathbf{K} = \int_{\Gamma_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \,\mathrm{d}\Gamma .\]</div>
+<p>The element has no mass and no external force. The assembled system,
+together with the continuum elements, is solved by the analysis module,
+normally with Newton–Raphson iterations using <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>. Because
+cohesive laws soften, the load is often controlled by a path-following
+method. For the dissipation-based path-following solver the element also
+integrates the energy dissipation rate <span class="math notranslate nohighlight">\(g\)</span> of the material and its
+derivative:</p>
+<div class="math notranslate nohighlight">
+\[G = \int_{\Gamma_e} g \,\mathrm{d}\Gamma,
+\qquad
+\frac{\partial G}{\partial \mathbf{a}} = \int_{\Gamma_e}
+\mathbf{B}^{\mathrm{T}}
+\frac{\partial g}{\partial \boldsymbol{\Delta}_{\text{loc}}}
+\,\mathrm{d}\Gamma .\]</div>
+<p>The integrals are evaluated with Newton–Cotes rules whose points lie at the
+nodes of the face (nodal or lumped integration), with one extra point at the
+centre for the 8-node quadrilateral face. In 2D the integrals
+are taken per unit thickness, unless a thickness is specified (see
+<a class="reference internal" href="#parameters"><span class="xref myst">Parameters</span></a>).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<p>The dimension of the element is the dimension of the mesh; there is no input
+parameter for it.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Degrees of freedom per node</p></th>
+<th class="head"><p>Jump and traction components</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code></p></td>
+<td><p>2: normal, tangential</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code></p></td>
+<td><p>3: normal, first tangential, second tangential</p></td>
+</tr>
+</tbody>
+</table>
+<p>The model adds the displacement degrees of freedom to the nodes of its
+elements itself. Because the continuum model uses the same names, the
+interface and the continuum elements share the degrees of freedom of the
+nodes they have in common. The names of the traction components in the
+output of the material are defined by the material; <code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code> uses <code class="docutils literal notranslate"><span class="pre">Tn</span></code>
+and <code class="docutils literal notranslate"><span class="pre">Ts</span></code>.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>An interface element with <span class="math notranslate nohighlight">\(2m\)</span> nodes consists of a first face with
+nodes <span class="math notranslate nohighlight">\(1, \ldots, m\)</span> and a second face with nodes
+<span class="math notranslate nohighlight">\(m+1, \ldots, 2m\)</span>. Node <span class="math notranslate nohighlight">\(m+i\)</span> must have the same coordinates as
+node <span class="math notranslate nohighlight">\(i\)</span>; the model stops at the start of the analysis when the
+distance between the two is larger than about 3 % of the distance between
+nodes 1 and 2. The nodes of each face are numbered as in the corresponding
+Jive boundary shape: for quadratic faces the corner and mid-side nodes
+alternate.</p>
+<p>For a 2D 4-node element, for example, the first face runs from node 1 to
+node 2 and the second face from node 3 to node 4:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  3 -------- 4      second face   (node 3 at node 1, node 4 at node 2)
+  1 -------- 2      first face
+</pre></div>
+</div>
+<p>The element shape follows from the number of nodes per element:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Face shape</p></th>
+<th class="head"><p>Integration points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p>2-node line</p></td>
+<td><p>2 (Newton–Cotes, at the nodes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>6</p></td>
+<td><p>3-node line</p></td>
+<td><p>3 (Newton–Cotes, at the nodes)</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>8</p></td>
+<td><p>4-node quadrilateral</p></td>
+<td><p>4 (2 × 2 Newton–Cotes, at the nodes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p>16</p></td>
+<td><p>8-node quadrilateral</p></td>
+<td><p>9 (3 × 3 Newton–Cotes)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The Newton–Cotes weights are 1, 1 for two points and 1/3, 4/3, 1/3 for three
+points per direction, so the 3-node line and the 8-node quadrilateral give
+more weight to the mid-side points. In the 3 × 3 rule of the 8-node
+quadrilateral the ninth point lies at the centre of the face. The
+integration weights include the length or area of the first face.</p>
+<p>All elements of the model must have the same number of nodes. Elements with
+any other number of nodes are rejected when the model is created. This
+includes the triangular faces in 3D (6 and 12 nodes): the code contains a
+branch for them, but it requests a Newton–Cotes rule that the Jive triangle
+does not provide, and the 6-node element has no local frame, so the analysis
+stops.</p>
+<p>The local frame is computed per element from the undeformed coordinates of
+the first face:</p>
+<ul class="simple">
+<li><p><strong>2D.</strong> The tangent <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> is the unit vector from the first
+to the last node of the first face (node 1 to node 2, or node 1 to node 3
+for the 6-node element). The normal is the tangent rotated by 90 degrees
+anticlockwise, <span class="math notranslate nohighlight">\(\mathbf{n} = (-t_y, t_x)\)</span>. A positive normal jump
+means that the second face moves away from the first face in the
+direction of <span class="math notranslate nohighlight">\(\mathbf{n}\)</span>.</p></li>
+<li><p><strong>3D.</strong> The first tangent <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> is the unit vector from the
+first to the second corner node of the first face. The normal
+<span class="math notranslate nohighlight">\(\mathbf{n}\)</span> is the normalised cross product of <span class="math notranslate nohighlight">\(\mathbf{t}\)</span>
+and the unit vector from the first to the last corner node, and the second
+tangent is <span class="math notranslate nohighlight">\(\mathbf{s} = \mathbf{t} \times \mathbf{n}\)</span>. The normal
+therefore points to the side from which the first face is numbered
+anticlockwise. The frame is constant over the element.</p></li>
+</ul>
+<p>Number the nodes so that the normal points from the first face to the second
+face; then a positive normal jump is an opening and a negative one a
+penetration.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<p>For every element, the model performs the following operations:</p>
+<ul class="simple">
+<li><p><strong>Material state.</strong> Every integration point is registered as a sample
+point of the cohesive material, which stores its history variables per
+point.</p></li>
+<li><p><strong>Stiffness and internal force.</strong> At each integration point the local
+jump <span class="math notranslate nohighlight">\(\mathbf{B}\mathbf{a}\)</span> and its increment in the current step
+are passed to the material, which returns the traction and the tangent
+<span class="math notranslate nohighlight">\(\mathbf{D}\)</span>. These are integrated into <span class="math notranslate nohighlight">\(\mathbf{K}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{f}_{\text{int}}\)</span>.</p></li>
+<li><p><strong>External force and mass.</strong> None. Loads are applied through other models
+or the load definitions of the analysis, and the element has no mass.</p></li>
+<li><p><strong>Dissipation.</strong> For materials that provide an energy dissipation rate,
+the element integrates it and its derivative with respect to the
+displacements, for the dissipation-based path-following solver. For the
+path-following solvers it also provides the vector
+<span class="math notranslate nohighlight">\(\int \mathbf{B}^{\mathrm{T}} \mathbf{D}^{\mathrm{T}} \boldsymbol{\Delta}_{\text{loc}} \,\mathrm{d}\Gamma\)</span>.</p></li>
+<li><p><strong>Output.</strong> The element defines no output fields of its own; the
+displacements are available through the continuum model and the state
+vector.</p></li>
+<li><p><strong>Thickness.</strong> In 2D, the stiffness, the forces and the derivative of the
+dissipation are multiplied by <code class="docutils literal notranslate"><span class="pre">Thickness</span></code> when it is given; the
+dissipation itself is not.</p></li>
+</ul>
+</section>
+<section id="initially-rigid-interfaces">
+<h3>Initially rigid interfaces<a class="headerlink" href="#initially-rigid-interfaces" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">initiallyRigid</span> <span class="pre">=</span> <span class="pre">true</span></code> the two nodes of every node pair (node
+<span class="math notranslate nohighlight">\(i\)</span> and node <span class="math notranslate nohighlight">\(m+i\)</span>) are tied by constraints when the solver
+first requests the constraints, so that the interface carries no jump at
+the start. At the end of every converged step, the model averages the nodal
+stresses of the two nodes, taken from the first three columns of the global
+nodal field database as <span class="math notranslate nohighlight">\(\sigma_{xx}\)</span>, <span class="math notranslate nohighlight">\(\sigma_{yy}\)</span> and
+<span class="math notranslate nohighlight">\(\sigma_{xy}\)</span>, and computes the traction on the interface. When its
+magnitude exceeds the material parameter <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code>, the traction is stored
+as the initial traction of the cohesive material at that point, and the
+constraint is removed once all elements that share the node pair have
+exceeded the criterion.</p>
+<p>This check is written for 2D elements with 4 nodes only: it uses the first
+two node pairs and three stress components, and it needs nodal stresses in
+the field database, which must be provided by another model (the materials
+of a continuum model store their stresses there). Use it with care.</p>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The model is defined by a block with the following parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;Interface&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group with the interface elements.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>, which is rarely correct because the continuum elements are in the same mesh</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Material</span></code></p></td>
+<td><p>Name of the material block.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>material block</em></p></td>
+<td><p>Block with the name given by <code class="docutils literal notranslate"><span class="pre">Material</span></code>, containing a cohesive material <code class="docutils literal notranslate"><span class="pre">type</span></code> and its parameters.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Thickness</span></code></p></td>
+<td><p>Out-of-plane thickness.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; 2D only; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initiallyRigid</span></code></p></td>
+<td><p>Tie the faces until the traction criterion is met (see <a class="reference internal" href="#initially-rigid-interfaces"><span class="xref myst">Initially rigid interfaces</span></a>).</p></td>
+<td><p>Boolean</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The material block is placed inside the model block and must contain a
+cohesive material <code class="docutils literal notranslate"><span class="pre">type</span></code> that matches the dimension of the mesh, for example
+<a class="reference internal" href="../materials/cohesive/XuNeedleman.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">XuNeedleman</span></code></span></a> in 2D and
+<a class="reference internal" href="../materials/cohesive/XuNeedleman3D.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">XuNeedleman3D</span></code></span></a> in 3D. Other
+cohesive laws are listed in the
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a>.</p>
+<p>One material parameter is also read by the element itself:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tultimate</span></code></p></td>
+<td><p>Traction at which a tied node pair is released.</p></td>
+<td><p>Float</p></td>
+<td><p>Required when <code class="docutils literal notranslate"><span class="pre">initiallyRigid</span> <span class="pre">=</span> <span class="pre">true</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-peel-test">
+<h3>Example 1: Peel test<a class="headerlink" href="#example-1-peel-test" title="Link to this heading"></a></h3>
+<p>A double cantilever beam: two layers of 4-node continuum elements connected
+by a row of 4-node interface elements with a Xu–Needleman law, from
+<a class="reference internal" href="#../../../examples/model/interface/PeelTest60.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></span></a>.
+The element groups <code class="docutils literal notranslate"><span class="pre">ContElem</span></code> and <code class="docutils literal notranslate"><span class="pre">InterfaceElem</span></code> are defined in the mesh
+file <code class="docutils literal notranslate"><span class="pre">PeelTest60.dat</span></code>, where an interface element is written as, for
+example, <code class="docutils literal notranslate"><span class="pre">121</span>&#160; <span class="pre">123</span> <span class="pre">124</span> <span class="pre">184</span> <span class="pre">185</span></code> (first face nodes 123 and 124, second face
+nodes 184 and 185):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type  = &quot;Matrix&quot;;
+  matrix.type = &quot;Sparse&quot;;
+  matrix.findSuperNodes = true;
+  matrix.symmetric      = true;
+
+  model =
+  {
+    type  = &quot;Multi&quot;;
+    models = [ &quot;cont&quot; , &quot;interface&quot;];
+
+    cont =
+    {
+      type     = &quot;SmallStrainCont&quot;;
+      elements = &quot;ContElem&quot;;
+
+      Material = &quot;Mat1&quot;;
+
+      Mat1 =
+      {
+        type = &quot;PlaneStrain&quot;;
+        Emod = 100.; //[MPa]
+        Pois = 0.3;
+      };
+    };
+
+    interface =
+    {
+      type = &quot;Interface&quot;;
+
+      elements = &quot;InterfaceElem&quot;;
+
+      Material = &quot;Adhesive&quot;;
+
+      Adhesive =
+      {
+        type = &quot;XuNeedleman&quot;;
+        Toughness = 0.1;
+        Tultimate = 1.0;
+      };
+    };
+  };
+};
+</pre></div>
+</div>
+<p>The beams are opened by prescribed displacements of the two load points and
+solved with a <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>.</p>
+</section>
+<section id="example-2-dissipation-based-path-following">
+<h3>Example 2: Dissipation-based path following<a class="headerlink" href="#example-2-dissipation-based-path-following" title="Link to this heading"></a></h3>
+<p>A Lorentz–Badel test with interface elements, loaded by distributed loads
+and solved with the <code class="docutils literal notranslate"><span class="pre">DissipationPathFollowSolver</span></code>, which uses the
+dissipation computed by the interface elements. The model block is in
+<a class="reference internal" href="#../../../examples/module/dissipation/defaults.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/module/dissipation/defaults.pro</span></code></span></a>,
+which is included by
+<a class="reference internal" href="#../../../examples/module/dissipation/lorentz_interface_general.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/module/dissipation/lorentz_interface_general.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>   interface =
+   {
+     type = &quot;Interface&quot;;
+     elements = &quot;IntElem&quot;;
+
+     Material = &quot;XuN&quot;;
+
+     XuN =
+     {
+       type = &quot;XuNeedleman&quot;;
+       Toughness = 0.1;
+       Tultimate = 3.0;
+       //Dummy     = 1.0e4;
+       //History   = false;
+     };
+   };
+</pre></div>
+</div>
+</section>
+<section id="example-3-3d-interface">
+<h3>Example 3: 3D interface<a class="headerlink" href="#example-3-3d-interface" title="Link to this heading"></a></h3>
+<p>A 3D interface between two blocks of hexahedra, with 8-node interface
+elements in the element group <code class="docutils literal notranslate"><span class="pre">&quot;interface&quot;</span></code>. It is an illustration; the
+element groups <code class="docutils literal notranslate"><span class="pre">&quot;blocks&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;interface&quot;</span></code> must be defined in the mesh, and
+the nodes of every interface element must be numbered so that the normal
+points from the first to the second face.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type   = &quot;Multi&quot;;
+  models = [ &quot;cont&quot; , &quot;interface&quot; ];
+
+  cont =
+  {
+    type     = &quot;SmallStrainCont&quot;;
+    elements = &quot;blocks&quot;;
+
+    Material = &quot;Bulk&quot;;
+
+    Bulk =
+    {
+      type = &quot;Isotropic&quot;;
+      Emod = 1000.0;
+      Pois = 0.3;
+    };
+  };
+
+  interface =
+  {
+    type     = &quot;Interface&quot;;
+    elements = &quot;interface&quot;;
+
+    Material = &quot;Glue&quot;;
+
+    Glue =
+    {
+      type      = &quot;XuNeedleman3D&quot;;
+      Toughness = 0.1;
+      Tultimate = 1.0;
+    };
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Interface</span></code> is also used in:</p>
+<ul class="simple">
+<li><p><strong>Dissipation-based path following:</strong>
+<code class="docutils literal notranslate"><span class="pre">examples/module/dissipation/PeelTest60diss.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/module/dissipation/lorentz_interface_classic.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/module/dissipation/lorentz_interface_linearDamage.pro</span></code>,
+<code class="docutils literal notranslate"><span class="pre">examples/module/dissipation/lorentz_interface_nonlinearDamage.pro</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: continuum element used for the
+bulk material around the interface</p></li>
+<li><p><a class="reference internal" href="SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a>: cohesive-zone model that
+inserts interface elements into a continuum mesh</p></li>
+<li><p><a class="reference internal" href="FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>: the same for finite
+strains in the bulk</p></li>
+<li><p><a class="reference internal" href="../materials/cohesive/XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>: the standard cohesive
+material</p></li>
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FiniteStrainCohZone.html" class="btn btn-neutral float-left" title="6.3.1. FiniteStrainCohZone" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="SmallStrainCohZone.html" class="btn btn-neutral float-right" title="6.3.3. SmallStrainCohZone" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

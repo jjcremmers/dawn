@@ -1,0 +1,49 @@
+```{eval-rst}
+======
+TsaiWu
+======
+
+.. warning::
+	 **Under construction** - This documentation is currently being developed and may be incomplete.
+
+The ``TsaiWu`` material model implements the Tsai-Wu failure criterion for
+orthotropic materials, commonly used for fiber-reinforced composites.
+
+```
+
+## Overview
+
+- Material type: `TsaiWu`
+- Supports: Tsai–Wu failure criterion, orthotropic behavior
+- Compatible with continuum elements
+
+## Parameters
+
+### Mandatory Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `type` | Must be set to `"TsaiWu"` |
+| `E11` | Longitudinal Young's modulus (Pa) |
+| `E22` | Transverse Young's modulus (Pa) |
+| `G12` | Shear modulus (Pa) |
+| `Xt` | Tensile strength in fiber direction (Pa) |
+| `Xc` | Compressive strength in fiber direction (Pa) |
+| `Yt` | Tensile strength in transverse direction (Pa) |
+| `Yc` | Compressive strength in transverse direction (Pa) |
+| `S` | Shear strength (Pa) |
+
+### Optional Parameters
+
+To be documented.
+
+## Examples
+
+To be documented.
+
+## See Also
+
+```{eval-rst}
+- :doc:`../../models/SmallStrainCont`
+- :doc:`../elastic/Orthotropic`
+```

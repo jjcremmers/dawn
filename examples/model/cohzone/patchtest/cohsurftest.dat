@@ -1,0 +1,42 @@
+<Include source = "cohsurface.mesh"/>
+
+<NodeGroup name="left">
+ leftclamb
+</NodeGroup>
+
+<NodeGroup name="right">
+ rightclamb
+</NodeGroup>
+
+<NodeGroup name="bottom">
+ bottomclamb
+</NodeGroup>
+
+<NodeGroup name="top">
+ topclamb
+</NodeGroup>
+
+<NodeGroup name="output">
+ rightclamb
+</NodeGroup>
+
+<NodeGroup name="unbreakable">
+  Boundary
+</NodeGroup>
+
+<NodeConstraints>
+
+  dy[bottom]       = 0.0;
+  dx[left]         = 0.0;
+
+</NodeConstraints>
+
+<NodeTable name = "presDisp">
+
+  <Section columns = "dx" >
+
+   right   1e-5
+
+  </Section>
+
+</NodeTable>

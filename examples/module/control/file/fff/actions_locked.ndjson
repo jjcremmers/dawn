@@ -1,0 +1,35 @@
+{"type": "gcode","commands": ["G21"]}
+{"type": "gcode","commands": ["G90"]}
+{"type": "gcode","commands": ["M103"]}
+{"type": "gcode","commands": ["G1 X-3.0 Y0.0 Z0.3 F1200"],"deltat": 0.15}
+{"type": "gcode","commands": ["M101"]}
+{"type": "gcode","commands": ["G1 X3.0 Y0.0 F240"],"deltat": 0.05}
+{"type": "gcode","commands": ["M103"]}
+{"type": "gcode","commands": ["G1 Z0.6 F700"]}
+{"type": "gcode","commands": ["G1 X3.0 Y0.0 F1200"]}
+{"type": "gcode","commands": ["M101"]}
+{"type": "gcode","commands": ["G1 X-3.0 Y0.0 F240"],"deltat": 0.05}
+{"type": "gcode","commands": ["M103"]}
+{"type": "gcode","commands": ["G1 Z0.9 F700"]}
+{"type": "gcode","commands": ["G1 X-3.0 Y0.0 F1200"]}
+{"type": "gcode","commands": ["M101"]}
+{"type": "gcode","commands": ["G1 X3.0 Y0.0 F240"],"deltat": 0.05}
+{"type": "gcode","commands": ["M103"]}
+{"type": "gcode","commands": ["G1 Z1.2 F700"]}
+{"type": "gcode","commands": ["G1 X3.0 Y0.0 F1200"]}
+{"type": "gcode","commands": ["M101"]}
+{"type": "gcode","commands": ["G1 X-3.0 Y0.0 F240"],"deltat": 0.05}
+{"type": "gcode","commands": ["M103"]}
+{"type": "gcode","commands": ["G1 Z1.5 F700"]}
+{"type": "gcode","commands": ["G1 X-3.0 Y0.0 F1200"]}
+{"type": "gcode","commands": ["M101"]}
+{"type": "gcode","commands": ["G1 X3.0 Y0.0 F240"],"deltat": 0.05}
+{"type": "gcode","commands": ["M103"]}
+{"type": "gcode","commands": ["G1 Z1.8 F700"]}
+{"type": "gcode","commands": ["G1 X3.0 Y0.0 F1200"]}
+{"type": "gcode","commands": ["M101"]}
+{"type": "gcode","commands": ["G1 X-3.0 Y0.0 F240"],"deltat": 0.05}
+{"type": "gcode","commands": ["M103"]}
+{"type": "gcode","commands": ["G4 P400"],"deltat": 0.25}
+{"type": "gcode","commands": ["G4 P500"],"deltat": 0.5}
+{"terminate": true}

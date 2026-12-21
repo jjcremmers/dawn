@@ -1,0 +1,40 @@
+---
+title: SimpleNonlinearSolver Module
+---
+
+# SimpleNonlinearSolver Module
+
+`SimpleNonlinearSolver` is a lighter nonlinear Newton solver with time-step
+control but less restart and path-follow complexity than `NonlinearSolver`.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "SimpleNonlinearSolver";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deltat` | No | real | implementation-defined | positive real | Initial time increment. |
+| `endTime` | No | real | implementation-defined | positive real | Final simulation time. |
+| `optIter` | No | integer | implementation-defined | non-negative integer | Preferred iteration count for adaptive control. |
+| `maxIter` | No | integer | implementation-defined | positive integer | Maximum iterations per step. |
+| `fullNewton` | No | boolean | implementation-defined | `true`, `false` | Enables full Newton updates. |
+| `fixedStep` | No | boolean | implementation-defined | `true`, `false` | Disables adaptive time stepping. |
+| `minDeltat` | No | real | implementation-defined | positive real | Minimum time increment. |
+| `maxDeltat` | No | real | implementation-defined | positive real | Maximum time increment. |
+
+## Notes
+
+- This module is useful when a simpler nonlinear solve path is sufficient.
+- The configured linear solver is still provided through the usual solver
+  property blocks.
+- `convergence.type` selects one active criterion: `"residue"`, `"state"`, or
+  `"energy"`. They are alternatives, not a combined convergence check.
+- For coupled AM thermo-mechanical simulations, prefer `"state"` as the primary
+  criterion. The `"energy"` criterion can be fragile because it mixes thermal
+  and mechanical scales in the residual-correction product.

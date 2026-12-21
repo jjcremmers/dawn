@@ -1,0 +1,396 @@
+# AbaqusMaterialModel
+
+`AbaqusMaterialModel` is the interface that connects a Fortran material
+subroutine in the format of an Abaqus `UMAT` to Dawn. A `UMAT` receives the
+stress and the state variables at the start of an increment, the strain and
+its increment and a vector of material constants, and returns the updated
+stress, the updated state variables and the material tangent
+(`DDSDDE`). The interface supplies these arguments from the data of the
+integration point, calls the subroutine, and returns the stress and the
+tangent to the element.
+
+The interface is a base class. The material type `"AbaqusMaterialModel"` can
+be selected in an input file, but it does not call a subroutine: its stress
+update is empty, so the stress stays at its initial value of zero and the
+tangent is zero. To use a `UMAT`, a small C++ class derived from
+`AbaqusMaterialModel` is added to the source code, which reads the material
+constants, sets the number of stress components and state variables, and
+calls the subroutine (see
+[Connecting a user subroutine](#connecting-a-user-subroutine)). The name of
+that class is the material type in the input file.
+
+The following classes in Dawn use the interface:
+
+| Material type | Subroutine | Source of the subroutine |
+| --- | --- | --- |
+| [IsotropicAbaqus](../elastic/IsotropicAbaqus.md) | `UMAT02`, isotropic elasticity | `src/material/abaqus/umat02.f` |
+| [PlaneStrainAbaqus](../elastic/PlaneStrainAbaqus.md) | `UMAT02` | `src/material/abaqus/umat02.f` |
+| `KinematicHardeningAbaqus` | `UMAT04`, elasticity and Mises plasticity | `src/material/abaqus/umat04.f` |
+| `IsotropicKinematicHardeningABQ` | `UMAT04` | `src/material/abaqus/umat04.f` |
+
+For the corresponding interface for LS-DYNA user materials, see
+[LSDynaMaterialModel](LSDynaMaterialModel.md).
+
+## Theory
+
+### The user subroutine
+
+The subroutine describes the material at one integration point. In an
+increment from the last converged state {math}`n` to the current state, it
+receives the stress {math}`\boldsymbol{\sigma}_n`, the state variables
+{math}`\mathbf{q}_n`, the strain and the strain increment
+{math}`\Delta\boldsymbol{\varepsilon}`, and returns
+
+```{math}
+\boldsymbol{\sigma} = \boldsymbol{\sigma}(\boldsymbol{\sigma}_n,
+\mathbf{q}_n, \Delta\boldsymbol{\varepsilon}),
+\qquad
+\mathbf{q} = \mathbf{q}(\ldots),
+\qquad
+\mathbf{D} = \frac{\partial \boldsymbol{\sigma}}
+{\partial \Delta\boldsymbol{\varepsilon}} .
+```
+
+The matrix {math}`\mathbf{D}` (`DDSDDE`) is the tangent of the element
+equations; for a quadratic convergence of Newton's method it must be the
+consistent tangent of the stress update. The strains and stresses are vectors
+of `NTENS` components; shear strains are engineering strains.
+
+### Differences with the Abaqus conventions
+
+The subroutine is called with the argument list of an Abaqus `UMAT`, but
+several arguments have a different meaning or a fixed value in Dawn (see
+[Arguments of the subroutine](#arguments-of-the-subroutine)). The most
+important differences are:
+
+- **Strain.** `STRAN` is the total strain of the current state, which already
+  contains the increment `DSTRAN`. In Abaqus it is the strain at the start of
+  the increment. A subroutine that computes the final strain as
+  `STRAN + DSTRAN` counts the increment twice.
+- **Temperature.** `TEMP` is the temperature of the current state, not the
+  one at the start of the increment.
+- **Order of the components.** The vectors are passed in the order of the
+  element, without reordering. For the 3D continuum elements this is
+  {math}`[\,11, 22, 33, 23, 13, 12\,]`; Abaqus uses
+  {math}`[\,11, 22, 33, 12, 13, 23\,]`. The solid-like shell
+  [SLS](../../models/SLS.md) uses {math}`[\,11, 22, 33, 12, 23, 31\,]`. For an
+  isotropic material the result does not depend on the order of the shear
+  components; for an anisotropic material it does.
+- **Number of direct components.** `NDI` is the number of spatial dimensions
+  of the mesh, and `NSHR = NTENS - NDI`. In 3D this agrees with Abaqus
+  (`NDI = NSHR = 3`). A material with six components in a 2D mesh runs in
+  plane strain mode (see [Isotropic](../elastic/Isotropic.md#plane-strain-mode))
+  and receives six components with `NDI = 2` and `NSHR = 4`, where Abaqus
+  would pass four components with `NDI = 3` and `NSHR = 1`.
+- **Time step control.** `PNEWDT` is ignored: the subroutine cannot ask for a
+  smaller time step.
+
+## Implementation
+
+### Calling sequence
+
+At every integration point, and for every evaluation of the element
+equations, the base class of all materials
+
+1. takes the stress and the state variables of the last converged step from
+   the storage of the point;
+2. subtracts the thermal and hygroscopic expansion strains from the strain
+   and its increment, when the material block contains the keys of the base
+   class and the model has a temperature or humidity degree of freedom (not
+   in plane strain mode);
+3. calls the stress update of the interface.
+
+The interface then sets the tangent and the arrays `DDSDDT`, `DRPLDE` and
+`DRPLDT` to zero, computes `NDI`, `NSHR` and the coordinates `COORDS`, sets
+`PNEWDT`, `CELENT`, `NOEL`, `LAYER` and `KSPT`, and calls the function
+`getStress( vars )` of the derived class, which calls the subroutine. The
+stress, the tangent and the state variables that the subroutine returns are
+passed back to the element and stored; the stored values become the values of
+the last converged step when the step converges.
+
+The tangent `DDSDDE` is returned at every call, whether the element asks for
+it or not. The initial and unloading tangents of the material are not set.
+The arrays `DDSDDT`, `DRPLDE` and `DRPLDT` and the energies `SSE`, `SPD`,
+`SCD` and `RPL` are not used after the call: the derivative of the stress to
+the temperature that a coupled element needs is computed by the base class
+from the tangent and the expansion coefficient, not taken from `DDSDDT`.
+
+### Arguments of the subroutine
+
+The table lists what the interface and `IsotropicAbaqus` pass for each
+argument of the Abaqus `UMAT`. All arguments are passed by reference.
+
+| No. | Argument | Value in Dawn |
+| --- | --- | --- |
+| 1 | `STRESS(NTENS)` | Stress; on entry the stress of the last converged step, on exit the new stress |
+| 2 | `STATEV(NSTATV)` | History variables of the point (`HISSIZE` values); on entry the values of the last converged step |
+| 3 | `DDSDDE(NTENS,NTENS)` | Tangent; zero on entry, returned to the element |
+| 4–7 | `SSE`, `SPD`, `SCD`, `RPL` | Scalars of the interface, zero when the material is created and not reset; not used |
+| 8–10 | `DDSDDT`, `DRPLDE`, `DRPLDT` | Zero vectors of length `NTENS`; not used |
+| 11 | `STRAN(NTENS)` | Total strain of the current state (including the increment) |
+| 12 | `DSTRAN(NTENS)` | Strain increment since the last converged step |
+| 13 | `TIME` | Current time of the solver; only `TIME(1)` is defined |
+| 14 | `DTIME` | Time increment of the solver |
+| 15 | `TEMP` | Temperature of the current state (zero without a temperature field) |
+| 16 | `DTEMP` | Temperature increment since the last converged step |
+| 17–18 | `PREDEF`, `DPRED` | One value each, zero |
+| 19 | `CMNAME` | One uninitialised character; no material name is passed |
+| 20 | `NDI` | Number of spatial dimensions of the mesh |
+| 21 | `NSHR` | `NTENS - NDI` |
+| 22 | `NTENS` | Number of stress components `NSTR` of the derived class |
+| 23 | `NSTATV` | The integer `HSIZE` of the interface, which the interface does not set (see [Restrictions](#restrictions)) |
+| 24 | `PROPS(NPROPS)` | Vector of material constants, filled by the derived class |
+| 25 | `NPROPS` | Number of material constants, set by the derived class |
+| 26 | `COORDS(3)` | Coordinates of the integration point; zero in the missing directions of a 2D mesh |
+| 27 | `DROT(3,3)` | Identity matrix |
+| 28 | `PNEWDT` | Zero; the value on exit is ignored |
+| 29 | `CELENT` | Zero |
+| 30 | `DFGRD0(3,3)` | Zero matrix |
+| 31 | `DFGRD1(3,3)` | Deformation gradient as supplied by the element; not set by the small-strain elements |
+| 32 | `NOEL` | Always 1 |
+| 33 | `NPT` | Number of the integration point within the material, over all elements, starting at 0 |
+| 34–35 | `LAYER`, `KSPT` | Zero |
+| 36 | `KSTEP` | Step counter of the solver |
+| 37 | `KINC` | Iteration counter of the solver |
+
+The matrices are stored column by column, as in Fortran: `DDSDDE(I,J)` is the
+entry in row `I` and column `J` of the tangent of the element.
+
+### Stress components and output
+
+The derived class sets the number of components `NSTR` (`NTENS`), the
+number of history variables `HISSIZE` and the stress output labels. Without
+a derived class (type `"AbaqusMaterialModel"`), the interface has three
+components with the labels `S11`, `S22`, `S12` and two history variables.
+
+A derived class can add output values (`OUTSIZE`, `OUTPUT`,
+`OUTPUTLABELS`) after the call, for example the plastic strains, which the
+`UMAT` keeps in its state variables. At the start of the analysis the log
+shows what the derived class reports in its `initReport`.
+
+### Restrictions
+
+- **The type `"AbaqusMaterialModel"` itself** has an empty stress update: the
+  stress remains zero and the tangent is zero, so that the stiffness matrix
+  of the model is singular.
+- **`NSTATV`** is passed from the integer `HSIZE` of the interface, which is
+  not initialised. A subroutine that dimensions `STATEV(NSTATV)` or loops
+  over `NSTATV` reads an undefined value. Set `HSIZE = HISSIZE;` in the
+  constructor of the derived class (the existing classes do not do this; their
+  subroutines do not use `NSTATV`).
+- **Element number.** `NOEL` is always 1; the subroutine cannot identify the
+  element.
+- **Plane strain.** In a 2D mesh, a material with six components receives
+  `NDI = 2` (see
+  [Differences with the Abaqus conventions](#differences-with-the-abaqus-conventions)).
+  A subroutine that checks `NDI`, such as `UMAT02`, stops the program.
+- **Stopping the program.** A subroutine that calls `XIT` (in
+  `src/material/abaqus/umat_util.f`) stops the program with
+  `>>> UMAT called to abort execution`. Output that the subroutine writes to
+  unit 7 goes to the file `fort.7` in the working directory. The exit status
+  of the program is zero.
+- **Material name.** `CMNAME` is a single uninitialised character, and no
+  hidden length argument is passed for it. The subroutine must not use
+  `CMNAME`.
+- **Unique names.** All Fortran files below `src/` are compiled into one
+  library, so every subroutine needs its own name. In the current sources
+  `umat01.f` and `umat05.f` both define a subroutine `UMAT01`.
+- The interface is meant for continuum materials. Its constructor declares
+  the material as a continuum model.
+
+### Connecting a user subroutine
+
+A user subroutine is connected with three files and a rebuild of Dawn.
+
+1. **The subroutine.** Put the Fortran source below `src/material/`, for
+   example `src/material/abaqus/umat10.f`, with a name that is not used yet,
+   for example `UMAT10`. The argument list is the one of an Abaqus `UMAT`
+   (see `umat02.f`). The support routines `XIT`, `UHARD`, `ROTSIG`, `SINV`
+   and `SPRINC` are available in `umat_util.f`. All `.f`, `.F` and `.f90`
+   files below `src/` are compiled into the library `dawn_fortran`. The list
+   of Fortran files is made when CMake configures the build, so configure
+   again after adding a file.
+2. **The header.** Declare the subroutine with C linkage and the name in
+   lower case with a trailing underscore (the convention of `gfortran`), and
+   derive the class from `dawn::material::AbaqusMaterialModel`. The
+   declaration of the class must have the form
+   `class Name : public dawn::material::AbaqusMaterialModel`: the script
+   `scripts/collectMaterialModels`, which makes the list of material types,
+   only registers classes declared exactly with `MaterialModel` or
+   `dawn::material::AbaqusMaterialModel` as the base class. Put the header
+   and the source below `src/material/`, in the namespace of the materials
+   (`DAWN_BEGIN_PACKAGE( material )`).
+3. **The source.** In the constructor, set `MATMODELTYPE`, `NSTR`,
+   `HISSIZE` (and `HSIZE`), the stress labels, the size of `PROPS` and
+   `NPROPS`, and read the material constants from the input into `PROPS`.
+   Implement `getStress( vars )` with the call of the subroutine, as in
+   `src/material/elastic/IsotropicAbaqus.cpp`.
+4. **Build.** Build Dawn (for example `cmake --build build --target dawn`).
+   The material library runs `scripts/collectMaterialModels`, which adds the
+   new type to `src/material/material_models.inc`.
+
+The input file then selects the material with `type = "Name";` and the keys
+that the constructor reads.
+
+## Parameters
+
+The type `"AbaqusMaterialModel"` reads no keys of its own. A derived class
+reads its own keys, which it copies into `PROPS`: for example
+[IsotropicAbaqus](../elastic/IsotropicAbaqus.md#parameters) reads `Emod` into
+`PROPS(1)` and `Pois` into `PROPS(2)`.
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type: the name of the derived class. | String | Required |
+
+The keys of the base class of all materials (`thermalExpansion`,
+`hygroExpansion` and the other coupled keys, `failure`, the orientation keys)
+are also read for these materials; see
+[Isotropic](../elastic/Isotropic.md#parameters). The element reads `rho` and
+`density` from the same block (see
+[SmallStrainCont](../../models/SmallStrainCont.md#material)).
+
+## Examples
+
+### Example 1: A derived class
+
+The class `IsotropicAbaqus`, from
+`src/material/elastic/IsotropicAbaqus.h` and `IsotropicAbaqus.cpp`, connects
+the subroutine `UMAT02`. The header declares the subroutine and the class
+(the argument names are those of the source; comments and the include guard
+are left out):
+
+```cpp
+extern"C" {
+  void umat02_( double *stress , double *his    , double *tang    ,
+                double *sse    , double *spd    , double *scd     ,
+                double *rpl    , double *ddsddt , double *drplde  ,
+                double *drpldt , double *strain , double *dstrain ,
+                double *TIME   , double *DTIME  , double *temp    ,
+                double *dtemp  , double *predef , double *dpred   ,
+                char   *cmname , int    *ndim   , int    *nshr    ,
+                int    *NSTR   , int    *HISSIZ , double *PROPS   ,
+                int    *NPROPS , double *coord  , double *drot    ,
+                double *pnewd  , double *lengt  , double *F0      ,
+                double *F      , int    *ELEMID , int    *spID    ,
+                int    *ilay   , int    *isec   , int    *CYCLE   ,
+                int    *ITER   );
+}
+
+DAWN_BEGIN_PACKAGE( material )
+
+class IsotropicAbaqus : public dawn::material::AbaqusMaterialModel
+{
+ public:
+
+  explicit                   IsotropicAbaqus
+
+    ( const Properties&        conf,
+      const Properties&        props,
+      const Properties&        globdat );
+
+  void                       getStress
+
+    ( Ref<MatModVars>&             vars );
+
+  void                       initReport();
+};
+
+DAWN_END_PACKAGE( material )
+```
+
+The constructor reads the two constants, and `getStress` calls the
+subroutine with the variables of the interface:
+
+```cpp
+IsotropicAbaqus::IsotropicAbaqus
+
+  ( const Properties&       conf,
+    const Properties&       props,
+    const Properties&       globdat ) :
+
+    dawn::material::AbaqusMaterialModel ( conf , props , globdat )
+
+{
+  MATMODELTYPE = CONTINUUM;
+  NSTR         = 6;
+  HISSIZE      = 0;
+
+  STRESSLABELS.resize( NSTR );
+
+  STRESSLABELS[0] = MatLabels::S11;
+  STRESSLABELS[1] = MatLabels::S22;
+  STRESSLABELS[2] = MatLabels::S33;
+  STRESSLABELS[3] = MatLabels::S12;
+  STRESSLABELS[4] = MatLabels::S23;
+  STRESSLABELS[5] = MatLabels::S13;
+
+  PROPS.resize(2);
+  NPROPS = 2;
+
+  props.get  ( PROPS[0] , MatProp::EMOD , 0.0 , 1.0e20 );
+  props.get  ( PROPS[1] , MatProp::POIS , 0.0 , 0.5    );
+}
+
+
+void IsotropicAbaqus::getStress
+
+  ( Ref<MatModVars>&             vars )
+
+{
+  umat02_( vars->stress.addr() , HISTORY.addr()      , vars->tang.addr()    ,
+           &SSE                , &SPD                , &SCD                 ,
+           &RPL                , DDSDDT.addr()       , DRPLDE.addr()        ,
+           DRPLDT.addr()       , vars->strain.addr() , vars->dstrain.addr() ,
+           &TIME               , &DTIME              , &vars->temp          ,
+           &vars->dtemp        , PREDEF.addr()       , DPRED.addr()         ,
+           &CMNAME             , &NDIM               , &NSHR                ,
+           &NSTR               , &HSIZE              , PROPS.addr()         ,
+           &NPROPS             , COORD3.addr()       , DROT.addr()          ,
+           &PNEWDT             , &LENGTH             , F0.addr()            ,
+           vars->F.addr()      , &ELEMID             , &spID_               ,
+           &ILAY               , &ISEC               , &CYCLE               ,
+           &ITER );
+}
+```
+
+For a new subroutine, copy these two files, rename the class and the
+subroutine, and add `HSIZE = HISSIZE;` to the constructor when the
+subroutine uses `NSTATV`.
+
+### Example 2: The material block
+
+The derived class is selected by its name, with the keys that its
+constructor reads. The block below is an illustration, based on the 3D model
+block of
+[`examples/module/repartition/repartition_cube3d_10.pro`](../../../../examples/module/repartition/repartition_cube3d_10.pro);
+no input file in `examples/` uses an Abaqus subroutine:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "IsotropicAbaqus";
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+```
+
+## See also
+
+- [IsotropicAbaqus](../elastic/IsotropicAbaqus.md): isotropic elasticity with
+  `UMAT02`
+- [PlaneStrainAbaqus](../elastic/PlaneStrainAbaqus.md): another class that
+  calls `UMAT02`
+- [LSDynaMaterialModel](LSDynaMaterialModel.md): interface for LS-DYNA user
+  materials
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [Materials overview](../overview.md): available material models

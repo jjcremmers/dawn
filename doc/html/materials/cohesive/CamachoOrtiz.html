@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CamachoOrtiz &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">CamachoOrtiz</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/CamachoOrtiz.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="camachoortiz">
+<h1>CamachoOrtiz<a class="headerlink" href="#camachoortiz" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">CamachoOrtiz</span></code> is an initially rigid, linear softening traction-separation
+law after Camacho and Ortiz, for 2D interfaces. The interface has no elastic
+branch: when it opens, it carries an initial traction
+<span class="math notranslate nohighlight">\(\mathbf{t}_0 = [\,t_{n0} \;\; t_{s0}\,]^{\mathrm{T}}\)</span>, which
+decreases linearly with the normal opening and vanishes at a critical
+opening determined by the fracture toughness. Unloading follows a secant to
+the origin, and a closing jump is resisted by a penalty stiffness. Laws of
+this kind are used with interfaces that are inserted, or released, at the
+moment the traction in the bulk reaches the strength, so that the interface
+does not add compliance before it fails.</p>
+<p>The material has one history variable, the largest normal opening, and
+computes an energy dissipation rate. It is meant for the 2D interface
+elements of <a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> and for the cohesive-zone
+models <a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>. For the
+pure mode I version, see <a class="reference internal" href="CamachoOrtizM1.html"><span class="std std-doc">CamachoOrtizM1</span></a>; for
+initially rigid laws with exponential softening, see
+<a class="reference internal" href="InitRigidExpDyn.html"><span class="std std-doc">InitRigidExpDyn</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the initial tractions <span class="math notranslate nohighlight">\(\mathbf{t}_0\)</span> are never
+given to the material. The material reads them from its array of initial
+values, but the statement that filled this array is commented out, and no
+element writes to it (the <a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> element
+with <code class="docutils literal notranslate"><span class="pre">initiallyRigid</span> <span class="pre">=</span> <span class="pre">true</span></code> stores the released traction as the initial
+<em>stress</em>, which <code class="docutils literal notranslate"><span class="pre">CamachoOrtiz</span></code> does not read). In a test run the initial
+tractions were zero, and the material transferred no traction. This page
+describes the law as it is implemented.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The material receives the displacement jump in the local frame of the
+interface element (see <a class="reference internal" href="../../models/Interface.html#kinematics"><span class="std std-ref">Interface</span></a>),
+<span class="math notranslate nohighlight">\(\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}\)</span>, with
+the normal opening <span class="math notranslate nohighlight">\(\Delta_n\)</span> (positive when the faces move apart) and
+the sliding <span class="math notranslate nohighlight">\(\Delta_s\)</span>. It returns the traction
+<span class="math notranslate nohighlight">\(\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}\)</span>, a force per unit area,
+and the tangent
+<span class="math notranslate nohighlight">\(\mathbf{D} = \partial\mathbf{t} / \partial\boldsymbol{\Delta}\)</span>.</p>
+</section>
+<section id="critical-openings">
+<h3>Critical openings<a class="headerlink" href="#critical-openings" title="Link to this heading"></a></h3>
+<p>The area under a linear softening curve that starts at <span class="math notranslate nohighlight">\(t_{n0}\)</span> and
+ends at <span class="math notranslate nohighlight">\(\delta_{nc}\)</span> is <span class="math notranslate nohighlight">\(\tfrac12 t_{n0}\,\delta_{nc}\)</span>. Equating
+it to the toughness <span class="math notranslate nohighlight">\(G_c\)</span> (<code class="docutils literal notranslate"><span class="pre">Toughness</span></code>) gives the critical openings</p>
+<div class="math notranslate nohighlight">
+\[\delta_{nc} = \left| \frac{2\,G_c}{t_{n0}} \right|,
+\qquad
+\delta_{sc} = \left| \frac{2\,G_c}{t_{s0}} \right| .\]</div>
+<p>The same toughness is used for both directions.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>Let <span class="math notranslate nohighlight">\(\kappa\)</span> be the largest normal opening reached so far (initially
+zero) and <span class="math notranslate nohighlight">\(s = \operatorname{sign}(\Delta_s)\)</span>, with
+<span class="math notranslate nohighlight">\(\operatorname{sign}(0) = 1\)</span>.</p>
+<p><strong>Separated.</strong> When <span class="math notranslate nohighlight">\(\Delta_n &gt; \delta_{nc}\)</span> or
+<span class="math notranslate nohighlight">\(|\kappa| &gt; \delta_{nc}\)</span>, the traction and the tangent are zero.</p>
+<p><strong>Tensile initial traction</strong> (<span class="math notranslate nohighlight">\(t_{n0} \ge 0\)</span>). On loading,
+<span class="math notranslate nohighlight">\(\Delta_n \ge \kappa\)</span>, the traction decreases linearly with the normal
+opening, and both components decrease together:</p>
+<div class="math notranslate nohighlight">
+\[t_n = t_{n0}\left( 1 - \frac{\Delta_n}{\delta_{nc}} \right),
+\qquad
+t_s = s\,t_{s0}\left( 1 - \frac{\Delta_n}{\delta_{nc}} \right),
+\qquad
+D_{nn} = -\frac{t_{n0}}{\delta_{nc}},
+\qquad
+D_{sn} = -\frac{s\,t_{s0}}{\delta_{nc}} ,\]</div>
+<p>and <span class="math notranslate nohighlight">\(\kappa\)</span> is set to <span class="math notranslate nohighlight">\(\Delta_n\)</span>. The sliding jump only sets the
+sign of <span class="math notranslate nohighlight">\(t_s\)</span>. At <span class="math notranslate nohighlight">\(\Delta_n = \kappa = 0\)</span> the full initial
+traction acts: the interface is rigid until the traction exceeds
+<span class="math notranslate nohighlight">\(\mathbf{t}_0\)</span>. On unloading, <span class="math notranslate nohighlight">\(\Delta_n &lt; \kappa\)</span>:</p>
+<ul>
+<li><p>for <span class="math notranslate nohighlight">\(\Delta_n &lt; 0\)</span>, a penalty traction
+<span class="math notranslate nohighlight">\(t_n = K_p\,\Delta_n\)</span> with <span class="math notranslate nohighlight">\(D_{nn} = K_p\)</span> (parameter <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>)
+acts, and <span class="math notranslate nohighlight">\(t_s = 0\)</span>;</p></li>
+<li><p>for <span class="math notranslate nohighlight">\(0 \le \Delta_n &lt; \kappa\)</span>, the traction follows the secant to
+the origin,</p>
+<div class="math notranslate nohighlight">
+\[t_n = t_{n0}\left( 1 - \frac{\kappa}{\delta_{nc}} \right)
+\frac{\Delta_n}{\kappa},
+\qquad
+t_s = s\,t_{s0}\left( 1 - \frac{\kappa}{\delta_{nc}} \right)
+\frac{\Delta_n}{\kappa},\]</div>
+<p>but the code sets the tangent to
+<span class="math notranslate nohighlight">\(D_{nn} = -t_{n0}(1 - \kappa/\delta_{nc})/\kappa\)</span> and
+<span class="math notranslate nohighlight">\(D_{sn} = -s\,t_{s0}(1 - \kappa/\delta_{nc})/\kappa\)</span>, the secant
+slopes with a minus sign.</p>
+</li>
+</ul>
+<p><strong>Compressive initial traction</strong> (<span class="math notranslate nohighlight">\(t_{n0} &lt; 0\)</span>). Only the sliding
+direction is active:</p>
+<div class="math notranslate nohighlight">
+\[t_n = 0,
+\qquad
+t_s = s\,t_{s0}\left( 1 - \frac{|\Delta_s|}{\delta_{sc}} \right),
+\qquad
+D_{ss} = -\frac{s\,t_{s0}}{\delta_{sc}} .\]</div>
+<p>This branch has no history and no separation check on <span class="math notranslate nohighlight">\(\Delta_s\)</span>:
+beyond <span class="math notranslate nohighlight">\(\delta_{sc}\)</span> the sliding traction changes sign and grows.</p>
+</section>
+<section id="damage-and-dissipation">
+<h3>Damage and dissipation<a class="headerlink" href="#damage-and-dissipation" title="Link to this heading"></a></h3>
+<p>The damage <span class="math notranslate nohighlight">\(\Delta_n / \delta_{nc}\)</span> (on loading),
+<span class="math notranslate nohighlight">\(\kappa / \delta_{nc}\)</span> (on secant unloading),
+<span class="math notranslate nohighlight">\(\Delta_s / \delta_{sc}\)</span> (compressive initial traction) or 1
+(separated) is assigned to the material state, but it is not part of the
+output.</p>
+<p>With secant unloading, the energy dissipated up to an opening
+<span class="math notranslate nohighlight">\(\kappa\)</span> is <span class="math notranslate nohighlight">\(\tfrac12 t_{n0}\,\kappa\)</span>. On loading the material
+therefore returns the dissipation rate and its derivative</p>
+<div class="math notranslate nohighlight">
+\[g = \tfrac12\, t_{n0}\, \Delta\Delta_n ,
+\qquad
+\frac{\partial g}{\partial \Delta_n} = \tfrac12\, t_{n0},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Delta\Delta_n\)</span> is the increment of the normal opening in the
+current step. In the other branches <span class="math notranslate nohighlight">\(g = 0\)</span>.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The traction is computed from the total jump; the increment is used only for
+the dissipation. The history variable is the largest normal opening
+<span class="math notranslate nohighlight">\(\kappa\)</span>, which is updated on loading. The initial tractions are read
+from the array of initial values of the material (two values), which is not
+filled in the current code (see the warning above). On loading the material
+writes the dissipation rate and its derivative to the output (<code class="docutils literal notranslate"> <span class="pre">G</span> <span class="pre">...</span></code>) at
+every call.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+<th class="head"><p>Additional output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts1</span></code></p></td>
+<td><p>None</p></td>
+</tr>
+</tbody>
+</table>
+<p>At the start of the analysis the base class prints the number of sample
+points, the labels and the number of history variables (1), and the material
+prints the fracture toughness and the penalty stiffness (<code class="docutils literal notranslate"><span class="pre">Dummy</span> <span class="pre">stiffness</span></code>).</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The initial tractions are not available (see the warning above), so the
+material cannot be used in its current form.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code> must be positive, although the code accepts zero.</p></li>
+<li><p>The tangent on secant unloading has the wrong sign, which slows down or
+prevents convergence of a Newton–Raphson solver.</p></li>
+<li><p>The material has two jump components and is intended for 2D interface
+elements.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="CamachoOrtizM1.html"><span class="std std-doc">CamachoOrtizM1</span></a>: mode I linear softening law that
+takes the initial traction from the interface element.</p></li>
+<li><p><a class="reference internal" href="InitRigidExpDyn.html"><span class="std std-doc">InitRigidExpDyn</span></a>, <a class="reference internal" href="IREDynM1.html"><span class="std std-doc">IREDynM1</span></a> and
+<a class="reference internal" href="IREDynM2.html"><span class="std std-doc">IREDynM2</span></a>: initially rigid laws with exponential softening.</p></li>
+<li><p><a class="reference internal" href="ThoulessInitRigid.html"><span class="std std-doc">ThoulessInitRigid</span></a>: initially rigid trapezoidal
+law.</p></li>
+<li><p><a class="reference internal" href="XuNeedleman.html"><span class="std std-doc">XuNeedleman</span></a>: exponential law with an elastic branch.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;CamachoOrtiz&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code></p></td>
+<td><p>Fracture toughness <span class="math notranslate nohighlight">\(G_c\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; code range <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>; must be positive</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p>Penalty stiffness <span class="math notranslate nohighlight">\(K_p\)</span> for a closing jump.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">100.0</span></code>; code range <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>All parameters are in consistent units: Dawn does not convert units. The
+critical openings and the strengths are not input parameters: the strengths
+are the initial tractions <span class="math notranslate nohighlight">\(\mathbf{t}_0\)</span>.</p>
+<section id="parameters-read-by-the-element">
+<h3>Parameters read by the element<a class="headerlink" href="#parameters-read-by-the-element" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">initiallyRigid</span> <span class="pre">=</span> <span class="pre">true</span></code> the <a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>
+element requires <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> in the material block, as the traction at which
+tied node pairs are released (see
+<a class="reference internal" href="../../models/Interface.html#initially-rigid-interfaces"><span class="std std-ref">Initially rigid interfaces</span></a>).
+<code class="docutils literal notranslate"><span class="pre">CamachoOrtiz</span></code> itself does not read it.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-material-block">
+<h3>Example 1: Material block<a class="headerlink" href="#example-1-material-block" title="Link to this heading"></a></h3>
+<p>There is no input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> that uses <code class="docutils literal notranslate"><span class="pre">CamachoOrtiz</span></code>. The block
+below is an illustration of the input syntax, based on the interface model
+of
+<a class="reference internal" href="#../../../../examples/model/interface/PeelTest60.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></span></a>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type = &quot;Interface&quot;;
+
+  elements = &quot;InterfaceElem&quot;;
+
+  initiallyRigid = true;
+
+  Material = &quot;Adhesive&quot;;
+
+  Adhesive =
+  {
+    type      = &quot;CamachoOrtiz&quot;;
+    Toughness = 0.1;
+    Dummy     = 1.0e4;
+    Tultimate = 1.0;   // read by the interface element
+  };
+};
+</pre></div>
+</div>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="CamachoOrtizM1.html"><span class="std std-doc">CamachoOrtizM1</span></a>: mode I variant</p></li>
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: interface element, with the
+initially rigid option</p></li>
+<li><p><a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>: cohesive-zone
+models</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

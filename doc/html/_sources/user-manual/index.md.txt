@@ -1,0 +1,32 @@
+# User Manual
+
+This chapter explains how to set up and run an analysis with Dawn. It
+consists of two parts:
+
+- The [Quickstart](quickstart.md) runs a complete analysis, the installation
+  test, and explains each part of its input in a few lines. Start here if you
+  are new to Dawn.
+- [Setting up an analysis](analysis.md) explains the same parts in detail:
+  running Dawn, the input file and its syntax, the mesh file, models and
+  materials, loads, the module chain, and the output.
+
+The User Manual describes how an analysis is put together. The reference
+documentation of the building blocks is in the following chapters:
+
+- [Models and Elements](../models/overview.md): the element formulations,
+  loads and constraints, and their parameters;
+- [Materials](../materials/overview.md): the material models and their
+  parameters;
+- [Modules](../modules/index.md): the solvers, output writers and other
+  modules.
+
+For calculations on a computer cluster, see HPC.
+Worked examples for specific applications are collected in
+[Tutorials](../tutorial/index.md).
+
+```{toctree}
+:maxdepth: 2
+
+quickstart
+analysis
+```

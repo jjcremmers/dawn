@@ -1,0 +1,286 @@
+# IsoFull
+
+`IsoFull` is a linear elastic, isotropic material model for
+three-dimensional stress states. It has the same stiffness and the same two
+parameters, `Emod` and `Pois`, as [Isotropic](Isotropic.md), but it always
+computes the stress from the total strain,
+{math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}`, with a full
+6 × 6 matrix product. It is the material used in most solid-like shell input
+files ([SLS](../../models/SLS.md) and [HygroSLS](../../models/HygroSLS.md)),
+and it can also be used with the 3D continuum element
+[SmallStrainCont](../../models/SmallStrainCont.md).
+
+The material has no history variables: the stress depends only on the current
+strain, and loading and unloading follow the same path. In a 2D mesh it runs
+in plane strain mode, as described for
+[Isotropic](Isotropic.md#plane-strain-mode).
+
+For the incremental variant, use [Isotropic](Isotropic.md); for 2D materials,
+[PlaneStrain](PlaneStrain.md) and [PlaneStress](PlaneStress.md).
+
+## Theory
+
+### Constitutive relation
+
+The constitutive relation is that of
+[Isotropic](Isotropic.md#constitutive-relation): Hooke's law with Young's
+modulus {math}`E` and Poisson's ratio {math}`\nu`,
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon},
+\qquad
+\mathbf{D} =
+\begin{bmatrix}
+\lambda + 2\mu & \lambda & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda + 2\mu & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda & \lambda + 2\mu & 0 & 0 & 0 \\
+0 & 0 & 0 & \mu & 0 & 0 \\
+0 & 0 & 0 & 0 & \mu & 0 \\
+0 & 0 & 0 & 0 & 0 & \mu
+\end{bmatrix},
+```
+
+with {math}`\lambda = E\nu / ((1+\nu)(1-2\nu))` and
+{math}`\mu = E / (2(1+\nu))`. The three normal components come first, followed
+by the three engineering shear strains (and the corresponding shear stresses).
+Because the three shear moduli are equal, the order of the shear components
+does not matter: the material gives the same result for the order
+{math}`[\,yz, xz, xy\,]` of the continuum elements and for the order
+{math}`[\,12, 23, 31\,]` of the solid-like shell (see
+[SLS](../../models/SLS.md#material)).
+
+The strain measure is the one supplied by the element: the small strain in
+`SmallStrainCont`, the Green–Lagrange strain in the local frame of the
+element in `SLS`.
+
+### Thermal and hygroscopic expansion
+
+In a model with a temperature or humidity degree of freedom, for example
+[HygroSLS](../../models/HygroSLS.md), the base class subtracts the expansion
+strain before the stress is computed:
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \boldsymbol{\alpha}\, T - \boldsymbol{\beta}\, h \right),
+```
+
+with {math}`\boldsymbol{\alpha} = [\,\alpha \;\; \alpha \;\; \alpha \;\; 0
+\;\; 0 \;\; 0\,]^{\mathrm{T}}` for a single coefficient, and likewise for
+{math}`\beta`. Because `IsoFull` uses the total strain, the material is
+stress-free at {math}`T = h = 0`, not at the initial temperature and humidity
+of the analysis. This is the main difference with
+[Isotropic](Isotropic.md#thermal-and-hygroscopic-expansion), which updates the
+stress incrementally and is stress-free in the initial state. Start a coupled
+analysis from {math}`T = h = 0`, or measure the temperature and humidity from
+the stress-free state.
+
+## Implementation
+
+### Stress update and tangent
+
+The matrix {math}`\mathbf{D}` is computed once, when the material is created.
+At every integration point the material returns
+
+- the stress {math}`\boldsymbol{\sigma} = \mathbf{D}\boldsymbol{\varepsilon}`,
+  computed from the total strain; the strain increment and the previous
+  stress are not used;
+- the tangent {math}`\partial\boldsymbol{\sigma} /
+  \partial\boldsymbol{\varepsilon} = \mathbf{D}`, when the element asks for
+  it.
+
+Unlike [Isotropic](Isotropic.md#stress-update-and-tangent), `IsoFull` does not
+set the separate initial and unloading tangents. The continuum and shell
+elements do not use them, but elements that do (for example
+[GradientCont](../../models/GradientCont.md)) should not be combined with
+`IsoFull`.
+
+Because the tangent is constant, a linear analysis converges in one
+iteration. The material has no history variables and dissipates no energy.
+In the coupled elements the base class also returns
+{math}`\partial\boldsymbol{\sigma}/\partial T = -\mathbf{D}\boldsymbol{\alpha}`
+and the conductivities and capacities, as for
+[Isotropic](Isotropic.md#stress-update-and-tangent).
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+In the solid-like shell the columns `S23`, `S13` and `S12` contain the
+stresses {math}`S_{12}`, {math}`S_{23}` and {math}`S_{31}` in the local frame
+(see [SLS](../../models/SLS.md#material)).
+
+At the start of the analysis the material reports Young's modulus and
+Poisson's ratio in the log.
+
+### Restrictions
+
+- `Emod` is accepted between `0` and `1.0e20`; `Emod = 0` gives a zero
+  stiffness matrix.
+- `Pois` is accepted between `-1` and `0.5`, including both bounds. The
+  material works for {math}`-1 < \nu < 0.5`: at both bounds
+  {math}`\mathbf{D}` is infinite.
+- In a 2D mesh the material runs in plane strain mode (see
+  [Isotropic](Isotropic.md#plane-strain-mode)); the thermal and hygroscopic
+  parameters are then not used.
+
+### Alternatives
+
+- [Isotropic](Isotropic.md): the same stiffness, updated incrementally, with
+  initial and unloading tangents.
+- [IsotropicBoom](IsotropicBoom.md): a copy of `Isotropic`.
+- [Orthotropic](Orthotropic.md) and [TransverseIsotropic](TransverseIsotropic.md):
+  direction-dependent stiffness.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"IsoFull"` |
+| `Emod` | Young's modulus {math}`E`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20`; use `Emod` > `0` |
+| `Pois` | Poisson's ratio {math}`\nu`. | Float | Required; `-1` ≤ `Pois` ≤ `0.5`; use `-1` < `Pois` < `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Parameters read by the element
+
+The following parameters are placed in the material block but are read by the
+element (see [SmallStrainCont](../../models/SmallStrainCont.md#material) and
+[SLS](../../models/SLS.md#material)):
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `rho` | Mass density. | Float | Required for dynamic analyses and whenever the model has `bodyforces` |
+| `density` | Mass density used for the total mass of the model (`SmallStrainCont`). | Float | Optional; default `1.0` |
+
+### Coupled analyses
+
+The thermal and hygroscopic keys of the base class are read as for
+[Isotropic](Isotropic.md#coupled-analyses): `thermalExpansion`,
+`thermalConductivity`, `heatCapacity`, `specificHeatCapacity`,
+`hygroExpansion`, `hygroConductivity` and `hygroCapacity`. They only have an
+effect in a model with a temperature or humidity degree of freedom.
+
+### Failure criterion
+
+A failure criterion can be added with the `failure` key, as for
+[Isotropic](Isotropic.md#failure-criterion).
+
+## Examples
+
+### Example 1: Solid-like shell
+
+The pinched cylinder
+[`examples/model/sls/pinched8.pro`](../../../../examples/model/sls/pinched8.pro)
+uses `IsoFull` in an `SLS` model. The material block also contains the
+parameters of a Tsai–Wu criterion (`F1t`, `F1c`, ...), but the key that would
+select it is written as `xxfailure`, so no criterion is active:
+
+```text
+mech =
+{
+  type     = "SLS";
+  elements = "all";
+
+  condensation = true;
+
+  Material = "Aluminium";
+
+  condensation = false;
+
+  loadCase = "case1";
+  Aluminium =
+  {
+    type = "IsoFull";
+    Emod = 6.8253e7;
+    Pois   = 0.3;
+
+    xxfailure = "TsaiWu";
+
+    F1t = 1.0e5;
+    F1c = 2.0e5;
+
+    F2t = 1.0e5;
+    F2c = 2.0e5;
+
+    Fs  = 2.0e5;
+  };
+};
+```
+
+### Example 2: Hygro-mechanical shell
+
+The coupled parameters are added to the material block, from
+[`examples/model/sls/hygro/thin_plate_hygro.pro`](../../../../examples/model/sls/hygro/thin_plate_hygro.pro).
+The plate is stress-free at a humidity of zero:
+
+```text
+plate =
+{
+  type      = "HygroSLS";
+  elements  = "Plate";
+  transient = true;
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "IsoFull";
+    Emod = 2.0e4;
+    Pois = 0.30;
+
+    hygroExpansion    = 1.0e-3;
+    hygroCapacity     = 0.5;
+    hygroConductivity = 0.02;
+  };
+};
+```
+
+### Example 3: 3D continuum
+
+`IsoFull` with the small-strain continuum element, from
+[`examples/hpc/raasch/raasch.pro`](../../../../examples/hpc/raasch/raasch.pro):
+
+```text
+mech =
+{
+  type     = "SmallStrainCont";
+  elements = "bulk";
+
+  Material = "Aluminium";
+
+  Aluminium =
+  {
+    type = "IsoFull";
+    Emod = 3300.0;
+    Pois = 0.35;
+  };
+};
+```
+
+### Additional examples
+
+`IsoFull` is also used in the following input files:
+
+- **Solid-like shell:** `examples/model/sls/pinched8nl.pro`,
+  `examples/model/sls/pinched8test.pro`, `examples/model/sls/pinched8Ramm.pro`,
+  `examples/model/sls/pinched8energy.pro`,
+  `examples/model/sls/pinched8state.pro`, `examples/model/sls/channel8.pro`
+  (here the density is written `Rho`, which the element does not read),
+  `examples/model/sls/channel_defaults.pro`,
+  `examples/model/sls/raasch_defaults.pro`
+- **Parallel runs:** `examples/hpc/raasch/raasch_defaults.pro`,
+  `examples/hpc/raasch/raasch_small.pro`
+
+## See also
+
+- [SLS](../../models/SLS.md): solid-like shell element
+- [HygroSLS](../../models/HygroSLS.md): hygro-mechanical solid-like shell
+- [SmallStrainCont](../../models/SmallStrainCont.md): small-strain continuum
+  element
+- [Isotropic](Isotropic.md): isotropic linear elasticity, incremental update
+- [Materials overview](../overview.md): available material models

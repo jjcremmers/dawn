@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instalation procedure for Windows (using VMWare and Ununtu and linux) &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Instalation procedure for Windows (using VMWare and Ununtu and linux)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/md/install_windows.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="instalation-procedure-for-windows-using-vmware-and-ununtu-and-linux">
+<h1>Instalation procedure for Windows (using VMWare and Ununtu and linux)<a class="headerlink" href="#instalation-procedure-for-windows-using-vmware-and-ununtu-and-linux" title="Link to this heading"></a></h1>
+<p>The Dawn finite element package is based on the libraries Jem and Jive and have optimal
+performance when compiled in a Linux operating system. Luckily, modern day computers are
+equipped with sufficient memory and harddisk space and a CPU that is fast enough to
+install a linux distribution inside your Windows OS via VMWare. You will notice
+some reduction in performance, but this is neglegible.</p>
+<p>The following instructions are optimized for Windows 10 in combination with Ubuntu Linux 20.04 LTS.</p>
+<section id="installation-of-vmware-workstation">
+<h2>Installation of VMWare Workstation<a class="headerlink" href="#installation-of-vmware-workstation" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p>Download Ubuntu 20.04 LTS via:</p>
+<p>https://ubuntu.com/download/desktop</p>
+<p>Automatically, the <code class="docutils literal notranslate"><span class="pre">.iso</span></code> file will be saved in your Downloads folder.
+If you wish, you can download other versions of Ubuntu, but in that case, the version numbers of software packages may be different.</p>
+</li>
+<li><p>Download VMWare Workstation 15 via:</p>
+<p>https://www.vmware.com/nl/products/workstation-pro/workstation-pro-evaluation.html</p>
+<p>A file of approximately 500 MB with the name <code class="docutils literal notranslate"><span class="pre">VMWare-workstation-fullxxxxxxx.exe</span></code> is saved to your Downloads folder.</p>
+</li>
+<li><p>Install VMWare Workstation 15 by double clicking this file.</p></li>
+<li><p>When the installation is finished, open VMWare Workstation player and click on <code class="docutils literal notranslate"><span class="pre">Create</span> <span class="pre">a</span> <span class="pre">New</span> <span class="pre">Virtual</span> <span class="pre">Machine</span></code>.</p></li>
+<li><p>If everything went well, the <code class="docutils literal notranslate"><span class="pre">.iso</span></code> file of the ubuntu 20.04 distribution is found in your Downloads folder and mentioned at <code class="docutils literal notranslate"><span class="pre">Installer</span> <span class="pre">disc</span> <span class="pre">image</span> <span class="pre">file</span> <span class="pre">(iso)</span></code>.
+If so, check this option and click <code class="docutils literal notranslate"><span class="pre">next</span></code>.</p></li>
+<li><p>In the next window, give your full name, your user name and a strong password. Click <code class="docutils literal notranslate"><span class="pre">next</span></code>.</p></li>
+<li><p>Then, you can name the virtual machine you are creating. You can leave the default naming (<code class="docutils literal notranslate"><span class="pre">Ubuntu</span> <span class="pre">64</span> <span class="pre">bit</span></code>) here. In addition, you have to specify a download location.
+Make sure that you select folder on a permament harddisk (not a USB Drive!) that is sufficiently large (at least 50 GB of free space).</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">Maximum</span> <span class="pre">disk</span> <span class="pre">size</span></code> to 40.0 GB and mark the option <code class="docutils literal notranslate"><span class="pre">store</span> <span class="pre">virtual</span> <span class="pre">disk</span> <span class="pre">as</span> <span class="pre">a</span> <span class="pre">single</span> <span class="pre">file</span></code> and click <code class="docutils literal notranslate"><span class="pre">next</span></code>.</p></li>
+<li><p>In the next window, you can change the settings, but this is not necessary. So you can start the installation.</p></li>
+<li><p>Now everything will be installed. After the installation, you can log in with the user name and password you specified in step 6.</p></li>
+</ol>
+<p>You now have a fully working version of Ubuntu 20.04 LTS on your computer. From this point on, you can follow the installation instructions for the linux installation</p>
+<p><a class="reference internal" href="#doc/user/md/install_linux.md"><span class="xref myst">linux installation</span></a></p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

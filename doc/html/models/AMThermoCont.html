@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.1.5. AMThermoCont &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.1.6. AxiSymmetricFiniteStrain" href="AxiSymmetricFiniteStrain.html" />
+    <link rel="prev" title="6.1.4. AMThermoSmallStrainCont" href="AMThermoSmallStrainCont.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="AMHygroCont.html">6.1.1. AMHygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.1.5. AMThermoCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="AxiSymmetricFiniteStrain.html">6.1.6. AxiSymmetricFiniteStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ElectroMechanic.html">6.1.7. ElectroMechanic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainCont.html">6.1.8. FiniteStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainPorous.html">6.1.9. FiniteStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GradientCont.html">6.1.10. GradientCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroAxiSym.html">6.1.11. HygroAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroCont.html">6.1.12. HygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroNeumann.html">6.1.13. HygroNeumann</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroSmallStrainCont.html">6.1.14. HygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainAxiSym.html">6.1.15. SmallStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainCont.html">6.1.16. SmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainPorous.html">6.1.17. SmallStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoCont.html">6.1.18. ThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoHygroSmallStrainCont.html">6.1.19. ThermoHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoSmallStrainCont.html">6.1.20. ThermoSmallStrainCont</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="AMHygroCont.html">6.1.1. AMHygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.1.5. AMThermoCont</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.1.5. </span>AMThermoCont</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/AMThermoCont.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="amthermocont">
+<h1><span class="section-number">6.1.5. </span>AMThermoCont<a class="headerlink" href="#amthermocont" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">AMThermoCont</span></code> is the temperature-only continuum element for
+additive-manufacturing process simulation. It is the thermal counterpart of the
+coupled <a class="reference internal" href="AMThermoSmallStrainCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></span></a>: it solves the
+transient heat equation on a part that grows during the analysis — building its
+own mesh from the process description, activating elements as layers are added
+and as a moving heat source passes, and applying the convection, radiation,
+evaporation and base-plate conditions of a metal AM process — but it has no
+displacement degrees of freedom and computes no stress.</p>
+<p>Use it to obtain the temperature field of an AM process on its own, which is
+much cheaper than the coupled analysis and is the natural first step when
+calibrating the thermal model of a new case. It is the thermal element of the
+<a class="reference internal" href="../tutorial/laser-powder-bed-fusion.html"><span class="std std-doc">laser powder bed fusion tutorial</span></a>,
+where it is used with the three-phase thermal material
+<a class="reference internal" href="../materials/phase/ThermoStandard3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code></span></a>.
+For the residual stresses and deformations use
+<a class="reference internal" href="AMThermoSmallStrainCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></span></a>; for the non-AM thermal
+continuum see <a class="reference internal" href="ThermoCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoCont</span></code></span></a>.</p>
+<div class="note admonition">
+<p class="admonition-title">Additive-manufacturing element</p>
+<p>This element is part of Dawn’s additive-manufacturing capability. See the
+<a class="reference internal" href="additive-manufacturing.html"><span class="std std-doc">additive-manufacturing models</span></a> overview for the
+family and the shared process, source and activation machinery.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<p>The element discretises the transient heat equation</p>
+<div class="math notranslate nohighlight">
+\[C\,\dot{T} = \nabla \cdot ( k\,\nabla T ) + r,\]</div>
+<p>with the volumetric heat capacity <span class="math notranslate nohighlight">\(C\)</span>, conductivity <span class="math notranslate nohighlight">\(k\)</span> and a
+volumetric heat supply <span class="math notranslate nohighlight">\(r\)</span> that collects the moving laser source and the
+latent heat of melting. The material
+(<a class="reference internal" href="../materials/phase/ThermoStandard3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code></span></a>)
+supplies <span class="math notranslate nohighlight">\(C\)</span>, <span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(r\)</span> with their temperature tangents.
+The time derivative uses a one-step <span class="math notranslate nohighlight">\(\theta\)</span>-scheme (default
+<span class="math notranslate nohighlight">\(\theta = 1\)</span>, backward Euler) and the capacity matrix may be consistent or
+lumped. This is the heat equation of the coupled model without its mechanical
+dissipation, so the two models share the same source, phase model, latent heat
+and surface conditions.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Temperature DOF</p></th>
+<th class="head"><p>DOFs per node</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">temp</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">temp</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+</tbody>
+</table>
+<p>There are no displacement unknowns. The nodal temperature field is available as
+output (label <code class="docutils literal notranslate"><span class="pre">temperature</span></code>), and the material adds the phase fractions. The
+mesh must be 2D or 3D.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>As for the coupled element, the bed-based strategy generates the mesh, so the
+shapes are a bilinear quadrilateral in 2D (4 nodes) and a trilinear hexahedron
+in 3D (8 nodes), with 2-node line / 4-node quadrilateral surface facets carrying
+the boundary conditions.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The homogenised conductivity, heat capacity and heat source come from the
+material at each integration point.</p></li>
+<li><p>The conductivity and (consistent or lumped) capacity matrices, the
+moving-source and latent-heat supply and their temperature tangents are
+assembled with the <span class="math notranslate nohighlight">\(\theta\)</span>-scheme.</p></li>
+<li><p>The current top surface carries convection, radiation (with the mm-unit
+Stefan–Boltzmann constant for <code class="docutils literal notranslate"><span class="pre">AMType</span> <span class="pre">=</span> <span class="pre">&quot;BedBased&quot;</span></code>) and evaporation; the
+bottom surface carries a base-plate Robin condition. With
+<code class="docutils literal notranslate"><span class="pre">phaseDependentSurfaceThermal</span> <span class="pre">=</span> <span class="pre">true</span></code> the surface heat-transfer coefficient,
+emissivity and melt fraction come from the material.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The model block selects the element with <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;AMThermoCont&quot;</span></code>. It reads the
+same keys as the coupled element except for <code class="docutils literal notranslate"><span class="pre">volumetricIntegration</span></code> (there is no
+mechanical strain):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AMType</span></code></p></td>
+<td><p>AM strategy</p></td>
+<td><p>string</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;BedBased&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;FFF&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;General&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">heatCapacityMatrix</span></code></p></td>
+<td><p>capacity matrix form</p></td>
+<td><p>string</p></td>
+<td><p>Optional; <code class="docutils literal notranslate"><span class="pre">&quot;lumped&quot;</span></code> selects lumped, otherwise consistent (default)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>element group</p></td>
+<td><p>string</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Material</span></code></p></td>
+<td><p>material block name(s)</p></td>
+<td><p>string list</p></td>
+<td><p>Required; the three-phase thermal material</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">processStrategy</span></code></p></td>
+<td><p>bed, mesh, path and heat source</p></td>
+<td><p>block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code></p></td>
+<td><p>surface and base conditions</p></td>
+<td><p>block</p></td>
+<td><p>Required</p></td>
+</tr>
+</tbody>
+</table>
+<p>The <code class="docutils literal notranslate"><span class="pre">processStrategy</span></code> block (bed, mesh, <code class="docutils literal notranslate"><span class="pre">source</span></code> heat source) and the
+<code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code> block (convection, radiation, <code class="docutils literal notranslate"><span class="pre">evaporation</span></code>,
+base plate, <code class="docutils literal notranslate"><span class="pre">phaseDependentSurfaceThermal</span></code>) are identical to those of the
+coupled element and are documented in full on the
+<a class="reference internal" href="AMThermoSmallStrainCont.html#parameters"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></span></a> page.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="example-1-single-melt-line-ti6al4v-thermal">
+<h3>Example 1: single melt line (Ti6Al4V, thermal)<a class="headerlink" href="#example-1-single-melt-line-ti6al4v-thermal" title="Link to this heading"></a></h3>
+<p>The thermal model of the single-line tutorial case differs from the coupled
+model only in the element and the material:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model =
+{
+  type = &quot;AMThermoCont&quot;;
+  elements = &quot;all&quot;;
+  AMType             = &quot;BedBased&quot;;
+  heatCapacityMatrix = &quot;lumped&quot;;
+
+  processStrategy           = { include &quot;additional/printStrategy_thin_small.pro&quot;; };
+  thermalBoundaryConditions =
+  {
+    include &quot;material/thermalBC_radiation_convection_evaporation.pro&quot;;
+    phaseDependentSurfaceThermal = true;
+  };
+
+  Material = [&quot;Ti6Al4V&quot;];
+  Ti6Al4V =
+  {
+    type = &quot;ThermoStandard3PhasesConsistent&quot;;
+    include &quot;material/10_baseline_all_active_tempdep_surface_phase_dependent.pro&quot;;
+    etaZeta = 20.0; latentHeat = 2.9e11; latentMode = &quot;apparentCp&quot;;
+  };
+};
+</pre></div>
+</div>
+<p>The complete input is
+<a class="reference internal" href="#../../../examples/tutorials/lpbf/single-line/A00_thermal.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/tutorials/lpbf/single-line/A00_thermal.pro</span></code></span></a>;
+the <a class="reference internal" href="../tutorial/laser-powder-bed-fusion.html"><span class="std std-doc">laser powder bed fusion tutorial</span></a>
+walks through the model.</p>
+</section>
+<section id="additional-examples">
+<h3>Additional examples<a class="headerlink" href="#additional-examples" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="#../../../examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/tutorials/lpbf/gcode-demo-3layers/gcode_demo_lpbf_thermal.pro</span></code></span></a>
+— three layers from a G-code path.</p></li>
+</ul>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="AMThermoSmallStrainCont.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">AMThermoSmallStrainCont</span></code></span></a> — the coupled
+thermo-mechanical element (and the full <code class="docutils literal notranslate"><span class="pre">processStrategy</span></code> /
+<code class="docutils literal notranslate"><span class="pre">thermalBoundaryConditions</span></code> reference).</p></li>
+<li><p><a class="reference internal" href="../materials/phase/ThermoStandard3PhasesConsistent.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ThermoStandard3PhasesConsistent</span></code></span></a>
+— the three-phase thermal material.</p></li>
+<li><p><a class="reference internal" href="additive-manufacturing.html"><span class="std std-doc">Additive-manufacturing models</span></a> and the
+<a class="reference internal" href="overview.html"><span class="std std-doc">Models and Elements overview</span></a>.</p></li>
+<li><p>The <a class="reference internal" href="../tutorial/laser-powder-bed-fusion.html"><span class="std std-doc">laser powder bed fusion tutorial</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="AMThermoSmallStrainCont.html" class="btn btn-neutral float-left" title="6.1.4. AMThermoSmallStrainCont" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="AxiSymmetricFiniteStrain.html" class="btn btn-neutral float-right" title="6.1.6. AxiSymmetricFiniteStrain" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

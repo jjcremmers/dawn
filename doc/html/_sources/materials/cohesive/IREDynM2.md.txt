@@ -1,0 +1,142 @@
+# IREDynM2
+
+`IREDynM2` is the mode II (sliding) version of the initially rigid law with
+exponential softening, [InitRigidExpDyn](InitRigidExpDyn.md). The sliding
+traction starts at the magnitude of the shear traction that acted on the
+interface when it was released and decays exponentially with the sliding;
+the area under the curve equals the fracture toughness. Unloading follows a
+secant to the origin. The normal direction is tied by a penalty stiffness,
+in tension and in compression.
+
+The material has history variables and computes an energy dissipation rate.
+It is meant for the 2D [Interface](../../models/Interface.md) element with
+`initiallyRigid = true`, which provides the rigid stage and the initial
+traction; this works only with the implicit solvers (see
+[Initial traction and rigid stage](InitRigidExpDyn.md#initial-traction-and-rigid-stage)).
+For mode I, see [IREDynM1](IREDynM1.md).
+
+## Theory
+
+### Difference with InitRigidExpDyn
+
+The jump, the traction and the initial traction
+{math}`\mathbf{t}_0 = [\,t_{n0} \;\; t_{s0}\,]^{\mathrm{T}}` are those of
+[InitRigidExpDyn](InitRigidExpDyn.md#kinematics). `IREDynM2` differs in the
+following points:
+
+- only {math}`t_{s0}` is used; the sliding traction depends on the
+  sliding only, and its direction follows the sliding, not the initial
+  traction;
+- the normal traction is a penalty, {math}`t_n = 10^{8}\,\Delta_n` with
+  {math}`D_{nn} = 10^{8}`, for opening and closing;
+- loading and unloading are decided by {math}`|\Delta_s|`, with
+  {math}`\kappa` the sliding at the last loading call;
+- the damage never decreases.
+
+### Traction-separation law
+
+With the toughness {math}`G_c` (`Toughness`) and
+{math}`c = |t_{s0}| / G_c`:
+
+- on loading ({math}`|\Delta_s| \ge |\kappa|`; {math}`\kappa` is set to
+  {math}`\Delta_s`):
+
+  ```{math}
+  t_s = \operatorname{sign}(\Delta_s)\, |t_{s0}|\, e^{-c\,|\Delta_s|},
+  \qquad
+  D_{ss} = -c\,|t_{s0}|\, e^{-c\,|\Delta_s|} ;
+  ```
+
+- on unloading ({math}`|\Delta_s| < |\kappa|`), along the secant:
+
+  ```{math}
+  t_s = |t_{s0}|\, e^{-c\,|\kappa|}\, \frac{\Delta_s}{|\kappa|},
+  \qquad
+  D_{ss} = \frac{|t_{s0}|\, e^{-c\,|\kappa|}}{|\kappa|} .
+  ```
+
+The code computes these expressions in two branches, depending on whether
+{math}`\Delta_s` (or {math}`\kappa`) has the sign of {math}`t_{s0}`; the
+results are the expressions above. The off-diagonal tangent entries are
+zero.
+
+When {math}`\Delta_s = 0`, or when {math}`t_{s0} = 0`, the traction and the
+tangent are zero, including the normal penalty.
+
+### Dissipated energy and damage
+
+The dissipated energy is computed as
+
+```{math}
+G_{II} = -G_c\left[ \exp\!\left( -\frac{t_{s0}\,\Delta_s}{G_c} \right) - 1
+\right] - \tfrac12\,\Delta_s\, t_s ,
+```
+
+which is the work of separation minus the elastic energy recovered along
+the secant when {math}`\Delta_s` has the sign of {math}`t_{s0}`. For a
+sliding in the opposite direction the exponent is positive and
+{math}`G_{II}` is negative, so no energy is dissipated. The dissipation rate
+is {math}`g = G_{II} - G_{II}^{\text{old}}` with
+{math}`\partial g / \partial\boldsymbol{\Delta} = \tfrac12 (\mathbf{t} -
+\mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta})` when {math}`g \ge 0`, and zero
+otherwise. The damage {math}`G_{II} / G_c`, output under the label
+`damage`, is the largest value reached so far.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction and the tangent are reset at every call and computed from the
+total jump, the history and the initial traction; the increment is not
+used. The tangent is set only when the element requests it. The history
+variables are 0: the sliding {math}`\kappa` at the last loading call; 1:
+the damage; 2: {math}`G_{II}` at the last update. `Tultimate` is required
+but not used by the material; it is the release traction of the interface
+element. The material writes `du<0 opt1` or `du<0 opt2` to the output at
+every unloading call, and a message when the damage reaches 0.99.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` ({math}`G_{II} / G_c`) |
+
+At the start of the analysis the base class prints the number of sample
+points, the labels and the number of history variables (3); the material
+prints no parameters.
+
+### Restrictions
+
+- Without a stored initial traction ({math}`t_{s0} = 0`, for example with
+  `ExplicitSolver`, or for a point released by a purely normal traction)
+  the traction is zero.
+- The normal penalty acts only while {math}`\Delta_s \neq 0`.
+- The dissipation is only computed for a sliding in the direction of the
+  initial shear traction.
+- The material has two jump components and is intended for 2D interface
+  elements.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"IREDynM2"` |
+| `Toughness` | Mode II fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Release traction of the interface element; not used by the material. | Float | Required; code range `0` to `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+## Examples
+
+There is no input file in `examples/` that uses `IREDynM2`. The model block
+has the same form as the illustration on the
+[InitRigidExpDyn](InitRigidExpDyn.md#examples) page, with
+`type = "IREDynM2";` in the material block.
+
+## See also
+
+- [InitRigidExpDyn](InitRigidExpDyn.md): mixed-mode version
+- [IREDynM1](IREDynM1.md): mode I version
+- [Interface](../../models/Interface.md): interface element, with the
+  initially rigid option
+- [Materials overview](../overview.md): available material models

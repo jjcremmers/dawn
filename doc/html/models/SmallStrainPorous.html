@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.1.17. SmallStrainPorous &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6.1.18. ThermoCont" href="ThermoCont.html" />
+    <link rel="prev" title="6.1.16. SmallStrainCont" href="SmallStrainCont.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../index.html" class="icon icon-home">
+    Dawn
+      <img src="../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../materials/overview.html">5. Materials</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="overview.html">6. Models and Elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="overview.html#continuum-models-and-elements">6.1. Continuum models and elements</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="AMHygroCont.html">6.1.1. AMHygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMHygroSmallStrainCont.html">6.1.2. AMHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrain.html">6.1.3. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoSmallStrainCont.html">6.1.4. AMThermoSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AMThermoCont.html">6.1.5. AMThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="AxiSymmetricFiniteStrain.html">6.1.6. AxiSymmetricFiniteStrain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ElectroMechanic.html">6.1.7. ElectroMechanic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainCont.html">6.1.8. FiniteStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="FiniteStrainPorous.html">6.1.9. FiniteStrainPorous</a></li>
+<li class="toctree-l3"><a class="reference internal" href="GradientCont.html">6.1.10. GradientCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroAxiSym.html">6.1.11. HygroAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroCont.html">6.1.12. HygroCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroNeumann.html">6.1.13. HygroNeumann</a></li>
+<li class="toctree-l3"><a class="reference internal" href="HygroSmallStrainCont.html">6.1.14. HygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainAxiSym.html">6.1.15. SmallStrainAxiSym</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SmallStrainCont.html">6.1.16. SmallStrainCont</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6.1.17. SmallStrainPorous</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#theory">Theory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">Implementation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoCont.html">6.1.18. ThermoCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoHygroSmallStrainCont.html">6.1.19. ThermoHygroSmallStrainCont</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ThermoSmallStrainCont.html">6.1.20. ThermoSmallStrainCont</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#structural-and-one-dimensional-elements">6.2. Structural and one-dimensional elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#interface-and-cohesive-zone-elements">6.3. Interface and cohesive-zone elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#contact-and-constraint-models">6.4. Contact and constraint models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#phase-field-gradient-and-specialized-elements">6.5. Phase-field, gradient, and specialized elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#additive-manufacturing-and-process-models">6.6. Additive-manufacturing and process models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview.html#supporting-model-families">6.7. Supporting model families</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="overview.html"><span class="section-number">6. </span>Models and Elements</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">6.1.17. </span>SmallStrainPorous</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/models/SmallStrainPorous.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="smallstrainporous">
+<h1><span class="section-number">6.1.17. </span>SmallStrainPorous<a class="headerlink" href="#smallstrainporous" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">SmallStrainPorous</span></code> is a coupled solid–fluid element for fluid-saturated
+porous media under small deformations (Biot consolidation). The unknowns are
+the displacements of the solid skeleton and the pore pressure, a
+displacement–pressure (<span class="math notranslate nohighlight">\(\mathbf{u}\)</span>–<span class="math notranslate nohighlight">\(p\)</span>) formulation. The
+effective stress of the skeleton is supplied by the material model attached
+to the element; the fluid flow follows Darcy’s law with parameters that the
+element reads from the same material block.</p>
+<p>The element adapts to the dimension of the mesh. Every node carries the
+displacements <code class="docutils literal notranslate"><span class="pre">dx</span></code> and <code class="docutils literal notranslate"><span class="pre">dy</span></code> (2D) or <code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> and <code class="docutils literal notranslate"><span class="pre">dz</span></code> (3D). The pore
+pressure <code class="docutils literal notranslate"><span class="pre">pres</span></code> is interpolated linearly: it is carried by all nodes of
+linear elements and by the corner nodes of quadratic elements.</p>
+<p>For large deformations, see <a class="reference internal" href="FiniteStrainPorous.html"><span class="std std-doc">FiniteStrainPorous</span></a>. For
+a dry solid, use <a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>.</p>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics-and-effective-stress">
+<h3>Kinematics and effective stress<a class="headerlink" href="#kinematics-and-effective-stress" title="Link to this heading"></a></h3>
+<p>The strain of the skeleton is the infinitesimal strain
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon}\)</span>, stored as a vector in the order of
+<a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: <span class="math notranslate nohighlight">\([\varepsilon_{xx}, \varepsilon_{yy}, \gamma_{xy}]\)</span> in 2D and <span class="math notranslate nohighlight">\([\varepsilon_{xx}, \varepsilon_{yy}, \varepsilon_{zz}, \gamma_{yz}, \gamma_{xz}, \gamma_{xy}]\)</span> in 3D. The total stress is split into the effective stress
+<span class="math notranslate nohighlight">\(\boldsymbol{\sigma}'\)</span> of the skeleton, computed by the material, and
+the pore pressure <span class="math notranslate nohighlight">\(p\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = \boldsymbol{\sigma}' - \alpha\, \mathbf{m}\, p,\]</div>
+<p>with the Biot coefficient <span class="math notranslate nohighlight">\(\alpha\)</span> (<code class="docutils literal notranslate"><span class="pre">Alpha</span></code>) and
+<span class="math notranslate nohighlight">\(\mathbf{m} = [1, 1, 0]^{\mathrm{T}}\)</span> in 2D or
+<span class="math notranslate nohighlight">\([1, 1, 1, 0, 0, 0]^{\mathrm{T}}\)</span> in 3D. Tensile stresses are
+positive; a positive pore pressure is compressive.</p>
+</section>
+<section id="governing-equations">
+<h3>Governing equations<a class="headerlink" href="#governing-equations" title="Link to this heading"></a></h3>
+<p>Equilibrium of the mixture, without body forces and inertia, and the mass
+balance of the fluid read</p>
+<div class="math notranslate nohighlight">
+\[\nabla \cdot \boldsymbol{\sigma} = \mathbf{0},
+\qquad
+\alpha\, \mathbf{m}^{\mathrm{T}} \dot{\boldsymbol{\varepsilon}}
++ \frac{1}{Q}\, \dot{p} + \nabla \cdot \mathbf{q} = 0
+\qquad \text{in } \Omega .\]</div>
+<p>The Darcy flux is</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{q} = -\frac{k}{\mu}\, \nabla p ,\]</div>
+<p>with the intrinsic permeability <span class="math notranslate nohighlight">\(k\)</span> (<code class="docutils literal notranslate"><span class="pre">IntrinsicPermeability</span></code>) and the
+dynamic viscosity of the fluid <span class="math notranslate nohighlight">\(\mu\)</span> (<code class="docutils literal notranslate"><span class="pre">DynamicViscosity</span></code>). The
+compressibility term <span class="math notranslate nohighlight">\(1/Q\)</span> is set to zero in the code: the solid grains
+and the fluid are treated as incompressible (see
+<a class="reference internal" href="#element-computations"><span class="xref myst">Element computations</span></a>). Displacements or tractions
+are prescribed on the boundary for the solid, and the pressure (drained
+boundary) or the normal flux for the fluid. A boundary without a prescribed
+pressure is impermeable.</p>
+<p>The weak forms are obtained with test functions <span class="math notranslate nohighlight">\(\delta\mathbf{u}\)</span> and
+<span class="math notranslate nohighlight">\(\delta p\)</span>. The mass balance is integrated over a time step
+<span class="math notranslate nohighlight">\(\Delta t\)</span> with an implicit (backward Euler) rule:</p>
+<div class="math notranslate nohighlight">
+\[\int_\Omega \delta\boldsymbol{\varepsilon}^{\mathrm{T}}
+\left( \boldsymbol{\sigma}' - \alpha\,\mathbf{m}\,p \right)
+\mathrm{d}\Omega = \delta W_{\text{ext}},
+\qquad
+\int_\Omega \delta p\, \alpha\, \mathbf{m}^{\mathrm{T}}
+\Delta\boldsymbol{\varepsilon} \,\mathrm{d}\Omega
++ \Delta t \int_\Omega \nabla\delta p \cdot \frac{k}{\mu}\,\nabla p
+\,\mathrm{d}\Omega = 0 ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Delta\boldsymbol{\varepsilon}\)</span> is the strain increment of the
+step and <span class="math notranslate nohighlight">\(p\)</span> the pressure at the end of the step.</p>
+</section>
+<section id="discretisation">
+<h3>Discretisation<a class="headerlink" href="#discretisation" title="Link to this heading"></a></h3>
+<p>The displacements are interpolated with the shape functions of the element,
+<span class="math notranslate nohighlight">\(\mathbf{u} = \mathbf{N}\mathbf{a}\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{\varepsilon} = \mathbf{B}\mathbf{a}\)</span>, with the
+<span class="math notranslate nohighlight">\(\mathbf{B}\)</span> matrix of <a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>. The
+pressure is interpolated with linear shape functions
+<span class="math notranslate nohighlight">\(\mathbf{N}_p\)</span> from the nodal pressures <span class="math notranslate nohighlight">\(\mathbf{p}\)</span>. For
+quadratic elements, this is a mixed (Taylor–Hood type) interpolation:
+quadratic displacements and linear pressures. The element matrices are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{K}_m = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{D}\,
+\mathbf{B} \,\mathrm{d}\Omega,
+\qquad
+\mathbf{L} = \alpha \int_{\Omega_e} \mathbf{B}^{\mathrm{T}} \mathbf{m}\,
+\mathbf{N}_p \,\mathrm{d}\Omega,
+\qquad
+\mathbf{H} = \frac{k}{\mu} \int_{\Omega_e}
+(\nabla\mathbf{N}_p)^{\mathrm{T}} \nabla\mathbf{N}_p \,\mathrm{d}\Omega,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> is the material tangent. The element vectors and the
+tangent matrix are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_u = \int_{\Omega_e} \mathbf{B}^{\mathrm{T}}
+\boldsymbol{\sigma}' \,\mathrm{d}\Omega - \mathbf{L}\,\mathbf{p},
+\qquad
+\mathbf{f}_p = -\mathbf{L}^{\mathrm{T}} \Delta\mathbf{a}
+- \Delta t\, \mathbf{H}\, \mathbf{p},\]</div>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbf{K} =
+\begin{bmatrix}
+\mathbf{K}_m &amp; -\mathbf{L} \\
+-\mathbf{L}^{\mathrm{T}} &amp; -\theta\,\Delta t\, \mathbf{H}
+\end{bmatrix},\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\Delta\mathbf{a}\)</span> the displacement increment of the step. The
+mass balance is multiplied by <span class="math notranslate nohighlight">\(-1\)</span>, so that the tangent matrix is
+symmetric (but indefinite). The coupled system is solved per time step with
+Newton–Raphson iterations. The time step <span class="math notranslate nohighlight">\(\Delta t\)</span> is the time step of
+the solution module (for example <code class="docutils literal notranslate"><span class="pre">deltat</span></code> of a <code class="docutils literal notranslate"><span class="pre">NonlinearSolver</span></code>).</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="dimensions-and-degrees-of-freedom">
+<h3>Dimensions and degrees of freedom<a class="headerlink" href="#dimensions-and-degrees-of-freedom" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Degrees of freedom</p></th>
+<th class="head"><p>Strain and stress components</p></th>
+<th class="head"><p>Stress output labels</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code> at all nodes; <code class="docutils literal notranslate"><span class="pre">pres</span></code> at the pressure nodes</p></td>
+<td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>3D</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dx</span></code>, <code class="docutils literal notranslate"><span class="pre">dy</span></code>, <code class="docutils literal notranslate"><span class="pre">dz</span></code> at all nodes; <code class="docutils literal notranslate"><span class="pre">pres</span></code> at the pressure nodes</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The stress output labels are those of the material, and the output stress is
+the effective stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}'\)</span>; the pore pressure is not
+included. The pore pressure is available as the nodal state <code class="docutils literal notranslate"><span class="pre">pres</span></code>. The
+constructor also accepts 1D meshes (2- and 3-node elements), but Dawn has no
+continuum material for a one-dimensional stress state.</p>
+</section>
+<section id="element-shapes-and-integration">
+<h3>Element shapes and integration<a class="headerlink" href="#element-shapes-and-integration" title="Link to this heading"></a></h3>
+<p>The displacement shape follows from the number of nodes per element. The
+pressure is always interpolated with the linear shape of the same element
+type.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mesh</p></th>
+<th class="head"><p>Nodes</p></th>
+<th class="head"><p>Displacement shape</p></th>
+<th class="head"><p>Pressure nodes</p></th>
+<th class="head"><p>Integration points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>3</p></td>
+<td><p>Linear triangle</p></td>
+<td><p>all 3</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>4</p></td>
+<td><p>Bilinear quadrilateral</p></td>
+<td><p>all 4</p></td>
+<td><p>4 (2 × 2)</p></td>
+</tr>
+<tr class="row-even"><td><p>2D</p></td>
+<td><p>6</p></td>
+<td><p>Quadratic triangle</p></td>
+<td><p>3 corner nodes</p></td>
+<td><p>7 (see below)</p></td>
+</tr>
+<tr class="row-odd"><td><p>2D</p></td>
+<td><p>8</p></td>
+<td><p>Quadratic (serendipity) quadrilateral</p></td>
+<td><p>4 corner nodes</p></td>
+<td><p>9 (3 × 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>3D</p></td>
+<td><p>4</p></td>
+<td><p>Linear tetrahedron</p></td>
+<td><p>all 4</p></td>
+<td><p>4</p></td>
+</tr>
+</tbody>
+</table>
+<p>The pressure nodes of 6- and 8-node elements are the nodes at the odd
+positions of the element connectivity (the 1st, 3rd, 5th, …), which are the
+corner nodes in the Jive node numbering. All integrals are evaluated at the
+integration points of the displacement shape, with the default Gauss rule of
+the Jive shape library. Linear and quadratic elements cannot be combined in
+one model.</p>
+<p>The constructor accepts more node counts than the table, but these do not
+work in the current version:</p>
+<ul class="simple">
+<li><p><strong>2D, 9 nodes.</strong> The linear pressure shape does not support 9-node
+elements; the run stops with the message
+<code class="docutils literal notranslate"><span class="pre">Number</span> <span class="pre">of</span> <span class="pre">nodes</span> <span class="pre">per</span> <span class="pre">element</span> <span class="pre">9</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">supported.</span></code></p></li>
+<li><p><strong>3D, 6 and 8 nodes</strong> (linear wedge and hexahedron). The pressure is
+assigned to every second node only, as for quadratic 2D elements, so that
+the other nodes have no <code class="docutils literal notranslate"><span class="pre">pres</span></code> degree of freedom and the pressure values of
+an element do not match its pressure shape functions. A run with a
+constraint on the pressure of such a node stops with
+<code class="docutils literal notranslate"><span class="pre">undefined</span> <span class="pre">degree</span> <span class="pre">of</span> <span class="pre">freedom:</span> <span class="pre">pres[...]</span></code>.</p></li>
+<li><p><strong>2D, 6 nodes.</strong> When the first element has more than four nodes, the
+model requests a higher-order rule for the pressure shape. For quadrilaterals
+this is the same 3 × 3 rule as for the displacements, but for triangles it
+is a 9-point rule, while the element loops over the 7 points of the
+displacement rule. The pressure terms of 6-node triangles are therefore
+evaluated at points that do not coincide with the integration points, and
+the results are not reliable.</p></li>
+</ul>
+<p>The higher-order rule is requested by setting <code class="docutils literal notranslate"><span class="pre">IntegrationScheme</span></code> in the
+global input properties, so it can also change the integration rule of
+linear 2D elements in models that are created after this one.</p>
+</section>
+<section id="element-computations">
+<h3>Element computations<a class="headerlink" href="#element-computations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Material state.</strong> Every integration point of the displacement shape is
+registered as a sample point of the material, which computes the effective
+stress <span class="math notranslate nohighlight">\(\boldsymbol{\sigma}'\)</span> and the tangent <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> from
+the strain <span class="math notranslate nohighlight">\(\mathbf{B}\mathbf{a}\)</span> and its increment.</p></li>
+<li><p><strong>Stiffness and internal force.</strong> The element computes <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf{f}_u\)</span> and <span class="math notranslate nohighlight">\(\mathbf{f}_p\)</span> as given above, with the
+material parameters read once when the model is created.</p></li>
+<li><p><strong>Compressibility.</strong> The parameters <code class="docutils literal notranslate"><span class="pre">Kf</span></code>, <code class="docutils literal notranslate"><span class="pre">Ks</span></code> and <code class="docutils literal notranslate"><span class="pre">Porosity</span></code> are
+required, but the compressibility <span class="math notranslate nohighlight">\(1/Q\)</span> is set to zero in the code,
+so they have no effect.</p></li>
+<li><p><strong>Time integration.</strong> The pressure-pressure block of the tangent is
+multiplied by <code class="docutils literal notranslate"><span class="pre">Theta</span></code>, but the residual <span class="math notranslate nohighlight">\(\mathbf{f}_p\)</span> always uses
+the pressure at the end of the step. <code class="docutils literal notranslate"><span class="pre">Theta</span></code> therefore changes only the
+tangent (and so the convergence rate) and the flux output, not the
+converged solution, which is that of the backward Euler rule.</p></li>
+<li><p><strong>External force.</strong> The element has no external force routine: body forces
+(<code class="docutils literal notranslate"><span class="pre">bodyforces</span></code>) have no effect, and there is no prescribed flux. Nodal loads
+are applied through the load definitions of the analysis, and drained
+boundaries by prescribing <code class="docutils literal notranslate"><span class="pre">pres</span></code>.</p></li>
+<li><p><strong>Mass and dissipation.</strong> The element has no mass matrix and computes no
+dissipation; it is intended for static or quasi-static consolidation
+analyses.</p></li>
+<li><p><strong>Output.</strong> At each integration point the Darcy flux
+<span class="math notranslate nohighlight">\(\theta\,\mathbf{q}_{n+1} + (1 - \theta)\,\mathbf{q}_n\)</span> is computed
+and averaged to the nodes of the element as the nodal fields <code class="docutils literal notranslate"><span class="pre">flow.x</span></code> and
+<code class="docutils literal notranslate"><span class="pre">flow.y</span></code>, which output modules such as the VTK writer can write. In 3D the
+<code class="docutils literal notranslate"><span class="pre">z</span></code>-component of the flux is not stored.</p></li>
+<li><p><strong>Thickness.</strong> In 2D, all element matrices and vectors are multiplied by
+<code class="docutils literal notranslate"><span class="pre">Thickness</span></code> when it is given.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The model is defined by a block with the following parameters:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Model type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;SmallStrainPorous&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">elements</span></code></p></td>
+<td><p>Element group to which the model applies.</p></td>
+<td><p>String</p></td>
+<td><p>Optional; default <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Material</span></code></p></td>
+<td><p>Name of the material block.</p></td>
+<td><p>String</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>material block</em></p></td>
+<td><p>Block with the name given by <code class="docutils literal notranslate"><span class="pre">Material</span></code>, containing the material <code class="docutils literal notranslate"><span class="pre">type</span></code>, its parameters and the porous-medium parameters below.</p></td>
+<td><p>Block</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Thickness</span></code></p></td>
+<td><p>Out-of-plane thickness.</p></td>
+<td><p>Float</p></td>
+<td><p>Optional; 2D only; default <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<section id="material">
+<h3>Material<a class="headerlink" href="#material" title="Link to this heading"></a></h3>
+<p>The material block describes the skeleton, for example
+<a class="reference internal" href="../materials/elastic/PlaneStrain.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">PlaneStrain</span></code></span></a> in 2D or
+<a class="reference internal" href="../materials/elastic/Isotropic.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">Isotropic</span></code></span></a> in 3D; see the
+<a class="reference internal" href="../materials/overview.html"><span class="std std-doc">materials overview</span></a>. In addition, the element
+reads the following parameters from the material block. All of them are
+required; a missing parameter or a value outside the range stops the run.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">IntrinsicPermeability</span></code></p></td>
+<td><p>Intrinsic permeability <span class="math notranslate nohighlight">\(k\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; range 0 to 1.0e20</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DynamicViscosity</span></code></p></td>
+<td><p>Dynamic viscosity of the fluid <span class="math notranslate nohighlight">\(\mu\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; range 0 to 1.0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Alpha</span></code></p></td>
+<td><p>Biot coefficient <span class="math notranslate nohighlight">\(\alpha\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; range 0 to 1.0e20</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Theta</span></code></p></td>
+<td><p>Time integration parameter <span class="math notranslate nohighlight">\(\theta\)</span>; see <a class="reference internal" href="#element-computations"><span class="xref myst">Element computations</span></a>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; range 0 to 1.0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Emod</span></code></p></td>
+<td><p>Young’s modulus. Read by the element but not used by it; it is also a parameter of the elastic materials.</p></td>
+<td><p>Float</p></td>
+<td><p>Required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Kf</span></code></p></td>
+<td><p>Bulk modulus of the fluid.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; no effect</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Ks</span></code></p></td>
+<td><p>Bulk modulus of the solid grains.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; no effect</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Porosity</span></code></p></td>
+<td><p>Porosity.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; range 0 to 1.0; no effect</p></td>
+</tr>
+</tbody>
+</table>
+<p>The permeability enters the element only through the ratio
+<span class="math notranslate nohighlight">\(k/\mu\)</span>.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in the <code class="docutils literal notranslate"><span class="pre">examples</span></code> directory uses <code class="docutils literal notranslate"><span class="pre">SmallStrainPorous</span></code>.</p>
+<section id="example-1-2d-consolidation-column">
+<h3>Example 1: 2D consolidation column<a class="headerlink" href="#example-1-2d-consolidation-column" title="Link to this heading"></a></h3>
+<p>A plane-strain soil column that is compressed by a prescribed displacement of
+its top, with a drained top (<code class="docutils literal notranslate"><span class="pre">pres</span></code> prescribed to zero) and impermeable
+sides and bottom. It is an illustration; the mesh file <code class="docutils literal notranslate"><span class="pre">column.dat</span></code> must
+define the elements, the constraints (including <code class="docutils literal notranslate"><span class="pre">pres</span></code> at the top nodes) and
+a node table <code class="docutils literal notranslate"><span class="pre">load1</span></code> with the top displacement.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>input =
+{
+  file = &quot;column.dat&quot;;
+};
+
+model =
+{
+  type        = &quot;Matrix&quot;;
+  matrix.type = &quot;Sparse&quot;;
+
+  model =
+  {
+    type     = &quot;SmallStrainPorous&quot;;
+    elements = &quot;all&quot;;
+
+    Material = &quot;Soil&quot;;
+
+    Soil =
+    {
+      type = &quot;PlaneStrain&quot;;
+      Emod = 1.0e4;
+      Pois = 0.25;
+
+      IntrinsicPermeability = 1.0e-3;
+      DynamicViscosity      = 1.0e-3;
+      Alpha                 = 1.0;
+      Theta                 = 1.0;
+      Kf                    = 2.0e6;
+      Ks                    = 1.0e7;
+      Porosity              = 0.3;
+    };
+  };
+};
+
+modules = [ &quot;solv&quot; ];
+
+solv =
+{
+  type = &quot;NonlinearSolver&quot;;
+
+  constrainer =
+  {
+    type = &quot;Point&quot;;
+    mode = &quot;Filter&quot;;
+  };
+
+  matrix.type = &quot;Sparse&quot;;
+
+  solver =
+  {
+    type = &quot;LU&quot;;
+  };
+
+  loadCases = [ &quot;case1&quot; ];
+
+  case1 =
+  {
+    prescribedState = &quot;load1&quot;;
+  };
+
+  fixedStep = true;
+  deltat    = 0.01;
+  endTime   = 0.05;
+
+  method    = &quot;Total&quot;;
+  precision = 1.0e-8;
+  maxIter   = 20;
+};
+</pre></div>
+</div>
+<p>The time step <code class="docutils literal notranslate"><span class="pre">deltat</span></code> of the solver is the <span class="math notranslate nohighlight">\(\Delta t\)</span> of the mass
+balance. The tangent matrix is indefinite, so a direct solver such as <code class="docutils literal notranslate"><span class="pre">LU</span></code>
+is a safe choice.</p>
+</section>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="FiniteStrainPorous.html"><span class="std std-doc">FiniteStrainPorous</span></a>: porous-medium element for
+large deformations</p></li>
+<li><p><a class="reference internal" href="SmallStrainCont.html"><span class="std std-doc">SmallStrainCont</span></a>: small-strain continuum element for
+a dry solid</p></li>
+<li><p><a class="reference internal" href="../materials/overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="SmallStrainCont.html" class="btn btn-neutral float-left" title="6.1.16. SmallStrainCont" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ThermoCont.html" class="btn btn-neutral float-right" title="6.1.18. ThermoCont" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

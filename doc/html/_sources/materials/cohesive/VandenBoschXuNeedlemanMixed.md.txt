@@ -1,0 +1,216 @@
+# VandenBoschXuNeedlemanMixed
+
+`VandenBoschXuNeedlemanMixed` is a version of the cohesive law of
+[VandenBoschXuNeedleman](VandenBoschXuNeedleman.md) for 2D interfaces with
+separate normal and shear strengths and a parameter `Mode` that selects how
+loading is detected and, for `Mode = 2.0`, replaces the normal response by a
+penalty spring. Unloading follows a secant to the origin.
+
+The material has history variables and computes a dissipation rate. It is
+used with the 2D interface elements
+[Interface](../../models/Interface.md),
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md).
+
+For the law with one strength and the ratio {math}`q`, see
+[VandenBoschXuNeedleman](VandenBoschXuNeedleman.md); the separate mode
+versions are [VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md) and
+[VandenBoschXuNeedlemanM2](VandenBoschXuNeedlemanM2.md).
+
+## Theory
+
+### Traction-separation law
+
+With the jump {math}`\boldsymbol{\Delta} = [\Delta_n, \Delta_t]^{\mathrm{T}}`
+and the characteristic openings
+
+```{math}
+\delta_n = \frac{G_c}{e\, T_{n,\text{ult}}},
+\qquad
+\delta_t = \frac{G_c}{\sqrt{e/2}\; T_{t,\text{ult}}},
+```
+
+with {math}`x = \Delta_n/\delta_n` and {math}`y = \Delta_t/\delta_t`, the
+loading curve for `Mode = 1.0` and `Mode = 3.0` is
+
+```{math}
+T_n = e\, T_{n,\text{ult}} \, x \, e^{-x} \, e^{-y^2},
+\qquad
+T_t = \sqrt{2e}\; T_{t,\text{ult}} \, y \left( 1 + x \right) e^{-x}
+\, e^{-y^2},
+```
+
+the law of [VandenBoschXuNeedleman](VandenBoschXuNeedleman.md#traction-separation-law)
+with {math}`q = 1` and the normal and shear strengths
+{math}`T_{n,\text{ult}}` (`Tultimate_n`) and {math}`T_{t,\text{ult}}`
+(`Tultimate_t`); the tangent is the one given there, with {math}`q = 1`.
+Both modes use the same toughness {math}`G_c`: in pure tension and in pure
+shear the work of a complete separation is {math}`G_c`.
+
+For `Mode = 2.0` the loading curve is
+
+```{math}
+T_n = 10^6 \, \Delta_n,
+\qquad
+T_t = \sqrt{2e}\; T_{t,\text{ult}} \, y \, e^{-y^2},
+```
+
+the mode II law of
+[VandenBoschXuNeedlemanM2](VandenBoschXuNeedlemanM2.md#traction-separation-law)
+with a fixed normal stiffness of {math}`10^6`.
+
+### Loading criterion
+
+The material keeps the largest value {math}`\lambda_{\max}` of a loading
+variable {math}`\lambda` that depends on `Mode`:
+
+| `Mode` | Loading variable {math}`\lambda` |
+| --- | --- |
+| `1.0` | {math}`\Delta_n` |
+| `2.0` | {math}`\lvert\Delta_t\rvert` |
+| `3.0` | {math}`\sqrt{\Delta_n^2 + \Delta_t^2}` |
+
+For `Mode = 1.0` the shear traction is not switched off: the full coupled
+law is used, and only the loading criterion follows the normal opening.
+For `Mode = 3.0` a negative {math}`\Delta_n` counts in {math}`\lambda`, as
+in [XuNeedleman3D](XuNeedleman3D.md#differences-from-the-2d-law).
+
+When {math}`\lambda \geq \lambda_{\max}` (loading) the curve above is used
+and the secant stiffnesses {math}`K_n = T_n/\Delta_n` and
+{math}`K_t = T_t/\Delta_t` are stored ({math}`G_c/\delta_n^2` for
+{math}`\Delta_n = 0`, see [Restrictions](#restrictions) for
+{math}`\Delta_t = 0`). When {math}`\lambda < \lambda_{\max}`:
+
+- the shear traction unloads along the secant,
+  {math}`T_t = K_t\Delta_t`;
+- for {math}`\Delta_n \ge 0` the normal traction unloads along the secant,
+  {math}`T_n = K_n\Delta_n`;
+- for {math}`\Delta_n < 0` the normal traction is
+  {math}`T_n = 10^8\,\lambda` with {math}`D_{nn} = 10^8`.
+
+For `Mode = 1.0` the compressive traction {math}`10^8\,\Delta_n` is a
+penalty. For `Mode = 2.0` and `Mode = 3.0`, {math}`\lambda` is not
+negative, so this traction is positive (tensile) while the faces
+penetrate, and it does not depend on {math}`\Delta_n`; the tangent
+{math}`10^8` does not match it. In the loading branch there is no penalty
+for a negative {math}`\Delta_n`.
+
+### Dissipated energy and damage
+
+The material evaluates, for every `Mode`,
+
+```{math}
+G = G_c \left[ e^{-y^2} + \left( 1 + x \right) e^{-x}
+- 2 \left( 1 + x \right) e^{-x} e^{-y^2} \right]
+- \tfrac{1}{2} \, \boldsymbol{\Delta}^{\mathrm{T}} \mathbf{t},
+```
+
+keeps its largest value and computes the dissipation rate
+{math}`g = \max(G - G_{\max}, 0)` with
+{math}`\partial g/\partial\boldsymbol{\Delta} = \tfrac{1}{2}(\mathbf{t} - \mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta})`
+when {math}`g > 0`. The
+damage is {math}`d = G/G_c`, limited to {math}`d \ge 0`; it is evaluated from
+the current {math}`G` and decreases during unloading.
+
+## Implementation
+
+At every integration point the material uses the total jump and the
+history of the last converged step. The four history variables are
+{math}`\lambda_{\max}`, {math}`K_n`, {math}`K_t` and {math}`G_{\max}`. In
+the loading branch the tangent is the exact derivative of the traction; it
+is not symmetric for `Mode = 1.0` and `Mode = 3.0`.
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` |
+
+### Restrictions
+
+- `Mode` is read as a floating-point number and must be written as `1.0`,
+  `2.0` or `3.0`. An integer such as `Mode = 1;` is rejected with a type
+  mismatch when the material is created. With any other value the
+  material writes `Incorrect input for Mode. Should be modeI, modeII or
+  mixed` to the log at every evaluation and uses the loading curve of
+  `Mode = 1.0` without history (nonlinear elastic).
+- For `Mode = 2.0` and `Mode = 3.0` the compressive branch gives a tensile
+  normal traction (see [Loading criterion](#loading-criterion)); avoid
+  closing an interface that has been loaded in these modes.
+- When the sliding is exactly zero in the last loading step, the shear
+  secant is computed from a member variable {math}`q` that the material
+  never sets; a later unloading with sliding then uses an undefined
+  stiffness.
+- Every time the damage exceeds 0.99, the material writes the line
+  `DAMAGE @ VandenBoschXuNeedlemanMixed:` with the damage to the log, for
+  every integration point and iteration.
+- `Toughness`, `Tultimate_n` and `Tultimate_t` are accepted from `0` to
+  `1.0e20`; all three must be positive.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"VandenBoschXuNeedlemanMixed"` |
+| `Toughness` | Fracture toughness {math}`G_c`, in tension and in shear. | Float | Required; `0` ≤ `Toughness` ≤ `1.0e20`; use `Toughness` > `0` |
+| `Tultimate_n` | Normal strength {math}`T_{n,\text{ult}}`. | Float | Required; `0` ≤ `Tultimate_n` ≤ `1.0e20`; use `Tultimate_n` > `0` |
+| `Tultimate_t` | Shear strength {math}`T_{t,\text{ult}}`. | Float | Required; `0` ≤ `Tultimate_t` ≤ `1.0e20`; use `Tultimate_t` > `0` |
+| `Mode` | Loading criterion and law: `1.0`, `2.0` or `3.0` (see [Loading criterion](#loading-criterion)). | Float | Required; write it with a decimal point |
+
+All parameters are in consistent units.
+
+### Parameters read by the element
+
+[Interface](../../models/Interface.md#initially-rigid-interfaces) with
+`initiallyRigid = true` reads `Tultimate` from the material block. This
+material does not use `Tultimate`, so the key must be added to the block
+for that option.
+
+## Examples
+
+No input file in `examples/` uses `VandenBoschXuNeedlemanMixed`.
+
+### Example 1: Material point test
+
+It is an illustration, written for this page in the format of
+[`examples/material/materialfiles/cohesive.pro`](../../../../examples/material/materialfiles/cohesive.pro):
+
+```text
+material =
+{
+  type        = "VandenBoschXuNeedlemanMixed";
+  Toughness   = 0.1;
+  Tultimate_n = 1.0;
+  Tultimate_t = 0.8;
+  Mode        = 1.0;
+};
+
+load =
+{
+  jump1 = [ 0.03 , 0.02  ];
+  jump2 = [ 0.01 , 0.005 ];
+  jump3 = [ -0.01, 0.0   ];
+  jump4 = [ 0.1  , 0.05  ];
+  steps = 4;
+};
+
+check = { tangent = true; };
+```
+
+At {math}`\boldsymbol{\Delta} = (0.03, 0.02)` the tractions are
+`Tn` = 0.947 and `Ts` = 0.270. At {math}`\Delta_n = -0.01` the normal
+traction is the penalty {math}`-10^6`, and the tangent check passes. With
+`Mode = 3.0` the same path gives the same tractions up to the compression,
+where `Tn` becomes {math}`+5.2\cdot10^5` at {math}`\Delta_n = -0.005` and the
+tangent check fails.
+
+In an analysis the material block is placed in an
+[Interface](../../models/Interface.md) model, as in
+[XuNeedleman](XuNeedleman.md#example-1-peel-test).
+
+## See also
+
+- [VandenBoschXuNeedleman](VandenBoschXuNeedleman.md): the mixed-mode law
+- [VandenBoschXuNeedlemanM1](VandenBoschXuNeedlemanM1.md) and
+  [VandenBoschXuNeedlemanM2](VandenBoschXuNeedlemanM2.md): the mode I and
+  mode II versions
+- [Interface](../../models/Interface.md): zero-thickness interface element
+- [Materials overview](../overview.md): available material models

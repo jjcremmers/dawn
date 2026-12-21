@@ -1,0 +1,53 @@
+---
+title: NonlinearSolver Module
+---
+
+# NonlinearSolver Module
+
+`NonlinearModule` is Dawn's standard Newton-style implicit nonlinear solver
+with adaptive time-step and restart support.
+
+## Module Type
+
+Use the module type:
+
+```text
+type = "NonlinearSolver";
+```
+
+## Parameters
+
+| Parameter | Required | Type | Default | Allowed values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deltat` | No | real | implementation-defined | positive real | Initial time increment. |
+| `endTime` | No | real | implementation-defined | positive real | Final simulation time. |
+| `optIter` | No | integer | implementation-defined | non-negative integer | Target iteration count for step control. |
+| `maxIter` | No | integer | implementation-defined | positive integer | Maximum Newton iterations per step. |
+| `fullNewton` | No | boolean | implementation-defined | `true`, `false` | Rebuild tangent every iteration. |
+| `fixedStep` | No | boolean | implementation-defined | `true`, `false` | Disables adaptive step-size changes. |
+| `minDeltat` | No | real | implementation-defined | positive real | Minimum time increment. |
+| `maxDeltat` | No | real | implementation-defined | positive real | Maximum time increment. |
+| `timeControlSetting` | No | object | not set | valid block | Explicit time-control override block. |
+| `restartControl` | No | object | not set | valid block | Restart policy override block. |
+
+## Notes
+
+- This page lists the top-level control parameters.
+- Solver backend options are delegated into the configured linear solver and
+  constrainer blocks.
+- `convergence.type` selects one active criterion: `"residue"` checks the
+  scaled residual norm, `"state"` checks the scaled solution correction norm,
+  `"statePerDof"` checks the solution correction norm separately for every
+  DOF type (e.g. `dx`, `dy`, `dz`, `temp`), relative to the norm of the
+  current solution of that DOF type (not the step increment, so the check
+  does not become stricter with smaller time steps; the largest ratio must be
+  below `precision`; a DOF type whose correction norm is below
+  `precisionAbs`, default `1.0e-14`, counts as converged), and `"energy"`
+  checks the scaled residual-correction product. These criteria are
+  alternatives, not a combined test.
+- For coupled AM thermo-mechanical simulations, prefer `"state"` or
+  `"statePerDof"`. With `"state"` one norm over all DOFs is used, which is
+  dominated by the temperatures; `"statePerDof"` also ensures that the
+  displacements are converged. The `"energy"` criterion is sensitive to mixed
+  displacement and temperature DOF scaling, phase-change terms, and Pa/GPa
+  material-parameter scaling.

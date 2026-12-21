@@ -1,0 +1,11 @@
+Dawn version      : 2026.12
+Package date      : 2026-12-21
+Source revision   : 18cc9cf
+Built on          : Ubuntu 24.04.4 LTS, x86_64
+Compiler          : c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Minimum glibc     : 2.38
+License check     : DISABLED (development build)
+
+Dawn       : 2026.12
+Build date : 2026-12-15
+Platform   : Linux x86-64

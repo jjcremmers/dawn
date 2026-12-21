@@ -1,0 +1,238 @@
+# Thouless
+
+`Thouless` is a trapezoidal traction-separation law for 2D interfaces. In
+the normal and in the tangential direction the traction rises linearly with
+the jump up to the cohesive strength, stays at this strength on a plateau,
+and then decreases linearly to zero. The shape of the curve is set by two
+ratios of characteristic openings, and its area equals the fracture
+toughness. Laws of this shape are used for adhesive joints, where the
+plateau represents the plastic yielding of the adhesive layer.
+
+The law has no history: the traction depends only on the current jump, so
+unloading follows the same curve back and the interface regains its
+strength. The two directions are independent, except that the sliding
+traction vanishes once the normal opening has reached the final opening. The
+material is used with the 2D interface elements of
+[Interface](../../models/Interface.md) and with the cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md).
+
+Variants of the same law are
+[ThoulessModeI](ThoulessModeI.md) (normal direction only, with
+irreversible damage and energy dissipation),
+[ThoulessModeII](ThoulessModeII.md) (sliding only) and
+[ThoulessInitRigid](ThoulessInitRigid.md) (normal direction only, without
+the elastic branch, for initially rigid interfaces).
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}`, with
+the normal opening {math}`\Delta_n` (positive when the faces move apart) and
+the sliding {math}`\Delta_s`. It returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}`, a force per unit area,
+and the tangent
+{math}`\mathbf{D} = \partial\mathbf{t} / \partial\boldsymbol{\Delta}`.
+
+### Characteristic openings
+
+With the cohesive strength {math}`\hat{\sigma}` (`Tultimate`), the toughness
+{math}`G_c` (`Toughness`) and the ratios
+{math}`r_1 = \delta_1 / \delta_3` (`d1d3`) and
+{math}`r_2 = \delta_2 / \delta_3` (`d2d3`), the area under the trapezoid,
+{math}`\tfrac12\hat{\sigma}\,(\delta_3 + \delta_2 - \delta_1)`, equals
+{math}`G_c` for
+
+```{math}
+\delta_3 = \frac{2\,G_c}{(1 - r_1 + r_2)\,\hat{\sigma}},
+\qquad
+\delta_1 = r_1\,\delta_3,
+\qquad
+\delta_2 = r_2\,\delta_3 .
+```
+
+{math}`\delta_1` is the opening at which the strength is reached,
+{math}`\delta_2` the end of the plateau and {math}`\delta_3` the opening at
+complete separation. The initial stiffness is
+{math}`K = \hat{\sigma} / \delta_1`.
+
+### Traction-separation law
+
+The normal traction is
+
+```{math}
+t_n =
+\begin{cases}
+10^{8}\,\Delta_n & \Delta_n < 0 \\[2pt]
+K\,\Delta_n & 0 \le \Delta_n \le \delta_1 \\[2pt]
+\hat{\sigma} & \delta_1 < \Delta_n \le \delta_2 \\[2pt]
+\hat{\sigma}\left( 1 - \dfrac{\Delta_n - \delta_2}{\delta_3 - \delta_2}
+\right) & \delta_2 < \Delta_n \le \delta_3 \\[8pt]
+0 & \Delta_n > \delta_3
+\end{cases}
+```
+
+The penalty stiffness {math}`10^{8}` for a closing jump is fixed in the code.
+The sliding traction follows the same trapezoid, with the same strength and
+openings, and is antisymmetric in {math}`\Delta_s`:
+
+```{math}
+t_s =
+\begin{cases}
+0 & \Delta_n \ge \delta_3 \\[2pt]
+\operatorname{sign}(\Delta_s)\, f(|\Delta_s|) & \text{otherwise}
+\end{cases}
+\qquad
+f(x) =
+\begin{cases}
+K\,x & 0 \le x \le \delta_1 \\[2pt]
+\hat{\sigma} & \delta_1 < x \le \delta_2 \\[2pt]
+\hat{\sigma}\left( 1 - \dfrac{x - \delta_2}{\delta_3 - \delta_2} \right)
+& \delta_2 < x < \delta_3 \\[8pt]
+0 & x \ge \delta_3
+\end{cases}
+```
+
+The tangent is diagonal. Its entries {math}`D_{nn}` and {math}`D_{ss}` are
+the slopes of the branches: {math}`10^{8}` (compression, normal only),
+{math}`K`, {math}`0` or {math}`-\hat{\sigma} / (\delta_3 - \delta_2)`, and
+{math}`0` after separation. The off-diagonal entries are zero, also in the
+coupling through {math}`\Delta_n \ge \delta_3`.
+
+### Damage indicator
+
+The material outputs, under the label `damage`,
+
+```{math}
+d = \min\!\left(1,\; \frac{A_I + A_{II}}{G_c}\right),
+```
+
+where {math}`A_I` and {math}`A_{II}` are the areas under the normal and the
+sliding curve up to the current {math}`\Delta_n` and {math}`|\Delta_s|`
+(the work of separation, including the recoverable part; zero in
+compression, {math}`G_c` after separation). When
+{math}`\Delta_n \ge \delta_3`, {math}`A_{II}` is set to
+{math}`10^{-6}\,G_c`. The indicator is output only; it does not affect the
+traction, and because the law has no history it decreases again on
+unloading.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction, the tangent and the damage indicator are computed from the
+total jump; the increment is not used. The material declares five history
+variables, but does not use them. It does not compute an energy dissipation
+rate, so it cannot be used with the dissipation-based path-following
+solver.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` (indicator {math}`d`) |
+
+At the start of the analysis the base class prints the number of sample
+points, the labels and the number of history variables (5); the material
+prints no parameters.
+
+### Restrictions
+
+- The law is reversible: on unloading the traction follows the curve back
+  and no energy is dissipated. It is not suitable for analyses with
+  unloading or cyclic loading.
+- The code accepts `d1d3` and `d2d3` from `0` to `1`, but the law needs
+  {math}`0 < r_1 \le r_2 \le 1`: `d1d3 = 0` gives an infinite initial
+  stiffness (division by zero), and {math}`r_1 > r_2` gives a curve that
+  is not a trapezoid. `Toughness` and `Tultimate` must be positive,
+  although the code accepts zero.
+- The sliding traction uses the normal strength {math}`\hat{\sigma}` and the
+  normal openings; a different shear strength or shear toughness cannot be
+  given.
+- The material has two jump components and is intended for 2D interface
+  elements. The 3D elements pass three components, which the base class
+  does not convert for a material with two components.
+- The plateau and the softening branch have a zero or negative tangent,
+  so load control fails at the peak load; use displacement control or a
+  path-following solver.
+
+### Alternatives
+
+- [ThoulessModeI](ThoulessModeI.md): the normal part of this law with
+  irreversible damage and energy dissipation.
+- [XuNeedleman](XuNeedleman.md): exponential mixed-mode law.
+- [TuronMixedMode2D](TuronMixedMode2D.md): bilinear mixed-mode law with
+  damage.
+
+In the material factory the type `"Thouless"` is listed twice. Both entries
+create this material: `src/material/cohesive/ThoulessMixedMode.h` declares
+a class with the same name, and `ThoulessMixedMode.cpp` contains the same
+code as `Thouless.cpp`. There is no separate mixed-mode Thouless material.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"Thouless"` |
+| `Toughness` | Fracture toughness {math}`G_c`, the area under the curve. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Cohesive strength {math}`\hat{\sigma}`, in both directions. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `d1d3` | Ratio {math}`\delta_1 / \delta_3` (end of the elastic branch). | Float | Required; code range `0` to `1`; working range `0` < `d1d3` ≤ `d2d3` |
+| `d2d3` | Ratio {math}`\delta_2 / \delta_3` (end of the plateau). | Float | Required; code range `0` to `1`; working range `d1d3` ≤ `d2d3` ≤ `1` |
+
+All parameters are in consistent units: Dawn does not convert units.
+
+### Parameters read by the element
+
+With `initiallyRigid = true`, the [Interface](../../models/Interface.md)
+element reads `Tultimate` from the material block as the traction at which
+tied node pairs are released (see
+[Initially rigid interfaces](../../models/Interface.md#initially-rigid-interfaces)).
+`Thouless` has an elastic branch and does not need that option.
+
+## Examples
+
+### Example 1: Peel test
+
+There is no input file in `examples/` that uses `Thouless`. The block below
+is an illustration; it is the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro)
+with the `XuNeedleman` material replaced by `Thouless`:
+
+```text
+interface =
+{
+  type = "Interface";
+
+  elements = "InterfaceElem";
+
+  Material = "Adhesive";
+
+  Adhesive =
+  {
+    type      = "Thouless";
+    Toughness = 0.1;
+    Tultimate = 1.0;
+    d1d3      = 0.01;
+    d2d3      = 0.5;
+  };
+};
+```
+
+With these values {math}`\delta_3 = 0.1342`, {math}`\delta_1 = 0.00134`
+and {math}`\delta_2 = 0.0671`.
+
+## See also
+
+- [Interface](../../models/Interface.md): interface element
+- [SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+  [FiniteStrainCohZone](../../models/FiniteStrainCohZone.md): cohesive-zone
+  models
+- [ThoulessModeI](ThoulessModeI.md), [ThoulessModeII](ThoulessModeII.md) and
+  [ThoulessInitRigid](ThoulessInitRigid.md): variants of this law
+- [Materials overview](../overview.md): available material models

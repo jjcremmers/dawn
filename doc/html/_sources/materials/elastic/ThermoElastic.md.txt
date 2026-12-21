@@ -1,0 +1,489 @@
+# ThermoElastic
+
+`ThermoElastic` is a linear elastic, isotropic material model for coupled
+thermo-mechanical analyses in three dimensions. The strain is split into an
+elastic part and an isotropic thermal expansion, and the stress follows from
+the elastic part with Hooke's law. The same material block also supplies the
+heat conductivity and the heat capacity for the heat equation, so that one
+block describes both the mechanical and the thermal behaviour of the material.
+
+The material is used with the 3D coupled small-strain elements, in particular
+[AMThermoSmallStrainCont](../../models/AMThermoSmallStrainCont.md) for the
+simulation of additive manufacturing processes, and
+[ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md). It supports
+the element birth of the additive manufacturing models (a stress-free
+reference at activation and a stiffness ramp, see
+[Element birth in additive manufacturing](#element-birth-in-additive-manufacturing)).
+The stress is updated incrementally, and the material stores history
+variables for its output. It cannot be used in 2D meshes.
+
+For a thermo-mechanical analysis in 2D, use
+[PlaneStrain](PlaneStrain.md) or [PlaneStress](PlaneStress.md), and for a 3D
+analysis without element birth [Isotropic](Isotropic.md), each with the
+thermal parameters of the base class (see
+[Alternatives](#alternatives)).
+
+## Theory
+
+### Strain decomposition
+
+The strains and stresses are stored as vectors (Voigt notation), with the
+engineering shear strains {math}`\gamma_{ij} = 2\varepsilon_{ij}`:
+
+```{math}
+\boldsymbol{\varepsilon} =
+\begin{bmatrix} \varepsilon_{xx} & \varepsilon_{yy} & \varepsilon_{zz} &
+\gamma_{yz} & \gamma_{xz} & \gamma_{xy} \end{bmatrix}^{\mathrm{T}},
+\qquad
+\boldsymbol{\sigma} =
+\begin{bmatrix} \sigma_{xx} & \sigma_{yy} & \sigma_{zz} &
+\sigma_{yz} & \sigma_{xz} & \sigma_{xy} \end{bmatrix}^{\mathrm{T}}.
+```
+
+The strain is the sum of an elastic strain and a thermal strain. The thermal
+expansion is isotropic, with one expansion coefficient {math}`\alpha`; it
+acts on the normal strains only:
+
+```{math}
+\boldsymbol{\varepsilon} = \boldsymbol{\varepsilon}^{\mathrm{e}}
++ \boldsymbol{\varepsilon}^{\mathrm{th}},
+\qquad
+\Delta\boldsymbol{\varepsilon}^{\mathrm{th}} = \alpha\,\Delta T\,\mathbf{m},
+\qquad
+\mathbf{m} = \begin{bmatrix} 1 & 1 & 1 & 0 & 0 & 0 \end{bmatrix}^{\mathrm{T}},
+```
+
+where {math}`T` is the temperature at the integration point, interpolated
+from the nodal temperatures of the element.
+
+### Constitutive relation
+
+The stress follows from the elastic strain with Hooke's law for an isotropic
+material with Young's modulus {math}`E` and Poisson's ratio {math}`\nu`:
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon}^{\mathrm{e}},
+\qquad
+\mathbf{D} =
+\begin{bmatrix}
+\lambda + 2\mu & \lambda & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda + 2\mu & \lambda & 0 & 0 & 0 \\
+\lambda & \lambda & \lambda + 2\mu & 0 & 0 & 0 \\
+0 & 0 & 0 & \mu & 0 & 0 \\
+0 & 0 & 0 & 0 & \mu & 0 \\
+0 & 0 & 0 & 0 & 0 & \mu
+\end{bmatrix},
+```
+
+with the Lamé constant and the shear modulus
+
+```{math}
+\lambda = \frac{E\nu}{(1+\nu)(1-2\nu)},
+\qquad
+\mu = \frac{E}{2(1+\nu)} .
+```
+
+The law is applied in rate form. In a step from {math}`t_n` to
+{math}`t_{n+1}`, with the strain increment {math}`\Delta\boldsymbol{\varepsilon}`
+and the temperature increment {math}`\Delta T` since the last converged step,
+
+```{math}
+\boldsymbol{\sigma}_{n+1} = \boldsymbol{\sigma}_n
++ \mathbf{D} \left( \Delta\boldsymbol{\varepsilon}
+- \alpha\,\Delta T\,\mathbf{m} \right).
+```
+
+For a material point that starts without stress, this sums to
+
+```{math}
+\boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+- \alpha \left( T - T_0 \right) \mathbf{m} \right),
+```
+
+where {math}`T_0` is the temperature of the initial state of the analysis:
+the material is stress-free at the temperature at which the analysis starts,
+not at the reference temperature `Tg` (see
+[Reference temperature](#reference-temperature)).
+
+The derivative of the stress with respect to the temperature, which couples
+the mechanical equations to the temperature field, is
+
+```{math}
+\frac{\partial\boldsymbol{\sigma}}{\partial T} =
+-\mathbf{D}\,\alpha\,\mathbf{m} = -3K\alpha\,\mathbf{m},
+\qquad
+K = \frac{E}{3(1-2\nu)},
+```
+
+with {math}`K` the bulk modulus.
+
+### Heat conduction
+
+For the heat equation, the material supplies an isotropic heat conductivity
+and a heat capacity per unit volume:
+
+```{math}
+\mathbf{k} = k\,\mathbf{I},
+\qquad
+c = \rho\, c_p ,
+```
+
+where {math}`k` is `thermalConductivity`, {math}`\rho` is `density` and
+{math}`c_p` is `specificHeatCapacity`. Both are constant: they depend neither
+on the temperature nor on the strain. The coupling is therefore one-way: the
+temperature changes the stress, but the deformation does not change the heat
+flow, and the material adds no heat source.
+
+### Reference temperature
+
+The reference temperature {math}`T_{\mathrm{ref}}` (key `Tg`) defines the
+thermal strain that is written as output:
+
+```{math}
+\boldsymbol{\varepsilon}^{\mathrm{th}} =
+\alpha \left( T - T_{\mathrm{ref}} \right) \mathbf{m} .
+```
+
+It does not enter the incremental stress update. It is only used in the
+stress at the activation of an element with a stress-free birth when no
+birth temperature is available (see
+[Element birth in additive manufacturing](#element-birth-in-additive-manufacturing)).
+Set `Tg` to the initial temperature of the material, so that the output
+thermal and elastic strains are consistent with the stress.
+
+## Implementation
+
+### Stress update and tangent
+
+At every call, the material
+
+- computes {math}`\mathbf{D}` from `Emod` and `Pois`;
+- updates the stress incrementally,
+  {math}`\boldsymbol{\sigma} = \boldsymbol{\sigma}_n + \mathbf{D}
+  (\Delta\boldsymbol{\varepsilon} - \alpha\,\Delta T\,\mathbf{m})`, from the
+  stress of the last converged step and the strain and temperature
+  increments;
+- returns the tangent {math}`\partial\boldsymbol{\sigma} /
+  \partial\boldsymbol{\varepsilon} = \mathbf{D}` and the thermal coupling
+  term {math}`\partial\boldsymbol{\sigma} / \partial T = -\mathbf{D}\,\alpha\,
+  \mathbf{m}`;
+- returns the heat conductivity {math}`k\,\mathbf{I}` and the heat capacity
+  {math}`\rho\,c_p`.
+
+The material handles the thermal expansion itself. The general rule of the
+base class, which subtracts {math}`\boldsymbol{\alpha}\,T` from the strain
+before the stress update, and the general thermal and hygroscopic coupling
+terms of the base class are switched off for this material.
+
+Because the material is linear, these tangents are exact. The material
+dissipates no energy.
+
+The material has eight history variables per integration point. They are
+used for output and for the detection of the first update of a point:
+
+| Index | Contents |
+| --- | --- |
+| 0 | Temperature of the last converged step |
+| 1 | Number of converged steps |
+| 2-7 | Elastic strain {math}`\boldsymbol{\varepsilon}^{\mathrm{e}}`, the sum of the increments {math}`\Delta\boldsymbol{\varepsilon} - \alpha\,\Delta T\,\mathbf{m}` |
+
+### Element birth in additive manufacturing
+
+The additive manufacturing models (for example
+[AMThermoSmallStrainCont](../../models/AMThermoSmallStrainCont.md)) activate
+elements during the analysis. They pass the birth data to the material, and
+the model block controls two options in its `birthModel` block,
+`stressFreeReference` and `stiffnessRamp`; the material block has no keys
+for them.
+
+- **Stress-free birth.** With a stress-free reference (the default of the
+  additive manufacturing models), the stress at the first update of a newly
+  activated point is computed from the strain and temperature since birth:
+
+  ```{math}
+  \boldsymbol{\sigma} = \mathbf{D} \left( \boldsymbol{\varepsilon}
+  - \boldsymbol{\varepsilon}_{\mathrm{b}}
+  - \alpha \left( T - T_{\mathrm{b}} \right) \mathbf{m} \right),
+  ```
+
+  where {math}`\boldsymbol{\varepsilon}_{\mathrm{b}}` is the strain at birth
+  and {math}`T_{\mathrm{b}}` the birth temperature. When the birth
+  temperature is not positive, `Tg` is used instead. After this first update,
+  the incremental update above is used.
+- **Stiffness ramp.** When the ramp is enabled, the stiffness of a newly
+  activated point grows smoothly from a small fraction to its full value:
+  {math}`\mathbf{D}` is replaced by {math}`r\,\mathbf{D}`, with
+
+  ```{math}
+  r = r_{\min} + \left( 1 - r_{\min} \right) \xi^2 \left( 3 - 2\xi \right),
+  \qquad
+  \xi = \frac{t - t_{\mathrm{b}}}{t_{\mathrm{r}}},
+  ```
+
+  for {math}`0 < \xi < 1`, {math}`r = r_{\min}` before and
+  {math}`r = 1` after the ramp. Here {math}`t_{\mathrm{b}}` is the birth time,
+  {math}`t_{\mathrm{r}}` the ramp duration and {math}`r_{\min}` the minimum
+  scale (`minScale` of the `stiffnessRamp` block). The scaled stiffness is
+  used in the stress update, the tangent and the coupling term; the thermal
+  expansion, the heat conductivity and the heat capacity are not scaled.
+
+In other analyses these options are not active and only the incremental
+update is used.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S33`, `S23`, `S13`, `S12` |
+
+The material has 13 additional output values:
+
+| Output labels | Contents |
+| --- | --- |
+| `elStrain11`, `elStrain22`, `elStrain33`, `elStrain23`, `elStrain13`, `elStrain12` | Elastic strain {math}`\boldsymbol{\varepsilon}^{\mathrm{e}}` (history variables 2-7) |
+| `thermalStrain11`, `thermalStrain22`, `thermalStrain33`, `thermalStrain23`, `thermalStrain13`, `thermalStrain12` | Thermal strain {math}`\alpha (T - T_{\mathrm{ref}})\,\mathbf{m}` |
+| `Svm` | Von Mises equivalent stress |
+
+The stress and output labels can be used in output modules, for example as
+the `type` of a `GnuplotModule` entry.
+
+At the start of the analysis the material prints `ThermoElastic material
+model initialized` and `Stdmultiphysics set to false`, followed by Young's
+modulus, Poisson's ratio, the thermal expansion coefficient, the reference
+temperature, the density, the heat conductivity and the specific heat
+capacity.
+
+### Restrictions
+
+- The material works in 3D meshes only. In a 2D mesh it stops at the start
+  of the analysis with the message
+  `ThermoElastic: Plane stress/strain condition is not supported.` This holds
+  for the axisymmetric models as well.
+- `Pois` must be larger than `-1` and smaller than `0.5`. The code accepts
+  both bounds, but at `Pois = -1` the factor {math}`1+\nu` and at
+  `Pois = 0.5` the factor {math}`1-2\nu` in {math}`\mathbf{D}` is zero.
+- `thermalExpansion` must be zero or positive; a negative expansion
+  coefficient is rejected.
+- `thermalExpansion` and `thermalConductivity` are single values: the
+  expansion and the conduction are isotropic. Arrays, as accepted by other
+  materials, are not supported.
+- The properties do not depend on the temperature. The keys
+  `thermalConductivityFunc`, `specificHeatCapacityFunc` and `densityFunc`
+  are read, but they are not used: the constant values are.
+- The heat capacity is always `specificHeatCapacity` times `density`; a
+  `heatCapacity` key has no effect on the analysis.
+- The material does not model plasticity, creep or phase transformations,
+  and it does not compute a heat source from the deformation.
+
+### Alternatives
+
+- [Isotropic](Isotropic.md) (3D), [PlaneStrain](PlaneStrain.md) and
+  [PlaneStress](PlaneStress.md) (2D) are linear elastic materials that can be
+  used in thermo-mechanical analyses with the thermal parameters of the base
+  class (`thermalExpansion`, `thermalConductivity`, `heatCapacity`,
+  `specificHeatCapacity`). `PlaneStrain` and `PlaneStress` compute the stress
+  from the total strain and are stress-free at a temperature of zero;
+  `Isotropic` updates the stress incrementally and is stress-free at the
+  initial temperature. In a 2D mesh `Isotropic` runs in plane strain mode, in
+  which the thermal parameters are not used. None of these materials uses the
+  birth data of the additive manufacturing models.
+- [ThermoElasticTensor](ThermoElasticTensor.md) is a variant of this material in tensor notation;
+  it requires the additional key `initTemp`.
+- Materials with temperature-dependent properties and phase
+  transformations are listed in the
+  [phase models overview](../phase/overview.md).
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model. All parameters are required:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"ThermoElastic"` |
+| `Emod` | Young's modulus {math}`E`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20` |
+| `Pois` | Poisson's ratio {math}`\nu`. | Float | Required; `-1` < `Pois` < `0.5` (the code accepts both bounds) |
+| `thermalExpansion` | Thermal expansion coefficient {math}`\alpha`. | Float | Required; `0` ≤ `thermalExpansion` ≤ `1.0e20` |
+| `Tg` | Reference temperature {math}`T_{\mathrm{ref}}` for the thermal strain output (see [Reference temperature](#reference-temperature)). | Float | Required; `0` ≤ `Tg` ≤ `4000` |
+| `density` | Mass density {math}`\rho`. | Float | Required; `0` ≤ `density` ≤ `1.0e20` |
+| `thermalConductivity` | Heat conductivity {math}`k`. | Float | Required; `0` ≤ `thermalConductivity` ≤ `200000` |
+| `specificHeatCapacity` | Heat capacity per unit mass {math}`c_p`; multiplied by `density`. | Float | Required; `0` ≤ `specificHeatCapacity` ≤ `2.0e12` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+temperature unit of `Tg` must be the one of the temperature field.
+
+### Parameters read by the element
+
+[ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md) also reads
+`density` from the material block, to compute the total mass of the model.
+No separate `rho` is needed.
+
+### Parameters without effect
+
+The base class of all materials reads some keys that have no effect for
+`ThermoElastic`: `heatCapacity` (the heat capacity is computed from
+`specificHeatCapacity` and `density`), and the hygroscopic keys
+`hygroExpansion`, `hygroConductivity` and `hygroCapacity`.
+
+## Examples
+
+### Example 1: Material point test
+
+A test of one material point with
+[`dawn-mattest`](../../modules/materialtest.md), from
+[`examples/material/mattest/thermo_elasticity.pro`](../../../../examples/material/mattest/thermo_elasticity.pro).
+The point is strained and heated from 293 to 393 in five steps:
+
+```text
+material = "TiAl";
+
+TiAl =
+{
+  type = "ThermoElastic";
+  
+  Emod = 50.4;
+  Pois = 0.33;
+  thermalExpansion = 0.00011;  
+  Tg = 293.0; 
+  density = 4309.0;    
+  thermalConductivity = 17.8;
+  specificHeatCapacity = 714.0;
+  initTemp = 293.0; 
+
+};
+
+
+load =
+{ 
+  strain0 = [ 0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ];
+  strain1 = [ 1.0 , -0.3154 , -0.3154 , 0.0 , 0.0 , 0.0 ];
+  
+  temp0   = 293.0;
+  temp1   = 393.0;
+  
+  endtime    = 5.0;
+  dtime      = 1.0;
+};
+```
+
+The test starts at `temp0 = 293.0`, which equals `Tg`, so the stress-free
+temperature and the reference temperature agree. At the end, the thermal
+strain is {math}`0.00011 \times 100 = 0.011` in each normal direction, and
+`S11` = {math}`\lambda (0.989 - 2 \times 0.3264) + 2\mu \times 0.989 \approx
+49.84`. The key `initTemp` is not read by `ThermoElastic`.
+
+### Example 2: Metal additive manufacturing
+
+A bed-based process with a titanium alloy in a millimetre-second-newton
+system, from
+[`examples/model/amcontinuum/bedbased/L-shape/02_layers_ThermoElastic.pro`](../../../../examples/model/amcontinuum/bedbased/L-shape/02_layers_ThermoElastic.pro).
+The `processStrategy` and `thermalBoundaryConditions` blocks of the model are
+left out here:
+
+```text
+  model =
+  {
+    type     = "AMThermoSmallStrainCont";
+    elements = "all";
+    AMType   = "BedBased";
+
+    ...
+
+    Material = ["Ti6Al4V"];
+
+    Ti6Al4V =
+    {
+     type = "ThermoElastic";
+
+      // --- Mechanical Properties ---
+      Emod             = 114000.0;   // N/mm^2  (114 GPa)
+      Pois             = 0.33;       // -
+      thermalExpansion = 9.0e-6;     // 1/K
+      Tg               = 293.15;     // K (reference temperature)
+
+      // --- Thermal Properties ---
+      specificHeatCapacity = 565000.0;  // N*mm/(kg*K)  = 565 J/(kg*K) in mm,s,N system
+      thermalConductivity  = 0.0067;    // W/(mm*K)     = 6.7 W/(m*K)
+      density              = 4.43e-6;   // kg/mm^3       (4430 kg/m^3)
+      // HeatCapacity 	   = 2.50295; 	// N/(mm^2*K) cv = ρ * cp (Volumetric Heat Capacity)
+    };
+  };
+```
+
+### Example 3: Polymer extrusion with birth settings
+
+A fused filament fabrication process, from
+[`examples/model/amcontinuum/fff/gcode-demo/gcode_fff_demo.pro`](../../../../examples/model/amcontinuum/fff/gcode-demo/gcode_fff_demo.pro).
+The `birthModel` block of the model switches off the stress-free reference
+and the stiffness ramp, so that only the incremental update is used. The
+`processStrategy` and `thermalBoundaryConditions` blocks are left out here:
+
+```text
+  model =
+  {
+    type     = "AMThermoSmallStrainCont";
+    elements = "all";
+    AMType   = "FFF";
+
+    Material = "Mat2";
+
+    birthModel = {
+      stressFreeReference = false;
+      stiffnessRamp =
+      {
+        mode           = "off";
+        minScale       = 1e-3;
+        durationFactor = 0.3;
+        minDuration    = 0.1;
+      };
+    };
+
+    ...
+
+    Mat2 =
+    {
+      type    = "ThermoElastic";
+      Emod    = 2500.0;            // effective ABS-like stiffness (example scale)
+      Pois    = 0.35;
+      thermalExpansion = 85.0e-6;
+      Tg      = 378.15;            // K (~105 C)
+      specificHeatCapacity = 1700.0;
+      thermalConductivity  = 0.18;
+      density = 1.04;
+    };
+  };
+```
+
+In this file `Tg` is the glass transition temperature of the polymer. For
+`ThermoElastic` it only sets the reference of the thermal strain output.
+
+### Additional examples
+
+`ThermoElastic` is also used in the following input files:
+
+- **Bed-based additive manufacturing:**
+  `examples/model/amcontinuum/bedbased/L-shape/02_layers_Isotropic_test.pro`,
+  `examples/model/amcontinuum/bedbased/L-shape/10_layers_Isotropic.pro`,
+  `examples/model/amcontinuum/bedbased/gcode-demo/gcode_demo.pro`,
+  `examples/model/amcontinuum/bedbased/gcode-demo/gcode_demo_ndjson.pro`
+- **Thermal analysis only** (`AMThermoCont`; the material supplies the heat
+  conductivity and capacity):
+  `examples/model/amcontinuum/fff/shapes/amthermo_cylinder.pro`
+- **Process control:**
+  `examples/module/control/file/bedbased/AMControl.pro`,
+  `examples/module/control/file/fff/AMControl.pro`,
+  `examples/module/control/file/fff/AMControl_locked.pro`,
+  `examples/module/control/python/AMControl_bedbased.pro`
+
+## See also
+
+- [AMThermoSmallStrainCont](../../models/AMThermoSmallStrainCont.md):
+  thermo-mechanical additive manufacturing element
+- [ThermoSmallStrainCont](../../models/ThermoSmallStrainCont.md):
+  thermo-mechanical small-strain continuum element
+- [Isotropic](Isotropic.md): linear elasticity in 3D
+- [PlaneStrain](PlaneStrain.md): linear elasticity in plane strain, with
+  thermal expansion
+- [Phase models overview](../phase/overview.md): materials with phase
+  transformations
+- [Materials overview](../overview.md): available material models

@@ -1,0 +1,191 @@
+# ThoulessModeI
+
+`ThoulessModeI` is the mode I (opening) version of the trapezoidal
+[Thouless](Thouless.md) law, with irreversible damage. The normal traction
+follows the trapezoid of `Thouless` while the opening grows; on unloading the
+material is meant to follow a secant line to the origin. The sliding
+component carries no traction. The material computes the energy dissipation
+rate, so it can be used with the dissipation-based path-following solver.
+
+The material has history variables (the largest opening, the secant
+stiffness, the dissipated energy and the damage). It is used with the 2D
+interface elements of [Interface](../../models/Interface.md) and with the
+cohesive-zone models
+[SmallStrainCohZone](../../models/SmallStrainCohZone.md) and
+[FiniteStrainCohZone](../../models/FiniteStrainCohZone.md).
+
+```{warning}
+The unloading branch does not work as intended. The code writes the secant
+traction and stiffness into the sliding component, which is set to zero
+afterwards; the normal traction keeps the value of the last converged step
+and the normal tangent is not updated (see
+[Stress update and tangent](#stress-update-and-tangent)).
+```
+
+## Theory
+
+### Difference with Thouless
+
+The jump, the traction, the parameters and the characteristic openings
+{math}`\delta_1`, {math}`\delta_2`, {math}`\delta_3` and the stiffness
+{math}`K = \hat{\sigma}/\delta_1` are those of [Thouless](Thouless.md#theory).
+`ThoulessModeI` differs in the following points:
+
+- only the normal direction carries traction: {math}`t_s = 0` and
+  {math}`D_{ss} = 0`;
+- the law has history: the largest opening reached so far,
+  {math}`\kappa`, decides between loading and unloading;
+- the energy dissipation rate and its derivative are computed;
+- the damage is the dissipated energy divided by the toughness (not the
+  work of separation), and it does not decrease.
+
+### Loading
+
+When the opening is at least the largest opening reached so far
+({math}`\Delta_n \ge \kappa`, and {math}`\Delta_n \neq 0`), the normal
+traction is the trapezoid
+
+```{math}
+t_n =
+\begin{cases}
+K\,\Delta_n & \Delta_n < \delta_1 \\[2pt]
+\hat{\sigma} & \delta_1 \le \Delta_n < \delta_2 \\[2pt]
+\hat{\sigma}\left( 1 - \dfrac{\Delta_n - \delta_2}{\delta_3 - \delta_2}
+\right) & \delta_2 \le \Delta_n < \delta_3 \\[8pt]
+0 & \Delta_n \ge \delta_3
+\end{cases}
+```
+
+with {math}`D_{nn}` the slope of the branch. The history is updated to
+{math}`\kappa = \Delta_n` and the secant stiffness
+{math}`k_s = t_n / \Delta_n`. At {math}`\Delta_n = 0` the traction and the
+tangent are zero.
+
+### Unloading and compression
+
+When {math}`\Delta_n < \kappa`:
+
+- for {math}`\Delta_n < 0`, a penalty traction
+  {math}`t_n = 10^{8}\,\Delta_n` with {math}`D_{nn} = 10^{8}` acts;
+- for {math}`0 \le \Delta_n < \kappa`, the code computes the secant
+  traction {math}`k_s\,\Delta_n` and the stiffness {math}`k_s`, but stores
+  them in the sliding component, which is reset to zero. The normal traction
+  is therefore not updated: it keeps the traction of the last converged
+  step, and {math}`D_{nn}` keeps the value of the previous call of the
+  material.
+
+### Dissipated energy and damage
+
+The dissipated energy is the work of separation minus the elastic energy
+that is recovered on unloading along the secant:
+
+```{math}
+G_I =
+\begin{cases}
+0 & \Delta_n < \delta_1 \\[2pt]
+\tfrac12\hat{\sigma}\,\delta_1 + \hat{\sigma}\,(\Delta_n - \delta_1)
+ - \tfrac12\,t_n\,\Delta_n & \delta_1 \le \Delta_n < \delta_2 \\[2pt]
+\tfrac12\hat{\sigma}\,\delta_1 + \hat{\sigma}\,(\delta_2 - \delta_1)
+ + \tfrac12(\hat{\sigma} + t_n)(\Delta_n - \delta_2)
+ - \tfrac12\,t_n\,\Delta_n & \delta_2 \le \Delta_n < \delta_3 \\[2pt]
+G_c & \Delta_n \ge \delta_3
+\end{cases}
+```
+
+During loading the dissipation rate is the increase of {math}`G_I` with
+respect to the value stored at the last update,
+{math}`g = G_I - G_I^{\text{old}}`, with the derivative
+
+```{math}
+\frac{\partial g}{\partial \boldsymbol{\Delta}} =
+\tfrac12\left( \mathbf{t} - \mathbf{D}^{\mathrm{T}}\boldsymbol{\Delta}
+\right),
+```
+
+which for the normal component is
+{math}`\tfrac12 (t_n - D_{nn}\Delta_n)`. On unloading and in compression
+({math}`\Delta_n < \kappa`), and whenever {math}`g < 0`, {math}`g` and its
+derivative are zero; the derivative is also set to zero when one of its
+components is negative. The damage
+{math}`D = G_I / G_c` is output under the label `damage` and never
+decreases.
+
+## Implementation
+
+### Stress update and tangent
+
+The traction is computed from the total opening; the increment is not
+used. The history variables are
+
+| Index | Content |
+| --- | --- |
+| 0 | Largest opening {math}`\kappa` |
+| 1 | Secant stiffness {math}`k_s = t_n / \kappa` |
+| 2 | Dissipated energy {math}`G_I` at the last update |
+| 3 | Damage {math}`D` |
+| 4 | Not used |
+
+The tangent is set in every branch except unloading (see the warning
+above). The sliding traction and {math}`D_{ss}` are always zero.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 2 | `Tn`, `Ts` | `damage` ({math}`G_I / G_c`) |
+
+`Ts` is always zero. At the start of the analysis the base class prints the
+number of sample points, the labels and the number of history variables
+(5); the material prints no parameters.
+
+### Restrictions
+
+- The parameter ranges are those of [Thouless](Thouless.md#restrictions):
+  `0` < `d1d3` ≤ `d2d3` ≤ `1`, and positive `Toughness` and `Tultimate`.
+- Unloading does not follow the secant (see the warning above).
+- The material has two jump components and is intended for 2D interface
+  elements.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"ThoulessModeI"` |
+| `Toughness` | Mode I fracture toughness {math}`G_c`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `Tultimate` | Cohesive strength {math}`\hat{\sigma}`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `d1d3` | Ratio {math}`\delta_1 / \delta_3`. | Float | Required; code range `0` to `1`; working range `0` < `d1d3` ≤ `d2d3` |
+| `d2d3` | Ratio {math}`\delta_2 / \delta_3`. | Float | Required; code range `0` to `1`; working range `d1d3` ≤ `d2d3` ≤ `1` |
+
+All parameters are in consistent units: Dawn does not convert units. With
+`initiallyRigid = true` the [Interface](../../models/Interface.md) element
+also reads `Tultimate` as its release traction (see
+[Initially rigid interfaces](../../models/Interface.md#initially-rigid-interfaces)).
+
+## Examples
+
+### Example 1: Peel test
+
+There is no input file in `examples/` that uses `ThoulessModeI`. The block
+below is an illustration, based on the interface model of
+[`examples/model/interface/PeelTest60.pro`](../../../../examples/model/interface/PeelTest60.pro):
+
+```text
+Adhesive =
+{
+  type      = "ThoulessModeI";
+  Toughness = 0.1;
+  Tultimate = 1.0;
+  d1d3      = 0.01;
+  d2d3      = 0.5;
+};
+```
+
+## See also
+
+- [Thouless](Thouless.md): the trapezoidal law in both directions
+- [ThoulessModeII](ThoulessModeII.md) and
+  [ThoulessInitRigid](ThoulessInitRigid.md): other variants
+- [Interface](../../models/Interface.md): interface element
+- [DissipationPathFollowSolver](../../modules/dissipationpathfollowsolver.md):
+  solver that uses the dissipation rate
+- [Materials overview](../overview.md): available material models

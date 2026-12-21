@@ -1,0 +1,240 @@
+# Smooth Element Activation
+
+## Overview
+
+Dawn-am provides two mechanisms to eliminate displacement and stress ripple artifacts caused by element activation ("element birth") in additive manufacturing simulations:
+
+1. **Stress-free activation** - enabled by `birthModel.stressFreeReference`, stores an explicit AM birth state for thermo-mechanical materials
+2. **Stiffness ramp** ($\rho$ scaling) - optional, provides additional smoothing for the stiffness and thermal property transition
+
+---
+
+## Motivation
+
+In AM simulations, newly activated elements can introduce sudden jumps in stress and stiffness. There are two distinct sources of artifacts:
+
+1. **Thermal stress at birth** (primary cause of ripples) — Without stress-free activation, a newly born element computes thermal strain using the global material reference temperature ($T_g$). If $T_\text{birth} \neq T_g$, a nonzero thermal strain $\alpha (T_\text{birth} - T_g)$ appears instantly, causing displacement and stress ripples throughout the mesh.
+
+2. **Stiffness discontinuity** (secondary cause) — An element appears with full stiffness $\mathbf{C}$ in a single timestep, creating a jump in the tangent stiffness matrix. This can cause mild oscillatory artifacts and Newton convergence issues.
+
+---
+
+## Feature 1: Stress-Free Activation
+
+This is the **primary ripple fix**. At element birth, the per-element reference temperature is set to the element's birth temperature:
+
+$$T_\text{ref} = T_\text{birth}$$
+
+This means that at the moment of activation:
+
+$$\varepsilon_\text{thermal} = \alpha (T - T_\text{ref}) = \alpha (T_\text{birth} - T_\text{birth}) = 0$$
+
+No initial thermal stress is generated, **eliminating the dominant source of activation artifacts**.
+
+As the element cools or heats after birth, thermal strain develops naturally relative to $T_\text{birth}$, which is physically correct — the element is "stress-free" at its deposition temperature.
+
+The AM framework now stores this as explicit material init data: `stressFreeBirth`, `initStrain`, `initTemp`, `initTime`, and `Tref`. Material models only apply AM birth rebasing when `stressFreeBirth` is true, so ordinary non-AM simulations with init values do not silently trigger element-birth mechanics.
+
+Incremental material models subtract the stored birth strain once on the first material update after activation. Total material models subtract the stored birth strain every stress evaluation. This distinction is intentional and must be preserved when adding support to additional thermo-mechanical materials.
+
+---
+
+## Feature 2: Stiffness Ramp (Optional)
+
+The stiffness ramp provides **additional smoothing** by gradually transitioning material properties from a near-zero state to full values over a configurable duration. This addresses the secondary stiffness discontinuity artifact and is controlled by the `activation` block in the `.pro` file.
+
+---
+
+## Mathematical Formulation
+
+### Ramp Factor $\rho$
+
+The ramp factor $\rho$ transitions from $\rho_\text{min}$ to 1.0 using a **cubic Hermite interpolation** (smoothstep), which is $C^1$ continuous with zero derivatives at both endpoints:
+
+$$\rho(\xi) = \rho_\text{min} + (1 - \rho_\text{min}) \cdot \xi^2(3 - 2\xi)$$
+
+where $\xi = \text{age} / t_\text{ramp}$ is the normalized element age, clamped to $[0, 1]$.
+
+**Properties**:
+- $\rho(0) = \rho_\text{min}$ (at birth)
+- $\rho(t_\text{ramp}) = 1.0$ (fully activated)
+- $\rho'(0) = 0$, $\rho'(t_\text{ramp}) = 0$ (smooth transitions, no velocity jumps)
+
+### Ramp Duration $t_\text{ramp}$
+
+The ramp duration is a **hybrid** of distance-based and time-based criteria:
+
+$$t_\text{ramp} = \max\left(\frac{\alpha_\text{ramp} \cdot w}{v}, \; t_\text{fallback}\right)$$
+
+where:
+- $\alpha_\text{ramp}$ = ramp length factor (fraction of bead width)
+- $w$ = bead width [m]
+- $v$ = nozzle velocity [m/s]
+- $t_\text{fallback}$ = minimum time-based floor [s]
+
+The `fallbackTime` acts as a **minimum floor** to ensure the ramp always spans multiple timesteps, even when the process-derived duration would be shorter than $\Delta t$.
+
+**Special case**: When $v < 10^{-8}$ m/s (e.g., dwelling), the duration falls back to $t_\text{fallback}$.
+
+### Scaled Material Properties
+
+During the ramp, all material properties are scaled by $\rho$:
+
+| Property | Scaling | Effect |
+|----------|---------|--------|
+| Constitutive tensor $\mathbf{C}$ | $\rho \cdot \mathbf{C}$ | Gradual stiffness increase |
+| Thermal expansion $\alpha$ | $\rho \cdot \alpha$ | Gradual thermal coupling |
+| Heat conductivity $k$ | $\rho \cdot k$ | Air/void to solid transition |
+| Heat capacity $\rho c_p$ | $\rho \cdot \rho c_p$ | Air/void to solid transition |
+
+The scaling happens **inside** the `ThermoElastic` material model (before stress computation), ensuring that both the tangent stiffness matrix $\mathbf{K}$ and the internal force vector $\mathbf{f}_\text{int}$ use the same scaled constitutive tensor — this is essential for Newton-Raphson convergence.
+
+---
+
+## Configuration
+
+Both features are configured in the `.pro` input file within the model's `birthModel` block:
+
+```pro
+model =
+{
+  type = "AMThermoSmallStrainCont";
+  // ... other settings ...
+
+  birthModel =
+  {
+    stressFreeReference = true;    // default: true
+    stiffnessRamp =
+    {
+      minScale       = 1e-3;
+      durationFactor = 0.3;
+      minDuration    = 0.1;
+    };
+  };
+};
+```
+
+### Parameters
+
+| Parameter | Type | Default | Range | Description |
+|-----------|------|---------|-------|-------------|
+| `stressFreeReference` | bool | `true` | — | Store explicit stress-free AM birth state |
+| `stiffnessRamp.minScale` | double | `1e-3` | $(10^{-6}, 1)$ | Minimum property scaling factor at birth |
+| `stiffnessRamp.durationFactor` | double | `0.3` | $[0.2, 0.5]$ | Ramp length as fraction of bead width |
+| `stiffnessRamp.minDuration` | double | `0.1` | $> 0$ | Minimum ramp duration [s] (time-based floor) |
+
+The bead width used for computing the ramp duration is obtained automatically from the `printStrategy` (spot size / bead width from G-code). No manual `beadWidth` parameter is needed.
+
+### Parameter Guidelines
+
+- **`minScale`**: Values around $10^{-3}$ work well for most cases. Too small ($< 10^{-6}$) may cause ill-conditioning; too large ($> 0.1$) reduces the smoothing effect.
+- **`durationFactor`**: Controls the spatial extent of the ramp. A value of 0.3 means the ramp covers 30% of one bead width. Larger values give smoother transitions but may affect the thermal field.
+- **`minDuration`**: Should be set to span at least 3-5 timesteps ($\Delta t$) for visible smoothing. For example, with $\Delta t = 0.02$ s, a `minDuration` of 0.1 s spans 5 timesteps.
+
+---
+
+## Unit Conventions
+
+All ramp parameters use SI units (meters, seconds) consistent with the DAWN model unit system:
+
+- `stiffnessRamp.minDuration`: seconds
+- Nozzle velocity: m/s (converted internally from G-code mm/s)
+- Bead width / spot size: meters (from `printStrategy`)
+
+Note that G-code files use millimeters, but the `GCodeManager` and `GCodeFFF` classes handle the unit conversion internally. See `doc/user/md/amutil/UnitConversion.md` for details on unit systems.
+
+---
+
+## Example
+
+### FFF Demo with Activation Ramp
+
+```pro
+model =
+{
+  type     = "AMThermoSmallStrainCont";
+  elements = "all";
+  AMType   = "FFF";
+  Material = "Mat2";
+
+  birthModel =
+  {
+    stressFreeReference = true;
+    stiffnessRamp =
+    {
+      minScale       = 1e-3;
+      durationFactor = 0.3;
+      minDuration    = 0.1;
+    };
+  };
+
+  printStrategy =
+  {
+    type = "gcode";
+    GCodeFileName      = "print_path.gcode";
+    elementSize        = 0.0001;
+    spotSize           = 0.0002;      // bead width [m], used for ramp duration
+    elementsPerTimestep = 4;
+    // ... other FFF settings ...
+  };
+
+  Mat2 =
+  {
+    type    = "ThermoElastic";
+    Emod    = 13000.0;
+    Pois    = 0.3;
+    thermalExpansion = 66.1e-6;
+    Tg      = 556.0;
+    // ... thermal properties ...
+  };
+};
+```
+
+With $\Delta t = 0.02$ s and `minDuration = 0.1` s, a newly activated element ramps over 5 timesteps:
+
+| Timestep | Age [s] | $\rho$ | Effect |
+|----------|---------|--------|--------|
+| 0 | 0.00 | 0.001 | Near-zero stiffness (void) |
+| 1 | 0.02 | 0.105 | ~10% stiffness |
+| 2 | 0.04 | 0.353 | ~35% stiffness |
+| 3 | 0.06 | 0.648 | ~65% stiffness |
+| 4 | 0.08 | 0.896 | ~90% stiffness |
+| 5 | 0.10 | 1.000 | Fully activated |
+
+---
+
+## Edge Cases
+
+| Scenario | Behavior |
+|----------|----------|
+| Nozzle velocity $\approx 0$ (dwelling) | Falls back to `minDuration` |
+| First layer on bed | $T_\text{ref} = T_\text{bed}$ from nodal interpolation |
+| Non-AM elements | `stressFreeBirth = false`; no AM birth-strain rebase |
+| No `stiffnessRamp` block | No stiffness ramp ($\rho = 1.0$), but stress-free birth data is still stored unless explicitly disabled |
+| `stressFreeReference = false` | Stores `stressFreeBirth = false` and reverts to material reference behavior |
+| AM surface phase projection | Uses a temporary material probe with `stressFreeBirth = false`; restores the pre-probe current material history afterward |
+
+---
+
+## Supported AM Types
+
+Both stress-free activation and stiffness ramp are supported in all AM process types:
+
+- **FFF** (Fused Filament Fabrication): Velocity and bead width from `GCodeFFF` / globdat
+- **BedBased** (Powder Bed Fusion): Velocity and spot size from `GCodeSourceManager`
+
+The AM birth state is stored by the thermo-mechanical AM element types and consumed by compatible material models:
+
+- `AMThermoSmallStrainCont`
+- `AMThermoFiniteStrainCont`
+- `AMAxiSymThermoSmallStrainCont`
+- `AMHygroSmallStrainCont`
+
+Thermal-only models store temperature and time but do not set `stressFreeBirth`, because no mechanical birth strain is available there.
+
+---
+
+## See Also
+
+- `doc/user/md/elements/AMThermoSmallStrainCont.md` — Element model that uses the activation ramp
+- `doc/user/md/amutil/UnitConversion.md` — Unit system conventions

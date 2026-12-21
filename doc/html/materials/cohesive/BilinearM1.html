@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BilinearM1 &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">BilinearM1</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/cohesive/BilinearM1.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bilinearm1">
+<h1>BilinearM1<a class="headerlink" href="#bilinearm1" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">BilinearM1</span></code> is a bilinear traction-separation law for mode I (opening):
+the normal traction increases linearly with the normal opening, with a
+penalty stiffness, up to the tensile strength, and decreases linearly to
+zero at the opening for which the area under the curve equals the fracture
+toughness. A closing jump is resisted by a fixed, very high contact
+stiffness, and the sliding component carries no traction.</p>
+<p>The law has no history: the traction depends only on the current opening,
+so on unloading the softening branch is followed back and the interface
+regains its strength. It is a nonlinear elastic law and is useful for
+studying the softening response under monotonic opening. It is intended for
+the 2D interface elements of <a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a> and the
+cohesive-zone models
+<a class="reference internal" href="../../models/SmallStrainCohZone.html"><span class="std std-doc">SmallStrainCohZone</span></a> and
+<a class="reference internal" href="../../models/FiniteStrainCohZone.html"><span class="std std-doc">FiniteStrainCohZone</span></a>. For the same
+law in pure shear, see <a class="reference internal" href="BilinearM2.html"><span class="std std-doc">BilinearM2</span></a>; for a bilinear mode I
+law with irreversible damage, see <a class="reference internal" href="BilinMode1.html"><span class="std std-doc">BilinMode1</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In the current code the material cannot be used in an analysis. Its
+constructor does not set the material family (<code class="docutils literal notranslate"><span class="pre">MATMODELTYPE</span></code>), and the
+interface and cohesive-zone elements, which request a cohesive material,
+stop at the start with the message <code class="docutils literal notranslate"><span class="pre">Your</span> <span class="pre">element</span> <span class="pre">is</span> <span class="pre">expecting</span> <span class="pre">a</span> <span class="pre">constitutive</span> <span class="pre">relation</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">type</span> <span class="pre">.:</span> <span class="pre">Cohesive</span> <span class="pre">while</span> <span class="pre">your</span> <span class="pre">constitutive</span> <span class="pre">relation</span> <span class="pre">is</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">type</span> <span class="pre">........:</span> <span class="pre">Not</span> <span class="pre">specified.</span></code> <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> rejects the material for the
+same reason. This page describes the law as it is implemented.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="kinematics">
+<h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
+<p>The material receives the displacement jump in the local frame of the
+interface element (see <a class="reference internal" href="../../models/Interface.html#kinematics"><span class="std std-ref">Interface</span></a>),
+<span class="math notranslate nohighlight">\(\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_s\,]^{\mathrm{T}}\)</span>, with
+the normal opening <span class="math notranslate nohighlight">\(\Delta_n\)</span> (positive when the faces move apart) and
+the sliding <span class="math notranslate nohighlight">\(\Delta_s\)</span>. It returns the traction
+<span class="math notranslate nohighlight">\(\mathbf{t} = [\,t_n \;\; t_s\,]^{\mathrm{T}}\)</span>, a force per unit area.</p>
+</section>
+<section id="traction-separation-law">
+<h3>Traction-separation law<a class="headerlink" href="#traction-separation-law" title="Link to this heading"></a></h3>
+<p>With the penalty stiffness <span class="math notranslate nohighlight">\(K\)</span> (parameter <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>), the tensile
+strength <span class="math notranslate nohighlight">\(T_u\)</span> (<code class="docutils literal notranslate"><span class="pre">Tultimate</span></code>) and the toughness <span class="math notranslate nohighlight">\(G_c\)</span>
+(<code class="docutils literal notranslate"><span class="pre">Toughness</span></code>), the opening at the peak and at complete separation are</p>
+<div class="math notranslate nohighlight">
+\[\delta_0 = \frac{T_u}{K},
+\qquad
+\delta_f = \frac{2\, G_c}{T_u} .\]</div>
+<p>The normal traction is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}t_n =
+\begin{cases}
+10^{10}\, \Delta_n &amp; \Delta_n &lt; 0 \\[2pt]
+K\, \Delta_n &amp; 0 \le \Delta_n \le \delta_0 \\[2pt]
+T_u \dfrac{\delta_f - \Delta_n}{\delta_f - \delta_0}
+  &amp; \delta_0 &lt; \Delta_n \le \delta_f \\[6pt]
+0 &amp; \Delta_n &gt; \delta_f
+\end{cases}\end{split}\]</div>
+<p>and <span class="math notranslate nohighlight">\(t_s = 0\)</span>. The contact stiffness <span class="math notranslate nohighlight">\(10^{10}\)</span> in compression
+is fixed in the code and does not depend on <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>. The tangent has one
+non-zero entry, <span class="math notranslate nohighlight">\(D_{nn}\)</span>, the slope of the branch:
+<span class="math notranslate nohighlight">\(10^{10}\)</span>, <span class="math notranslate nohighlight">\(K\)</span>, <span class="math notranslate nohighlight">\(-T_u / (\delta_f - \delta_0)\)</span> or
+<span class="math notranslate nohighlight">\(0\)</span>.</p>
+</section>
+<section id="energy-ratio">
+<h3>Energy ratio<a class="headerlink" href="#energy-ratio" title="Link to this heading"></a></h3>
+<p>The material outputs, under the label <code class="docutils literal notranslate"><span class="pre">damage</span></code>, the area under the curve up
+to the current opening divided by the toughness:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\frac{G_I}{G_c},
+\qquad
+G_I =
+\begin{cases}
+\tfrac12 K \Delta_n^2 &amp; 0 \le \Delta_n \le \delta_0 \\[2pt]
+\tfrac12 T_u \delta_0 + \tfrac12 \left( T_u + t_n \right)
+  \left( \Delta_n - \delta_0 \right) &amp; \delta_0 &lt; \Delta_n \le \delta_f \\[2pt]
+G_c &amp; \Delta_n &gt; \delta_f
+\end{cases}\end{split}\]</div>
+<p>and zero in compression. It includes the recoverable elastic energy, so it
+is not zero before the peak (it is <span class="math notranslate nohighlight">\(\delta_0 / \delta_f\)</span> at the peak)
+and, as the law has no history, it decreases again on unloading.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="stress-update-and-tangent">
+<h3>Stress update and tangent<a class="headerlink" href="#stress-update-and-tangent" title="Link to this heading"></a></h3>
+<p>The traction and the tangent are computed from the total normal jump; the
+increment and the sliding jump are not used. The material declares one
+history variable, but does not use it. It does not compute an energy
+dissipation rate.</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Jump and traction components</p></th>
+<th class="head"><p>Traction output labels</p></th>
+<th class="head"><p>Additional output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tn</span></code>, <code class="docutils literal notranslate"><span class="pre">Ts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code> (energy ratio <span class="math notranslate nohighlight">\(G_I / G_c\)</span>)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The shear label is <code class="docutils literal notranslate"><span class="pre">Ts</span></code>, not <code class="docutils literal notranslate"><span class="pre">Ts1</span></code> as in most other cohesive laws. At the
+start of the analysis the base class prints the number of sample points,
+the labels and the number of history variables (1); the material prints no
+parameters.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The law is reversible: unloading follows the softening branch back up,
+and energy is not dissipated. It is not suitable for analyses with
+unloading or cyclic loading.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code> and <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> must be positive, although the code accepts zero
+(both are divisors), and <span class="math notranslate nohighlight">\(K &gt; T_u^2 / (2 G_c)\)</span> is needed for
+<span class="math notranslate nohighlight">\(\delta_f &gt; \delta_0\)</span>.</p></li>
+<li><p>The contact stiffness <span class="math notranslate nohighlight">\(10^{10}\)</span> is fixed; depending on the units and
+on <code class="docutils literal notranslate"><span class="pre">Dummy</span></code>, it can be many orders of magnitude larger than the other
+stiffnesses in the model and degrade the conditioning of the system.</p></li>
+<li><p>The sliding jump carries no traction and adds no stiffness.</p></li>
+<li><p>The law has two components and is meant for 2D interfaces.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="BilinearM2.html"><span class="std std-doc">BilinearM2</span></a>: the same law for the sliding component.</p></li>
+<li><p><a class="reference internal" href="BilinMode1.html"><span class="std std-doc">BilinMode1</span></a>: bilinear mode I law with irreversible
+damage and secant unloading.</p></li>
+<li><p><a class="reference internal" href="TuronMixedMode2D.html"><span class="std std-doc">TuronMixedMode2D</span></a>: bilinear mixed-mode law with
+damage.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The material is defined by a block inside the model block, with the name
+given by the <code class="docutils literal notranslate"><span class="pre">Material</span></code> parameter of the model:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; must be <code class="docutils literal notranslate"><span class="pre">&quot;BilinearM1&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code></p></td>
+<td><p>Fracture toughness <span class="math notranslate nohighlight">\(G_c\)</span> (energy per unit area).</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Toughness</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tultimate</span></code></p></td>
+<td><p>Tensile strength <span class="math notranslate nohighlight">\(T_u\)</span>.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">0</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">Tultimate</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dummy</span></code></p></td>
+<td><p>Penalty stiffness <span class="math notranslate nohighlight">\(K\)</span> in tension.</p></td>
+<td><p>Float</p></td>
+<td><p>Required; <span class="math notranslate nohighlight">\(T_u^2/(2G_c)\)</span> &lt; <code class="docutils literal notranslate"><span class="pre">Dummy</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Toughness</span></code> is also a divisor of the energy ratio. All parameters are in
+consistent units: Dawn does not convert units.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">BilinearM1</span></code>. The following block is an
+illustration, written in the syntax of the interface model of the 2D peel
+test
+<a class="reference internal" href="#../../../../examples/model/interface/PeelTest60.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/model/interface/PeelTest60.pro</span></code></span></a>;
+because of the warning at the top of this page, an analysis with it stops at
+the start in the current code:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interface =
+{
+  type     = &quot;Interface&quot;;
+  elements = &quot;InterfaceElem&quot;;
+
+  Material = &quot;Adhesive&quot;;
+
+  Adhesive =
+  {
+    type      = &quot;BilinearM1&quot;;
+    Toughness = 0.1;
+    Tultimate = 1.0;
+    Dummy     = 1.0e3;
+  };
+};
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="BilinearM2.html"><span class="std std-doc">BilinearM2</span></a>: bilinear law for mode II</p></li>
+<li><p><a class="reference internal" href="BilinMode1.html"><span class="std std-doc">BilinMode1</span></a> and <a class="reference internal" href="Bilin3DContact.html"><span class="std std-doc">Bilin3DContact</span></a>:
+bilinear laws with history</p></li>
+<li><p><a class="reference internal" href="../../models/Interface.html"><span class="std std-doc">Interface</span></a>: interface elements with a cohesive
+material</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

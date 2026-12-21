@@ -1,0 +1,54 @@
+{"type": "gcode", "commands": ["M17"]}
+{"type": "gcode", "commands": ["M115"]}
+{"type": "gcode", "commands": ["M114"]}
+{"type": "gcode", "commands": ["G90"]}
+{"type": "gcode", "commands": ["G21"]}
+{"type": "gcode", "commands": ["M149 K"]}
+{"type": "gcode", "commands": ["M140 S383.0"]}
+{"type": "gcode", "commands": ["M190 S383.0"]}
+{"type": "gcode", "commands": ["M104 S1500.0"]}
+{"type": "gcode", "commands": ["M201 X1000 Y1000 Z200"]}
+{"type": "gcode", "commands": ["M203 X5000 Y5000 Z20"]}
+{"type": "gcode", "commands": ["M220 S100"]}
+{"type": "gcode", "commands": ["G1 Z0.05 F300000"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G0 X0.2 Y0.2 F300000"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["M106"]}
+{"type": "gcode", "commands": ["G1 X0.8 Y0.2 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G1 X0.8 Y0.8 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G1 X0.2 Y0.8 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G1 X0.2 Y0.2 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["M107"]}
+{"type": "gcode", "commands": ["M73 P33"]}
+{"type": "gcode", "commands": ["M117 Layer 2"]}
+{"type": "gcode", "commands": ["G1 Z0.10 F300000"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G4 P25"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G0 X0.5 Y0.25 F300000"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["M106"]}
+{"type": "gcode", "commands": ["G3 X0.5 Y0.75 I0 J0.25 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G3 X0.5 Y0.25 I0 J-0.25 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["M107"]}
+{"type": "gcode", "commands": ["M73 P66"]}
+{"type": "gcode", "commands": ["M117 Layer 3"]}
+{"type": "gcode", "commands": ["G1 Z0.15 F300000"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G4 P25"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G92 X0.0 Y0.0"]}
+{"type": "gcode", "commands": ["G0 X0.1 Y0.5 F300000"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["M106 S1.16e5"]}
+{"type": "gcode", "commands": ["G1 X0.5 Y0.5 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G1 X0.5 Y0.9 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G4 P0.1"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G2 X0.6 Y0.8 I0 J-0.1 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G1 X0.9 Y0.8 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G91"]}
+{"type": "gcode", "commands": ["G1 Y-0.3 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G90"]}
+{"type": "gcode", "commands": ["G3 X0.8 Y0.6 I-0.1 J0 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["G1 X0.1 Y0.5 F27840"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["M107"]}
+{"type": "gcode", "commands": ["G4 P50"], "deltat": 1e-05}
+{"type": "gcode", "commands": ["M400"]}
+{"type": "gcode", "commands": ["M73 P100"]}
+{"type": "gcode", "commands": ["M117 Print complete"]}
+{"type": "gcode", "commands": ["M140 S0"]}
+{"type": "gcode", "commands": ["M84"]}
+{"terminate": true}

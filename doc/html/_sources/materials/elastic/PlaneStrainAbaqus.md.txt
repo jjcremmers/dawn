@@ -1,0 +1,161 @@
+# PlaneStrainAbaqus
+
+`PlaneStrainAbaqus` is a linear elastic, isotropic material model whose stress
+update is done by the Abaqus-format subroutine `UMAT02`
+(`src/material/abaqus/umat02.f`), the same subroutine that
+[IsotropicAbaqus](IsotropicAbaqus.md) uses. The name suggests a plane strain
+counterpart of [PlaneStrain](PlaneStrain.md), but the class is a
+three-dimensional material with six stress components, and in the current
+code it cannot be used in a 2D mesh (see [Restrictions](#restrictions)). In a
+3D mesh it gives the same stress as [Isotropic](Isotropic.md) and
+[IsotropicAbaqus](IsotropicAbaqus.md).
+
+```{warning}
+In a 2D mesh `UMAT02` stops the program at the first stress evaluation. In a
+3D mesh the material works, but it writes the tangent and the stress to the
+log at every integration point and every iteration, and its output labels
+are duplicated. For plane strain, use [PlaneStrain](PlaneStrain.md); for an
+Abaqus subroutine in 3D, use [IsotropicAbaqus](IsotropicAbaqus.md).
+```
+
+The material has no history variables. It is connected to the subroutine
+through the [AbaqusMaterialModel](../external/AbaqusMaterialModel.md)
+interface.
+
+## Theory
+
+The constitutive relation is that of
+[IsotropicAbaqus](IsotropicAbaqus.md#theory) and
+[Isotropic](Isotropic.md#constitutive-relation): Hooke's law with Young's
+modulus {math}`E` and Poisson's ratio {math}`\nu`, updated incrementally,
+
+```{math}
+\boldsymbol{\sigma} = \boldsymbol{\sigma}_n + \mathbf{D}\,\Delta\boldsymbol{\varepsilon},
+\qquad
+D_{ij} =
+\begin{cases}
+\lambda + 2\mu & i = j \le 3, \\
+\lambda & i \ne j,\; i, j \le 3, \\
+\mu & i = j > 3, \\
+0 & \text{otherwise,}
+\end{cases}
+```
+
+with {math}`\lambda = E\nu / ((1+\nu)(1-2\nu))` and
+{math}`\mu = E / (2(1+\nu))`, for the six components of a 3D strain.
+
+A plane strain state, {math}`\varepsilon_{zz} = \gamma_{xz} = \gamma_{yz} = 0`,
+would follow from this law with the plane strain mode of the base class (see
+[Isotropic](Isotropic.md#plane-strain-mode)). This is not possible here,
+because the subroutine rejects the call (see [Restrictions](#restrictions)).
+
+## Implementation
+
+### Stress update and tangent
+
+The class differs from [IsotropicAbaqus](IsotropicAbaqus.md) in the way it
+calls `UMAT02`:
+
+- it fills its own local copies of the scalar and array arguments of the
+  subroutine instead of the ones of the interface;
+- it passes a local array of two state variables, set to zero before every
+  call, instead of the history of the material point: nothing is kept between
+  calls (`UMAT02` does not use state variables);
+- it writes the tangent before the call (`STRESS in`) and the tangent and the
+  stress after the call (`STRESS OUT`) to the log, at every call.
+
+As for `IsotropicAbaqus`, the subroutine fills the tangent with
+{math}`\mathbf{D}` and adds {math}`\mathbf{D}\,\Delta\boldsymbol{\varepsilon}`
+to the stress of the last converged step. The tangent is returned at every
+call; the initial and unloading tangents are not set. The material
+dissipates no energy.
+
+### Stress components and output
+
+| Strain and stress components | Stress output labels |
+| --- | --- |
+| 6 | `S11`, `S22`, `S12`, `S11`, `S22`, `S12` |
+
+The six labels repeat the three labels of a 2D material, so the output
+columns cannot be identified by their label. The components are those of a
+3D strain in the order of the element (for `SmallStrainCont`:
+{math}`xx, yy, zz, yz, xz, xy`): the first `S12` is {math}`\sigma_{zz}`, the
+second `S11`, `S22` and `S12` are the three shear stresses.
+
+At the start of the analysis the material reports Young's modulus and
+Poisson's ratio in the log.
+
+### Restrictions
+
+- **No 2D meshes.** In a 2D mesh the material runs in plane strain mode, and
+  the number of direct stress components that is passed to `UMAT02` is the
+  number of spatial dimensions, 2. The subroutine requires 3: it writes
+  `THIS UMAT MAY ONLY BE USED FOR ELEMENTS WITH THREE DIRECT STRESS COMPONENTS`
+  to the file `fort.7` in the working directory and stops the program with
+  `>>> UMAT called to abort execution`. The exit status of the program is
+  zero, although the analysis did not run.
+- In a 3D mesh, the log grows with two matrices per integration point and
+  per iteration.
+- `Emod` is accepted between `0` and `1.0e20`; use `Emod` > `0`.
+- `Pois` is accepted between `0` and `0.5`, including both bounds; at
+  `Pois = 0.5` the stiffness is infinite.
+
+### Alternatives
+
+- [PlaneStrain](PlaneStrain.md): isotropic linear elasticity in plane strain.
+- [IsotropicAbaqus](IsotropicAbaqus.md): the same subroutine in 3D, through
+  the interface variables and without the log output.
+- [AbaqusMaterialModel](../external/AbaqusMaterialModel.md): how to connect an
+  own Abaqus subroutine.
+
+## Parameters
+
+The material is defined by a block inside the model block, with the name given
+by the `Material` parameter of the model:
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"PlaneStrainAbaqus"` |
+| `Emod` | Young's modulus {math}`E`; passed as `PROPS(1)`. | Float | Required; `0` ≤ `Emod` ≤ `1.0e20`; use `Emod` > `0` |
+| `Pois` | Poisson's ratio {math}`\nu`; passed as `PROPS(2)`. | Float | Required; `0` ≤ `Pois` ≤ `0.5`; use `Pois` < `0.5` |
+
+All parameters are in consistent units: Dawn does not convert units. The
+element parameters `rho` and `density` are read as for
+[Isotropic](Isotropic.md#parameters-read-by-the-element).
+
+## Examples
+
+No input file in `examples/` uses `PlaneStrainAbaqus`. The block below is an
+illustration, based on the 3D model block of
+[`examples/module/repartition/repartition_cube3d_10.pro`](../../../../examples/module/repartition/repartition_cube3d_10.pro),
+with the type of the material replaced. It runs, but prints two 6 × 6
+matrices per integration point and iteration:
+
+```text
+model =
+{
+  type     = "SmallStrainCont";
+  elements = "all";
+
+  Material = "Mat";
+
+  Mat =
+  {
+    type = "PlaneStrainAbaqus";
+    Emod = 1.0e6;
+    Pois = 0.25;
+  };
+};
+```
+
+The same block in a 2D mesh stops at the first stress evaluation, as
+described in [Restrictions](#restrictions).
+
+## See also
+
+- [PlaneStrain](PlaneStrain.md): linear elasticity in plane strain
+- [IsotropicAbaqus](IsotropicAbaqus.md): Abaqus subroutine for isotropic
+  elasticity in 3D
+- [AbaqusMaterialModel](../external/AbaqusMaterialModel.md): interface for
+  Abaqus user subroutines
+- [Materials overview](../overview.md): available material models

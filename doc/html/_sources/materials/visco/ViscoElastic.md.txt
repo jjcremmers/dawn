@@ -1,0 +1,49 @@
+# ViscoElastic
+
+> **Under construction:** this documentation is incomplete.
+
+`ViscoElastic` implements time-dependent viscoelastic behavior for polymers and
+other rate-dependent materials.
+
+- **Material type:** `ViscoElastic`
+- **Kinematics:** small-strain viscoelasticity
+- **Formulation:** Prony-series creep and relaxation response
+
+## Theory
+
+The time-dependent response is represented by an instantaneous elastic modulus
+and optional Prony-series terms with moduli `Ei` and relaxation times `tau_i`.
+
+## Input Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Must be `"ViscoElastic"`. | String | Required |
+| `E0` | Instantaneous elastic modulus. | Float | Required; units of Pa |
+| `Pois` | Poisson's ratio. | Float | Required |
+
+### Additional parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `Ei` | Prony-series moduli. | Vector | Optional |
+| `tau_i` | Relaxation times. | Vector | Optional; units of s |
+| `rho` | Mass density. | Float | Optional; units of kg/m3 |
+
+## Examples
+
+```text
+material =
+{
+  type = "ViscoElastic";
+  E0 = 1.0e9;
+  Pois = 0.3;
+  Ei = [2.0e8, 1.0e8];
+  tau_i = [1.0, 10.0];
+};
+```
+
+## See also
+
+- [Small strain continuum](../models/SmallStrainCont.md)
+- [Isotropic](../elastic/Isotropic.md)

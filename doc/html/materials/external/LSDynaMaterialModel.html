@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSDynaMaterialModel &mdash; Dawn 2026.12 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tables.css?v=baa38425" />
+      <link rel="stylesheet" type="text/css" href="../../_static/version.css?v=f1d28928" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=67e3fa0a"></script>
+        <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+        <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+        <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Dawn
+      <img src="../../_static/dawn_logo.png" class="logo" alt="Logo"/>
+  </a>
+    <div class="version dawn-version">2026.12</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/installation.html">2. Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../user-manual/index.html">3. User Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules/index.html">4. Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">5. Materials</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../models/overview.html">6. Models and Elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">7. Tutorials</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Dawn</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">LSDynaMaterialModel</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/materials/external/LSDynaMaterialModel.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="lsdynamaterialmodel">
+<h1>LSDynaMaterialModel<a class="headerlink" href="#lsdynamaterialmodel" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">LSDynaMaterialModel</span></code> is the base class of an interface for Fortran material
+subroutines in the format of LS-DYNA user materials (<code class="docutils literal notranslate"><span class="pre">umat41</span></code>, <code class="docutils literal notranslate"><span class="pre">umat42</span></code>,
+…). Such a subroutine receives the strain increment, the stress at the
+start of the increment and the history variables, and returns the updated
+stress and history. Unlike an Abaqus <code class="docutils literal notranslate"><span class="pre">UMAT</span></code>, it does not return a tangent:
+LS-DYNA user materials are written for explicit time integration.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The interface is not usable from an input file in the current code:</p>
+<ul class="simple">
+<li><p>The type <code class="docutils literal notranslate"><span class="pre">&quot;LSDynaMaterialModel&quot;</span></code> can be selected, but its stress update is
+empty, and it stops the analysis whenever the element asks for a tangent,
+which the elements do by default.</p></li>
+<li><p>The only class that calls an LS-DYNA subroutine, <code class="docutils literal notranslate"><span class="pre">IsotropicLSDyna</span></code>
+(<code class="docutils literal notranslate"><span class="pre">src/material/elastic/IsotropicLSDyna.cpp</span></code>), is not registered as a
+material type, so <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;IsotropicLSDyna&quot;;</span></code> is rejected as an unknown
+type.</p></li>
+</ul>
+<p>For a Fortran subroutine, use the Abaqus interface
+<a class="reference internal" href="AbaqusMaterialModel.html"><span class="std std-doc">AbaqusMaterialModel</span></a>. The description below
+documents the code as it is written.</p>
+</div>
+<section id="theory">
+<h2>Theory<a class="headerlink" href="#theory" title="Link to this heading"></a></h2>
+<section id="ls-dyna-user-materials">
+<h3>LS-DYNA user materials<a class="headerlink" href="#ls-dyna-user-materials" title="Link to this heading"></a></h3>
+<p>An LS-DYNA user material is a subroutine with the argument list</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>subroutine umatXX (cm, eps, sig, epsp, hsv, dt1, capa, etype, tt,
+                   temper, failel, crv, nnpcrv, cma, qmat, elsiz,
+                   idele, reject)
+</pre></div>
+</div>
+<p>It updates the stress incrementally in the local system of the element,</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{\sigma} = \boldsymbol{\sigma}_n
++ \Delta\boldsymbol{\sigma}(\Delta\boldsymbol{\varepsilon}, \mathbf{h}_n),\]</div>
+<p>with the strain increment <code class="docutils literal notranslate"><span class="pre">eps</span></code>, the stress <code class="docutils literal notranslate"><span class="pre">sig</span></code> and the history variables
+<code class="docutils literal notranslate"><span class="pre">hsv</span></code>. The material constants are in <code class="docutils literal notranslate"><span class="pre">cm</span></code>. The components are ordered
+<span class="math notranslate nohighlight">\([\,xx, yy, zz, xy, yz, zx\,]\)</span>, with engineering shear strains (see
+the comments of <code class="docutils literal notranslate"><span class="pre">src/material/LSDyna/umat41.f</span></code>, the isotropic elastic sample
+subroutine of LSTC). There is no tangent: in an implicit analysis LS-DYNA
+uses a separate tangent routine.</p>
+</section>
+<section id="subroutines-in-the-source">
+<h3>Subroutines in the source<a class="headerlink" href="#subroutines-in-the-source" title="Link to this heading"></a></h3>
+<p>The directory <code class="docutils literal notranslate"><span class="pre">src/material/LSDyna</span></code> contains two subroutines, which are
+compiled into the library <code class="docutils literal notranslate"><span class="pre">dawn_fortran</span></code>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">umat40.f</span></code>: isotropic elasticity, with <span class="math notranslate nohighlight">\(2\mu = |E|/(1+\nu)\)</span> and the
+pressure <span class="math notranslate nohighlight">\(p = -\bar{\varepsilon}\,|E|/(1-2\nu)\)</span>, where
+<span class="math notranslate nohighlight">\(\bar{\varepsilon} = -(\Delta\varepsilon_{xx} + \Delta\varepsilon_{yy} + \Delta\varepsilon_{zz})/3\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\Delta\sigma_{ii} = p + 2\mu\left(\Delta\varepsilon_{ii} + \bar{\varepsilon}\right),
+\qquad
+\Delta\sigma_{ij} = \mu\,\Delta\gamma_{ij} \quad (i \ne j),\]</div>
+<p>which is <span class="math notranslate nohighlight">\(\Delta\boldsymbol{\sigma} = \mathbf{D}\Delta \boldsymbol{\varepsilon}\)</span> of <a class="reference internal" href="../elastic/Isotropic.html"><span class="std std-doc">Isotropic</span></a>. It is
+called by <code class="docutils literal notranslate"><span class="pre">IsotropicLSDyna</span></code>.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">umat41.f</span></code>: the same model, the sample subroutine of LSTC. It is not called.</p></li>
+</ul>
+<p>The include files <code class="docutils literal notranslate"><span class="pre">nlqparm</span></code>, <code class="docutils literal notranslate"><span class="pre">bk06.inc</span></code> and <code class="docutils literal notranslate"><span class="pre">iounits.inc</span></code> provide the common
+blocks that the subroutines expect.</p>
+</section>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="calling-sequence">
+<h3>Calling sequence<a class="headerlink" href="#calling-sequence" title="Link to this heading"></a></h3>
+<p>At every integration point the base class of all materials takes the stress
+and the history variables of the last converged step from the storage of the
+point and calls the stress update of the interface. The interface</p>
+<ol class="arabic simple">
+<li><p>stops the analysis when the element asks for a tangent: it prints
+<code class="docutils literal notranslate"><span class="pre">ERROR.</span> <span class="pre">LS</span> <span class="pre">Dyna</span> <span class="pre">material</span> <span class="pre">models</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">have</span> <span class="pre">a</span> <span class="pre">tangent.</span></code> and throws an
+exception, which ends the program with an unknown exception;</p></li>
+<li><p>otherwise sets the tangent and the arrays of the interface to zero,
+computes the coordinates of the point, and calls the function
+<code class="docutils literal notranslate"><span class="pre">getStress(</span> <span class="pre">vars</span> <span class="pre">)</span></code> of the derived class.</p></li>
+</ol>
+<p>The elements ask for a tangent by default. The only element that switches it
+off is <a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>, when it
+computes its internal force vector (as in an explicit analysis); the switch
+stays off for later calls of the same model.</p>
+<p>With the type <code class="docutils literal notranslate"><span class="pre">&quot;LSDynaMaterialModel&quot;</span></code> itself, <code class="docutils literal notranslate"><span class="pre">getStress(</span> <span class="pre">vars</span> <span class="pre">)</span></code> is empty:
+the stress stays at its value of the last converged step (zero) and the
+tangent is zero.</p>
+</section>
+<section id="arguments-in-isotropiclsdyna">
+<h3>Arguments in IsotropicLSDyna<a class="headerlink" href="#arguments-in-isotropiclsdyna" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">IsotropicLSDyna</span></code> shows how a subroutine is meant to be called. It reads
+<code class="docutils literal notranslate"><span class="pre">Emod</span></code> and <code class="docutils literal notranslate"><span class="pre">Pois</span></code> into the property vector, sets six stress components and
+no history variables, and calls <code class="docutils literal notranslate"><span class="pre">umat40</span></code> with:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Value in Dawn</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cm</span></code></p></td>
+<td><p>Property vector <span class="math notranslate nohighlight">\([\,E, \nu\,]\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eps</span></code></p></td>
+<td><p>Strain increment since the last converged step, in the order of the element</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sig</span></code></p></td>
+<td><p>Stress; on entry the stress of the last converged step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">epsp</span></code></p></td>
+<td><p>A local variable, zero</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hsv</span></code></p></td>
+<td><p>History variables of the point</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dt1</span></code></p></td>
+<td><p>Time increment of the solver</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">capa</span></code></p></td>
+<td><p>0.83</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">etype</span></code></p></td>
+<td><p>The C string <code class="docutils literal notranslate"><span class="pre">&quot;solid&quot;</span></code>, passed as a pointer to a pointer (the subroutine declares a <code class="docutils literal notranslate"><span class="pre">character*5</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tt</span></code></p></td>
+<td><p>Current time of the solver</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">temper</span></code></p></td>
+<td><p>Temperature of the current state</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">failel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crv</span></code>, <code class="docutils literal notranslate"><span class="pre">cma</span></code></p></td>
+<td><p>Empty arrays</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nnpcrv</span></code></p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">qmat</span></code></p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">elsiz</span></code></p></td>
+<td><p>Zero</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">idele</span></code></p></td>
+<td><p>Always 1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reject</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The values of <code class="docutils literal notranslate"><span class="pre">failel</span></code> and <code class="docutils literal notranslate"><span class="pre">reject</span></code> on exit are ignored. The components of
+the element are passed without reordering: for the 3D continuum elements
+the shear components are <span class="math notranslate nohighlight">\([\,yz, xz, xy\,]\)</span>, while the subroutine
+expects <span class="math notranslate nohighlight">\([\,xy, yz, zx\,]\)</span> (the result of <code class="docutils literal notranslate"><span class="pre">umat40</span></code> does not depend on
+this order, because the three shear moduli are equal).</p>
+</section>
+<section id="stress-components-and-output">
+<h3>Stress components and output<a class="headerlink" href="#stress-components-and-output" title="Link to this heading"></a></h3>
+<p>The type <code class="docutils literal notranslate"><span class="pre">&quot;LSDynaMaterialModel&quot;</span></code> has three stress components, with the labels
+<code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, and two history variables. <code class="docutils literal notranslate"><span class="pre">IsotropicLSDyna</span></code> has six
+components with the labels <code class="docutils literal notranslate"><span class="pre">S11</span></code>, <code class="docutils literal notranslate"><span class="pre">S22</span></code>, <code class="docutils literal notranslate"><span class="pre">S33</span></code>, <code class="docutils literal notranslate"><span class="pre">S12</span></code>, <code class="docutils literal notranslate"><span class="pre">S23</span></code>, <code class="docutils literal notranslate"><span class="pre">S13</span></code>.</p>
+</section>
+<section id="restrictions">
+<h3>Restrictions<a class="headerlink" href="#restrictions" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The interface stops the analysis when a tangent is requested (see
+<a class="reference internal" href="#calling-sequence"><span class="xref myst">Calling sequence</span></a>). An implicit analysis is therefore
+not possible.</p></li>
+<li><p>Classes derived from <code class="docutils literal notranslate"><span class="pre">LSDynaMaterialModel</span></code> are not material types. The
+script <code class="docutils literal notranslate"><span class="pre">scripts/collectMaterialModels</span></code> that makes the list of material
+types registers only classes declared with <code class="docutils literal notranslate"><span class="pre">MaterialModel</span></code> or
+<code class="docutils literal notranslate"><span class="pre">dawn::material::AbaqusMaterialModel</span></code> as the base class; a class derived
+from <code class="docutils literal notranslate"><span class="pre">LSDynaMaterialModel</span></code> cannot be selected in an input file unless that
+list is extended.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">IsotropicLSDyna</span></code>, the arrays <code class="docutils literal notranslate"><span class="pre">crv</span></code> and <code class="docutils literal notranslate"><span class="pre">cma</span></code> have no size, and the
+element type is not passed as a Fortran character string.</p></li>
+<li><p>The material name, the element number and the element size are not
+available to the subroutine.</p></li>
+</ul>
+</section>
+<section id="alternatives">
+<h3>Alternatives<a class="headerlink" href="#alternatives" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="AbaqusMaterialModel.html"><span class="std std-doc">AbaqusMaterialModel</span></a>: the interface for Abaqus
+<code class="docutils literal notranslate"><span class="pre">UMAT</span></code> subroutines, which can be registered and which returns a tangent.</p></li>
+<li><p><a class="reference internal" href="../elastic/Isotropic.html"><span class="std std-doc">Isotropic</span></a>: the isotropic elastic model of
+<code class="docutils literal notranslate"><span class="pre">umat40</span></code>, in C++.</p></li>
+</ul>
+</section>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The type <code class="docutils literal notranslate"><span class="pre">&quot;LSDynaMaterialModel&quot;</span></code> reads no keys of its own:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Remarks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td><p>Material type.</p></td>
+<td><p>String</p></td>
+<td><p>Required; <code class="docutils literal notranslate"><span class="pre">&quot;LSDynaMaterialModel&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">IsotropicLSDyna</span></code> reads <code class="docutils literal notranslate"><span class="pre">Emod</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Emod</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">1.0e20</span></code>) and <code class="docutils literal notranslate"><span class="pre">Pois</span></code>
+(<code class="docutils literal notranslate"><span class="pre">0</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">Pois</span></code> ≤ <code class="docutils literal notranslate"><span class="pre">0.5</span></code>), but it cannot be selected (see
+<a class="reference internal" href="#restrictions"><span class="xref myst">Restrictions</span></a>). The keys of the base class of all materials
+(<code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code> and the other coupled keys, <code class="docutils literal notranslate"><span class="pre">failure</span></code>, the orientation
+keys) are also read; see <a class="reference internal" href="../elastic/Isotropic.html#parameters"><span class="std std-ref">Isotropic</span></a>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>No input file in <code class="docutils literal notranslate"><span class="pre">examples/</span></code> uses <code class="docutils literal notranslate"><span class="pre">LSDynaMaterialModel</span></code>. A material point
+test with <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> and the block below (an illustration, based on
+<a class="reference internal" href="#../../../../examples/material/mattest/isotropic.pro"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">examples/material/mattest/isotropic.pro</span></code></span></a>)
+stops at the first increment, because <code class="docutils literal notranslate"><span class="pre">dawn-mattest</span></code> asks for the tangent:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>material = &quot;M&quot;;
+
+M =
+{
+  type = &quot;LSDynaMaterialModel&quot;;
+};
+
+load =
+{
+  strain1 = [ 0.001 , 0.0 , 0.0 ];
+  steps   = 2;
+};
+</pre></div>
+</div>
+<p>The log shows <code class="docutils literal notranslate"><span class="pre">ERROR.</span> <span class="pre">LS</span> <span class="pre">Dyna</span> <span class="pre">material</span> <span class="pre">models</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">have</span> <span class="pre">a</span> <span class="pre">tangent.</span></code>,
+followed by <code class="docutils literal notranslate"><span class="pre">***</span> <span class="pre">ERROR:</span> <span class="pre">dawn-mattest:</span> <span class="pre">unknown</span> <span class="pre">exception</span></code>.</p>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="AbaqusMaterialModel.html"><span class="std std-doc">AbaqusMaterialModel</span></a>: interface for Abaqus user
+subroutines</p></li>
+<li><p><a class="reference internal" href="../../models/FiniteStrainCont.html"><span class="std std-doc">FiniteStrainCont</span></a>: finite-strain
+continuum element</p></li>
+<li><p><a class="reference internal" href="../overview.html"><span class="std std-doc">Materials overview</span></a>: available material models</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joris Remmers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

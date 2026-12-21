@@ -1,0 +1,266 @@
+# JanssonLarsson
+
+`JanssonLarsson` is a mixed-mode cohesive damage law for 3D interfaces,
+based on the model of Jansson and Larsson (Composite Structures 53(4),
+2001, 409–417). The interface is linear elastic with a penalty stiffness
+until the effective traction reaches a failure surface that combines the
+normal and the shear traction, with a friction-like influence of the normal
+traction on the shear strength. Beyond this surface a scalar damage
+variable grows, which reduces the traction to zero; the energy released
+interpolates between the mode I and mode II toughness. Unloading is elastic
+with the damaged stiffness, and a closing jump is resisted by an additional
+contact stiffness.
+
+The material has one history variable, the damage. It works with three jump
+components and is used with the 3D interface elements of
+[Interface](../../models/Interface.md); with the 2D elements it runs in
+plane interface mode. For a 2D mixed-mode damage law, see
+[TuronMixedMode2D](TuronMixedMode2D.md); for 3D, see also
+[TuronMixedMode](TuronMixedMode.md).
+
+## Theory
+
+### Kinematics
+
+The material receives the displacement jump in the local frame of the
+interface element (see [Interface](../../models/Interface.md#kinematics)),
+{math}`\boldsymbol{\Delta} = [\,\Delta_n \;\; \Delta_{s1} \;\;
+\Delta_{s2}\,]^{\mathrm{T}}`, with the normal opening {math}`\Delta_n`
+(positive when the faces move apart) and the sliding in the two tangential
+directions, and its increment {math}`\delta\boldsymbol{\Delta}` in the
+current step. It returns the traction
+{math}`\mathbf{t} = [\,t_n \;\; t_{s1} \;\; t_{s2}\,]^{\mathrm{T}}`, a force
+per unit area, and the tangent
+{math}`\mathbf{D} = \partial\mathbf{t} / \partial\boldsymbol{\Delta}`.
+
+### Elastic response
+
+With the penalty stiffness
+{math}`\mathbf{K} = \operatorname{diag}(k_n, k_s, k_s)` and the damage
+{math}`D`, the traction is
+
+```{math}
+\mathbf{t} = (1 - D)\,\tilde{\mathbf{t}}
++ k_{nc}\,\Delta_n\,\mathbf{e}_n\,[\Delta_n < 0],
+\qquad
+\mathbf{e}_n = [\,1 \;\; 0 \;\; 0\,]^{\mathrm{T}},
+```
+
+where {math}`\tilde{\mathbf{t}}` is the effective (undamaged) traction and
+the last term is the contact traction, which acts on the normal component
+when {math}`\Delta_n < 0` ({math}`[\,\cdot\,]` is 1 when the condition
+holds and 0 otherwise). The effective traction is
+updated incrementally from the traction {math}`\mathbf{t}_{\text{old}}` and
+the damage {math}`D_{\text{old}}` of the last converged step:
+
+```{math}
+\tilde{\mathbf{t}}^{\text{trial}} = \mathbf{K}\,\delta\boldsymbol{\Delta}
++ \frac{\mathbf{t}_{\text{old}}}{1 - D_{\text{old}}} .
+```
+
+### Failure surface
+
+With the strength {math}`\sigma_f` (`sigf`), the ratio of shear to normal
+strength {math}`\gamma` (`gamma`), the parameter {math}`\mu` (`mu`) and
+{math}`c = \mu / \gamma`, the effective traction is admissible when
+
+```{math}
+F = \sigma_f \left( \frac{\tilde{t}_s}{\gamma\,\sigma_f} \right)^2
++ \sigma_f\,(1 - c) \left( \frac{\langle \tilde{t}_n \rangle}{\sigma_f}
+\right)^2
++ c\,\tilde{t}_n - \sigma_f \le 0 ,
+\qquad
+\tilde{t}_s = \sqrt{\tilde{t}_{s1}^2 + \tilde{t}_{s2}^2} .
+```
+
+In pure tension the surface is reached at {math}`\tilde{t}_n = \sigma_f`,
+in pure shear at {math}`\tilde{t}_s = \gamma\,\sigma_f`; a compressive normal
+traction raises the shear strength through the term
+{math}`c\,\tilde{t}_n`. The code treats {math}`F / \sigma_f < 10^{-6}` as
+elastic: the damage does not change, and
+
+```{math}
+\mathbf{t} = (1 - D_{\text{old}})\,\tilde{\mathbf{t}}^{\text{trial}}
++ k_{nc}\,\Delta_n\,\mathbf{e}_n\,[\Delta_n < 0],
+\qquad
+\mathbf{D} = (1 - D_{\text{old}})\,\mathbf{K}
++ k_{nc}\,\mathbf{e}_n\mathbf{e}_n^{\mathrm{T}}\,[\Delta_n < 0] .
+```
+
+### Damage evolution
+
+When the trial traction lies outside the surface, it is scaled back to the
+surface with a factor {math}`\xi < 1`:
+
+```{math}
+C_1 \xi^2 + C_2 \xi - 1 = 0, \quad
+C_1 = \frac{(\tilde{t}_s/\gamma)^2 + (1 - c)\langle\tilde{t}_n\rangle^2}
+{\sigma_f^2}, \quad
+C_2 = \frac{c\,\langle\tilde{t}_n\rangle}{\sigma_f}
+\qquad (\tilde{t}_n \ge 0),
+```
+
+```{math}
+\xi = \frac{\gamma\,\sigma_f}{\tilde{t}_s}
+\sqrt{1 - \frac{c\,\tilde{t}_n}{\sigma_f}}
+\qquad (\tilde{t}_n < 0).
+```
+
+The shear traction is scaled, {math}`\tilde{t}_s \leftarrow \xi
+\tilde{t}_s`, and the normal traction only when it is tensile. With the
+scaled tractions the mode mixity, the fracture energy and the damage
+increment are
+
+```{math}
+\beta = \frac{k_n\,\tilde{t}_s^2}{k_s\,\langle\tilde{t}_n\rangle^2
++ k_n\,\tilde{t}_s^2},
+\qquad
+G_\beta = \beta\left( G_{IIc} - \frac{(\gamma\sigma_f)^2}{2 k_s} \right)
++ (1 - \beta)\left( G_{Ic} - \frac{\sigma_f^2}{2 k_n} \right),
+```
+
+```{math}
+\eta = \frac{\langle\tilde{t}_n\rangle^2 + \tilde{t}_s^2\, k_n / k_s}
+{G_\beta\,\sigma_f},
+\qquad
+\Delta D = \left( \frac{1}{\xi} - 1 \right) \frac{\sigma_f}{2 k_n}\,\eta ,
+```
+
+limited so that {math}`D = D_{\text{old}} + \Delta D \le 1`. The traction is
+{math}`(1 - D)` times the scaled effective traction, with the shear
+components in the direction of the trial shear traction, plus the contact
+traction. {math}`G_\beta` is the fracture energy minus the elastic energy at
+the peak, interpolated linearly in {math}`\beta`.
+
+For monotonic loading in pure mode I this update gives a bilinear law: the
+traction rises with slope {math}`k_n` to {math}`\sigma_f` and then decreases
+linearly to zero at
+{math}`\delta_f = \sigma_f/k_n + 2\,(G_{Ic} - \sigma_f^2/(2k_n))/\sigma_f`,
+so that the area under the curve is {math}`G_{Ic}`, independently of the
+step size. In pure shear the same holds with {math}`k_s`,
+{math}`\gamma\sigma_f` and {math}`G_{IIc}`.
+
+The tangent in the damaging branch is an algorithmic tangent,
+
+```{math}
+\mathbf{D} = (1 - D)\,\mathbf{K}\,\mathbf{I}_{ep}
+- \tilde{\mathbf{t}}\,\boldsymbol{\alpha}^{\mathrm{T}}
++ k_{nc}\,\mathbf{e}_n\mathbf{e}_n^{\mathrm{T}}\,[\Delta_n < 0],
+```
+
+where {math}`\mathbf{I}_{ep}` (3 × 3) and {math}`\boldsymbol{\alpha}` (the
+first three entries of the fourth row) are blocks of the inverse of a 4 × 4
+matrix built from the derivatives of the failure surface and the damage
+increment; the code marks this part with "todo: check".
+
+### Complete failure
+
+When the damage of the last converged step is 0.99 or larger, the traction
+is zero, except the contact traction {math}`k_{nc}\Delta_n` with
+{math}`D_{nn} = k_{nc}` for a closing jump. The remaining traction
+{math}`(1 - D)\,\tilde{\mathbf{t}}` at {math}`D \ge 0.99` is dropped at
+once.
+
+## Implementation
+
+### Stress update and tangent
+
+The material updates the traction incrementally: it uses the increment of
+the jump, the traction of the last converged step and the damage
+{math}`D`, its only history variable (four are declared). The total
+normal jump is used only for the contact traction. In the elastic and the damaging branches
+the material sets the tangent described above; it does not compute an
+energy dissipation rate.
+
+In a 2D mesh the interface element passes two components; the base class
+then runs the material in plane interface mode, with three components and
+{math}`\Delta_{s2} = 0`, and returns the first two traction components.
+
+### Stress components and output
+
+| Jump and traction components | Traction output labels | Additional output |
+| --- | --- | --- |
+| 3 | `Tn`, `Ts1`, `Ts2` | `damage` ({math}`D`) |
+
+The damage output is written in the elastic and the damaging branches; after
+complete failure it is zero, because the material does not set it there and
+the base class resets the output at every call. At the start of the
+analysis the base class prints the number of sample points, the labels and
+the number of history variables (4); in 2D it prints
+`PlaneInterfaceMode activated.`; the material prints no parameters.
+
+### Restrictions
+
+- `gamma` must be positive (it is a divisor), although the code accepts
+  zero. `sigf`, `kn` and `ks` must be positive as well.
+- {math}`G_{Ic}` must be larger than {math}`\sigma_f^2/(2k_n)` and
+  {math}`G_{IIc}` larger than {math}`(\gamma\sigma_f)^2/(2k_s)`; otherwise
+  {math}`G_\beta` is negative and the damage decreases.
+- The effective traction of the last step is obtained by dividing the
+  traction, including the contact part, by {math}`1 - D_{\text{old}}`.
+  In compression the contact traction is therefore counted again in the
+  effective traction.
+- In a 2D test with the peel test mesh of
+  `examples/model/interface/PeelTest60.pro`, all interface points reached
+  {math}`D = 1` in the first step, also those with a negligible jump, so that
+  the interface carried no traction. A probable cause is that the third
+  jump component is not initialised in plane interface mode. Check the
+  damage output when you use the material in 2D.
+
+## Parameters
+
+| Parameter | Description | Type | Remarks |
+| --- | --- | --- | --- |
+| `type` | Material type. | String | Required; must be `"JanssonLarsson"` |
+| `GIc` | Mode I fracture toughness {math}`G_{Ic}`. | Float | Required; code range `0` to `1.0e20`; see [Restrictions](#restrictions) |
+| `GIIc` | Mode II fracture toughness {math}`G_{IIc}`. | Float | Optional; default `GIc`; code range `0` to `1.0e20` |
+| `kn` | Normal penalty stiffness {math}`k_n`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `ks` | Shear penalty stiffness {math}`k_s`. | Float | Optional; default `kn`; code range `0` to `1.0e20` |
+| `knc` | Additional contact stiffness {math}`k_{nc}` for {math}`\Delta_n < 0`. | Float | Optional; default `kn`; code range `0` to `1.0e20` |
+| `sigf` | Normal strength {math}`\sigma_f`. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `gamma` | Ratio {math}`\gamma` of shear to normal strength. | Float | Required; code range `0` to `1.0e20`; must be positive |
+| `mu` | Parameter {math}`\mu` of the normal-shear interaction, {math}`c = \mu/\gamma`. | Float | Required; code range `0` to `1.0e20` |
+
+All parameters are in consistent units: Dawn does not convert units. In
+compression the normal stiffness is {math}`k_{nc} + (1 - D)\,k_n`.
+
+## Examples
+
+### Example 1: 3D interface
+
+There is no input file in `examples/` that uses `JanssonLarsson`. The block
+below is an illustration, in the form of the 3D example on the
+[Interface](../../models/Interface.md#examples) page; the element group
+`"interface"` must contain 8-node interface elements:
+
+```text
+interface =
+{
+  type     = "Interface";
+  elements = "interface";
+
+  Material = "Glue";
+
+  Glue =
+  {
+    type  = "JanssonLarsson";
+    GIc   = 0.1;
+    GIIc  = 0.3;
+    kn    = 1.0e4;
+    sigf  = 1.0;
+    gamma = 1.5;
+    mu    = 0.3;
+  };
+};
+```
+
+With these values the interface opens in pure tension at
+{math}`\sigma_f = 1` and fails completely at {math}`\delta_f = 0.2`.
+
+## See also
+
+- [Interface](../../models/Interface.md): interface element
+- [TuronMixedMode](TuronMixedMode.md) and
+  [TuronMixedMode2D](TuronMixedMode2D.md): mixed-mode damage laws
+- [XuNeedleman](XuNeedleman.md): exponential mixed-mode law
+- [Materials overview](../overview.md): available material models

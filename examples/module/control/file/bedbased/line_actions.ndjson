@@ -1,0 +1,17 @@
+# One JSON action per line
+# M106 without S: the source power is processStrategy.power of the input (AMControl.pro).
+{"type": "gcode","commands": ["M106"]}
+{"type": "gcode","commands": ["G1 X0.0 Y3.0 Z0.5 F100"],"deltat": 0.1}
+{"type": "gcode","commands": ["G1 X10.0 Y3.0"],"deltat": 0.2}
+{"type": "gcode","commands": ["M107"]}
+{"type": "gcode","commands": ["G1 X0.0 Y5.0"],"deltat": 1}
+{"type": "gcode","commands": ["M106"]}
+{"type": "gcode","commands": ["G1 X10.0 Y5.0"],"deltat": 0.4}
+{"type": "gcode","commands": ["M107"]}
+{"type": "gcode","commands": ["G1 X0.0 Y7.0"],"deltat": 1}
+{"type": "gcode","commands": ["M106"]}
+{"type": "gcode","commands": ["G1 X10.0 Y7.0"],"deltat": 0.8}
+{"type": "gcode","commands": ["M107"]}
+{"type": "gcode","commands": ["G1 X0.0 Y9.0"],"deltat": 1}
+{"type": "gcode","commands": ["M107"],"baseplate": "release"}
+{"terminate": true}
